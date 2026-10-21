@@ -1328,8 +1328,18 @@ export async function markOutForDelivery(orderId: number): Promise<void> {
 }
 
 /** recordedAt — когда отметка сделана (шлёт очередь): доставка в 23:50 без связи остаётся во вчерашнем дне. */
-export async function markDelivered(orderId: number, cashAmount?: string, recordedAt?: string): Promise<void> {
-  await trpcMutation("courier.markDelivered", { orderId, cashAmount, recordedAt }, { timeout: DELIVERY_TIMEOUT_MS });
+/**
+ * Где курьер нажал отметку (lib/mark-place): доска развоза ставит её на
+ * карту. Оба поля или ни одного; сервер старой версии их не ждёт и молча
+ * отбрасывает.
+ */
+export interface DeliveryMarkPlace {
+  lat?: string;
+  lng?: string;
+}
+
+export async function markDelivered(orderId: number, cashAmount?: string, recordedAt?: string, place?: DeliveryMarkPlace): Promise<void> {
+  await trpcMutation("courier.markDelivered", { orderId, cashAmount, recordedAt, lat: place?.lat, lng: place?.lng }, { timeout: DELIVERY_TIMEOUT_MS });
 }
 
 /**
@@ -1349,7 +1359,7 @@ export type DeliveryFailCode =
  * Всё необязательное: так сервер принимает и старые сборки, которые шлют
  * один свободный текст.
  */
-export interface DeliveryFailDetail {
+export interface DeliveryFailDetail extends DeliveryMarkPlace {
   reasonCode?: DeliveryFailCode;
   /** Пояснение; для «Другое» обязательно (≤ 300). */
   note?: string;
@@ -1410,7 +1420,7 @@ export async function saveDeliveryProof(input: DeliveryProofInput): Promise<Deli
   return trpcMutation<DeliveryProofResult>("courier.saveProof", input, { timeout: UPLOAD_TIMEOUT_MS });
 }
 
-export interface CompleteDeliveryInput {
+export interface CompleteDeliveryInput extends DeliveryMarkPlace {
   orderId: number;
   /** Когда отметка сделана на телефоне; шлёт очередь. */
   recordedAt?: string;

@@ -17,7 +17,8 @@
  *
  * Нарочные поломки: убрать recordedAt или idempotencyKey из
  * sendDeliveryAction — падают проход и «Повторить»; вернуть в
- * retryDeliveryAction свой вызов без них — падает «Повторить».
+ * retryDeliveryAction свой вызов без них — падает «Повторить»; убрать
+ * lat/lng из sendDeliveryAction — падает «точка из записи».
  */
 jest.mock("axios", () => {
   const http = {
@@ -85,6 +86,25 @@ describe("очередь отметок курьера", () => {
     expect(sent("courier.reschedule")).toEqual([
       { orderId: 42, date: "2026-10-24", recordedAt: AT, idempotencyKey: "move-0004-key" },
     ]);
+  });
+
+  /*
+    Точка отметки (lib/mark-place) снята в момент нажатия и лежит в записи:
+    очередь, дозвонившаяся вечером, шлёт ту точку, а не нынешнюю.
+  */
+  it("точка из записи уходит с «Доставлено», «Не доставлено» и переносом", async () => {
+    const place = { lat: "41.31108100", lng: "69.27973700" };
+    useOfflineStore.setState({ deliveryActions: [
+      entry("markDel-41-1", { type: "markDelivered", orderId: 41, cashAmount: "1000", ...place }),
+      entry("fail-0005-key", { type: "markFailed", orderId: 42, reasonCode: "shop_closed", ...place }),
+      entry("move-0006-key", { type: "reschedule", orderId: 43, date: "2026-10-23", reasonCode: "asked_reschedule", ...place }),
+    ] });
+
+    await useOfflineStore.getState().syncDeliveryActions();
+
+    expect(sent("courier.markDelivered")).toEqual([{ orderId: 41, cashAmount: "1000", recordedAt: AT, ...place }]);
+    expect(sent("courier.markFailed")[0]).toMatchObject(place);
+    expect(sent("courier.reschedule")[0]).toMatchObject(place);
   });
 
   it("запись прежней сборки — с текстом причины, без кода — уходит как была, но со временем и ключом", async () => {

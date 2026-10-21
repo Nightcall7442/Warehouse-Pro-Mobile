@@ -12,6 +12,9 @@
  *   · Окно причины. Перенос на завтра зовёт courier.reschedule, а не
  *     markFailed; «Другое» без пояснения не отправляется; ключ, ушедший в
  *     запрос, — тот же, что у записи очереди, когда связь оборвалась.
+ *   · Точка отметки. Свежая последняя точка телефона уходит с «Доставлено»,
+ *     «Не доставлено», «Перенести» и полным оформлением — и в запросе, и в
+ *     записи очереди; старше пяти минут — без точки.
  *   · Маршрут. Порядок — по месту, которое задал диспетчер; перенесённые на
  *     другой день — в свёрнутом «Перенесено».
  *   · Подтверждение вручения. После «Доставлено» — окно; «Пропустить»
@@ -55,6 +58,8 @@ jest.mock("expo-location", () => ({
   getBackgroundPermissionsAsync: jest.fn(async () => ({ status: "granted" })),
   requestBackgroundPermissionsAsync: jest.fn(async () => ({ status: "granted" })),
   getCurrentPositionAsync: jest.fn(async () => ({ coords: { latitude: 41.3, longitude: 69.24, accuracy: 10 }, timestamp: Date.now() })),
+  // Последняя точка — для отметок доставки (lib/mark-place); по умолчанию её нет.
+  getLastKnownPositionAsync: jest.fn(async () => null),
   startLocationUpdatesAsync: jest.fn(async () => {}),
   stopLocationUpdatesAsync: jest.fn(async () => {}),
   hasStartedLocationUpdatesAsync: jest.fn(async () => false),
@@ -115,6 +120,12 @@ import { DELIVERY_FAIL_REASONS } from "../lib/delivery-fail-reason";
 import { LocationDisclosure } from "../components/LocationDisclosure";
 
 const api = require("../api") as Record<string, jest.Mock>;
+const location = require("expo-location") as Record<string, jest.Mock>;
+/** Последняя точка телефона, снятая ago мс назад. */
+const lastFix = (ago: number) => location.getLastKnownPositionAsync.mockResolvedValue({
+  coords: { latitude: 41.311081, longitude: 69.279737, accuracy: 12 }, timestamp: Date.now() - ago,
+});
+const PLACE = { lat: "41.31108100", lng: "69.27973700" };
 
 const asRole = (role: string) =>
   useAuthStore.setState({ user: { id: 10, name: "Тест Тестов", role } as never, isLoading: false } as never);
@@ -292,6 +303,68 @@ describe("«Почему не доставлено?»", () => {
     expect(queued.id).toBe(api.markFailed.mock.calls[0][2].idempotencyKey);
     expect(queued.action).toEqual({ type: "markFailed", orderId: 41, reasonCode: "shop_closed", note: undefined });
     expect(queued.ownerId).toBe(10);
+  });
+});
+
+// ── Точка отметки ───────────────────────────────────────────────────────────
+describe("точка отметки", () => {
+  async function route(status = "out_for_delivery") {
+    confirmAlerts();
+    api.listMyDeliveries.mockResolvedValue([delivery(41, status)]);
+    const Deliveries = require("../../app/(tabs)/deliveries").default;
+    show(<Deliveries />);
+  }
+
+  it("свежая точка — с «Доставлено» и «Не доставлено»: в запросе и в записи очереди", async () => {
+    lastFix(60_000);
+    await route();
+    await act(async () => { fireEvent.click(await screen.findByText("Доставлено")); });
+    await waitFor(() => expect(api.markDelivered).toHaveBeenCalledTimes(1));
+    expect(api.markDelivered.mock.calls[0]).toEqual([41, undefined, undefined, PLACE]);
+    // Разрешение только читается: окно «разрешить доступ» поверх отметки — нет.
+    expect(location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("handover-skip"));
+
+    api.markFailed.mockRejectedValue(new Error("Network Error"));
+    fireEvent.click(screen.getByText("Не доставлено"));
+    await screen.findByTestId("fail-sheet");
+    fireEvent.click(screen.getByTestId("fail-shop_closed"));
+    await act(async () => { fireEvent.click(screen.getByTestId("fail-confirm")); });
+    await waitFor(() => expect(useOfflineStore.getState().deliveryActions).toHaveLength(1));
+    expect(api.markFailed.mock.calls[0][2]).toMatchObject(PLACE);
+    // В очереди — точка момента нажатия, а не момента отправки.
+    expect(useOfflineStore.getState().deliveryActions[0].action).toMatchObject({ type: "markFailed", ...PLACE });
+  });
+
+  it("точка старше пяти минут — отметка без неё; без разрешения — тоже", async () => {
+    lastFix(6 * 60_000);
+    await route();
+    await act(async () => { fireEvent.click(await screen.findByText("Доставлено")); });
+    await waitFor(() => expect(api.markDelivered).toHaveBeenCalledTimes(1));
+    expect(api.markDelivered.mock.calls[0][3]).toEqual({});
+
+    location.getForegroundPermissionsAsync.mockResolvedValueOnce({ status: "denied" });
+    lastFix(1_000);
+    fireEvent.click(screen.getByTestId("handover-skip"));
+    fireEvent.click(screen.getByText("Не доставлено"));
+    fireEvent.click(await screen.findByTestId("fail-shop_closed"));
+    await act(async () => { fireEvent.click(screen.getByTestId("fail-confirm")); });
+    await waitFor(() => expect(api.markFailed).toHaveBeenCalledTimes(1));
+    expect(api.markFailed.mock.calls[0][2]).not.toHaveProperty("lat");
+  });
+
+  it("полное оформление — с точкой", async () => {
+    lastFix(30_000);
+    confirmAlerts();
+    mockParams.id = "41";
+    api.getOrderById.mockResolvedValue({ id: 41, orderNumber: "ЗК-41", status: "processing", total: "33000", subtotal: "33000", createdAt: new Date().toISOString(), shopName: "Магазин",
+      items: [{ id: 1, productId: 1, productName: "Сахар 1 кг", quantity: "3", unitPrice: "11000", subtotal: "33000" }], shop: { id: 1, name: "Магазин" } });
+    api.completeDelivery.mockResolvedValue({ result: "paid", finalStatus: "delivered" });
+    const DeliveryScreen = require("../../app/order/deliver").default;
+    show(<DeliveryScreen />);
+    await act(async () => { fireEvent.click(await screen.findByText("ЗАВЕРШИТЬ ДОСТАВКУ")); });
+    await waitFor(() => expect(api.completeDelivery).toHaveBeenCalledTimes(1));
+    expect(api.completeDelivery.mock.calls[0][0]).toMatchObject({ orderId: 41, result: "paid", ...PLACE });
   });
 });
 

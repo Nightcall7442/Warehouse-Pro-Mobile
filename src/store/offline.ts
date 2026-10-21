@@ -98,12 +98,15 @@ export interface OfflineOrder {
 
   «Перенести» — своя отметка: заказ остаётся за курьером и вернётся в его
   список в день date.
+
+  lat/lng — где нажата отметка (lib/mark-place), снятые в момент нажатия:
+  точка в момент отправки из очереди была бы уже не у магазина.
 */
 export type DeliveryAction =
   | { type: "markOutForDelivery"; orderId: number }
-  | { type: "markDelivered"; orderId: number; cashAmount?: string }
-  | { type: "markFailed"; orderId: number; reason?: string; reasonCode?: DeliveryFailReason; note?: string }
-  | { type: "reschedule"; orderId: number; date: string; reasonCode?: DeliveryFailReason; note?: string }
+  | { type: "markDelivered"; orderId: number; cashAmount?: string; lat?: string; lng?: string }
+  | { type: "markFailed"; orderId: number; reason?: string; reasonCode?: DeliveryFailReason; note?: string; lat?: string; lng?: string }
+  | { type: "reschedule"; orderId: number; date: string; reasonCode?: DeliveryFailReason; note?: string; lat?: string; lng?: string }
   | { type: "completeDelivery"; input: CompleteDeliveryInput };
 
 export interface OfflineDeliveryAction {
@@ -171,13 +174,15 @@ function sendDeliveryAction(entry: OfflineDeliveryAction): Promise<unknown> {
   const { action } = entry;
   switch (action.type) {
     case "markOutForDelivery": return markOutForDelivery(action.orderId);
-    case "markDelivered": return markDelivered(action.orderId, action.cashAmount, entry.createdAt);
+    case "markDelivered": return markDelivered(action.orderId, action.cashAmount, entry.createdAt, { lat: action.lat, lng: action.lng });
     case "completeDelivery": return completeDelivery({ ...action.input, recordedAt: entry.createdAt });
     case "markFailed": return markFailed(action.orderId, action.reason, {
       reasonCode: action.reasonCode, note: action.note, recordedAt: entry.createdAt, idempotencyKey: entry.id,
+      lat: action.lat, lng: action.lng,
     });
     case "reschedule": return rescheduleDelivery(action.orderId, action.date, {
       reasonCode: action.reasonCode, note: action.note, recordedAt: entry.createdAt, idempotencyKey: entry.id,
+      lat: action.lat, lng: action.lng,
     });
   }
 }

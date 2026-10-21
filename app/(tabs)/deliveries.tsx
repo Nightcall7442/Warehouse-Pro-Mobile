@@ -26,6 +26,7 @@ import { FailReasonSheet } from "../../src/components/delivery/FailReasonSheet";
 import { HandoverSheet, type HandoverProof } from "../../src/components/delivery/HandoverSheet";
 import { dayLabel } from "../../src/lib/business-day";
 import { claimGpsOffer } from "../../src/lib/gps-nudge";
+import { markPlace } from "../../src/lib/mark-place";
 import { useAuthStore } from "../../src/store/auth";
 import { errorText } from "../../src/lib/error-text";
 import { notify } from "../../src/store/toast";
@@ -387,6 +388,9 @@ export default function DeliveriesScreen() {
   const markDel = useMutation({
     mutationFn: async ({ order, cashAmount }: { order: Delivery; cashAmount?: string }) => {
       const orderId = order.id;
+      const ownerId = ownerOrThrow();
+      // Где нажато «Доставлено» — сейчас, а не когда очередь дозвонится.
+      const place = await markPlace();
       const queuedMeta = {
         orderNumber: order.orderNumber,
         shopName: order.shopName,
@@ -396,13 +400,13 @@ export default function DeliveriesScreen() {
         // того, как перехватчик обнулил вошедшего (см. addDeliveryAction).
         // Вошедшего нет уже сейчас — запрос не уходит, в очередь ничего не
         // ложится, onError скажет «Сессия закончилась» (lib/offline-guard).
-        ownerId: ownerOrThrow(),
+        ownerId,
       };
       const net = await Network.getNetworkStateAsync();
       if (!net.isConnected) {
         const queued = await addDeliveryAction({
           id: `markDel-${orderId}-${Date.now()}`,
-          action: { type: "markDelivered", orderId, cashAmount },
+          action: { type: "markDelivered", orderId, cashAmount, ...place },
           ...queuedMeta,
         });
         return { offline: true, queued };
@@ -413,7 +417,7 @@ export default function DeliveriesScreen() {
         // улетала в onError, а действие не попадало в очередь. Именно то, от
         // чего этот перехват и писали: товар отдан, деньги в кармане, в
         // системе ничего.
-        return await markDelivered(orderId, cashAmount);
+        return await markDelivered(orderId, cashAmount, undefined, place);
       } catch (e) {
         // Предполётная проверка сказала «сеть есть», но запрос всё равно
         // не дошёл. В дверях магазина это обычное дело, а не исключение:
@@ -426,7 +430,7 @@ export default function DeliveriesScreen() {
         if (!isRetryableError(e)) throw e;
         const queued = await addDeliveryAction({
           id: `markDel-${orderId}-${Date.now()}`,
-          action: { type: "markDelivered", orderId, cashAmount },
+          action: { type: "markDelivered", orderId, cashAmount, ...place },
           ...queuedMeta,
         });
         return { offline: true, queued };
@@ -464,9 +468,12 @@ export default function DeliveriesScreen() {
       const orderId = order.id;
       const key = uuidv4();
       const { reasonCode, note, date } = choice;
+      const ownerId = ownerOrThrow();
+      // Где нажата отметка — на доску развоза (lib/mark-place).
+      const place = await markPlace();
       const action = date
-        ? { type: "reschedule" as const, orderId, date, reasonCode, note }
-        : { type: "markFailed" as const, orderId, reasonCode, note };
+        ? { type: "reschedule" as const, orderId, date, reasonCode, note, ...place }
+        : { type: "markFailed" as const, orderId, reasonCode, note, ...place };
       const queuedMeta = {
         orderNumber: order.orderNumber,
         shopName: order.shopName,
@@ -476,7 +483,7 @@ export default function DeliveriesScreen() {
         // того, как перехватчик обнулил вошедшего (см. addDeliveryAction).
         // Вошедшего нет уже сейчас — запрос не уходит, в очередь ничего не
         // ложится, onError скажет «Сессия закончилась» (lib/offline-guard).
-        ownerId: ownerOrThrow(),
+        ownerId,
       };
       const net = await Network.getNetworkStateAsync();
       if (!net.isConnected) {
@@ -487,7 +494,7 @@ export default function DeliveriesScreen() {
         // return await, а не return: без await обещание уходит из try наружу,
         // и написанный ниже перехват не срабатывал ни разу — ошибка сети
         // улетала в onError, а действие не попадало в очередь.
-        const detail = { reasonCode, note, idempotencyKey: key };
+        const detail = { reasonCode, note, idempotencyKey: key, ...place };
         return await (date ? rescheduleDelivery(orderId, date, detail) : markFailed(orderId, undefined, detail));
       } catch (e) {
         // Предполётная проверка сказала «сеть есть», но запрос всё равно

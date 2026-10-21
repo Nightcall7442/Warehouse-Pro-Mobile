@@ -27,6 +27,7 @@ import { useT } from "../../src/i18n";
 import { unitShort } from "../../src/lib/units";
 import { paymentMethodLabel } from "../../src/lib/order-status";
 import { parseAmount } from "../../src/lib/order-money";
+import { markPlace } from "../../src/lib/mark-place";
 
 type DeliveryResult = "paid" | "partial_paid" | "returned" | "partial_returned";
 
@@ -119,12 +120,15 @@ export default function DeliveryScreen() {
   };
 
   const mutation = useMutation({
-    mutationFn: async (input: CompleteDeliveryInput) => {
+    mutationFn: async (form: CompleteDeliveryInput) => {
       // Курьер — до запроса: при 401 перехватчик обнулит вошедшего раньше,
       // чем доставка ляжет в очередь, и она ушла бы под сменщиком. Вошедшего
       // нет уже сейчас — не отправляем и не кладём, onError скажет «Сессия
       // закончилась» (lib/offline-guard).
       const ownerId = ownerOrThrow();
+      // Где оформлено вручение — сейчас, а не когда очередь дозвонится:
+      // доска развоза ставит отметку на карту (lib/mark-place).
+      const input: CompleteDeliveryInput = { ...form, ...(await markPlace()) };
       const net = await Network.getNetworkStateAsync();
       if (!net.isConnected) return queueOffline(input, ownerId);
 
