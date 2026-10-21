@@ -22,7 +22,7 @@ import { mapUrl, byRoute, isLaterDelivery, type FailChoice } from "../../src/lib
 import { listMyDeliveries, markOutForDelivery, markDelivered, markFailed, rescheduleDelivery, type Delivery } from "../../src/api";
 import { useOfflineStore, isRetryableError, deliveryActionOrderId, isOwnedBy, uuidv4 } from "../../src/store/offline";
 import { useProofQueue, type ProofEntry } from "../../src/store/proof-queue";
-import { FailReasonSheet } from "../../src/components/delivery/FailReasonSheet";
+import { FailReasonSheet, type FailSheetMode } from "../../src/components/delivery/FailReasonSheet";
 import { HandoverSheet, type HandoverProof } from "../../src/components/delivery/HandoverSheet";
 import { dayLabel } from "../../src/lib/business-day";
 import { claimGpsOffer } from "../../src/lib/gps-nudge";
@@ -191,7 +191,7 @@ export default function DeliveriesScreen() {
     Причина «не доставлено» спрашивается своим окном, а не Alert: на Android
     в Alert помещаются три кнопки, а нужны три причины, «Другое» и «Отмена».
   */
-  const [failFor, setFailFor] = useState<Delivery | null>(null);
+  const [failFor, setFailFor] = useState<{ order: Delivery; mode: FailSheetMode } | null>(null);
   /*
     После «Доставлено» — окно подтверждения вручения (фото, подпись, кто
     принял). Необязательное: «Пропустить» закрывает его, доставка уже стоит.
@@ -655,7 +655,12 @@ export default function DeliveriesScreen() {
     Оператор видел «не доставлено» и звонил курьеру спросить, что случилось.
     Теперь — окно с причинами; без причины отметка не ставится.
   */
-  const handleFail = useCallback((order: Delivery) => setFailFor(order), []);
+  const handleFail = useCallback((order: Delivery) => setFailFor({ order, mode: "fail" }), []);
+  /*
+    «Перенести» до выезда: магазин звонит утром «привезите в пятницу» — курьер
+    переносит, не выезжая. Было только из «в пути», через «Не доставлено».
+  */
+  const handleReschedule = useCallback((order: Delivery) => setFailFor({ order, mode: "reschedule" }), []);
   const confirmFail = useCallback((order: Delivery, choice: FailChoice) => {
     setFailFor(null);
     mutateFail({ order, choice });
@@ -928,12 +933,13 @@ export default function DeliveriesScreen() {
               colors={colors}
               onOpenMap={openMap}
               onTakeOut={handleTakeOut}
+              onReschedule={handleReschedule}
               isPending={markOut.isPending && markOut.variables?.id === item.order.id}
             />
           );
         }}
       />
-      <FailReasonSheet order={failFor} onCancel={() => setFailFor(null)} onConfirm={confirmFail} />
+      <FailReasonSheet order={failFor?.order ?? null} mode={failFor?.mode} onCancel={() => setFailFor(null)} onConfirm={confirmFail} />
       <HandoverSheet
         order={proofFor}
         onSkip={() => setProofFor(null)}
@@ -1051,12 +1057,14 @@ const DeliveryCard = memo(function DeliveryCard({
 // в списке она рисуется через renderItem, и без memo перерисовывалась бы
 // вместе со всем маршрутом на каждую цифру в чужом поле наличных.
 const AssignedCard = memo(function AssignedCard({
-  order, colors, onOpenMap, onTakeOut, isPending,
+  order, colors, onOpenMap, onTakeOut, onReschedule, isPending,
 }: {
   order: Delivery;
   colors: ThemeColors;
   onOpenMap: (order: Delivery) => void;
   onTakeOut: (order: Delivery) => void;
+  /** Перенос до выезда — магазин сам попросил другой день. */
+  onReschedule: (order: Delivery) => void;
   isPending: boolean;
 }) {
   const t = useT();
@@ -1092,6 +1100,9 @@ const AssignedCard = memo(function AssignedCard({
           {t("Взять в доставку", "Yetkazishga olish")}
         </Button>
       </View>
+      <Button testID={`reschedule-${order.id}`} variant="secondary" size="sm" icon="calendar" onPress={() => onReschedule(order)} style={{ marginTop: 8 }}>
+        {t("Перенести на другой день", "Boshqa kunga ko'chirish")}
+      </Button>
     </Card>
   );
 });

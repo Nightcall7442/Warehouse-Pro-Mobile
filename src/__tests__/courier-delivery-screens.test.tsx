@@ -10,8 +10,10 @@
  *     включённое слежение — тоже нет. Окно говорит курьеру правду: след
  *     видят руководитель, супервайзер и диспетчер, магазин — только время.
  *   · Окно причины. Перенос на завтра зовёт courier.reschedule, а не
- *     markFailed; «Другое» без пояснения не отправляется; ключ, ушедший в
- *     запрос, — тот же, что у записи очереди, когда связь оборвалась.
+ *     markFailed; «Просили другой день» сам ставит «Завтра», без дня —
+ *     подсказка, что заказ уйдёт в офис; «Другое» без пояснения не
+ *     отправляется; ключ, ушедший в запрос, — тот же, что у записи очереди,
+ *     когда связь оборвалась. «Перенести» есть и до выезда.
  *   · Точка отметки. Свежая последняя точка телефона уходит с «Доставлено»,
  *     «Не доставлено», «Перенести» и полным оформлением — и в запросе, и в
  *     записи очереди; старше пяти минут — без точки.
@@ -263,7 +265,8 @@ describe("«Почему не доставлено?»", () => {
   it("перенос на завтра — courier.reschedule с причиной и ключом, а не «не доставлено»", async () => {
     await openSheet();
     fireEvent.click(screen.getByTestId("fail-asked_reschedule"));
-    fireEvent.click(screen.getByTestId(`fail-day-${TOMORROW()}`));
+    // «Просили другой день» сам ставит «Завтра»: без дня ушло бы срывом.
+    expect(screen.getByTestId("fail-hint").textContent).toContain("вернётся в список: Завтра");
     expect(confirmButton().textContent).toContain("Перенести");
     await act(async () => { fireEvent.click(confirmButton()); });
 
@@ -274,6 +277,32 @@ describe("«Почему не доставлено?»", () => {
     expect(detail.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
     expect(api.markFailed).not.toHaveBeenCalled();
     await waitFor(() => expect(useToastStore.getState().toast?.message).toBe("Перенесено: Завтра"));
+  });
+
+  it("«Просили другой день» без дня — подсказка: заказ уйдёт в офис", async () => {
+    await openSheet();
+    fireEvent.click(screen.getByTestId("fail-asked_reschedule"));
+    fireEvent.click(screen.getByTestId(`fail-day-${TOMORROW()}`));
+    expect(screen.getByTestId("fail-hint").textContent).toContain("Без дня заказ уйдёт в офис");
+    expect(confirmButton().textContent).toContain("Не доставлено");
+  });
+
+  it("до выезда — «Перенести» с карточки: сразу «Завтра», срыва отсюда нет", async () => {
+    api.listMyDeliveries.mockResolvedValue([delivery(42, "assigned")]);
+    const Deliveries = require("../../app/(tabs)/deliveries").default;
+    show(<Deliveries />);
+    fireEvent.click(await screen.findByTestId("reschedule-42"));
+    expect(screen.getByTestId("fail-sheet").textContent).toContain("Перенести на другой день");
+    expect(screen.getByTestId("fail-hint").textContent).toContain("вернётся в список: Завтра");
+    // Повторное нажатие день не снимает: без дня отметки до выезда нет.
+    fireEvent.click(screen.getByTestId(`fail-day-${TOMORROW()}`));
+    expect(screen.getByTestId("fail-hint").textContent).toContain("вернётся в список: Завтра");
+    expect(confirmButton().textContent).toContain("Перенести");
+    await act(async () => { fireEvent.click(confirmButton()); });
+    await waitFor(() => expect(api.rescheduleDelivery).toHaveBeenCalledTimes(1));
+    expect(api.rescheduleDelivery.mock.calls[0].slice(0, 2)).toEqual([42, TOMORROW()]);
+    expect(api.rescheduleDelivery.mock.calls[0][2]).toMatchObject({ reasonCode: "asked_reschedule" });
+    expect(api.markFailed).not.toHaveBeenCalled();
   });
 
   it("«Другое» без пояснения не отправляется; с пояснением — код, пояснение и ключ", async () => {

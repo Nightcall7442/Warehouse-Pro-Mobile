@@ -34,20 +34,37 @@ import { rescheduleDays } from "../../lib/business-day";
 
   Без причины кнопка глухая; без связи отметка ложится в очередь тем же
   путём, что «Доставлено».
+
+  ── «Просили привезти в другой день» ────────────────────────────────────────
+
+  Причина сама ставит «Завтра»: без дня она уходила срывом — заказ снимался
+  с курьера и уходил в офис, хотя магазин просто просил другой день. День
+  можно сменить или снять (магазин дня не назвал — тогда решает офис), и
+  подсказка говорит, чем это кончится.
+
+  ── Перенос до выезда (mode="reschedule") ───────────────────────────────────
+
+  С карточки «ожидает доставки»: магазин звонит утром «привезите в пятницу».
+  Сразу «Завтра» и «Просили другой день»; без дня кнопка глухая — срыв
+  отсюда не ставится, заказ ещё на складе.
 */
 
-export function FailReasonSheet({ order, onCancel, onConfirm }: {
+export type FailSheetMode = "fail" | "reschedule";
+
+export function FailReasonSheet({ order, mode = "fail", onCancel, onConfirm }: {
   order: Delivery | null;
+  mode?: FailSheetMode;
   onCancel: () => void;
   onConfirm: (order: Delivery, choice: FailChoice) => void;
 }) {
   // Каждое открытие — с чистого листа: причина прошлой точки не наследуется.
   if (!order) return null;
-  return <SheetBody key={order.id} order={order} onCancel={onCancel} onConfirm={onConfirm} />;
+  return <SheetBody key={`${order.id}-${mode}`} order={order} mode={mode} onCancel={onCancel} onConfirm={onConfirm} />;
 }
 
-function SheetBody({ order, onCancel, onConfirm }: {
+function SheetBody({ order, mode, onCancel, onConfirm }: {
   order: Delivery;
+  mode: FailSheetMode;
   onCancel: () => void;
   onConfirm: (order: Delivery, choice: FailChoice) => void;
 }) {
@@ -56,16 +73,26 @@ function SheetBody({ order, onCancel, onConfirm }: {
   const insets = useSafeAreaInsets();
   const t = useT();
   const lang = useLang();
-  const [code, setCode] = useState<DeliveryFailReason | null>(null);
-  const [note, setNote] = useState("");
-  const [date, setDate] = useState<string | null>(null);
-  const [moreDays, setMoreDays] = useState(false);
+  const moving = mode === "reschedule";
   // Дни считаются при открытии окна: курьер не держит его открытым до полуночи.
   const days = useMemo(() => rescheduleDays(new Date(), lang), [lang]);
+  const [code, setCode] = useState<DeliveryFailReason | null>(moving ? "asked_reschedule" : null);
+  const [note, setNote] = useState("");
+  const [date, setDate] = useState<string | null>(moving ? days[0]?.date ?? null : null);
+  const [moreDays, setMoreDays] = useState(false);
 
-  const choice = failChoice(code, note, date);
+  const pickCode = (r: DeliveryFailReason) => {
+    setCode(r);
+    // «Просили другой день» — сразу «Завтра»: иначе ушло бы срывом.
+    if (r === "asked_reschedule" && !date) setDate(days[0]?.date ?? null);
+  };
+
+  // До выезда — только перенос: без дня отметки нет.
+  const choice = moving && !date ? null : failChoice(code, note, date);
   const problem = code ? deliveryFailInputError(code, note) : null;
-  const hint = code === null
+  const hint = moving && !date
+    ? t("Выберите день — заказ останется за вами", "Kunni tanlang — buyurtma sizda qoladi")
+    : code === null
     ? t("Выберите причину — без неё отметку не поставить", "Sababni tanlang — usiz belgi qo'yib bo'lmaydi")
     : problem === "note_required"
     ? t("Для «Другое» напишите коротко, что случилось", "«Boshqa» uchun nima bo'lganini qisqa yozing")
@@ -74,6 +101,8 @@ function SheetBody({ order, onCancel, onConfirm }: {
     : date
     ? t(`Заказ останется за вами и вернётся в список: ${days.find(d => d.date === date)?.label ?? date}`,
         `Buyurtma sizda qoladi va ro'yxatga qaytadi: ${days.find(d => d.date === date)?.label ?? date}`)
+    : code === "asked_reschedule"
+    ? t("Без дня заказ уйдёт в офис — выберите день, если магазин его назвал", "Kunsiz buyurtma ofisga qaytadi — do'kon kunni aytgan bo'lsa, tanlang")
     : null;
 
   const confirm = () => {
@@ -124,14 +153,14 @@ function SheetBody({ order, onCancel, onConfirm }: {
         >
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <Text accessibilityRole="header" style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.xl, color: colors.text.primary }}>
-              {t("Почему не доставлено?", "Nega yetkazilmadi?")}
+              {moving ? t("Перенести на другой день", "Boshqa kunga ko'chirish") : t("Почему не доставлено?", "Nega yetkazilmadi?")}
             </Text>
             <Text numberOfLines={1} style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.tertiary, marginTop: 2 }}>
               {t("Заказ", "Buyurtma")} {order.orderNumber}{order.shopName ? ` → ${order.shopName}` : ""}
             </Text>
 
             <View accessibilityRole="radiogroup" accessibilityLabel={t("Причина", "Sabab")} style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: Spacing.base }}>
-              {DELIVERY_FAIL_REASONS.map(r => chip(r, deliveryFailLabel(r, lang), code === r, () => setCode(r), `fail-${r}`))}
+              {DELIVERY_FAIL_REASONS.map(r => chip(r, deliveryFailLabel(r, lang), code === r, () => pickCode(r), `fail-${r}`))}
             </View>
 
             <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.xs, color: colors.text.secondary, marginTop: Spacing.md, marginBottom: 6 }}>
@@ -156,12 +185,12 @@ function SheetBody({ order, onCancel, onConfirm }: {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: Spacing.base }}>
               <Feather name="calendar" size={14} color={colors.text.secondary} />
               <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.xs, color: colors.text.secondary }}>
-                {t("Перенести на другой день (необязательно)", "Boshqa kunga ko'chirish (ixtiyoriy)")}
+                {moving ? t("На какой день", "Qaysi kunga") : t("Перенести на другой день (необязательно)", "Boshqa kunga ko'chirish (ixtiyoriy)")}
               </Text>
             </View>
             <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
               {/* Нажатие на выбранный день снимает выбор: «передумал переносить». */}
-              {shownDays.map(d => chip(d.date, d.label, date === d.date, () => setDate(date === d.date ? null : d.date), `fail-day-${d.date}`))}
+              {shownDays.map(d => chip(d.date, d.label, date === d.date, () => setDate(date === d.date && !moving ? null : d.date), `fail-day-${d.date}`))}
               {!moreDays && chip("more", t("Другой день", "Boshqa kun"), false, () => setMoreDays(true), "fail-day-more")}
             </View>
 
@@ -173,7 +202,7 @@ function SheetBody({ order, onCancel, onConfirm }: {
 
             <View style={{ flexDirection: "row", gap: 10, marginTop: Spacing.base }}>
               <Button variant="secondary" onPress={onCancel} style={{ flex: 1 }}>{t("Отмена", "Bekor")}</Button>
-              {date ? (
+              {date || moving ? (
                 <Button testID="fail-confirm" variant="primary" icon="calendar" onPress={confirm} disabled={!choice} style={{ flex: 1 }}>
                   {t("Перенести", "Ko'chirish")}
                 </Button>
