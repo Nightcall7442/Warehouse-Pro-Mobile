@@ -22,6 +22,7 @@ import type { WebView } from "react-native-webview";
 import { tt, useT, useLang } from "../../src/i18n";
 import { useAuthStore } from "../../src/store/auth";
 import { canSeeAgentMap } from "../../src/lib/tabs";
+import { isCourierPoint, markerLabel } from "../../src/lib/map-people";
 
 const ONLINE_WINDOW = 600;
 
@@ -124,8 +125,10 @@ export default function TrackingScreen() {
           // прислал имя, на булавке стояла латинская «A» (берётся первая буква),
           // а по нажатию открывалось «Agent #12» — при том, что тот же человек
           // строкой ниже подписан «Агент #12».
-          label: l.agentName ?? t(`Агент #${l.agentId}`, `Agent #${l.agentId}`),
-          color: isOnline(l.createdAt) ? KpiColors.teal : colors.text.muted,
+          // Курьер — словом в подписи и квадратной меткой своего цвета (lib/map-people).
+          label: markerLabel(l, t),
+          color: isOnline(l.createdAt) ? (isCourierPoint(l) ? KpiColors.blue : KpiColors.teal) : colors.text.muted,
+          shape: isCourierPoint(l) ? "square" as const : "circle" as const,
           online: isOnline(l.createdAt),
           batteryLevel: l.batteryLevel ?? null,
         })),
@@ -229,11 +232,11 @@ export default function TrackingScreen() {
       {selectedLoc && (
         <FadeInItem delay={60}>
           <Card style={{ marginHorizontal: Spacing.lg, marginTop: Spacing.sm, padding: Spacing.md, flexDirection: "row", alignItems: "center", gap: 10, borderColor: colors.accent.primary + "40", borderWidth: 1 }}>
-            <View style={{ width: 32, height: 32, borderRadius: Radii.full, backgroundColor: isOnline(selectedLoc.createdAt) ? colors.status.success : colors.text.tertiary, alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 32, height: 32, borderRadius: isCourierPoint(selectedLoc) ? Radii.sm : Radii.full, backgroundColor: isOnline(selectedLoc.createdAt) ? colors.status.success : colors.text.tertiary, alignItems: "center", justifyContent: "center" }}>
               <Text style={{ color: "#fff", fontFamily: Typography.fontBold, fontSize: Typography.size.xs }}>{(selectedLoc.agentName ?? "A")[0].toUpperCase()}</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.sm, color: colors.text.primary }}>{selectedLoc.agentName ?? t(`Агент #${selectedLoc.agentId}`, `Agent #${selectedLoc.agentId}`)}</Text>
+              <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.sm, color: colors.text.primary }}>{markerLabel(selectedLoc, t)}</Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
                 <Badge variant={isOnline(selectedLoc.createdAt) ? "success" : "warning"}>
                   {isOnline(selectedLoc.createdAt) ? t("На связи", "Aloqada") : timeAgo(selectedLoc.createdAt, lang)}
@@ -291,11 +294,11 @@ export default function TrackingScreen() {
           return (
             <PressableScale onPress={() => focusAgent(loc)} haptic="light" style={{ marginBottom: 8 }}>
               <Card style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 12, ...(selected ? soft(isDark).raisedSm : soft(isDark).inset),}}>
-                <View style={{ width: 36, height: 36, borderRadius: Radii.full, backgroundColor: online ? colors.status.success : colors.text.tertiary, alignItems: "center", justifyContent: "center" }}>
+                <View style={{ width: 36, height: 36, borderRadius: isCourierPoint(loc) ? Radii.sm : Radii.full, backgroundColor: online ? colors.status.success : colors.text.tertiary, alignItems: "center", justifyContent: "center" }}>
                   <Text style={{ color: "#fff", fontFamily: Typography.fontBold, fontSize: Typography.size.sm }}>{(loc.agentName ?? "A")[0].toUpperCase()}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.text.primary }} numberOfLines={1}>{loc.agentName ?? t(`Агент #${loc.agentId}`, `Agent #${loc.agentId}`)}</Text>
+                  <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.text.primary }} numberOfLines={1}>{markerLabel(loc, t)}</Text>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginTop: 2 }}>
                     <Badge variant={online ? "success" : "warning"}>
                       {online ? t("На связи", "Aloqada") : timeAgo(loc.createdAt, lang)}

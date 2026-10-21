@@ -713,6 +713,12 @@ export interface AgentLocation {
   accuracy?: string;
   batteryLevel?: number;
   createdAt: string;
+  /**
+   * Чья точка: агент, мерчандайзер или курьер. Курьеры теперь тоже шлют
+   * координаты, и на карте супервайзера все были «Агент #id» — курьер,
+   * стоящий у магазина, читался как агент, пришедший с визитом.
+   */
+  role?: string;
 }
 
 export async function getAgentLocations(): Promise<AgentLocation[]> {
