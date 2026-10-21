@@ -21,6 +21,8 @@ jest.mock("../api", () => ({
   getAvailableShops: jest.fn(),
   getTerritories: jest.fn(async () => []),
   getMyOrders: jest.fn(async () => []),
+  markDelivered: jest.fn(),
+  saveDeliveryProof: jest.fn(),
 }));
 jest.mock("../backgroundLocation", () => ({
   flushPendingLocations: jest.fn(async () => {}),
@@ -320,6 +322,25 @@ describe("запуск прохода", () => {
     await waitFor(() => expect(useOfflineStore.getState().orders.filter(o => !o.synced)).toEqual([]));
   });
 
+  it("AutoSync: подтверждение вручения уходит после «Доставлено» по тому же заказу", async () => {
+    // Сервер принимает подтверждение только у доставленного заказа: уйди оно
+    // раньше отметки — отказ по существу и красная строка навсегда.
+    const { useProofQueue } = require("../store/proof-queue");
+    const at = new Date().toISOString();
+    useOfflineStore.setState({ deliveryActions: [{ id: "d1", action: { type: "markDelivered", orderId: 41 }, createdAt: at, synced: false, ownerId: 10 }] });
+    useProofQueue.setState({ loaded: true, syncing: false, entries: [
+      { id: "p1", orderId: 41, photos: [], recipientName: "Дилшод", createdAt: at, synced: false, ownerId: 10, status: "pending" },
+    ] });
+    useAuthStore.setState({ isAuthenticated: true });
+    apiMock.markDelivered.mockResolvedValue(undefined);
+    apiMock.saveDeliveryProof.mockResolvedValue({ success: true, photoCount: 0, hasSignature: false, recipientName: "Дилшод" });
+
+    mount(<AutoSync />);
+    await waitFor(() => expect(apiMock.saveDeliveryProof).toHaveBeenCalledWith({ orderId: 41, signature: undefined, recipientName: "Дилшод" }));
+    expect(apiMock.markDelivered.mock.invocationCallOrder[0]).toBeLessThan(apiMock.saveDeliveryProof.mock.invocationCallOrder[0]);
+    await waitFor(() => expect(useProofQueue.getState().entries).toEqual([]));
+  });
+
   it("плашка считает только свои ждущие магазины", () => {
     // Магазин сменщика на общем телефоне: у этого агента его нет ни на вкладке, ни в проходе.
     useShopQueue.setState({ shops: [pending({ ownerId: 77 })] });
@@ -334,6 +355,8 @@ describe("запуск прохода", () => {
 
   it("очередь читается при старте, карточки ждущих магазинов — на вкладке «Магазины»", () => {
     expect(readFileSync("app/_layout.tsx", "utf8")).toContain("void useShopQueue.getState().load();");
+    // Подтверждения вручения — тоже: не прочитанная очередь не отправляется (proof-queue, sync).
+    expect(readFileSync("app/_layout.tsx", "utf8")).toContain("void useProofQueue.getState().load();");
     expect(readFileSync("app/(tabs)/shops.tsx", "utf8")).toContain("<PendingShops />");
   });
 });
@@ -352,6 +375,16 @@ describe("плашка считает только свою работу", () =>
     mount(<OfflineBanner />);
     expect(screen.getByText("1 заказ, 1 отметка доставки и 1 визит ожидают отправки")).toBeTruthy();
     useVisitQueue.setState({ actions: [] });
+  });
+
+  it("подтверждения вручения: свои ждущие — считаются; отвергнутые и сменщика — нет", () => {
+    const { useProofQueue } = require("../store/proof-queue");
+    const now = new Date().toISOString();
+    const proof = (id: string, ownerId: number, extra: object = {}) => ({ id, orderId: 41, photos: [], recipientName: "Дилшод", createdAt: now, synced: false, ownerId, ...extra });
+    useProofQueue.setState({ entries: [proof("p1", 10), proof("p2", 10, { status: "waiting" }), proof("p3", 77), proof("p4", 10, { status: "failed", retryable: false })] });
+    mount(<OfflineBanner />);
+    expect(screen.getByText("2 подтверждения вручения ожидают отправки")).toBeTruthy();
+    useProofQueue.setState({ entries: [] });
   });
 });
 

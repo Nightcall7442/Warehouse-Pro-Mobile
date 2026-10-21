@@ -1184,7 +1184,7 @@ const UPLOAD_TIMEOUT_MS = 120_000;
 export const MAX_UPLOAD_BYTES = 3_500_000;
 
 /** Upload a base64 image to S3 via server. Returns the public URL. */
-export async function uploadFile(dataUrl: string, folder: "products" | "shops" | "avatars" | "visits" = "products"): Promise<string> {
+export async function uploadFile(dataUrl: string, folder: "products" | "shops" | "avatars" | "visits" | "deliveries" = "products"): Promise<string> {
   // Check before spending a minute of the agent's connection on a body the
   // server is going to refuse anyway, and say so in terms they can act on.
   const base64Length = dataUrl.length - (dataUrl.indexOf(",") + 1);
@@ -1360,6 +1360,41 @@ export async function markFailed(orderId: number, reason?: string, detail?: Deli
  */
 export async function rescheduleDelivery(orderId: number, date: string, detail?: DeliveryFailDetail): Promise<void> {
   await trpcMutation("courier.reschedule", { orderId, date, ...detail }, { timeout: DELIVERY_TIMEOUT_MS });
+}
+
+/** Подпись получателя: рамка и штрихи числами 0..1000 (src/lib/delivery-proof.ts). */
+export interface DeliverySignature {
+  w: number;
+  h: number;
+  strokes: number[][];
+}
+
+export interface DeliveryProofInput {
+  orderId: number;
+  /** Одно фото за запрос: адрес из upload.file (папка deliveries) или data-URL. */
+  photo?: string;
+  signature?: DeliverySignature;
+  recipientName?: string;
+}
+
+export interface DeliveryProofResult {
+  success: boolean;
+  photoCount: number;
+  hasSignature: boolean;
+  recipientName: string | null;
+  /** Такое фото уже есть, подпись и имя уже стоят — ничего не изменилось. */
+  duplicate?: boolean;
+}
+
+/**
+ * Подтверждение вручения к доставленному заказу: фото, подпись, кто принял.
+ *
+ * Отдельным запросом после «Доставлено» и по одному фото: тело остаётся
+ * маленьким и уходит целиком на слабой связи. Повтор безопасен — то же фото
+ * сервер второй раз не кладёт, подпись и имя не переписывает.
+ */
+export async function saveDeliveryProof(input: DeliveryProofInput): Promise<DeliveryProofResult> {
+  return trpcMutation<DeliveryProofResult>("courier.saveProof", input, { timeout: UPLOAD_TIMEOUT_MS });
 }
 
 export interface CompleteDeliveryInput {

@@ -23,6 +23,7 @@ import { useAuthStore } from "../src/store/auth";
 import { useOfflineStore } from "../src/store/offline";
 import { useVisitQueue } from "../src/store/visit-queue";
 import { useShopQueue } from "../src/store/shop-queue";
+import { useProofQueue } from "../src/store/proof-queue";
 /*
   Фоновая задача GPS объявляется здесь, в точке входа, а не там, где её
   включают. Когда система будит убитое приложение ради накопленных точек, она
@@ -145,10 +146,22 @@ export function AutoSync() {
         }
       });
     }));
+    /*
+      Пятая очередь — подтверждения вручения (store/proof-queue), и только
+      ПОСЛЕ отметок: сервер принимает подтверждение лишь у доставленного
+      заказа, а «Доставлено» по нему может лежать в очереди отметок. Своей
+      очередью, а не местом в общей: загрузка снимка не держит деньги
+      следующих точек.
+    */
+    const pendingProofs = useProofQueue.getState().entries.some((e) => !e.synced);
+    const syncProofs = () => (pendingProofs ? useProofQueue.getState().sync() : undefined);
     if (pendingActions.length > 0) {
       tasks.push(syncDeliveryActions().then(({ synced }) => {
         if (synced > 0) qc.invalidateQueries({ queryKey: ["myDeliveries"] });
+        return syncProofs();
       }));
+    } else if (pendingProofs) {
+      tasks.push(useProofQueue.getState().sync());
     }
     // Точки, снятые без связи (визиты, ручные), — тем же проходом: у агента
     // без фонового сбора их иначе некому вылить.
@@ -251,6 +264,7 @@ export default function RootLayout() {
     load(); loadTheme(); loadBranding(); void useLangStore.getState().loadLang();
     void useVisitQueue.getState().load();
     void useShopQueue.getState().load();
+    void useProofQueue.getState().load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
