@@ -35,10 +35,22 @@ export function bumpLine(lines: CartLine[], p: { id: number; name: string; unitP
   return lines.map((l, k) => (k === i ? { ...l, quantity: String(next) } : l));
 }
 
-/** Скан → товар из каталога (по штрих-коду поставщика или коду), без регистра. */
-export function findScanned<T extends { code?: string; barcode?: string | null }>(products: T[], code: string): T | undefined {
+/**
+ * Скан → товар из каталога: по штрих-коду поставщика, по дополнительному
+ * штрих-коду или по коду товара — целиком, без регистра.
+ *
+ * Порядок тот же, что у сервера (product.findByBarcode) и у веба
+ * (src/lib/scan-match.ts): основной штрих-код выше дополнительного,
+ * штрих-код выше кода. Без порядка один скан клал в корзину то один товар,
+ * то другой — смотря кто стоял выше в каталоге.
+ */
+export function findScanned<T extends { code?: string; barcode?: string | null; barcodes?: readonly string[] | null }>(products: T[], code: string): T | undefined {
   const norm = code.trim().toLowerCase();
-  return products.find(p => (p.barcode ?? "").toLowerCase() === norm || (p.code ?? "").toLowerCase() === norm);
+  if (!norm) return undefined;
+  const same = (v: string | null | undefined) => (v ?? "").trim().toLowerCase() === norm;
+  return products.find(p => same(p.barcode))
+    ?? products.find(p => (p.barcodes ?? []).some(same))
+    ?? products.find(p => same(p.code));
 }
 
 /** Сколько позиций и на сколько — для строки внизу окна; цена по ступеням, как у сервера. */

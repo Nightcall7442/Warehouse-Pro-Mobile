@@ -38,6 +38,24 @@ describe("findScanned", () => {
     expect(findScanned(catalog, "4870001234567")?.id).toBe(7);
     expect(findScanned(catalog, " b-2 ")?.id).toBe(8);
     expect(findScanned(catalog, "0000")).toBeUndefined();
+    expect(findScanned(catalog, "   ")).toBeUndefined();
+  });
+
+  it("по дополнительному штрих-коду — тот же товар; копия каталога без поля barcodes не падает", () => {
+    // Вторая этикетка того же сока (другой поставщик) — сервер отдаёт её в barcodes.
+    const withExtra = [p, { id: 8, name: "Сок", unitPrice: "8000", available: "5", code: "B-2", barcode: null, barcodes: ["4870009999999", "ab-1"] }];
+    expect(findScanned(withExtra, "4870009999999")?.id).toBe(8);
+    expect(findScanned(withExtra, " AB-1 ")?.id).toBe(8);
+    expect(findScanned(withExtra, "487000999999")).toBeUndefined();
+  });
+
+  it("порядок как у сервера: основной штрих-код выше дополнительного, штрих-код выше кода", () => {
+    const twins = [
+      { id: 1, name: "a", code: "777", barcode: null, barcodes: ["555"] },
+      { id: 2, name: "b", code: "C-2", barcode: "555", barcodes: ["777"] },
+    ];
+    expect(findScanned(twins, "555")?.id).toBe(2);
+    expect(findScanned(twins, "777")?.id).toBe(2);
   });
 });
 
