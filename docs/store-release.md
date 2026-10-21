@@ -266,12 +266,13 @@ Warehouse Pro. Без учётной записи, выданной работо
 
 | Данные | Собираем | Передаём третьим | Зачем | Обязательно |
 |---|---|---|---|---|
-| Точное местоположение | да | нет | работа приложения (учёт визитов, маршрут) | нет — включает сам сотрудник |
+| Точное местоположение | да | нет | работа приложения (учёт визитов, маршрут агента и курьера, точка отметки доставки) | нет — включает сам сотрудник |
 | Местоположение в фоне | да | нет | то же | нет |
-| Имя | да | нет | работа приложения | да |
+| Имя | да | нет | работа приложения; имя получателя при вручении заказа | да |
 | Электронная почта | да | нет | вход в учётную запись | да |
 | Телефон | да | нет | связь по рабочим вопросам | нет |
-| Фотографии | да | нет | фотоотчёты о визитах | нет |
+| Фотографии | да | нет | фотоотчёты о визитах, фото при вручении заказа | нет |
+| Другой пользовательский контент | да | нет | подпись получателя при вручении (линии с экрана) | нет |
 | Идентификатор устройства | да | нет | доставка уведомлений | да |
 
 Дополнительно:
@@ -285,7 +286,10 @@ Warehouse Pro. Без учётной записи, выданной работо
   пользователем**, для отслеживания (tracking) **не** используется.
 * **Contact Info → Name, Email, Phone** — App Functionality, связано с
   пользователем.
-* **User Content → Photos** — App Functionality, связано с пользователем.
+* **User Content → Photos** — App Functionality, связано с пользователем
+  (фотоотчёты о визитах и фото при вручении заказа).
+* **User Content → Other User Content** — App Functionality, связано с
+  пользователем: подпись получателя при вручении заказа.
 * **Identifiers → Device ID** — App Functionality, связано с пользователем.
 * «Does your app use data for tracking?» — **No**. Данные не передаются
   брокерам и не используются для рекламы между приложениями.
@@ -303,7 +307,8 @@ Demo account (sandbox organisation with generated data):
   password: <заполнить>
 
 Background location: the app records the employee's location so that their
-supervisor can see the working route and confirm store visits. It is disabled
+supervisor (and, for couriers, the office dispatcher) can see the working
+route, confirm store visits and plan deliveries. It is disabled
 by default. The user enables it manually on the "GPS" tab; before the system
 permission dialog appears, the app shows an in-app disclosure describing what
 is collected, how often, who can see it, and how to turn it off. Declining
