@@ -22,7 +22,11 @@ import { readFileSync } from "node:fs";
 import { bufferLocation, flushPendingLocations } from "../backgroundLocation";
 
 const save = api.saveLocation as jest.Mock;
-const pt = (n: number) => ({ lat: 41 + n / 1000, lng: 69.24, accuracy: 10, recordedAt: `2026-09-19T10:00:${String(n).padStart(2, "0")}.000Z` });
+// Время съёмки — час назад, а не в фиксированный день: точку старше недели
+// буфер выбрасывает (сервер ей не поверит), и стенд с датой в прошлом начал
+// бы проверять выброс вместо отправки.
+const BASE = Date.now() - 3_600_000;
+const pt = (n: number) => ({ lat: 41 + n / 1000, lng: 69.24, accuracy: 10, recordedAt: new Date(BASE + n * 1000).toISOString() });
 const stored = async () => (JSON.parse((await AsyncStorage.getItem("pending_locations")) ?? "[]") as { lat: number }[]).map(p => p.lat);
 const tick = () => new Promise<void>(r => { setTimeout(r, 1); });
 
@@ -68,5 +72,54 @@ describe("фоновая задача", () => {
     expect(TaskManager.defineTask).toHaveBeenCalledWith("background-location-task", expect.any(Function));
     const layout = readFileSync("app/_layout.tsx", "utf8");
     expect(layout).toContain('from "../src/backgroundLocation"');
+  });
+});
+
+/*
+  Какие отказы выбрасывают точку, а какие держат её до следующего прохода.
+
+  Курьер до серверной правки получал на каждую точку «у вашей роли нет прав»
+  (403): он считался временным, и первая же точка вставала пробкой — буфер
+  копился днями. Отказ по подписке — тоже 403, но кончается продлением, и его
+  точки обязаны ждать. Точка старше недели не отправляется вовсе: сервер не
+  примет её время и положит на карту «сейчас».
+*/
+describe("отказы сервера", () => {
+  const refusal = (status: number, message: string) =>
+    Object.assign(new Error(message), { response: { status, data: { error: { json: { message } } } } });
+
+  it("отказ по роли — точка выбрасывается, проход идёт дальше", async () => {
+    save.mockRejectedValueOnce(refusal(403, "Нет доступа: у вашей роли нет прав на это."));
+    save.mockResolvedValue(undefined);
+    await bufferLocation(pt(1), pt(2));
+    await flushPendingLocations();
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(await stored()).toEqual([]);
+  });
+
+  it("отказ по роли узнаётся и по-узбекски, и исходным английским", async () => {
+    save.mockRejectedValueOnce(refusal(403, "Ruxsat yo'q: rolingizda bunga huquq yo'q."));
+    save.mockRejectedValueOnce(refusal(403, "Insufficient permissions"));
+    await bufferLocation(pt(1), pt(2));
+    await flushPendingLocations();
+    expect(await stored()).toEqual([]);
+  });
+
+  it("другой 403 (подписка) — точки ждут, проход встаёт", async () => {
+    save.mockRejectedValue(refusal(403, "Подписка организации закончилась"));
+    await bufferLocation(pt(1), pt(2));
+    await flushPendingLocations();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(await stored()).toEqual([pt(1).lat, pt(2).lat]);
+  });
+
+  it("точка старше недели не отправляется и не держит остальные", async () => {
+    save.mockResolvedValue(undefined);
+    const old = { ...pt(1), recordedAt: new Date(Date.now() - 8 * 86_400_000).toISOString() };
+    await bufferLocation(old, pt(2));
+    await flushPendingLocations();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0][0]).toBe(pt(2).lat);
+    expect(await stored()).toEqual([]);
   });
 });

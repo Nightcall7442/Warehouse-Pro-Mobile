@@ -143,8 +143,49 @@ function withBuffer<T>(fn: () => Promise<T>): Promise<T> {
 function isPermanentlyRejected(e: unknown): boolean {
   const status = (e as { response?: { status?: number } })?.response?.status;
   if (status == null) return false;
-  if (status === 401 || status === 403 || status === 408 || status === 429) return false;
+  // Отказ по роли — навсегда для этого человека, в отличие от остальных 403.
+  if (status === 403) return isRoleRefusal(e);
+  if (status === 401 || status === 408 || status === 429) return false;
   return status >= 400 && status < 500;
+}
+
+/*
+  «У вашей роли нет прав» — единственный 403, который не пройдёт сам.
+
+  Курьер до серверной правки получал его на каждую точку: ручка принимала
+  только агентов. 403 считался «сессия, подписка — подождём», и первая же
+  точка курьера вставала пробкой: проход останавливался на ней, а буфер
+  копил день за днём до предела в 2000 точек — и вытеснял точки, которые
+  ушли бы. Теперь курьерам ручку открыли, а отказ по роли (сервер старой
+  версии, роль, которой след не нужен) выбрасывает точку, а не держит буфер.
+
+  Отказ по подписке — тоже 403, но он кончается продлением в офисе: такие
+  точки ждут. Различаются они только текстом сервера; текст сверяется на всех
+  языках, на которых сервер его отдаёт (заголовок x-lang).
+*/
+const ROLE_REFUSAL = new Set([
+  "Insufficient permissions",
+  "Нет доступа: у вашей роли нет прав на это.", // i18n-ignore: текст сервера для сверки, не экран
+  "Ruxsat yo'q: rolingizda bunga huquq yo'q.",
+]);
+
+function isRoleRefusal(e: unknown): boolean {
+  const data = (e as { response?: { data?: { error?: { json?: { message?: unknown }; message?: unknown } } } })?.response?.data;
+  const message = data?.error?.json?.message ?? data?.error?.message;
+  return typeof message === "string" && ROLE_REFUSAL.has(message);
+}
+
+/**
+ * Сколько точка может ждать связи. Сервер старше недели время съёмки не
+ * принимает (agent.saveLocation: sanitizeRecordedAt) и ставит время приёма —
+ * точка недельной давности легла бы на карту «сейчас», посреди чужого дня.
+ */
+const POINT_MAX_AGE_MS = 7 * 24 * 60 * 60_000;
+
+function tooOld(point: PendingPoint, now: number): boolean {
+  if (!point.recordedAt) return false;
+  const at = Date.parse(point.recordedAt);
+  return Number.isFinite(at) && now - at > POINT_MAX_AGE_MS;
 }
 
 /**
@@ -170,6 +211,8 @@ export function flushPendingLocations(): Promise<void> {
     while (i < remaining.length && sent < FLUSH_BATCH) {
       const point = remaining[i];
       if ((point.ownerId ?? owner) !== owner) { i += 1; continue; }
+      // Неделю пролежавшая точка сервером не будет понята правильно (см. tooOld).
+      if (tooOld(point, Date.now())) { remaining.splice(i, 1); continue; }
       // Хозяин — перед каждой точкой, а не раз на пачку: токен подставляется
       // в момент запроса (src/api.ts), а запрос висит до таймаута. А вышел,
       // пока висела первая точка, вошёл Б — и остаток пачки А уходил следом
