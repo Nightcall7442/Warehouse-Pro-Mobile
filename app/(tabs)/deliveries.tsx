@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import { reportNotQueued, ownerOrThrow, sessionEndedText } from "../../src/lib/offline-guard";
 import {
   View, Text, FlatList, TextInput, TouchableOpacity,
-  RefreshControl, ActivityIndicator, Linking, Alert, Pressable,
+  RefreshControl, ActivityIndicator, Linking, Alert, Pressable, Share,
 } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
@@ -27,6 +27,7 @@ import { HandoverSheet, type HandoverProof } from "../../src/components/delivery
 import { dayLabel } from "../../src/lib/business-day";
 import { claimGpsOffer } from "../../src/lib/gps-nudge";
 import { markPlace } from "../../src/lib/mark-place";
+import { trackingLinkOrNull, trackingShareText } from "../../src/lib/share-order";
 import { useAuthStore } from "../../src/store/auth";
 import { errorText } from "../../src/lib/error-text";
 import { notify } from "../../src/store/toast";
@@ -661,6 +662,24 @@ export default function DeliveriesScreen() {
     переносит, не выезжая. Было только из «в пути», через «Не доставлено».
   */
   const handleReschedule = useCallback((order: Delivery) => setFailFor({ order, mode: "reschedule" }), []);
+
+  /*
+    «Магазину» — ссылка «где мой заказ» (страница /t/ веба): магазин сам
+    видит, что заказ в пути, и не звонит курьеру за рулём. Без ссылки
+    отправлять нечего — тогда честно говорим, что не вышло.
+  */
+  const shareTracking = useCallback(async (order: Delivery) => {
+    const url = await trackingLinkOrNull(order.id);
+    if (!url) {
+      notify.error(t("Ссылку получить не удалось — проверьте связь", "Havolani olib bo'lmadi — aloqani tekshiring"));
+      return;
+    }
+    try {
+      await Share.share({ message: `${trackingShareText(order.orderNumber)}\n${url}` });
+    } catch {
+      // Окно закрыли — сообщать нечего.
+    }
+  }, [t]);
   const confirmFail = useCallback((order: Delivery, choice: FailChoice) => {
     setFailFor(null);
     mutateFail({ order, choice });
@@ -915,6 +934,7 @@ export default function DeliveriesScreen() {
                 onDeliver={handleDeliver}
                 onOpenFull={handleOpenFull}
                 onFail={handleFail}
+                onShare={shareTracking}
                 /*
                   Своя карточка, а не весь маршрут. Раньше сюда уходило общее
                   состояние мутации: курьер жал «Доставлено» на первой точке —
@@ -934,6 +954,7 @@ export default function DeliveriesScreen() {
               onOpenMap={openMap}
               onTakeOut={handleTakeOut}
               onReschedule={handleReschedule}
+              onShare={shareTracking}
               isPending={markOut.isPending && markOut.variables?.id === item.order.id}
             />
           );
@@ -960,7 +981,7 @@ export default function DeliveriesScreen() {
   useCallback, а сумму карточка отдаёт обратно из своего пропса.
 */
 const DeliveryCard = memo(function DeliveryCard({
-  order, colors, cashInput, onCashChange, onOpenMap, onDeliver, onOpenFull, onFail, isPending, failPending,
+  order, colors, cashInput, onCashChange, onOpenMap, onDeliver, onOpenFull, onFail, onShare, isPending, failPending,
 }: {
   order: Delivery;
   colors: ThemeColors;
@@ -971,6 +992,8 @@ const DeliveryCard = memo(function DeliveryCard({
   /** Полное оформление: частичная оплата, срок долга, возврат по позициям. */
   onOpenFull: (order: Delivery) => void;
   onFail: (order: Delivery) => void;
+  /** Ссылка «где мой заказ» — магазину. */
+  onShare: (order: Delivery) => void;
   isPending: boolean;
   failPending: boolean;
 }) {
@@ -1001,11 +1024,16 @@ const DeliveryCard = memo(function DeliveryCard({
           {formatMoney(order.total)}
         </Text>
 
-        {mapUrl(order) && (
-          <Button variant="secondary" size="sm" icon="map-pin" onPress={() => onOpenMap(order)} style={{ marginBottom: 12 }}>
-            {t("На карте", "Xaritada")}
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
+          {mapUrl(order) && (
+            <Button variant="secondary" size="sm" icon="map-pin" onPress={() => onOpenMap(order)} style={{ flex: 1 }}>
+              {t("На карте", "Xaritada")}
+            </Button>
+          )}
+          <Button testID={`share-tracking-${order.id}`} variant="secondary" size="sm" icon="send" onPress={() => onShare(order)} style={{ flex: 1 }}>
+            {t("Магазину", "Do'konga")}
           </Button>
-        )}
+        </View>
 
         <View style={{ borderTopWidth: 1, borderTopColor: colors.border.subtle, paddingTop: 12 }}>
           <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.muted, marginBottom: 6 }}>
@@ -1057,7 +1085,7 @@ const DeliveryCard = memo(function DeliveryCard({
 // в списке она рисуется через renderItem, и без memo перерисовывалась бы
 // вместе со всем маршрутом на каждую цифру в чужом поле наличных.
 const AssignedCard = memo(function AssignedCard({
-  order, colors, onOpenMap, onTakeOut, onReschedule, isPending,
+  order, colors, onOpenMap, onTakeOut, onReschedule, onShare, isPending,
 }: {
   order: Delivery;
   colors: ThemeColors;
@@ -1065,6 +1093,7 @@ const AssignedCard = memo(function AssignedCard({
   onTakeOut: (order: Delivery) => void;
   /** Перенос до выезда — магазин сам попросил другой день. */
   onReschedule: (order: Delivery) => void;
+  onShare: (order: Delivery) => void;
   isPending: boolean;
 }) {
   const t = useT();
@@ -1100,9 +1129,14 @@ const AssignedCard = memo(function AssignedCard({
           {t("Взять в доставку", "Yetkazishga olish")}
         </Button>
       </View>
-      <Button testID={`reschedule-${order.id}`} variant="secondary" size="sm" icon="calendar" onPress={() => onReschedule(order)} style={{ marginTop: 8 }}>
-        {t("Перенести на другой день", "Boshqa kunga ko'chirish")}
-      </Button>
+      <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+        <Button testID={`reschedule-${order.id}`} variant="secondary" size="sm" icon="calendar" onPress={() => onReschedule(order)} style={{ flex: 1 }}>
+          {t("Перенести", "Ko'chirish")}
+        </Button>
+        <Button testID={`share-tracking-${order.id}`} variant="secondary" size="sm" icon="send" onPress={() => onShare(order)} style={{ flex: 1 }}>
+          {t("Магазину", "Do'konga")}
+        </Button>
+      </View>
     </Card>
   );
 });
@@ -1136,6 +1170,16 @@ function RouteHead({ order, colors }: { order: Delivery; colors: ThemeColors }) 
         <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.muted, marginTop: 2 }}>
           {order.shopName}
         </Text>
+        {order.status === "pending" && (
+          /* Заказ ждёт решения офиса (скидка выше порога, просрочка магазина):
+             везти рано — сервер его отдаёт, а карточка молчала. */
+          <View testID={`held-${order.id}`} style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 }}>
+            <Feather name="clock" size={12} color={colors.status.warning} />
+            <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.xs, color: colors.status.warning }}>
+              {t("Ждёт офиса — везти рано", "Ofis qarorini kutmoqda — olib borishga erta")}
+            </Text>
+          </View>
+        )}
         {order.plannedDeliveryDate ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 }}>
             <Feather name="calendar" size={12} color={colors.text.tertiary} />

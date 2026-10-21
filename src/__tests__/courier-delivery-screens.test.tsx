@@ -17,6 +17,7 @@
  *   · Точка отметки. Свежая последняя точка телефона уходит с «Доставлено»,
  *     «Не доставлено», «Перенести» и полным оформлением — и в запросе, и в
  *     записи очереди; старше пяти минут — без точки.
+ *   · Магазину — ссылка «где мой заказ»; «ждёт офиса» помечен.
  *   · Маршрут. Порядок — по месту, которое задал диспетчер; перенесённые на
  *     другой день — в свёрнутом «Перенесено».
  *   · Подтверждение вручения. После «Доставлено» — окно; «Пропустить»
@@ -110,7 +111,7 @@ jest.mock("../lib/prepare-photo", () => ({ preparePhoto: jest.fn(async (uri: str
 import React from "react";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Alert } from "react-native";
+import { Alert, Share } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuthStore } from "../store/auth";
 import { useLangStore } from "../i18n";
@@ -394,6 +395,36 @@ describe("точка отметки", () => {
     await act(async () => { fireEvent.click(await screen.findByText("ЗАВЕРШИТЬ ДОСТАВКУ")); });
     await waitFor(() => expect(api.completeDelivery).toHaveBeenCalledTimes(1));
     expect(api.completeDelivery.mock.calls[0][0]).toMatchObject({ orderId: 41, result: "paid", ...PLACE });
+  });
+});
+
+// ── Магазину и «ждёт офиса» ─────────────────────────────────────────────────
+describe("карточка маршрута", () => {
+  it("«Магазину» — ссылка «где мой заказ» в «Поделиться»; не получили — так и говорим", async () => {
+    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" } as never);
+    api.getTrackingLink.mockResolvedValue({ url: "https://app.example.test/t/44.sig", number: "ЗК-44" });
+    api.listMyDeliveries.mockResolvedValue([delivery(44, "assigned"), delivery(45, "out_for_delivery")]);
+    const Deliveries = require("../../app/(tabs)/deliveries").default;
+    show(<Deliveries />);
+    await act(async () => { fireEvent.click(await screen.findByTestId("share-tracking-44")); });
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    expect(api.getTrackingLink).toHaveBeenCalledWith(44);
+    expect(share.mock.calls[0][0].message).toContain("https://app.example.test/t/44.sig");
+    expect(share.mock.calls[0][0].message).toContain("Заказ ЗК-44");
+
+    api.getTrackingLink.mockRejectedValue(new Error("Network Error"));
+    await act(async () => { fireEvent.click(screen.getByTestId("share-tracking-45")); });
+    await waitFor(() => expect(useToastStore.getState().toast?.message).toBe("Ссылку получить не удалось — проверьте связь"));
+    expect(share).toHaveBeenCalledTimes(1);
+    share.mockRestore();
+  });
+
+  it("заказ ждёт офиса — помечен; обычный — нет", async () => {
+    api.listMyDeliveries.mockResolvedValue([delivery(46, "assigned", { status: "pending" }), delivery(47, "assigned")]);
+    const Deliveries = require("../../app/(tabs)/deliveries").default;
+    show(<Deliveries />);
+    expect((await screen.findByTestId("held-46")).textContent).toContain("Ждёт офиса");
+    expect(screen.queryByTestId("held-47")).toBeNull();
   });
 });
 

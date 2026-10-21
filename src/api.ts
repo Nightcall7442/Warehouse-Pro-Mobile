@@ -1050,6 +1050,15 @@ export async function getOrderById(id: number): Promise<OrderDetail | null> {
 }
 
 /**
+ * Ссылка «где мой заказ» для магазина (/t/<метка>): принят, в пути, через
+ * сколько примерно — без точного места машины. Сервер отказывает, если заказ
+ * ждёт подтверждения, закрыт или доставлен больше трёх дней назад.
+ */
+export async function getTrackingLink(id: number): Promise<{ url: string; number: string }> {
+  return trpcQuery<{ url: string; number: string }>("order.trackingLink", { id });
+}
+
+/**
  * Строка черновика повтора. Цена — ТЕКУЩАЯ и при ЭТОМ количестве (списки
  * магазина, ступень), остаток — основного склада; DECIMAL приходит строкой.
  */

@@ -30,6 +30,7 @@ import {
   type OrderDetail,
 } from "../../src/api";
 import { repeatParams } from "../../src/lib/repeat-order";
+import { trackingLinkOrNull } from "../../src/lib/share-order";
 import {
   Radii,
 } from "../../src/theme";
@@ -204,15 +205,29 @@ export default function OrderDetailScreen() {
     opacity: fadeIn.value,
   }));
 
-  function handleShare() {
-    if (!order) return;
-    const shop = order.shopName ?? "—";
-    const total = money(order.total);
-    const status = STATUS_CONFIG[order.status]?.label ?? order.status;
-    Share.share({
-      title: t(`Заказ #${order.orderNumber}`, `Buyurtma #${order.orderNumber}`),
-      message: t(`Заказ #${order.orderNumber}\nМагазин: ${shop}\nСумма: ${total}\nСтатус: ${status}`, `Buyurtma #${order.orderNumber}\nDo'kon: ${shop}\nSumma: ${total}\nHolat: ${status}`),
-    });
+  /*
+    С ссылкой «где мой заказ» (lib/share-order): магазин сам видит, принят
+    заказ, в пути или доставлен, и не звонит агенту. Нет ссылки — как раньше.
+  */
+  const [sharing, setSharing] = useState(false);
+  async function handleShare() {
+    if (!order || sharing) return;
+    setSharing(true);
+    try {
+      const shop = order.shopName ?? "—";
+      const total = money(order.total);
+      const status = STATUS_CONFIG[order.status]?.label ?? order.status;
+      const link = await trackingLinkOrNull(order.id);
+      const where = link ? t(`\nГде заказ сейчас: ${link}`, `\nBuyurtma hozir qayerda: ${link}`) : "";
+      await Share.share({
+        title: t(`Заказ #${order.orderNumber}`, `Buyurtma #${order.orderNumber}`),
+        message: t(`Заказ #${order.orderNumber}\nМагазин: ${shop}\nСумма: ${total}\nСтатус: ${status}`, `Buyurtma #${order.orderNumber}\nDo'kon: ${shop}\nSumma: ${total}\nHolat: ${status}`) + where,
+      });
+    } catch {
+      // Окно «Поделиться» закрыли или система его не открыла — сообщать нечего.
+    } finally {
+      setSharing(false);
+    }
   }
 
   /*
