@@ -12,6 +12,7 @@ import { getPlans, getMyOrders, getRevenueTrend, getDashboardTrends, getDashboar
 import { plural } from "../../src/lib/plural";
 import { debtorTotals } from "../../src/lib/debtors";
 import { canSeeAgentMap, canSeeSalesDashboard } from "../../src/lib/tabs";
+import { isLaterDelivery } from "../../src/lib/courier-route";
 import { formatMoney } from "../../src/store/branding";
 import { Card } from "../../src/components/ui";
 import { ProgressRing, Sparkline, NeumorphicProgressBar, DonutChart, MiniBarChart } from "../../src/components/Charts";
@@ -935,11 +936,15 @@ function CourierHome() {
   const insets = useSafeAreaInsets();
   const { user } = useAuthStore();
 
-  const { data: deliveries, isLoading, refetch } = useQuery({
+  // Тот же запрос, что у экрана доставок (с перенесёнными): ключ общий, и
+  // разный состав под одним ключом путал бы оба экрана. Здесь считается
+  // только сегодняшнее — перенесённое на другой день сегодня не везут.
+  const { data: allDeliveries, isLoading, refetch } = useQuery({
     queryKey: ["myDeliveries"],
-    queryFn: () => import("../../src/api").then(m => m.listMyDeliveries()),
+    queryFn: () => import("../../src/api").then(m => m.listMyDeliveries(true)),
     retry: false,
   });
+  const deliveries = useMemo(() => allDeliveries?.filter(d => !isLaterDelivery(d)), [allDeliveries]);
   const { data: todayKpi, refetch: refetchToday } = useQuery({
     queryKey: ["courierKpi", "today"],
     queryFn: () => import("../../src/api").then(m => m.getCourierKpi("today")),

@@ -1290,10 +1290,23 @@ export interface Delivery {
   shopGpsLng: string | null;
   createdAt: string;
   deliveredAt: string | null;
+  /**
+   * День доставки (ГГГГ-ММ-ДД, Ташкент), если его переносили; null — как
+   * обычно, в день назначения. Необязательное — сервер старой версии его не
+   * отдаёт.
+   */
+  plannedDeliveryDate?: string | null;
+  /** Место в маршруте, заданном диспетчером (1, 2, …); null — порядок не задан. */
+  routeSeq?: number | null;
 }
 
-export async function listMyDeliveries(): Promise<Delivery[]> {
-  return trpcQuery<Delivery[]>("courier.listMyDeliveries");
+/**
+ * Маршрут курьера. includeLater — вместе с перенесёнными на другие дни: без
+ * него сервер отдаёт только то, что везти сегодня, а перенесённый заказ
+ * пропадал с телефона до своего дня — курьер не знал, что он за ним.
+ */
+export async function listMyDeliveries(includeLater?: boolean): Promise<Delivery[]> {
+  return trpcQuery<Delivery[]>("courier.listMyDeliveries", includeLater ? { includeLater } : undefined);
 }
 
 export async function assignCourier(orderId: number, courierId: number): Promise<void> {

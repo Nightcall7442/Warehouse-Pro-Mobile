@@ -20,6 +20,9 @@ import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { notify } from "../../src/store/toast";
 import { useBrandingStore } from "../../src/store/branding";
 import { useOfflineStore, isRetryableError } from "../../src/store/offline";
+import { useProofQueue } from "../../src/store/proof-queue";
+import { useAuthStore } from "../../src/store/auth";
+import { HandoverSheet, type HandoverProof } from "../../src/components/delivery/HandoverSheet";
 import { useT } from "../../src/i18n";
 import { unitShort } from "../../src/lib/units";
 import { paymentMethodLabel } from "../../src/lib/order-status";
@@ -92,6 +95,15 @@ export default function DeliveryScreen() {
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [returnedQty, setReturnedQty] = useState<Record<number, string>>({});
+  /*
+    После «Завершить доставку» — окно подтверждения вручения (фото, подпись,
+    кто принял); закрывается — экран уходит назад, как раньше. Полный возврат
+    вручать нечего — окна нет.
+  */
+  const [proofFor, setProofFor] = useState<{ id: number; orderNumber?: string; shopName?: string | null } | null>(null);
+  const isCourier = useAuthStore(s => s.user?.role) === "courier";
+  const addProof = useProofQueue(s => s.add);
+  const syncProofs = useProofQueue(s => s.sync);
 
   const queueOffline = async (input: CompleteDeliveryInput, ownerId: number | undefined) => {
     // Признак записи на диск обязан дойти до onSuccess: без него экран
@@ -156,6 +168,10 @@ export default function DeliveryScreen() {
         notify.success(t(`Доставка: ${resultLabel(t, data.result)}`, `Yetkazish: ${resultLabel(t, data.result)}`));
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
+      if (isCourier && order && data.result !== "returned") {
+        setProofFor({ id: order.id, orderNumber: order.orderNumber, shopName: order.shopName });
+        return;
+      }
       router.back();
     },
     onError: (e: Error) => {
@@ -164,6 +180,22 @@ export default function DeliveryScreen() {
     },
     onSettled: () => setSubmitting(false),
   });
+
+  // Подтверждение — в очередь (store/proof-queue): уйдёт, когда доставка уже на сервере.
+  const saveProof = async (proof: HandoverProof) => {
+    const target = proofFor;
+    setProofFor(null);
+    if (target) {
+      const ok = await addProof({ orderId: target.id, orderNumber: target.orderNumber, shopName: target.shopName, ...proof });
+      if (ok) {
+        notify.success(t("Подтверждение сохранено — уйдёт само", "Tasdiq saqlandi — o'zi yuboriladi"));
+        void syncProofs();
+      } else {
+        reportNotQueued(t("Подтверждение", "Tasdiq"));
+      }
+    }
+    router.back();
+  };
 
   const orderTotal = useMemo(() => Number(order?.total ?? 0), [order]);
 
@@ -600,6 +632,11 @@ export default function DeliveryScreen() {
           </Text>
         </TouchableOpacity>
       </View>
+      <HandoverSheet
+        order={proofFor}
+        onSkip={() => { setProofFor(null); router.back(); }}
+        onSave={proof => { void saveProof(proof); }}
+      />
     </KeyboardAvoidingView>
   );
 }

@@ -51,7 +51,7 @@ describe("маршрут курьера", () => {
     for (const call of [
       "return await markOutForDelivery(orderId)",
       "return await markDelivered(orderId, cashAmount)",
-      "return await markFailed(orderId, reason)",
+      "return await (date ? rescheduleDelivery(orderId, date, detail) : markFailed(orderId, undefined, detail))",
     ]) {
       // Без await обещание уходит из try наружу и catch ниже мёртв.
       expect([call, src.includes(call)]).toEqual([call, true]);
