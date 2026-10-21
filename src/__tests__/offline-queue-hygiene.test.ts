@@ -123,7 +123,9 @@ describe("время события — из очереди", () => {
       { id: "c", action: { type: "completeDelivery", input: { orderId: 8, result: "paid", paymentMethod: "cash" } }, createdAt: at, synced: false, ownerId: 10 },
     ] });
     await useOfflineStore.getState().syncDeliveryActions();
-    expect(apiMock.markDelivered).toHaveBeenCalledWith(7, "100", at);
+    // Четвёртый — точка отметки (lib/mark-place); у этой записи её нет.
+    expect(apiMock.markDelivered).toHaveBeenCalledTimes(1);
+    expect(apiMock.markDelivered.mock.calls[0].slice(0, 3)).toEqual([7, "100", at]);
     expect(apiMock.completeDelivery).toHaveBeenCalledWith(expect.objectContaining({ orderId: 8, recordedAt: at }));
   });
 });
