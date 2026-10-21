@@ -25,6 +25,7 @@ import { useProofQueue, type ProofEntry } from "../../src/store/proof-queue";
 import { FailReasonSheet } from "../../src/components/delivery/FailReasonSheet";
 import { HandoverSheet, type HandoverProof } from "../../src/components/delivery/HandoverSheet";
 import { dayLabel } from "../../src/lib/business-day";
+import { claimGpsOffer } from "../../src/lib/gps-nudge";
 import { useAuthStore } from "../../src/store/auth";
 import { errorText } from "../../src/lib/error-text";
 import { notify } from "../../src/store/toast";
@@ -299,6 +300,17 @@ export default function DeliveriesScreen() {
   }, [addProof, syncProofs, userId, t]);
 
   /*
+    Первый выезд за день без включённого слежения — на вкладку GPS, к окну
+    согласия (lib/gps-nudge). Сам экран доставок слежение не включает: см. там.
+  */
+  const offerTracking = useCallback(() => {
+    if (!isCourier || userId == null) return;
+    void claimGpsOffer(userId).then(offer => {
+      if (offer) router.push({ pathname: "/(tabs)/gps", params: { ask: "1" } });
+    });
+  }, [isCourier, userId, router]);
+
+  /*
     В мутацию уходит весь заказ, а не один его id.
 
     Очередь неотправленных писала «Выезд #417» — это номер строки в базе,
@@ -359,12 +371,15 @@ export default function DeliveriesScreen() {
         if (!result.queued) { reportNotQueued(t("Отметка", "Belgi")); return; }
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         notify.info(t("Нет подключения. Действие сохранено офлайн.", "Aloqa yo'q. Amal oflayn saqlandi."));
+        // Выехал без связи — тем более нужен след: точки копятся и уйдут сами.
+        if (!bulkOut.current) offerTracking();
         return;
       }
       if (bulkOut.current) return;
       qc.invalidateQueries({ queryKey: ["myDeliveries"] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       notify.success(t("Взято в доставку!", "Yetkazishga olindi!"));
+      offerTracking();
     },
     onError: (e: Error) => notify.error(failureText(e)),
   });
@@ -677,12 +692,13 @@ export default function DeliveriesScreen() {
         qc.invalidateQueries({ queryKey: ["myDeliveries"] });
         // Одно честное сообщение вместо итога: отмеченное до 401 лежит в очереди под курьером.
         if (ended) { notify.error(sessionEndedText()); return; }
+        if (failed < orders.length) offerTracking();
         const done = orders.length - failed;
         if (failed === 0) notify.success(t(`Выехал по ${done} ${plural(done, "точке", "точкам", "точкам")}`, `${done} ta nuqta bo'yicha yo'lga chiqdingiz`));
         else notify.warning(t(`Выехал по ${done} из ${n}, не вышло: ${failed}`, `${n} tadan ${done} tasi yo'lda, chiqmadi: ${failed}`));
       } },
     ]);
-  }, [mutateOutAsync, qc, t]);
+  }, [mutateOutAsync, qc, t, offerTracking]);
 
   if (isLoading) {
     return (

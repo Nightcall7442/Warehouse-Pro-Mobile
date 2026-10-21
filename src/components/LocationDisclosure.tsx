@@ -4,6 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import { useThemeColors } from "../store/theme";
 import { Typography, Spacing, Radii, Sizes, safeBottomPadding } from "../theme";
 import { useT } from "../i18n";
+import { useAuthStore } from "../store/auth";
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Предварительное раскрытие: что мы собираем и кто это видит.
@@ -33,6 +34,15 @@ import { useT } from "../i18n";
    к каким последствиям в приложении. Согласие, вытянутое оформлением, — это
    не согласие, и оно не устоит ни перед проверкой магазина, ни перед
    разговором с человеком, который его дал.
+
+   ── Кто видит — зависит от роли ─────────────────────────────────────────────
+
+   След агента видят супервайзер и руководитель (карта супервайзера). След
+   курьера — ещё и диспетчер, то есть оператор офиса: доска развоза и путь
+   курьера за день открыты ему, чтобы вести машины. Магазин видит только
+   примерное время приезда — ни карты, ни пути: на странице «где мой заказ»
+   нет координат. Раскрытие обязано говорить ровно это: правило Google
+   требует точности, а не общего «руководство увидит».
    ═══════════════════════════════════════════════════════════════════════════ */
 
 interface Props {
@@ -47,6 +57,7 @@ export function LocationDisclosure({ visible, onAccept, onDecline }: Props) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const t = useT();
+  const isCourier = useAuthStore(s => s.user?.role) === "courier";
 
   const line = (icon: keyof typeof Feather.glyphMap, text: string) => (
     <View style={{ flexDirection: "row", gap: Spacing.md, alignItems: "flex-start" }}>
@@ -82,7 +93,9 @@ export function LocationDisclosure({ visible, onAccept, onDecline }: Props) {
                 fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xl,
                 color: colors.text.primary, marginTop: Spacing.md, textAlign: "center",
               }}>
-                {t("Ваше местоположение увидит руководитель", "Joylashuvingizni rahbar ko'radi")}
+                {isCourier
+                  ? t("Ваше местоположение увидят руководитель и диспетчер", "Joylashuvingizni rahbar va dispetcher ko'radi")
+                  : t("Ваше местоположение увидит руководитель", "Joylashuvingizni rahbar ko'radi")}
               </Text>
             </View>
 
@@ -95,7 +108,18 @@ export function LocationDisclosure({ visible, onAccept, onDecline }: Props) {
                 "clock",
                 t("Точка снимается при перемещении, не чаще одного раза в две минуты. Пока вы стоите на месте, не записывается ничего.", "Nuqta harakatlanganda olinadi, ikki daqiqada bir martadan ko'p emas. Bir joyda tursangiz, hech narsa yozilmaydi."),
               )}
-              {line(
+              {isCourier ? (
+                <>
+                  {line(
+                    "eye",
+                    t("След за рабочий день видят руководитель, супервайзер и диспетчер (оператор) вашей организации — на карте развоза и в отчётах. Больше он не передаётся никому.", "Ish kunidagi yo'lingizni tashkilotingiz rahbari, supervayzeri va dispetcheri (operatori) ko'radi — yetkazish xaritasida va hisobotlarda. Boshqa hech kimga berilmaydi."),
+                  )}
+                  {line(
+                    "home",
+                    t("Магазин, которому вы везёте заказ, видит только примерное время приезда — ни карты, ни вашего пути.", "Buyurtma olib borayotgan do'koningiz faqat taxminiy yetib kelish vaqtini ko'radi — xaritani ham, yo'lingizni ham ko'rmaydi."),
+                  )}
+                </>
+              ) : line(
                 "eye",
                 t("След за рабочий день видят супервайзер и руководитель вашей организации — на карте и в отчётах. Больше он не передаётся никому.", "Ish kunidagi yo'lingizni tashkilotingiz supervayzeri va rahbari ko'radi — xaritada va hisobotlarda. Boshqa hech kimga berilmaydi."),
               )}

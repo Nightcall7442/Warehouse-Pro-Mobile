@@ -1,9 +1,14 @@
 /**
- * Курьер: «не доставлено / перенести», маршрут дня, подтверждение вручения и
- * курьер на карте супервайзера — на настоящих экранах.
+ * Курьер: GPS, «не доставлено / перенести», маршрут дня, подтверждение
+ * вручения и курьер на карте супервайзера — на настоящих экранах.
  *
  * ── Что проверяется ─────────────────────────────────────────────────────────
  *
+ *   · GPS. Плитка на главной курьера ведёт на вкладку GPS (из панели она
+ *     скрыта — без плитки курьер не мог ни включить, ни выключить слежение).
+ *     Первый выезд за день ведёт туда же, к окну согласия; второй — нет;
+ *     включённое слежение — тоже нет. Окно говорит курьеру правду: след
+ *     видят руководитель, супервайзер и диспетчер, магазин — только время.
  *   · Окно причины. Перенос на завтра зовёт courier.reschedule, а не
  *     markFailed; «Другое» без пояснения не отправляется; ключ, ушедший в
  *     запрос, — тот же, что у записи очереди, когда связь оборвалась.
@@ -107,6 +112,7 @@ import { useProofQueue, type ProofEntry } from "../store/proof-queue";
 import { useToastStore } from "../store/toast";
 import { addDays, businessToday } from "../lib/business-day";
 import { DELIVERY_FAIL_REASONS } from "../lib/delivery-fail-reason";
+import { LocationDisclosure } from "../components/LocationDisclosure";
 
 const api = require("../api") as Record<string, jest.Mock>;
 
@@ -124,6 +130,7 @@ const delivery = (id: number, deliveryStatus: string, extra: Record<string, unkn
   createdAt: new Date().toISOString(), deliveredAt: null, routeSeq: null, plannedDeliveryDate: null, ...extra,
 });
 const TOMORROW = () => addDays(businessToday(), 1)!;
+const gpsPushes = () => mockRouter.push.mock.calls.filter(([to]) => (typeof to === "string" ? to : to?.pathname) === "/(tabs)/gps");
 /** «Доставлено?» — подтверждаем вторую кнопку окна, как человек. */
 const confirmAlerts = () => jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => { buttons?.[1]?.onPress?.(); });
 
@@ -152,6 +159,74 @@ beforeEach(async () => {
   api.markFailed.mockResolvedValue(undefined);
   api.rescheduleDelivery.mockResolvedValue(undefined);
   api.saveDeliveryProof.mockResolvedValue({ success: true, photoCount: 0, hasSignature: false, recipientName: null });
+});
+
+// ── GPS ─────────────────────────────────────────────────────────────────────
+describe("GPS у курьера", () => {
+  it("плитка «GPS» на главной курьера ведёт на вкладку GPS", async () => {
+    const Home = require("../../app/(tabs)/index").default;
+    show(<Home />);
+    fireEvent.click(await screen.findByLabelText("Геолокация"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/(tabs)/gps");
+  });
+
+  it("окно согласия курьеру: след видят руководитель, супервайзер и диспетчер; магазин — только время", () => {
+    const { unmount } = render(<LocationDisclosure visible onAccept={jest.fn()} onDecline={jest.fn()} />);
+    expect(screen.getByText("Ваше местоположение увидят руководитель и диспетчер")).toBeTruthy();
+    expect(screen.getByText(/руководитель, супервайзер и диспетчер \(оператор\)/)).toBeTruthy();
+    expect(screen.getByText(/видит только примерное время приезда — ни карты, ни вашего пути/)).toBeTruthy();
+    unmount();
+
+    // Агенту — как было: диспетчер его след не смотрит.
+    asRole("agent");
+    render(<LocationDisclosure visible onAccept={jest.fn()} onDecline={jest.fn()} />);
+    expect(screen.getByText("Ваше местоположение увидит руководитель")).toBeTruthy();
+    expect(screen.queryByText(/диспетчер/)).toBeNull();
+  });
+
+  it("первый выезд за день ведёт к окну согласия на вкладке GPS; второй — нет", async () => {
+    api.listMyDeliveries.mockResolvedValue([delivery(1, "assigned"), delivery(2, "assigned")]);
+    const Deliveries = require("../../app/(tabs)/deliveries").default;
+    show(<Deliveries />);
+    const [first] = await screen.findAllByText("Взять в доставку");
+    await act(async () => { fireEvent.click(first); });
+    await waitFor(() => expect(gpsPushes()).toEqual([[{ pathname: "/(tabs)/gps", params: { ask: "1" } }]]));
+
+    await act(async () => { fireEvent.click(screen.getAllByText("Взять в доставку")[1]); });
+    await waitFor(() => expect(api.markOutForDelivery).toHaveBeenCalledTimes(2));
+    await act(async () => { await new Promise(r => setTimeout(r, 20)); });
+    expect(gpsPushes()).toHaveLength(1);
+  });
+
+  it("слежение уже включено — выезд никуда не уводит", async () => {
+    await AsyncStorage.setItem("gps_auto_track", "true");
+    api.listMyDeliveries.mockResolvedValue([delivery(1, "assigned")]);
+    const Deliveries = require("../../app/(tabs)/deliveries").default;
+    show(<Deliveries />);
+    await act(async () => { fireEvent.click(await screen.findByText("Взять в доставку")); });
+    await waitFor(() => expect(api.markOutForDelivery).toHaveBeenCalled());
+    await act(async () => { await new Promise(r => setTimeout(r, 20)); });
+    expect(gpsPushes()).toEqual([]);
+  });
+
+  it("вкладка GPS с ask=1 сама открывает окно согласия; «Не сейчас» снимает вопрос и ничего не включает", async () => {
+    mockParams.ask = "1";
+    const Gps = require("../../app/(tabs)/gps").default;
+    show(<Gps />);
+    expect(await screen.findByText("Ваше местоположение увидят руководитель и диспетчер")).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByText("Не сейчас")); });
+    expect(mockRouter.setParams).toHaveBeenCalledWith({ ask: undefined });
+    expect(await AsyncStorage.getItem("gps_auto_track")).not.toBe("true");
+  });
+
+  it("слежение уже идёт — ask=1 окна не открывает", async () => {
+    await AsyncStorage.setItem("gps_auto_track", "true");
+    mockParams.ask = "1";
+    const Gps = require("../../app/(tabs)/gps").default;
+    show(<Gps />);
+    await act(async () => { await new Promise(r => setTimeout(r, 30)); });
+    expect(screen.queryByText("Ваше местоположение увидят руководитель и диспетчер")).toBeNull();
+  });
 });
 
 // ── Окно причины ────────────────────────────────────────────────────────────

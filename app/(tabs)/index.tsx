@@ -1076,6 +1076,20 @@ function CourierHome() {
               <Text style={{ fontSize: 15, fontFamily: Typography.fontBold, color: colors.brand.ctaInk }}>{t("Доставки", "Yetkazish")}</Text>
             </View>
           </PressableScale>
+          {/*
+            Вкладка GPS у курьера была недостижима: она скрыта из панели
+            (lib/tabs, ALWAYS_HIDDEN), а плитка на неё стояла только у
+            агента. Курьеру теперь тоже пишут маршрут — включить и выключить
+            слежение он должен мочь сам, в два касания.
+          */}
+          <PressableScale onPress={() => router.push("/(tabs)/gps")} haptic="light" style={{ flex: 1 }} accessibilityLabel={t("Геолокация", "Geolokatsiya")}>
+            <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 20, borderRadius: 20, gap: 10, backgroundColor: colors.bg.card, ...soft(isDark).raised }}>
+              <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.status.successDim, alignItems: "center", justifyContent: "center" }}>
+                <Feather name="navigation" size={20} color={colors.status.success} />
+              </View>
+              <Text style={{ fontSize: 13, fontFamily: Typography.fontSemibold, color: colors.text.primary }}>GPS</Text>
+            </View>
+          </PressableScale>
           <PressableScale onPress={() => router.push("/(tabs)/profile")} haptic="light" style={{ flex: 1 }}>
             <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 20, borderRadius: 20, gap: 10, backgroundColor: colors.bg.card, ...soft(isDark).raised }}>
               <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.status.infoDim, alignItems: "center", justifyContent: "center" }}>

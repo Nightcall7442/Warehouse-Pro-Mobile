@@ -1,7 +1,7 @@
 // Warehouse Pro — GPS v2 (cold palette, Card, Badge, FadeInItem)
 import { useState, useEffect, useRef } from "react";
 import { View, Text, Switch, ScrollView, RefreshControl, Pressable } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, cancelAnimation } from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
@@ -18,6 +18,7 @@ import { LocationDisclosure } from "../../src/components/LocationDisclosure";
 import { FadeInItem } from "../../src/components/Animated";
 import { startBackgroundTracking, stopBackgroundTracking, bufferLocation } from "../../src/backgroundLocation";
 import { useT, useLang } from "../../src/i18n";
+import { useAuthStore } from "../../src/store/auth";
 
 /**
  * Запасной опрос — только для телефонов, где не дали фоновую геолокацию.
@@ -50,6 +51,13 @@ const AUTO_TRACK_KEY = "gps_auto_track";
 
 export default function GpsScreen() {
   const router = useRouter();
+  /*
+    ask=1 — сюда привёл первый выезд курьера за день (lib/gps-nudge): окно
+    согласия открывается само, если слежение ещё не включено. Включает его
+    по-прежнему только «Разрешаю» в этом окне.
+  */
+  const { ask } = useLocalSearchParams<{ ask?: string }>();
+  const isCourier = useAuthStore(s => s.user?.role) === "courier";
   const { isDark } = useThemeStore();
   const colors = useThemeColors();
   const t = useT();
@@ -90,13 +98,21 @@ export default function GpsScreen() {
   // «false», а через сотни миллисекунд восстановление включало всё заново.
   // Убитый в этом окне процесс оставлял слежение выключенным молча.
   const hydrated = useRef(false);
+  const [restored, setRestored] = useState(false);
   useEffect(() => {
     AsyncStorage.getItem(AUTO_TRACK_KEY).then(async v => {
       const granted = v === "true" && (await Location.getBackgroundPermissionsAsync()).status === "granted";
       hydrated.current = true;
       if (granted) setAutoTrack(true);
+      setRestored(true);
     });
   }, []);
+
+  // Окно согласия по приходу с выезда — только когда признак дочитан: иначе
+  // спросили бы того, у кого слежение уже идёт. Ответ (любой) снимает
+  // параметр, чтобы возврат на вкладку не открывал окно снова.
+  const askOnArrival = ask === "1" && restored && !autoTrack;
+  const dismissAsk = () => { if (ask) router.setParams({ ask: undefined }); };
 
   useEffect(() => { if (hydrated.current) AsyncStorage.setItem(AUTO_TRACK_KEY, String(autoTrack)); }, [autoTrack]);
 
@@ -273,7 +289,9 @@ export default function GpsScreen() {
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xxl, color: colors.text.primary }}>{t("Геолокация", "Geolokatsiya")}</Text>
-          <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.secondary, marginTop: 2 }}>{t("координаты уходят сами при визите", "koordinatalar tashrifda o'zi ketadi")}</Text>
+          <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.secondary, marginTop: 2 }}>{isCourier
+            ? t("точки уходят сами, пока включено слежение", "kuzatuv yoqilganda nuqtalar o'zi ketadi")
+            : t("координаты уходят сами при визите", "koordinatalar tashrifda o'zi ketadi")}</Text>
         </View>
       </View>
     <ScrollView
@@ -373,11 +391,11 @@ export default function GpsScreen() {
       </FadeInItem>
 
       <LocationDisclosure
-        visible={askConsent}
-        onAccept={() => { setAskConsent(false); setAutoTrack(true); }}
+        visible={askConsent || askOnArrival}
+        onAccept={() => { setAskConsent(false); setAutoTrack(true); dismissAsk(); }}
         /* Отказ ничего не включает и ни к чему не ведёт: трекинг остаётся
            выключенным, экран работает как работал. */
-        onDecline={() => setAskConsent(false)}
+        onDecline={() => { setAskConsent(false); dismissAsk(); }}
       />
 
       {/* Last sent */}
@@ -405,7 +423,10 @@ export default function GpsScreen() {
             <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: colors.text.primary }}>{t("Как это работает", "Bu qanday ishlaydi")}</Text>
           </View>
           <Text style={{ fontSize: Typography.size.sm, color: colors.text.secondary, lineHeight: 20 }}>
-            {t("Ваши координаты будут видны супервайзеру на карте. Это помогает планировать маршруты и подтверждать посещения магазинов.", "Koordinatalaringiz supervayzerga xaritada ko'rinadi. Bu marshrutlarni rejalashtirish va do'kon tashriflarini tasdiqlashga yordam beradi.")}
+            {isCourier
+              ? t("Ваш путь видят руководитель, супервайзер и диспетчер (оператор) — на карте развоза. Магазин видит только примерное время приезда, ни карты, ни пути. Это помогает строить маршрут и подтверждать доставки.",
+                  "Yo'lingizni rahbar, supervayzer va dispetcher (operator) yetkazish xaritasida ko'radi. Do'kon faqat taxminiy yetib kelish vaqtini ko'radi — xarita ham, yo'l ham ko'rinmaydi. Bu marshrut tuzish va yetkazishni tasdiqlashga yordam beradi.")
+              : t("Ваши координаты будут видны супервайзеру на карте. Это помогает планировать маршруты и подтверждать посещения магазинов.", "Koordinatalaringiz supervayzerga xaritada ko'rinadi. Bu marshrutlarni rejalashtirish va do'kon tashriflarini tasdiqlashga yordam beradi.")}
           </Text>
         </Card>
       </FadeInItem>

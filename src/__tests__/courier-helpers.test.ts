@@ -1,10 +1,13 @@
 /**
- * Курьер: день по Ташкенту, маршрут и окно причины.
+ * Курьер: день по Ташкенту, маршрут и окно причины, вопрос про слежение раз
+ * в день.
  *
- * Нарочная поломка: считать «сегодня» по часам телефона — падает «22:00 по
- * Москве».
+ * Нарочные поломки: считать «сегодня» по часам телефона — падает «22:00 по
+ * Москве»; убрать запоминание дня в claimGpsOffer — падает «второй выезд».
  */
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { businessToday, addDays, dayLabel, rescheduleDays, RESCHEDULE_DAYS_ON_PHONE } from "../lib/business-day";
+import { claimGpsOffer } from "../lib/gps-nudge";
 import { failChoice, isLaterDelivery, byRoute } from "../lib/courier-route";
 
 describe("день — по Ташкенту, а не по часам телефона", () => {
@@ -49,5 +52,25 @@ describe("день — по Ташкенту, а не по часам телеф
     expect(failChoice("other", "  ", null)).toBeNull();
     expect(failChoice("other", " Ремонт ", null)).toEqual({ reasonCode: "other", note: "Ремонт" });
     expect(failChoice("shop_closed", "", "2026-10-23")).toEqual({ reasonCode: "shop_closed", date: "2026-10-23" });
+  });
+});
+
+describe("слежение предлагается раз в день", () => {
+  beforeEach(async () => { await AsyncStorage.clear(); });
+
+  it("первый выезд дня — да; второй — нет; на другой день — снова; у сменщика — свой вопрос", async () => {
+    const morning = new Date("2026-10-21T04:00:00Z");
+    expect(await claimGpsOffer(10, morning)).toBe(true);
+    expect(await claimGpsOffer(10, new Date("2026-10-21T11:00:00Z"))).toBe(false);
+    expect(await claimGpsOffer(11, morning)).toBe(true);
+    expect(await claimGpsOffer(10, new Date("2026-10-22T04:00:00Z"))).toBe(true);
+  });
+
+  it("слежение включено — не спрашивает; хранилище не читается — тоже", async () => {
+    await AsyncStorage.setItem("gps_auto_track", "true");
+    expect(await claimGpsOffer(10)).toBe(false);
+    await AsyncStorage.clear();
+    jest.spyOn(AsyncStorage, "getItem").mockRejectedValueOnce(new Error("disk"));
+    expect(await claimGpsOffer(10)).toBe(false);
   });
 });
