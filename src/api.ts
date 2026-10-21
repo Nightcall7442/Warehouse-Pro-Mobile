@@ -1319,8 +1319,47 @@ export async function markDelivered(orderId: number, cashAmount?: string, record
   await trpcMutation("courier.markDelivered", { orderId, cashAmount, recordedAt }, { timeout: DELIVERY_TIMEOUT_MS });
 }
 
-export async function markFailed(orderId: number, reason?: string): Promise<void> {
-  await trpcMutation("courier.markFailed", { orderId, reason }, { timeout: DELIVERY_TIMEOUT_MS });
+/**
+ * Причина «не доставлено» кодом. Список и подписи — src/lib/delivery-fail-reason.ts
+ * (побайтная копия контракта веба); здесь повторён буквально: сверка с
+ * роутером (scripts/mobile-contract.mjs веба) читает этот файл текстом и
+ * импортов не видит.
+ */
+export type DeliveryFailCode =
+  | "shop_closed" | "no_owner" | "no_money" | "refused" | "wrong_goods" | "damaged"
+  | "address_not_found" | "no_answer" | "asked_reschedule" | "no_time" | "vehicle_issue"
+  | "short_stock" | "other";
+
+/**
+ * Что приложено к «не доставлено» и «перенести».
+ *
+ * Всё необязательное: так сервер принимает и старые сборки, которые шлют
+ * один свободный текст.
+ */
+export interface DeliveryFailDetail {
+  reasonCode?: DeliveryFailCode;
+  /** Пояснение; для «Другое» обязательно (≤ 300). */
+  note?: string;
+  /** Когда отметка сделана на телефоне (шлёт очередь): попытка остаётся в своём дне. */
+  recordedAt?: string;
+  /**
+   * Ключ записи очереди. Ответ на отметку пропал на слабой связи, очередь
+   * повторила её — сервер узнаёт ключ и вторую попытку в журнал не пишет.
+   */
+  idempotencyKey?: string;
+}
+
+/** reason — свободный текст старых сборок (лежит в их очереди); новые шлют код в detail. */
+export async function markFailed(orderId: number, reason?: string, detail?: DeliveryFailDetail): Promise<void> {
+  await trpcMutation("courier.markFailed", { orderId, reason, ...detail }, { timeout: DELIVERY_TIMEOUT_MS });
+}
+
+/**
+ * «Перенести на…»: заказ остаётся за курьером и вернётся в его список в
+ * этот день (date — ГГГГ-ММ-ДД, с завтра и не дальше двух недель).
+ */
+export async function rescheduleDelivery(orderId: number, date: string, detail?: DeliveryFailDetail): Promise<void> {
+  await trpcMutation("courier.reschedule", { orderId, date, ...detail }, { timeout: DELIVERY_TIMEOUT_MS });
 }
 
 export interface CompleteDeliveryInput {
