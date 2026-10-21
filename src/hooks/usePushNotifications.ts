@@ -2,7 +2,8 @@
 import { useEffect, useRef } from "react";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
+import { pushTarget } from "../lib/push-target";
 import { registerPushToken, removePushToken } from "../api";
 import { useAuthStore } from "../store/auth";
 import { useBrandingStore } from "../store/branding";
@@ -36,20 +37,9 @@ async function getExpoPushToken(): Promise<string | null> {
 }
 
 function handleNotificationResponse(response: Notifications.NotificationResponse) {
-  const data = response.notification.request.content.data;
-
-  // Deep link based on notification type
-  if (data?.type === "order.delivered" || data?.type === "order.failed") {
-    if (data.orderId) {
-      router.push(`/order/${data.orderId}`);
-    } else {
-      router.push("/(tabs)/deliveries");
-    }
-  } else if (data?.type === "order.assigned") {
-    router.push("/(tabs)/deliveries");
-  } else if (data?.type === "order.created") {
-    router.push("/(tabs)/orders");
-  }
+  // Куда вести — по типу из data (lib/push-target: там и почему типов больше, чем было).
+  const target = pushTarget(response.notification.request.content.data as Record<string, unknown> | undefined);
+  if (target) router.push(target as Href);
 }
 
 export function usePushNotifications() {

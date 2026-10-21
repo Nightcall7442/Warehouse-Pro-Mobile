@@ -135,12 +135,16 @@ function httpError(status: number): Error {
   return Object.assign(new Error(`HTTP ${status}`), { response: { status } });
 }
 
+// Час назад, а не в 2023-м: точку старше недели буфер выбрасывает не
+// отправляя (сервер ей не поверит), и проверка порций мерила бы выброс.
+const SEED_BASE = Date.now() - 3_600_000;
+
 function seedPending(count: number): void {
   const points: PendingPoint[] = Array.from({ length: count }, (_, i) => ({
     lat: 41.3 + i / 10000,
     lng: 69.2 + i / 10000,
     accuracy: 10,
-    recordedAt: new Date(1_700_000_000_000 + i * 1000).toISOString(),
+    recordedAt: new Date(SEED_BASE + i * 1000).toISOString(),
   }));
   mockStore[PENDING_KEY] = JSON.stringify(points);
 }
@@ -199,7 +203,7 @@ describe("backgroundLocation: буфер точек и 429", () => {
     // удалял их одну за другой за секунды.
     const pending = readPendingFromStore();
     expect(pending).toHaveLength(6);
-    expect(pending[0].recordedAt).toBe(new Date(1_700_000_000_000).toISOString());
+    expect(pending[0].recordedAt).toBe(new Date(SEED_BASE).toISOString());
   });
 
   it("408 (таймаут) тоже не считается отказом по существу", async () => {

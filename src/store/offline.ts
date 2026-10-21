@@ -4,7 +4,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuthStore, cachedProfileId } from "./auth";
 import { notify } from "./toast";
 import { tt } from "../i18n";
-import { CreateOrderInput, createOrder, markOutForDelivery, markDelivered, markFailed, completeDelivery, CompleteDeliveryInput } from "../api";
+import { CreateOrderInput, createOrder, markOutForDelivery, markDelivered, markFailed, rescheduleDelivery, completeDelivery, CompleteDeliveryInput } from "../api";
+import type { DeliveryFailReason } from "../lib/delivery-fail-reason";
 
 const S4 = () => ((1 + Math.random()) * 0x10000 | 0).toString(16).substring(1);
 
@@ -90,10 +91,22 @@ export interface OfflineOrder {
   ownerId?: number;
 }
 
+/*
+  «Не доставлено» несёт причину кодом (reasonCode) и пояснение; reason —
+  свободный текст из очереди прежних сборок: такие записи могут лежать на
+  телефоне после обновления и уходят как были (сервер узнаёт их тексты).
+
+  «Перенести» — своя отметка: заказ остаётся за курьером и вернётся в его
+  список в день date.
+
+  lat/lng — где нажата отметка (lib/mark-place), снятые в момент нажатия:
+  точка в момент отправки из очереди была бы уже не у магазина.
+*/
 export type DeliveryAction =
   | { type: "markOutForDelivery"; orderId: number }
-  | { type: "markDelivered"; orderId: number; cashAmount?: string }
-  | { type: "markFailed"; orderId: number; reason?: string }
+  | { type: "markDelivered"; orderId: number; cashAmount?: string; lat?: string; lng?: string }
+  | { type: "markFailed"; orderId: number; reason?: string; reasonCode?: DeliveryFailReason; note?: string; lat?: string; lng?: string }
+  | { type: "reschedule"; orderId: number; date: string; reasonCode?: DeliveryFailReason; note?: string; lat?: string; lng?: string }
   | { type: "completeDelivery"; input: CompleteDeliveryInput };
 
 export interface OfflineDeliveryAction {
@@ -141,6 +154,36 @@ function actionLabel(type: DeliveryAction["type"]): string {
     case "markDelivered": return tt("Доставлен", "Yetkazildi");
     case "completeDelivery": return tt("Доставка завершена", "Yetkazish yakunlandi");
     case "markFailed": return tt("Проблема", "Muammo");
+    case "reschedule": return tt("Перенос", "Ko'chirish");
+  }
+}
+
+/**
+ * Одна отметка — на сервер. Общая для прохода очереди и для «Повторить».
+ *
+ * Время отметки — из очереди (createdAt): доставка в 23:50 без связи
+ * остаётся во вчерашнем дне, а не уезжает в следующий с отправкой.
+ *
+ * У «не доставлено» и «перенести» ещё и ключ — id записи. Сервер раньше
+ * считал повтором любое «не доставлено» по снятому с курьера заказу, кто бы
+ * его ни прислал, а журнал попыток без ключа писал бы потерянный ответ
+ * второй строкой: курьеру — лишний срыв в KPI. С ключом повтор той же записи
+ * сервер узнаёт и второй раз не пишет.
+ */
+function sendDeliveryAction(entry: OfflineDeliveryAction): Promise<unknown> {
+  const { action } = entry;
+  switch (action.type) {
+    case "markOutForDelivery": return markOutForDelivery(action.orderId);
+    case "markDelivered": return markDelivered(action.orderId, action.cashAmount, entry.createdAt, { lat: action.lat, lng: action.lng });
+    case "completeDelivery": return completeDelivery({ ...action.input, recordedAt: entry.createdAt });
+    case "markFailed": return markFailed(action.orderId, action.reason, {
+      reasonCode: action.reasonCode, note: action.note, recordedAt: entry.createdAt, idempotencyKey: entry.id,
+      lat: action.lat, lng: action.lng,
+    });
+    case "reschedule": return rescheduleDelivery(action.orderId, action.date, {
+      reasonCode: action.reasonCode, note: action.note, recordedAt: entry.createdAt, idempotencyKey: entry.id,
+      lat: action.lat, lng: action.lng,
+    });
   }
 }
 
@@ -530,14 +573,8 @@ export const useOfflineStore = create<OfflineStore>((set, get) => ({
       for (const entry of ordered) {
         // Вошедший — перед каждым запросом, а не раз на проход: см. syncAll.
         if (networkDown || currentUserId() !== userId) { skipped.add(entry.id); continue; }
-        const { action } = entry;
         try {
-          // Время отметки — из очереди (createdAt): доставка в 23:50 без связи
-          // остаётся во вчерашнем дне, а не уезжает в следующий с отправкой.
-          const value = action.type === "markOutForDelivery" ? await markOutForDelivery(action.orderId)
-            : action.type === "markDelivered" ? await markDelivered(action.orderId, action.cashAmount, entry.createdAt)
-            : action.type === "completeDelivery" ? await completeDelivery({ ...action.input, recordedAt: entry.createdAt })
-            : await markFailed(action.orderId, action.reason);
+          const value = await sendDeliveryAction(entry);
           results.push({ status: "fulfilled", value });
         } catch (reason) {
           results.push({ status: "rejected", reason });
@@ -801,12 +838,8 @@ export const useOfflineStore = create<OfflineStore>((set, get) => ({
     await writeDeliveryActionsQueue(updated);
 
     try {
-      const { markOutForDelivery, markDelivered, markFailed, completeDelivery } = await import("../../src/api");
-      const act = action.action;
-      if (act.type === "markOutForDelivery") await markOutForDelivery(act.orderId);
-      else if (act.type === "markDelivered") await markDelivered(act.orderId, act.cashAmount, action.createdAt);
-      else if (act.type === "completeDelivery") await completeDelivery({ ...act.input, recordedAt: action.createdAt });
-      else if (act.type === "markFailed") await markFailed(act.orderId, act.reason);
+      // Тот же путь, что у прохода: со временем отметки и ключом записи.
+      await sendDeliveryAction(action);
 
       const final = get().deliveryActions.map((a) =>
         a.id === id ? { ...a, synced: true, status: "pending" as const } : a

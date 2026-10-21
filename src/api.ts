@@ -713,6 +713,12 @@ export interface AgentLocation {
   accuracy?: string;
   batteryLevel?: number;
   createdAt: string;
+  /**
+   * Чья точка: агент, мерчандайзер или курьер. Курьеры теперь тоже шлют
+   * координаты, и на карте супервайзера все были «Агент #id» — курьер,
+   * стоящий у магазина, читался как агент, пришедший с визитом.
+   */
+  role?: string;
 }
 
 export async function getAgentLocations(): Promise<AgentLocation[]> {
@@ -1044,6 +1050,15 @@ export async function getOrderById(id: number): Promise<OrderDetail | null> {
 }
 
 /**
+ * Ссылка «где мой заказ» для магазина (/t/<метка>): принят, в пути, через
+ * сколько примерно — без точного места машины. Сервер отказывает, если заказ
+ * ждёт подтверждения, закрыт или доставлен больше трёх дней назад.
+ */
+export async function getTrackingLink(id: number): Promise<{ url: string; number: string }> {
+  return trpcQuery<{ url: string; number: string }>("order.trackingLink", { id });
+}
+
+/**
  * Строка черновика повтора. Цена — ТЕКУЩАЯ и при ЭТОМ количестве (списки
  * магазина, ступень), остаток — основного склада; DECIMAL приходит строкой.
  */
@@ -1178,7 +1193,7 @@ const UPLOAD_TIMEOUT_MS = 120_000;
 export const MAX_UPLOAD_BYTES = 3_500_000;
 
 /** Upload a base64 image to S3 via server. Returns the public URL. */
-export async function uploadFile(dataUrl: string, folder: "products" | "shops" | "avatars" | "visits" = "products"): Promise<string> {
+export async function uploadFile(dataUrl: string, folder: "products" | "shops" | "avatars" | "visits" | "deliveries" = "products"): Promise<string> {
   // Check before spending a minute of the agent's connection on a body the
   // server is going to refuse anyway, and say so in terms they can act on.
   const base64Length = dataUrl.length - (dataUrl.indexOf(",") + 1);
@@ -1284,10 +1299,23 @@ export interface Delivery {
   shopGpsLng: string | null;
   createdAt: string;
   deliveredAt: string | null;
+  /**
+   * День доставки (ГГГГ-ММ-ДД, Ташкент), если его переносили; null — как
+   * обычно, в день назначения. Необязательное — сервер старой версии его не
+   * отдаёт.
+   */
+  plannedDeliveryDate?: string | null;
+  /** Место в маршруте, заданном диспетчером (1, 2, …); null — порядок не задан. */
+  routeSeq?: number | null;
 }
 
-export async function listMyDeliveries(): Promise<Delivery[]> {
-  return trpcQuery<Delivery[]>("courier.listMyDeliveries");
+/**
+ * Маршрут курьера. includeLater — вместе с перенесёнными на другие дни: без
+ * него сервер отдаёт только то, что везти сегодня, а перенесённый заказ
+ * пропадал с телефона до своего дня — курьер не знал, что он за ним.
+ */
+export async function listMyDeliveries(includeLater?: boolean): Promise<Delivery[]> {
+  return trpcQuery<Delivery[]>("courier.listMyDeliveries", includeLater ? { includeLater } : undefined);
 }
 
 export async function assignCourier(orderId: number, courierId: number): Promise<void> {
@@ -1309,15 +1337,99 @@ export async function markOutForDelivery(orderId: number): Promise<void> {
 }
 
 /** recordedAt — когда отметка сделана (шлёт очередь): доставка в 23:50 без связи остаётся во вчерашнем дне. */
-export async function markDelivered(orderId: number, cashAmount?: string, recordedAt?: string): Promise<void> {
-  await trpcMutation("courier.markDelivered", { orderId, cashAmount, recordedAt }, { timeout: DELIVERY_TIMEOUT_MS });
+/**
+ * Где курьер нажал отметку (lib/mark-place): доска развоза ставит её на
+ * карту. Оба поля или ни одного; сервер старой версии их не ждёт и молча
+ * отбрасывает.
+ */
+export interface DeliveryMarkPlace {
+  lat?: string;
+  lng?: string;
 }
 
-export async function markFailed(orderId: number, reason?: string): Promise<void> {
-  await trpcMutation("courier.markFailed", { orderId, reason }, { timeout: DELIVERY_TIMEOUT_MS });
+export async function markDelivered(orderId: number, cashAmount?: string, recordedAt?: string, place?: DeliveryMarkPlace): Promise<void> {
+  await trpcMutation("courier.markDelivered", { orderId, cashAmount, recordedAt, lat: place?.lat, lng: place?.lng }, { timeout: DELIVERY_TIMEOUT_MS });
 }
 
-export interface CompleteDeliveryInput {
+/**
+ * Причина «не доставлено» кодом. Список и подписи — src/lib/delivery-fail-reason.ts
+ * (побайтная копия контракта веба); здесь повторён буквально: сверка с
+ * роутером (scripts/mobile-contract.mjs веба) читает этот файл текстом и
+ * импортов не видит.
+ */
+export type DeliveryFailCode =
+  | "shop_closed" | "no_owner" | "no_money" | "refused" | "wrong_goods" | "damaged"
+  | "address_not_found" | "no_answer" | "asked_reschedule" | "no_time" | "vehicle_issue"
+  | "short_stock" | "other";
+
+/**
+ * Что приложено к «не доставлено» и «перенести».
+ *
+ * Всё необязательное: так сервер принимает и старые сборки, которые шлют
+ * один свободный текст.
+ */
+export interface DeliveryFailDetail extends DeliveryMarkPlace {
+  reasonCode?: DeliveryFailCode;
+  /** Пояснение; для «Другое» обязательно (≤ 300). */
+  note?: string;
+  /** Когда отметка сделана на телефоне (шлёт очередь): попытка остаётся в своём дне. */
+  recordedAt?: string;
+  /**
+   * Ключ записи очереди. Ответ на отметку пропал на слабой связи, очередь
+   * повторила её — сервер узнаёт ключ и вторую попытку в журнал не пишет.
+   */
+  idempotencyKey?: string;
+}
+
+/** reason — свободный текст старых сборок (лежит в их очереди); новые шлют код в detail. */
+export async function markFailed(orderId: number, reason?: string, detail?: DeliveryFailDetail): Promise<void> {
+  await trpcMutation("courier.markFailed", { orderId, reason, ...detail }, { timeout: DELIVERY_TIMEOUT_MS });
+}
+
+/**
+ * «Перенести на…»: заказ остаётся за курьером и вернётся в его список в
+ * этот день (date — ГГГГ-ММ-ДД, с завтра и не дальше двух недель).
+ */
+export async function rescheduleDelivery(orderId: number, date: string, detail?: DeliveryFailDetail): Promise<void> {
+  await trpcMutation("courier.reschedule", { orderId, date, ...detail }, { timeout: DELIVERY_TIMEOUT_MS });
+}
+
+/** Подпись получателя: рамка и штрихи числами 0..1000 (src/lib/delivery-proof.ts). */
+export interface DeliverySignature {
+  w: number;
+  h: number;
+  strokes: number[][];
+}
+
+export interface DeliveryProofInput {
+  orderId: number;
+  /** Одно фото за запрос: адрес из upload.file (папка deliveries) или data-URL. */
+  photo?: string;
+  signature?: DeliverySignature;
+  recipientName?: string;
+}
+
+export interface DeliveryProofResult {
+  success: boolean;
+  photoCount: number;
+  hasSignature: boolean;
+  recipientName: string | null;
+  /** Такое фото уже есть, подпись и имя уже стоят — ничего не изменилось. */
+  duplicate?: boolean;
+}
+
+/**
+ * Подтверждение вручения к доставленному заказу: фото, подпись, кто принял.
+ *
+ * Отдельным запросом после «Доставлено» и по одному фото: тело остаётся
+ * маленьким и уходит целиком на слабой связи. Повтор безопасен — то же фото
+ * сервер второй раз не кладёт, подпись и имя не переписывает.
+ */
+export async function saveDeliveryProof(input: DeliveryProofInput): Promise<DeliveryProofResult> {
+  return trpcMutation<DeliveryProofResult>("courier.saveProof", input, { timeout: UPLOAD_TIMEOUT_MS });
+}
+
+export interface CompleteDeliveryInput extends DeliveryMarkPlace {
   orderId: number;
   /** Когда отметка сделана на телефоне; шлёт очередь. */
   recordedAt?: string;

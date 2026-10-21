@@ -39,6 +39,8 @@ export interface MapMarker {
   color: string;
   online?: boolean;
   batteryLevel?: number | null;
+  /** square — курьер: отличается от агента формой, а не только цветом (цвет занят «на связи»). */
+  shape?: "circle" | "square";
 }
 
 interface YandexMapViewProps {
@@ -71,7 +73,9 @@ function buildMarkerSvg(m: MapMarker): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">` +
     pulse +
-    `<circle cx="20" cy="20" r="16" fill="${m.color}" stroke="white" stroke-width="3"/>` +
+    (m.shape === "square"
+      ? `<rect x="4" y="4" width="32" height="32" rx="7" fill="${m.color}" stroke="white" stroke-width="3"/>`
+      : `<circle cx="20" cy="20" r="16" fill="${m.color}" stroke="white" stroke-width="3"/>`) +
     `<text x="20" y="25" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="700" font-size="15">${initial}</text>` +
     batteryBadge +
     `</svg>`
@@ -113,6 +117,13 @@ function buildHtml(center: { lat: number; lng: number }, zoom: number): string {
   <script>
     var markers = [];
     var map;
+    // Имя приходит из профиля сотрудника, а балун и подсказка — разметка:
+    // «<» в имени ломал бы балун или вставлял в карту чужую разметку.
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
     var pendingMarkers = null;
     var didFit = false;
 
@@ -121,9 +132,9 @@ function buildHtml(center: { lat: number; lng: number }, zoom: number): string {
 
       markers.forEach(function(m) {
         var placemark = new ymaps.Placemark([m.lat, m.lng], {
-          balloonContentHeader: '<b>' + m.label + '</b>',
+          balloonContentHeader: '<b>' + esc(m.label) + '</b>',
           balloonContentBody: m.batteryLevel != null ? ('🔋 ' + m.batteryLevel + '%') : '',
-          hintContent: m.label,
+          hintContent: esc(m.label),
         }, {
           iconLayout: "default#imageWithContent",
           iconImageHref: "data:image/svg+xml," + encodeURIComponent(m.svg),

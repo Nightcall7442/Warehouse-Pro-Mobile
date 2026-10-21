@@ -12,6 +12,7 @@ import { getPlans, getMyOrders, getRevenueTrend, getDashboardTrends, getDashboar
 import { plural } from "../../src/lib/plural";
 import { debtorTotals } from "../../src/lib/debtors";
 import { canSeeAgentMap, canSeeSalesDashboard } from "../../src/lib/tabs";
+import { isLaterDelivery } from "../../src/lib/courier-route";
 import { formatMoney } from "../../src/store/branding";
 import { Card } from "../../src/components/ui";
 import { ProgressRing, Sparkline, NeumorphicProgressBar, DonutChart, MiniBarChart } from "../../src/components/Charts";
@@ -935,11 +936,15 @@ function CourierHome() {
   const insets = useSafeAreaInsets();
   const { user } = useAuthStore();
 
-  const { data: deliveries, isLoading, refetch } = useQuery({
+  // Тот же запрос, что у экрана доставок (с перенесёнными): ключ общий, и
+  // разный состав под одним ключом путал бы оба экрана. Здесь считается
+  // только сегодняшнее — перенесённое на другой день сегодня не везут.
+  const { data: allDeliveries, isLoading, refetch } = useQuery({
     queryKey: ["myDeliveries"],
-    queryFn: () => import("../../src/api").then(m => m.listMyDeliveries()),
+    queryFn: () => import("../../src/api").then(m => m.listMyDeliveries(true)),
     retry: false,
   });
+  const deliveries = useMemo(() => allDeliveries?.filter(d => !isLaterDelivery(d)), [allDeliveries]);
   const { data: todayKpi, refetch: refetchToday } = useQuery({
     queryKey: ["courierKpi", "today"],
     queryFn: () => import("../../src/api").then(m => m.getCourierKpi("today")),
@@ -1069,6 +1074,20 @@ function CourierHome() {
                 <Feather name="truck" size={20} color={colors.brand.ctaInk} />
               </View>
               <Text style={{ fontSize: 15, fontFamily: Typography.fontBold, color: colors.brand.ctaInk }}>{t("Доставки", "Yetkazish")}</Text>
+            </View>
+          </PressableScale>
+          {/*
+            Вкладка GPS у курьера была недостижима: она скрыта из панели
+            (lib/tabs, ALWAYS_HIDDEN), а плитка на неё стояла только у
+            агента. Курьеру теперь тоже пишут маршрут — включить и выключить
+            слежение он должен мочь сам, в два касания.
+          */}
+          <PressableScale onPress={() => router.push("/(tabs)/gps")} haptic="light" style={{ flex: 1 }} accessibilityLabel={t("Геолокация", "Geolokatsiya")}>
+            <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 20, borderRadius: 20, gap: 10, backgroundColor: colors.bg.card, ...soft(isDark).raised }}>
+              <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.status.successDim, alignItems: "center", justifyContent: "center" }}>
+                <Feather name="navigation" size={20} color={colors.status.success} />
+              </View>
+              <Text style={{ fontSize: 13, fontFamily: Typography.fontSemibold, color: colors.text.primary }}>GPS</Text>
             </View>
           </PressableScale>
           <PressableScale onPress={() => router.push("/(tabs)/profile")} haptic="light" style={{ flex: 1 }}>

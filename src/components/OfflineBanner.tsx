@@ -7,6 +7,7 @@ import { useOfflineStore, isOwnedBy } from "../store/offline";
 import { useAuthStore } from "../store/auth";
 import { useVisitQueue } from "../store/visit-queue";
 import { useMyPendingShops } from "../store/shop-queue";
+import { useProofQueue } from "../store/proof-queue";
 import { Typography } from "../theme";
 import { useThemeColors } from "../store/theme";
 import { plural } from "../lib/plural";
@@ -36,7 +37,9 @@ export function OfflineBanner() {
   const pendingVisits = useVisitQueue(s => s.actions.filter(a => !a.synced && a.retryable !== false && isOwnedBy(a, userId)).length);
   // Четвёртая — новые магазины; отвергнутые показаны на вкладке «Магазины».
   const pendingShops = useMyPendingShops().filter(x => x.retryable !== false).length;
-  const pendingCount = pendingOrders + pendingActions + pendingVisits + pendingShops;
+  // Пятая — подтверждения вручения (фото, подпись); отвергнутые показаны на экране доставок.
+  const pendingProofs = useProofQueue(s => s.entries.filter(e => !e.synced && e.retryable !== false && isOwnedBy(e, userId)).length);
+  const pendingCount = pendingOrders + pendingActions + pendingVisits + pendingShops + pendingProofs;
 
   useEffect(() => {
     const unsub = NetInfo.addEventListener(state => {
@@ -79,6 +82,7 @@ export function OfflineBanner() {
     pendingActions > 0 ? t(`${pendingActions} ${plural(pendingActions, "отметка", "отметки", "отметок")} доставки`, `${pendingActions} ta yetkazish belgisi`) : null,
     pendingVisits > 0 ? t(`${pendingVisits} ${plural(pendingVisits, "визит", "визита", "визитов")}`, `${pendingVisits} ta tashrif`) : null,
     pendingShops > 0 ? t(`${pendingShops} ${plural(pendingShops, "магазин", "магазина", "магазинов")}`, `${pendingShops} ta do'kon`) : null,
+    pendingProofs > 0 ? t(`${pendingProofs} ${plural(pendingProofs, "подтверждение", "подтверждения", "подтверждений")} вручения`, `${pendingProofs} ta topshirish tasdig'i`) : null,
   ].filter((x): x is string => Boolean(x));
   const and = t(" и ", " va ");
   const queued = parts.length > 1 ? parts.slice(0, -1).join(", ") + and + parts[parts.length - 1] : (parts[0] ?? "");

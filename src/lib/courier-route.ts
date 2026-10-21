@@ -3,7 +3,8 @@
   адреса и причины, а не карточки.
 */
 
-import { tt } from "../i18n";
+import { deliveryFailInputError, type DeliveryFailReason } from "./delivery-fail-reason";
+import { businessToday } from "./business-day";
 
 /**
  * Куда ведёт кнопка «На карте».
@@ -32,33 +33,50 @@ export function mapUrl(point: { shopGpsLat?: string | null; shopGpsLng?: string 
 }
 
 /**
- * Причины «не доставлено».
+ * Что уходит на сервер по «не доставлено» или «перенести».
  *
- * Было: отметка уходила без причины — сервер принимает reason, а экран
- * его не спрашивал. Оператор видел «не доставлено» и звонил курьеру
- * узнать, что случилось. Три причины покрывают почти всё; «Другое» —
- * свободный текст.
+ * Было: три русские фразы кнопками и свободный текст — сервер хранил их
+ * строкой, отчёт складывал «Магазин закрыт» и «магазин закрыт.» в разные
+ * строки. Теперь причина — код из общего с вебом списка
+ * (lib/delivery-fail-reason, копия контракта), пояснение — отдельно, а день
+ * переноса превращает отметку в перенос: заказ остаётся за курьером.
+ *
+ * null — ставить нечего: причина не выбрана, «Другое» без текста или текст
+ * длиннее столбца на сервере. Кнопка в окне по этому null и гаснет.
  */
-export const FAIL_REASONS = ["Магазин закрыт", "Нет денег", "Отказался от товара"] as const; // i18n-ignore: уходит на сервер как есть, читает оператор; подпись на экране — failReasonLabel
-
-/**
- * Подпись причины на экране. На сервер уходит русский текст из FAIL_REASONS:
- * его читает оператор в офисе, и там причина должна быть одной на всех.
- */
-const FAIL_REASONS_UZ = ["Do'kon yopiq", "Pul yo'q", "Tovarni olmadi"];
-export function failReasonLabel(reason: string): string {
-  const i = (FAIL_REASONS as readonly string[]).indexOf(reason);
-  return tt(reason, FAIL_REASONS_UZ[i] ?? reason);
+export interface FailChoice {
+  reasonCode: DeliveryFailReason;
+  note?: string;
+  /** День переноса (ГГГГ-ММ-ДД, Ташкент); нет — это «не доставлено». */
+  date?: string;
 }
 
-/** Предел сервера (courier.markFailed: reason ≤ 500). */
-export const FAIL_REASON_MAX = 500;
+export function failChoice(code: DeliveryFailReason | null, note: string, date?: string | null): FailChoice | null {
+  if (!code) return null;
+  if (deliveryFailInputError(code, note)) return null;
+  const text = note.trim();
+  return { reasonCode: code, ...(text ? { note: text } : null), ...(date ? { date } : null) };
+}
 
 /**
- * Что уйдёт на сервер: готовая причина как есть, свой текст — обрезанный и
- * без краёв; пустое — null, отметка без причины не ставится.
+ * Заказ перенесён на день позже сегодняшнего (Ташкент): сегодня его не везут.
+ *
+ * Список курьера приходит вместе с перенесёнными (includeLater) — ради
+ * свёрнутого раздела «Перенесено». В маршрут дня, в счётчики и в «Выехал по
+ * всем» они не идут.
  */
-export function failReason(choice: string | null, other: string): string | null {
-  const text = (choice === "other" ? other : choice ?? "").trim();
-  return text ? text.slice(0, FAIL_REASON_MAX) : null;
+export function isLaterDelivery(d: { plannedDeliveryDate?: string | null }, now: Date = new Date()): boolean {
+  return !!d.plannedDeliveryDate && d.plannedDeliveryDate.slice(0, 10) > businessToday(now);
+}
+
+/**
+ * Порядок маршрута: сперва точки по месту, заданному диспетчером (routeSeq),
+ * потом без места — в том порядке, в каком их отдал сервер. Сервер старой
+ * версии места не знает и сортирует по-своему — тогда порядок его.
+ */
+export function byRoute<T extends { routeSeq?: number | null }>(list: readonly T[]): T[] {
+  return list
+    .map((d, i) => ({ d, i }))
+    .sort((a, b) => (a.d.routeSeq ?? Infinity) - (b.d.routeSeq ?? Infinity) || a.i - b.i)
+    .map(x => x.d);
 }

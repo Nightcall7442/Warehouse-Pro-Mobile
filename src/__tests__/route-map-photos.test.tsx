@@ -50,8 +50,8 @@ describe("маршрут курьера", () => {
   it("перехват обрыва связи дожидается ответа, иначе очередь проходит мимо", () => {
     for (const call of [
       "return await markOutForDelivery(orderId)",
-      "return await markDelivered(orderId, cashAmount)",
-      "return await markFailed(orderId, reason)",
+      "return await markDelivered(orderId, cashAmount, undefined, place)",
+      "return await (date ? rescheduleDelivery(orderId, date, detail) : markFailed(orderId, undefined, detail))",
     ]) {
       // Без await обещание уходит из try наружу и catch ниже мёртв.
       expect([call, src.includes(call)]).toEqual([call, true]);

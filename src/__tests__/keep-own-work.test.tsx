@@ -162,7 +162,11 @@ async function expireSession() {
   await expect(getMe()).rejects.toBeTruthy();
   expect(useAuthStore.getState().isAuthenticated).toBe(false);
 }
-const pt = (n: number) => ({ lat: 41 + n / 1000, lng: 69.24, accuracy: 10, recordedAt: `2026-09-28T10:00:${String(n).padStart(2, "0")}.000Z` });
+// Час назад, а не в фиксированный день: точку старше недели буфер выбрасывает,
+// не отправляя (сервер поставил бы ей время приёма), и проверки «кто отправил»
+// через неделю после написания мерили бы выброс, а не хозяина.
+const PT_BASE = Date.now() - 3_600_000;
+const pt = (n: number) => ({ lat: 41 + n / 1000, lng: 69.24, accuracy: 10, recordedAt: new Date(PT_BASE + n * 1000).toISOString() });
 const stored = async () => JSON.parse((await AsyncStorage.getItem("pending_locations")) ?? "[]") as { lat: number; ownerId?: number }[];
 /** Кто что отправил: [автор по токену, широта]. */
 const sentPoints = () => mockServer.sent.filter(s => s.procedure === "agent.saveLocation").map(s => [s.userId, Number(s.input.lat)]);

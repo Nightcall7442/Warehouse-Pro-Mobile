@@ -1,6 +1,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
-import { mapUrl, failReason, FAIL_REASONS, FAIL_REASON_MAX } from "../lib/courier-route";
+import { mapUrl, failChoice } from "../lib/courier-route";
+import { DELIVERY_FAIL_NOTE_MAX } from "../lib/delivery-fail-reason";
 import { offlineOrderTotal } from "../lib/order-money";
 
 /**
@@ -43,31 +44,39 @@ describe("карта по координатам", () => {
 
   it("нет ни того ни другого — кнопки не будет", () => {
     expect(mapUrl({ shopGpsLat: null, shopGpsLng: null, shopAddress: null })).toBeNull();
-    // Обе карточки прячут кнопку по тому же правилу, а не по одному адресу.
-    must(DELIVERIES.split("{mapUrl(order) && (").length - 1 === 2, "кнопка «На карте» не зависит от mapUrl на обеих карточках");
+    // Все карточки прячут кнопку по тому же правилу, а не по одному адресу:
+    // «в пути», «ожидают» и перенесённая на другой день.
+    must(DELIVERIES.split("{mapUrl(order) && (").length - 1 === 3, "кнопка «На карте» не зависит от mapUrl на всех карточках");
     must(!DELIVERIES.includes("yandex.ru/maps/?text="), "экран снова строит адрес карты сам");
   });
 });
 
 describe("«не доставлено» — с причиной", () => {
-  it("три причины, «другое» — свой текст, пустое — не причина", () => {
-    expect(FAIL_REASONS).toEqual(["Магазин закрыт", "Нет денег", "Отказался от товара"]);
-    expect(failReason("Нет денег", "")).toBe("Нет денег");
-    expect(failReason("other", "  хозяина нет  ")).toBe("хозяина нет");
-    expect(failReason("other", "   ")).toBeNull();
-    expect(failReason(null, "текст без выбора")).toBeNull();
+  /*
+    Было: три русские фразы и свободный текст. Теперь — код из общего с
+    вебом списка (lib/delivery-fail-reason), пояснение отдельно, день
+    переноса превращает отметку в перенос. Окно — components/delivery/
+    FailReasonSheet.tsx.
+  */
+  const SHEET = read("src", "components", "delivery", "FailReasonSheet.tsx");
+
+  it("код без пояснения — причина; «Другое» без текста — не причина; длинное — не причина", () => {
+    expect(failChoice("shop_closed", "")).toEqual({ reasonCode: "shop_closed" });
+    expect(failChoice("other", "  шлагбаум  ")).toEqual({ reasonCode: "other", note: "шлагбаум" });
+    expect(failChoice("other", "   ")).toBeNull();
+    expect(failChoice(null, "текст без выбора")).toBeNull();
+    expect(failChoice("refused", "x".repeat(DELIVERY_FAIL_NOTE_MAX + 1))).toBeNull();
+    expect(failChoice("asked_reschedule", "", "2026-10-23")).toEqual({ reasonCode: "asked_reschedule", date: "2026-10-23" });
   });
 
-  it("свой текст не длиннее серверного предела", () => {
-    expect(FAIL_REASON_MAX).toBe(500);
-    expect(failReason("other", "x".repeat(600))?.length).toBe(500);
-    must(DELIVERIES.includes("maxLength={FAIL_REASON_MAX}"), "поле причины не ограничено пределом сервера");
+  it("поле пояснения ограничено столбцом сервера", () => {
+    must(SHEET.includes("maxLength={DELIVERY_FAIL_NOTE_MAX}"), "поле причины не ограничено пределом сервера");
   });
 
   it("отметка уходит с причиной, а окно без причины глухое", () => {
-    must(DELIVERIES.includes("mutateFail({ order, reason })"), "причина не доходит до markFailed");
+    must(DELIVERIES.includes("mutateFail({ order, choice })"), "причина не доходит до markFailed");
     must(!DELIVERIES.includes("mutateFail({ order })"), "«не доставлено» снова уходит без причины");
-    must(DELIVERIES.includes("disabled={!reason}"), "кнопку можно нажать без причины");
+    must((SHEET.match(/disabled=\{!choice\}/g) ?? []).length === 2, "кнопку можно нажать без причины");
   });
 });
 

@@ -6,21 +6,28 @@ import { useRouter } from "expo-router";
 import { reportNotQueued, ownerOrThrow, sessionEndedText } from "../../src/lib/offline-guard";
 import {
   View, Text, FlatList, TextInput, TouchableOpacity,
-  RefreshControl, ActivityIndicator, Linking, Alert, Modal, Pressable,
+  RefreshControl, ActivityIndicator, Linking, Alert, Pressable, Share,
 } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../src/store/theme";
-import { Typography, Spacing, Radii, ThemeColors, safeBottomPadding } from "../../src/theme";
+import { Typography, Spacing, Radii, ThemeColors } from "../../src/theme";
 import { Card, Button, Badge, SectionHeader, EmptyState } from "../../src/components/ui";
-import { mapUrl, FAIL_REASONS, FAIL_REASON_MAX, failReason, failReasonLabel } from "../../src/lib/courier-route";
+import { mapUrl, byRoute, isLaterDelivery, type FailChoice } from "../../src/lib/courier-route";
 // Отметки — обычным импортом: модуль всё равно подключён ради списка, а
 // отложенный import() в тестовой среде не работает, и путь курьера после 401
 // нечем было бы проверить.
-import { listMyDeliveries, markOutForDelivery, markDelivered, markFailed, type Delivery } from "../../src/api";
-import { useOfflineStore, isRetryableError, deliveryActionOrderId, isOwnedBy } from "../../src/store/offline";
+import { listMyDeliveries, markOutForDelivery, markDelivered, markFailed, rescheduleDelivery, type Delivery } from "../../src/api";
+import { useOfflineStore, isRetryableError, deliveryActionOrderId, isOwnedBy, uuidv4 } from "../../src/store/offline";
+import { useProofQueue, type ProofEntry } from "../../src/store/proof-queue";
+import { FailReasonSheet, type FailSheetMode } from "../../src/components/delivery/FailReasonSheet";
+import { HandoverSheet, type HandoverProof } from "../../src/components/delivery/HandoverSheet";
+import { dayLabel } from "../../src/lib/business-day";
+import { claimGpsOffer } from "../../src/lib/gps-nudge";
+import { markPlace } from "../../src/lib/mark-place";
+import { trackingLinkOrNull, trackingShareText } from "../../src/lib/share-order";
 import { useAuthStore } from "../../src/store/auth";
 import { errorText } from "../../src/lib/error-text";
 import { notify } from "../../src/store/toast";
@@ -30,7 +37,7 @@ import { formatMoney } from "../../src/store/branding";
 import { getCourierKpi } from "../../src/api";
 import { deliveryStatusLabel } from "../../src/lib/order-status";
 import { plural } from "../../src/lib/plural";
-import { tt, useT } from "../../src/i18n";
+import { tt, useT, useLang } from "../../src/i18n";
 
 /* Слово — из общего словаря, здесь только значок и вид плашки. */
 const STATUS_CONFIG: Record<string, { icon: keyof typeof Feather.glyphMap; variant: "info" | "warning" | "success" | "danger" }> = {
@@ -130,7 +137,12 @@ type DeliveryRow =
   | { type: "take-all"; key: string; count: number }
   | { type: "transit"; key: string; order: Delivery }
   | { type: "assigned"; key: string; order: Delivery }
-  | { type: "queued"; key: string; order: Delivery };
+  | { type: "queued"; key: string; order: Delivery }
+  /** Подтверждение вручения, которое ещё не ушло (store/proof-queue). */
+  | { type: "proof"; key: string; entry: ProofEntry }
+  /** Заголовок свёрнутого раздела «Перенесено» — нажатием раскрывается. */
+  | { type: "later-header"; key: string; count: number; open: boolean }
+  | { type: "later"; key: string; order: Delivery };
 
 /** Как называется отложенная отметка, пока она ждёт связи. */
 function queuedLabel(t: (ru: string, uz: string) => string, type: string | undefined): string {
@@ -139,6 +151,7 @@ function queuedLabel(t: (ru: string, uz: string) => string, type: string | undef
     case "markDelivered":
     case "completeDelivery": return t("Доставлено", "Yetkazildi");
     case "markFailed": return t("Не доставлено", "Yetkazilmadi");
+    case "reschedule": return t("Перенос", "Ko'chirish");
     default: return t("Отмечено", "Belgilandi");
   }
 }
@@ -172,13 +185,24 @@ export default function DeliveriesScreen() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const t = useT();
+  const lang = useLang();
   const qc = useQueryClient();
   const [cashInputs, setCashInputs] = useState<Record<number, string>>({});
   /*
     Причина «не доставлено» спрашивается своим окном, а не Alert: на Android
     в Alert помещаются три кнопки, а нужны три причины, «Другое» и «Отмена».
   */
-  const [failFor, setFailFor] = useState<Delivery | null>(null);
+  const [failFor, setFailFor] = useState<{ order: Delivery; mode: FailSheetMode } | null>(null);
+  /*
+    После «Доставлено» — окно подтверждения вручения (фото, подпись, кто
+    принял). Необязательное: «Пропустить» закрывает его, доставка уже стоит.
+  */
+  const [proofFor, setProofFor] = useState<Delivery | null>(null);
+  /*
+    «Перенесено» свёрнуто: эти заказы сегодня не везут, и раскрытыми они
+    отодвигали бы маршрут дня. Раскрывается нажатием на заголовок.
+  */
+  const [laterOpen, setLaterOpen] = useState(false);
   /*
     «Выехал по всем» гонит ту же мутацию по точкам подряд. Пока он идёт, тост
     и обновление списка на каждую точку не нужны: тридцать «Взято в
@@ -187,9 +211,11 @@ export default function DeliveriesScreen() {
   */
   const bulkOut = useRef(false);
 
+  // С перенесёнными на другие дни: они идут в свёрнутый раздел «Перенесено»,
+  // а не пропадают с телефона до своего дня.
   const { data: deliveries, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ["myDeliveries"],
-    queryFn: () => listMyDeliveries(),
+    queryFn: () => listMyDeliveries(true),
   });
 
   const { addDeliveryAction, deliveryActions: allActions, retryDeliveryAction, discardDeliveryAction } = useOfflineStore();
@@ -200,7 +226,11 @@ export default function DeliveriesScreen() {
     работу А. Правило то же, что у очереди (isOwnedBy).
   */
   const userId = useAuthStore(s => s.user?.id);
+  const isCourier = useAuthStore(s => s.user?.role) === "courier";
   const deliveryActions = useMemo(() => allActions.filter(a => isOwnedBy(a, userId)), [allActions, userId]);
+  const { entries: allProofs, add: addProof, sync: syncProofs, retry: retryProof, remove: removeProof } = useProofQueue();
+  // Свои и ещё не ушедшие — по тому же правилу, что отметки.
+  const proofs = useMemo(() => allProofs.filter(p => !p.synced && isOwnedBy(p, userId)), [allProofs, userId]);
 
   // An order queued offline stays in `myDeliveries` untouched — there's no
   // server response to update it with yet — so without this, the card kept
@@ -254,6 +284,33 @@ export default function DeliveriesScreen() {
     () => new Set([...queuedActionByOrder].filter(([, type]) => type === "markOutForDelivery").map(([id]) => id)),
     [queuedActionByOrder],
   );
+
+  /*
+    Подтверждение вручения — в свою очередь, а не запросом отсюда: снимок
+    грузится долго, а «Доставлено» по этому заказу может ещё ждать связи.
+    Очередь отправит его, когда отметка уйдёт (store/proof-queue).
+  */
+  const askProof = useCallback((order: Delivery) => {
+    if (isCourier) setProofFor(order);
+  }, [isCourier]);
+  const saveProof = useCallback(async (order: Delivery, proof: HandoverProof) => {
+    setProofFor(null);
+    const ok = await addProof({ orderId: order.id, orderNumber: order.orderNumber, shopName: order.shopName, ...proof, ownerId: userId });
+    if (!ok) { reportNotQueued(t("Подтверждение", "Tasdiq")); return; }
+    notify.success(t("Подтверждение сохранено — уйдёт само", "Tasdiq saqlandi — o'zi yuboriladi"));
+    void syncProofs();
+  }, [addProof, syncProofs, userId, t]);
+
+  /*
+    Первый выезд за день без включённого слежения — на вкладку GPS, к окну
+    согласия (lib/gps-nudge). Сам экран доставок слежение не включает: см. там.
+  */
+  const offerTracking = useCallback(() => {
+    if (!isCourier || userId == null) return;
+    void claimGpsOffer(userId).then(offer => {
+      if (offer) router.push({ pathname: "/(tabs)/gps", params: { ask: "1" } });
+    });
+  }, [isCourier, userId, router]);
 
   /*
     В мутацию уходит весь заказ, а не один его id.
@@ -316,12 +373,15 @@ export default function DeliveriesScreen() {
         if (!result.queued) { reportNotQueued(t("Отметка", "Belgi")); return; }
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         notify.info(t("Нет подключения. Действие сохранено офлайн.", "Aloqa yo'q. Amal oflayn saqlandi."));
+        // Выехал без связи — тем более нужен след: точки копятся и уйдут сами.
+        if (!bulkOut.current) offerTracking();
         return;
       }
       if (bulkOut.current) return;
       qc.invalidateQueries({ queryKey: ["myDeliveries"] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       notify.success(t("Взято в доставку!", "Yetkazishga olindi!"));
+      offerTracking();
     },
     onError: (e: Error) => notify.error(failureText(e)),
   });
@@ -329,6 +389,9 @@ export default function DeliveriesScreen() {
   const markDel = useMutation({
     mutationFn: async ({ order, cashAmount }: { order: Delivery; cashAmount?: string }) => {
       const orderId = order.id;
+      const ownerId = ownerOrThrow();
+      // Где нажато «Доставлено» — сейчас, а не когда очередь дозвонится.
+      const place = await markPlace();
       const queuedMeta = {
         orderNumber: order.orderNumber,
         shopName: order.shopName,
@@ -338,13 +401,13 @@ export default function DeliveriesScreen() {
         // того, как перехватчик обнулил вошедшего (см. addDeliveryAction).
         // Вошедшего нет уже сейчас — запрос не уходит, в очередь ничего не
         // ложится, onError скажет «Сессия закончилась» (lib/offline-guard).
-        ownerId: ownerOrThrow(),
+        ownerId,
       };
       const net = await Network.getNetworkStateAsync();
       if (!net.isConnected) {
         const queued = await addDeliveryAction({
           id: `markDel-${orderId}-${Date.now()}`,
-          action: { type: "markDelivered", orderId, cashAmount },
+          action: { type: "markDelivered", orderId, cashAmount, ...place },
           ...queuedMeta,
         });
         return { offline: true, queued };
@@ -355,7 +418,7 @@ export default function DeliveriesScreen() {
         // улетала в onError, а действие не попадало в очередь. Именно то, от
         // чего этот перехват и писали: товар отдан, деньги в кармане, в
         // системе ничего.
-        return await markDelivered(orderId, cashAmount);
+        return await markDelivered(orderId, cashAmount, undefined, place);
       } catch (e) {
         // Предполётная проверка сказала «сеть есть», но запрос всё равно
         // не дошёл. В дверях магазина это обычное дело, а не исключение:
@@ -368,31 +431,50 @@ export default function DeliveriesScreen() {
         if (!isRetryableError(e)) throw e;
         const queued = await addDeliveryAction({
           id: `markDel-${orderId}-${Date.now()}`,
-          action: { type: "markDelivered", orderId, cashAmount },
+          action: { type: "markDelivered", orderId, cashAmount, ...place },
           ...queuedMeta,
         });
         return { offline: true, queued };
       }
     },
-    onSuccess: (result: { offline?: boolean; queued?: boolean } | void) => {
+    onSuccess: (result: { offline?: boolean; queued?: boolean } | void, { order }) => {
       if (result?.offline) {
         // Очередь могла не записаться на диск — тогда отметка исчезнет вместе
         // с приложением, и говорить «сохранено» нельзя.
         if (!result.queued) { reportNotQueued(t("Отметка", "Belgi")); return; }
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         notify.info(t("Нет подключения. Действие сохранено офлайн.", "Aloqa yo'q. Amal oflayn saqlandi."));
+        // Подтверждение ляжет в свою очередь и уйдёт после «Доставлено».
+        askProof(order);
         return;
       }
       qc.invalidateQueries({ queryKey: ["myDeliveries"] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       notify.success(t("Доставлено!", "Yetkazildi!"));
+      askProof(order);
     },
     onError: (e: Error) => notify.error(failureText(e)),
   });
 
+  /*
+    «Не доставлено» и «Перенести» — одна мутация: окно одно, и с выбранным
+    днём та же отметка становится переносом (заказ остаётся за курьером).
+
+    Ключ отметки снимается ДО запроса и уходит с ним: ответ пропал на слабой
+    связи — запись ложится в очередь с тем же ключом (он же её id), и сервер
+    узнаёт повтор, а не пишет курьеру вторую попытку.
+  */
   const markFail = useMutation({
-    mutationFn: async ({ order, reason }: { order: Delivery; reason?: string }) => {
+    mutationFn: async ({ order, choice }: { order: Delivery; choice: FailChoice }) => {
       const orderId = order.id;
+      const key = uuidv4();
+      const { reasonCode, note, date } = choice;
+      const ownerId = ownerOrThrow();
+      // Где нажата отметка — на доску развоза (lib/mark-place).
+      const place = await markPlace();
+      const action = date
+        ? { type: "reschedule" as const, orderId, date, reasonCode, note, ...place }
+        : { type: "markFailed" as const, orderId, reasonCode, note, ...place };
       const queuedMeta = {
         orderNumber: order.orderNumber,
         shopName: order.shopName,
@@ -402,22 +484,19 @@ export default function DeliveriesScreen() {
         // того, как перехватчик обнулил вошедшего (см. addDeliveryAction).
         // Вошедшего нет уже сейчас — запрос не уходит, в очередь ничего не
         // ложится, onError скажет «Сессия закончилась» (lib/offline-guard).
-        ownerId: ownerOrThrow(),
+        ownerId,
       };
       const net = await Network.getNetworkStateAsync();
       if (!net.isConnected) {
-        const queued = await addDeliveryAction({
-          id: `markFail-${orderId}-${Date.now()}`,
-          action: { type: "markFailed", orderId, reason },
-          ...queuedMeta,
-        });
+        const queued = await addDeliveryAction({ id: key, action, ...queuedMeta });
         return { offline: true, queued };
       }
       try {
         // return await, а не return: без await обещание уходит из try наружу,
         // и написанный ниже перехват не срабатывал ни разу — ошибка сети
         // улетала в onError, а действие не попадало в очередь.
-        return await markFailed(orderId, reason);
+        const detail = { reasonCode, note, idempotencyKey: key, ...place };
+        return await (date ? rescheduleDelivery(orderId, date, detail) : markFailed(orderId, undefined, detail));
       } catch (e) {
         // Предполётная проверка сказала «сеть есть», но запрос всё равно
         // не дошёл. В дверях магазина это обычное дело, а не исключение:
@@ -428,15 +507,11 @@ export default function DeliveriesScreen() {
         // действие не сохранялось нигде: ни на сервере, ни в очереди.
         // Товар отдан, деньги в кармане, в системе ничего.
         if (!isRetryableError(e)) throw e;
-        const queued = await addDeliveryAction({
-          id: `markFail-${orderId}-${Date.now()}`,
-          action: { type: "markFailed", orderId, reason },
-          ...queuedMeta,
-        });
+        const queued = await addDeliveryAction({ id: key, action, ...queuedMeta });
         return { offline: true, queued };
       }
     },
-    onSuccess: (result: { offline?: boolean; queued?: boolean } | void) => {
+    onSuccess: (result: { offline?: boolean; queued?: boolean } | void, { choice }) => {
       if (result?.offline) {
         // Очередь могла не записаться на диск — тогда отметка исчезнет вместе
         // с приложением, и говорить «сохранено» нельзя.
@@ -447,14 +522,28 @@ export default function DeliveriesScreen() {
       }
       qc.invalidateQueries({ queryKey: ["myDeliveries"] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      notify.warning(t("Отмечено как недоставлено", "Yetkazilmadi deb belgilandi"));
+      if (choice.date) {
+        const day = dayLabel(choice.date, new Date(), lang);
+        notify.success(t(`Перенесено: ${day}`, `Ko'chirildi: ${day}`));
+      } else {
+        notify.warning(t("Отмечено как недоставлено", "Yetkazilmadi deb belgilandi"));
+      }
     },
     onError: (e: Error) => notify.error(failureText(e)),
   });
 
-  const { queued, assigned, inTransit, totalDeliveries } = useMemo(() => {
-    const all = deliveries ?? [];
+  const { queued, assigned, inTransit, totalDeliveries, later } = useMemo(() => {
+    /*
+      Маршрут дня — по месту, которое задал диспетчер (routeSeq), а не по
+      времени создания заказа: курьер едет по порядку сверху вниз. Заказы,
+      перенесённые на другой день, в маршрут не идут — у них свой раздел.
+      Ждущий отправки перенос остаётся в «ЖДУТ ОТПРАВКИ»: сервер о нём ещё
+      не знает, а курьер должен видеть, что отметка не потерялась.
+    */
+    const route = byRoute(deliveries ?? []);
+    const all = route.filter(d => !isLaterDelivery(d) || queuedOrderIds.has(d.id));
     return {
+      later: route.filter(d => isLaterDelivery(d) && !queuedOrderIds.has(d.id)),
       queued: all.filter((d: Delivery) => queuedOrderIds.has(d.id)),
       assigned: all.filter((d: Delivery) => d.deliveryStatus === "assigned" && !queuedOrderIds.has(d.id) && !locallyOut.has(d.id)),
       inTransit: all.filter((d: Delivery) => (d.deliveryStatus === "out_for_delivery" || locallyOut.has(d.id)) && !queuedOrderIds.has(d.id)),
@@ -488,8 +577,21 @@ export default function DeliveriesScreen() {
       rows.push({ type: "header", key: "h-assigned", title: t("ОЖИДАЮТ ДОСТАВКИ", "YETKAZISHNI KUTMOQDA") });
       for (const order of assigned) rows.push({ type: "assigned", key: `a-${order.id}`, order });
     }
+    /*
+      Подтверждения вручения, которые ещё не ушли: ждут связи, ждут отметки
+      «Доставлено» или отвергнуты. Заказа в маршруте уже нет (доставлен), и
+      без этих строк курьер не узнал бы, что фото с подписью не дошли.
+    */
+    if (proofs.length > 0) {
+      rows.push({ type: "header", key: "h-proofs", title: t("ПОДТВЕРЖДЕНИЯ ВРУЧЕНИЯ", "TOPSHIRISH TASDIQLARI") });
+      for (const entry of proofs) rows.push({ type: "proof", key: `p-${entry.id}`, entry });
+    }
+    if (later.length > 0) {
+      rows.push({ type: "later-header", key: "h-later", count: later.length, open: laterOpen });
+      if (laterOpen) for (const order of later) rows.push({ type: "later", key: `l-${order.id}`, order });
+    }
     return rows;
-  }, [queued, inTransit, assigned, t]);
+  }, [queued, inTransit, assigned, proofs, later, laterOpen, t]);
 
   const handleOpenFull = useCallback((order: Delivery) => {
     router.push({ pathname: "/order/deliver", params: { id: String(order.id) } });
@@ -554,10 +656,33 @@ export default function DeliveriesScreen() {
     Оператор видел «не доставлено» и звонил курьеру спросить, что случилось.
     Теперь — окно с причинами; без причины отметка не ставится.
   */
-  const handleFail = useCallback((order: Delivery) => setFailFor(order), []);
-  const confirmFail = useCallback((order: Delivery, reason: string) => {
+  const handleFail = useCallback((order: Delivery) => setFailFor({ order, mode: "fail" }), []);
+  /*
+    «Перенести» до выезда: магазин звонит утром «привезите в пятницу» — курьер
+    переносит, не выезжая. Было только из «в пути», через «Не доставлено».
+  */
+  const handleReschedule = useCallback((order: Delivery) => setFailFor({ order, mode: "reschedule" }), []);
+
+  /*
+    «Магазину» — ссылка «где мой заказ» (страница /t/ веба): магазин сам
+    видит, что заказ в пути, и не звонит курьеру за рулём. Без ссылки
+    отправлять нечего — тогда честно говорим, что не вышло.
+  */
+  const shareTracking = useCallback(async (order: Delivery) => {
+    const url = await trackingLinkOrNull(order.id);
+    if (!url) {
+      notify.error(t("Ссылку получить не удалось — проверьте связь", "Havolani olib bo'lmadi — aloqani tekshiring"));
+      return;
+    }
+    try {
+      await Share.share({ message: `${trackingShareText(order.orderNumber)}\n${url}` });
+    } catch {
+      // Окно закрыли — сообщать нечего.
+    }
+  }, [t]);
+  const confirmFail = useCallback((order: Delivery, choice: FailChoice) => {
     setFailFor(null);
-    mutateFail({ order, reason });
+    mutateFail({ order, choice });
   }, [mutateFail]);
 
   const handleTakeOut = useCallback((order: Delivery) => {
@@ -598,12 +723,13 @@ export default function DeliveriesScreen() {
         qc.invalidateQueries({ queryKey: ["myDeliveries"] });
         // Одно честное сообщение вместо итога: отмеченное до 401 лежит в очереди под курьером.
         if (ended) { notify.error(sessionEndedText()); return; }
+        if (failed < orders.length) offerTracking();
         const done = orders.length - failed;
         if (failed === 0) notify.success(t(`Выехал по ${done} ${plural(done, "точке", "точкам", "точкам")}`, `${done} ta nuqta bo'yicha yo'lga chiqdingiz`));
         else notify.warning(t(`Выехал по ${done} из ${n}, не вышло: ${failed}`, `${n} tadan ${done} tasi yo'lda, chiqmadi: ${failed}`));
       } },
     ]);
-  }, [mutateOutAsync, qc, t]);
+  }, [mutateOutAsync, qc, t, offerTracking]);
 
   if (isLoading) {
     return (
@@ -777,6 +903,26 @@ export default function DeliveriesScreen() {
               </Card>
             );
           }
+          if (item.type === "proof") {
+            return <ProofRow entry={item.entry} colors={colors} onRetry={retryProof} onRemove={removeProof} />;
+          }
+          if (item.type === "later-header") {
+            return (
+              <Pressable
+                testID="later-toggle"
+                onPress={() => setLaterOpen(o => !o)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: item.open }}
+                style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44, marginTop: 4 }}
+              >
+                <SectionHeader title={t(`ПЕРЕНЕСЕНО (${item.count})`, `KO'CHIRILGAN (${item.count})`)} />
+                <Feather name={item.open ? "chevron-up" : "chevron-down"} size={18} color={colors.text.tertiary} />
+              </Pressable>
+            );
+          }
+          if (item.type === "later") {
+            return <LaterCard order={item.order} colors={colors} onOpenMap={openMap} />;
+          }
           if (item.type === "transit") {
             return (
               <DeliveryCard
@@ -788,6 +934,7 @@ export default function DeliveriesScreen() {
                 onDeliver={handleDeliver}
                 onOpenFull={handleOpenFull}
                 onFail={handleFail}
+                onShare={shareTracking}
                 /*
                   Своя карточка, а не весь маршрут. Раньше сюда уходило общее
                   состояние мутации: курьер жал «Доставлено» на первой точке —
@@ -806,85 +953,20 @@ export default function DeliveriesScreen() {
               colors={colors}
               onOpenMap={openMap}
               onTakeOut={handleTakeOut}
+              onReschedule={handleReschedule}
+              onShare={shareTracking}
               isPending={markOut.isPending && markOut.variables?.id === item.order.id}
             />
           );
         }}
       />
-      <FailReasonSheet order={failFor} colors={colors} onCancel={() => setFailFor(null)} onConfirm={confirmFail} />
+      <FailReasonSheet order={failFor?.order ?? null} mode={failFor?.mode} onCancel={() => setFailFor(null)} onConfirm={confirmFail} />
+      <HandoverSheet
+        order={proofFor}
+        onSkip={() => setProofFor(null)}
+        onSave={proof => { if (proofFor) void saveProof(proofFor, proof); }}
+      />
     </View>
-  );
-}
-
-/*
-  Окно причины «не доставлено».
-
-  Три причины кнопками и «Другое» со свободным полем. Отметка без причины
-  не ставится: кнопка «Не доставлено» глухая, пока причина не выбрана.
-  Предел поля — серверный (≤ 500), чтобы длинный текст не отрезался молча.
-*/
-function FailReasonSheet({ order, colors, onCancel, onConfirm }: {
-  order: Delivery | null;
-  colors: ThemeColors;
-  onCancel: () => void;
-  onConfirm: (order: Delivery, reason: string) => void;
-}) {
-  const insets = useSafeAreaInsets();
-  const t = useT();
-  const [choice, setChoice] = useState<string | null>(null);
-  const [other, setOther] = useState("");
-  const reason = failReason(choice, other);
-  // Каждое открытие — с чистого листа: причина прошлой точки не наследуется.
-  const close = () => { setChoice(null); setOther(""); onCancel(); };
-  const confirm = () => {
-    if (!order || !reason) return;
-    setChoice(null); setOther("");
-    onConfirm(order, reason);
-  };
-  const chip = (value: string, label: string) => {
-    const on = choice === value;
-    return (
-      <TouchableOpacity
-        key={value}
-        onPress={() => setChoice(value)}
-        style={{ paddingHorizontal: 14, height: 44, borderRadius: Radii.lg, justifyContent: "center", backgroundColor: on ? colors.brand.primaryDim : colors.bg.input }}
-      >
-        <Text style={{ fontFamily: on ? Typography.fontBold : Typography.fontMedium, fontSize: Typography.size.sm, color: on ? colors.brand.primary : colors.text.secondary }}>{label}</Text>
-      </TouchableOpacity>
-    );
-  };
-  return (
-    <Modal visible={order != null} transparent animationType="fade" onRequestClose={close}>
-      <Pressable style={{ flex: 1, backgroundColor: colors.bg.overlay, justifyContent: "flex-end" }} onPress={close}>
-        <Pressable onPress={e => e.stopPropagation()} style={{ backgroundColor: colors.bg.card, borderTopLeftRadius: Radii.xl, borderTopRightRadius: Radii.xl, padding: Spacing.lg, paddingBottom: safeBottomPadding(insets.bottom, Spacing.lg) }}>
-          <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>{t("Почему не доставлено?", "Nega yetkazilmadi?")}</Text>
-          {order && (
-            <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.muted, marginTop: 2 }}>
-              {t("Заказ", "Buyurtma")} {order.orderNumber} → {order.shopName}
-            </Text>
-          )}
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: Spacing.md }}>
-            {FAIL_REASONS.map(r => chip(r, failReasonLabel(r)))}
-            {chip("other", t("Другое", "Boshqa"))}
-          </View>
-          {choice === "other" && (
-            <TextInput
-              value={other}
-              onChangeText={setOther}
-              placeholder={t("Что случилось", "Nima bo'ldi")}
-              placeholderTextColor={colors.text.muted}
-              maxLength={FAIL_REASON_MAX}
-              autoFocus
-              style={{ marginTop: Spacing.md, backgroundColor: colors.bg.input, borderRadius: Radii.md, paddingHorizontal: 12, paddingVertical: 10, fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.primary }}
-            />
-          )}
-          <View style={{ flexDirection: "row", gap: 10, marginTop: Spacing.lg }}>
-            <Button variant="secondary" onPress={close} style={{ flex: 1 }}>{t("Отмена", "Bekor")}</Button>
-            <Button variant="danger" icon="x-circle" onPress={confirm} disabled={!reason} style={{ flex: 1 }}>{t("Не доставлено", "Yetkazilmadi")}</Button>
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
   );
 }
 
@@ -899,7 +981,7 @@ function FailReasonSheet({ order, colors, onCancel, onConfirm }: {
   useCallback, а сумму карточка отдаёт обратно из своего пропса.
 */
 const DeliveryCard = memo(function DeliveryCard({
-  order, colors, cashInput, onCashChange, onOpenMap, onDeliver, onOpenFull, onFail, isPending, failPending,
+  order, colors, cashInput, onCashChange, onOpenMap, onDeliver, onOpenFull, onFail, onShare, isPending, failPending,
 }: {
   order: Delivery;
   colors: ThemeColors;
@@ -910,6 +992,8 @@ const DeliveryCard = memo(function DeliveryCard({
   /** Полное оформление: частичная оплата, срок долга, возврат по позициям. */
   onOpenFull: (order: Delivery) => void;
   onFail: (order: Delivery) => void;
+  /** Ссылка «где мой заказ» — магазину. */
+  onShare: (order: Delivery) => void;
   isPending: boolean;
   failPending: boolean;
 }) {
@@ -921,14 +1005,7 @@ const DeliveryCard = memo(function DeliveryCard({
     <Animated.View entering={FadeIn}>
       <Card style={{ marginBottom: 12, padding: 16 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>
-              {order.orderNumber}
-            </Text>
-            <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.muted, marginTop: 2 }}>
-              {order.shopName}
-            </Text>
-          </View>
+          <RouteHead order={order} colors={colors} />
           <Badge variant={config.variant}>
             {deliveryStatusLabel(order.deliveryStatus)}
           </Badge>
@@ -947,11 +1024,16 @@ const DeliveryCard = memo(function DeliveryCard({
           {formatMoney(order.total)}
         </Text>
 
-        {mapUrl(order) && (
-          <Button variant="secondary" size="sm" icon="map-pin" onPress={() => onOpenMap(order)} style={{ marginBottom: 12 }}>
-            {t("На карте", "Xaritada")}
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
+          {mapUrl(order) && (
+            <Button variant="secondary" size="sm" icon="map-pin" onPress={() => onOpenMap(order)} style={{ flex: 1 }}>
+              {t("На карте", "Xaritada")}
+            </Button>
+          )}
+          <Button testID={`share-tracking-${order.id}`} variant="secondary" size="sm" icon="send" onPress={() => onShare(order)} style={{ flex: 1 }}>
+            {t("Магазину", "Do'konga")}
           </Button>
-        )}
+        </View>
 
         <View style={{ borderTopWidth: 1, borderTopColor: colors.border.subtle, paddingTop: 12 }}>
           <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.muted, marginBottom: 6 }}>
@@ -1003,26 +1085,22 @@ const DeliveryCard = memo(function DeliveryCard({
 // в списке она рисуется через renderItem, и без memo перерисовывалась бы
 // вместе со всем маршрутом на каждую цифру в чужом поле наличных.
 const AssignedCard = memo(function AssignedCard({
-  order, colors, onOpenMap, onTakeOut, isPending,
+  order, colors, onOpenMap, onTakeOut, onReschedule, onShare, isPending,
 }: {
   order: Delivery;
   colors: ThemeColors;
   onOpenMap: (order: Delivery) => void;
   onTakeOut: (order: Delivery) => void;
+  /** Перенос до выезда — магазин сам попросил другой день. */
+  onReschedule: (order: Delivery) => void;
+  onShare: (order: Delivery) => void;
   isPending: boolean;
 }) {
   const t = useT();
   return (
     <Card style={{ marginBottom: 12, padding: 16 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>
-            {order.orderNumber}
-          </Text>
-          <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.muted, marginTop: 2 }}>
-            {order.shopName}
-          </Text>
-        </View>
+        <RouteHead order={order} colors={colors} />
         <Badge variant={STATUS_CONFIG[order.deliveryStatus]?.variant ?? "default"}>
           {deliveryStatusLabel(order.deliveryStatus)}
         </Badge>
@@ -1051,6 +1129,155 @@ const AssignedCard = memo(function AssignedCard({
           {t("Взять в доставку", "Yetkazishga olish")}
         </Button>
       </View>
+      <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+        <Button testID={`reschedule-${order.id}`} variant="secondary" size="sm" icon="calendar" onPress={() => onReschedule(order)} style={{ flex: 1 }}>
+          {t("Перенести", "Ko'chirish")}
+        </Button>
+        <Button testID={`share-tracking-${order.id}`} variant="secondary" size="sm" icon="send" onPress={() => onShare(order)} style={{ flex: 1 }}>
+          {t("Магазину", "Do'konga")}
+        </Button>
+      </View>
+    </Card>
+  );
+});
+
+/*
+  Шапка карточки: место в маршруте, номер заказа, магазин и день доставки.
+
+  Место — кружком с числом, если его задал диспетчер (routeSeq): курьер
+  видит «третья точка», а не угадывает порядок по времени создания заказа.
+  День — только если заказ переносили (plannedDeliveryDate): «Перенесено на
+  сегодня» объясняет, почему вчерашний заказ снова в маршруте.
+*/
+function RouteHead({ order, colors }: { order: Delivery; colors: ThemeColors }) {
+  const t = useT();
+  const lang = useLang();
+  return (
+    <View style={{ flex: 1, flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
+      {order.routeSeq != null && (
+        <View
+          testID={`route-seq-${order.id}`}
+          accessibilityLabel={t(`Точка маршрута ${order.routeSeq}`, `Marshrut nuqtasi ${order.routeSeq}`)}
+          style={{ minWidth: 28, height: 28, paddingHorizontal: 6, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.brand.primaryDim }}
+        >
+          <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: colors.accent.primary }}>{order.routeSeq}</Text>
+        </View>
+      )}
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>
+          {order.orderNumber}
+        </Text>
+        <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.muted, marginTop: 2 }}>
+          {order.shopName}
+        </Text>
+        {order.status === "pending" && (
+          /* Заказ ждёт решения офиса (скидка выше порога, просрочка магазина):
+             везти рано — сервер его отдаёт, а карточка молчала. */
+          <View testID={`held-${order.id}`} style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 }}>
+            <Feather name="clock" size={12} color={colors.status.warning} />
+            <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.xs, color: colors.status.warning }}>
+              {t("Ждёт офиса — везти рано", "Ofis qarorini kutmoqda — olib borishga erta")}
+            </Text>
+          </View>
+        )}
+        {order.plannedDeliveryDate ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 }}>
+            <Feather name="calendar" size={12} color={colors.text.tertiary} />
+            <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.xs, color: colors.text.tertiary }}>
+              {t("День доставки", "Yetkazish kuni")}: {dayLabel(order.plannedDeliveryDate.slice(0, 10), new Date(), lang)}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/*
+  Перенесённый на другой день заказ — только посмотреть: сегодня его не
+  везут, и кнопок у него нет. В свой день он вернётся в маршрут сам.
+*/
+const LaterCard = memo(function LaterCard({ order, colors, onOpenMap }: {
+  order: Delivery;
+  colors: ThemeColors;
+  onOpenMap: (order: Delivery) => void;
+}) {
+  const t = useT();
+  return (
+    <Card style={{ marginBottom: 12, padding: 16, opacity: 0.85 }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+        <RouteHead order={order} colors={colors} />
+      </View>
+      <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>
+        {formatMoney(order.total)}
+      </Text>
+      {mapUrl(order) && (
+        <Button variant="secondary" size="sm" icon="map-pin" onPress={() => onOpenMap(order)} style={{ marginTop: 12 }}>
+          {t("На карте", "Xaritada")}
+        </Button>
+      )}
+    </Card>
+  );
+});
+
+/*
+  Строка неотправленного подтверждения вручения.
+
+  Ждёт связи или отметки «Доставлено» — серым, без кнопок: уйдёт само.
+  Отвергнуто сервером (неделя прошла, заказ не ваш) — красным, с
+  «Повторить» и «Убрать», как отметки выше.
+*/
+const ProofRow = memo(function ProofRow({ entry, colors, onRetry, onRemove }: {
+  entry: ProofEntry;
+  colors: ThemeColors;
+  onRetry: (id: string) => Promise<void>;
+  onRemove: (id: string) => Promise<void>;
+}) {
+  const t = useT();
+  const rejected = entry.status === "failed" && entry.retryable === false;
+  const parts = [
+    entry.photos.length > 0 ? t(`фото: ${entry.photos.length}`, `rasm: ${entry.photos.length}`) : null,
+    entry.signature ? t("подпись", "imzo") : null,
+    entry.recipientName ? entry.recipientName : null,
+  ].filter(Boolean).join(" · ");
+  const state = rejected
+    ? t("Сервер отклонил", "Server rad etdi") + ": " + (entry.error ?? "")
+    : entry.status === "waiting"
+    ? t("Ждёт, пока уйдёт отметка «Доставлено».", "«Yetkazildi» belgisi ketishini kutmoqda.")
+    : t("Записано на телефоне. Уйдёт на сервер, когда появится связь.", "Telefonga yozildi. Aloqa paydo bo'lganda serverga ketadi.");
+  return (
+    <Card style={{ marginBottom: 12, padding: 16, opacity: rejected ? 1 : 0.75 }}>
+      <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>
+        {entry.orderNumber ?? `#${entry.orderId}`}
+      </Text>
+      <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.muted, marginTop: 2 }}>
+        {[entry.shopName, parts].filter(Boolean).join(" — ")}
+      </Text>
+      <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 6, marginTop: 10 }}>
+        <Feather name={rejected ? "alert-circle" : "clock"} size={13} color={rejected ? colors.status.danger : colors.text.tertiary} />
+        <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: rejected ? colors.status.danger : colors.text.tertiary, flex: 1 }}>
+          {state}
+        </Text>
+      </View>
+      {rejected && (
+        <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
+          <TouchableOpacity
+            onPress={() => { void onRetry(entry.id); }}
+            style={{ flex: 1, height: 44, borderRadius: Radii.lg, alignItems: "center", justifyContent: "center", backgroundColor: colors.brand.primaryDim }}
+          >
+            <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: colors.brand.primary }}>{t("Повторить", "Qayta urinish")}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => Alert.alert(t("Убрать подтверждение?", "Tasdiq olib tashlansinmi?"), t("Фото и подпись удалятся с телефона.", "Rasm va imzo telefondan o'chiriladi."), [
+              { text: t("Отмена", "Bekor"), style: "cancel" },
+              { text: t("Убрать", "Olib tashlash"), style: "destructive", onPress: () => { void onRemove(entry.id); } },
+            ])}
+            style={{ flex: 1, height: 44, borderRadius: Radii.lg, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg.input }}
+          >
+            <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: colors.text.secondary }}>{t("Убрать", "Olib tashlash")}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </Card>
   );
 });
