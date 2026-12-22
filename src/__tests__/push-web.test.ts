@@ -32,7 +32,8 @@ jest.mock("../api", () => ({ registerPushToken: jest.fn(), removePushToken: jest
 import { renderHook, waitFor } from "@testing-library/react";
 import { Platform } from "react-native";
 import { useAuthStore } from "../store/auth";
-import { usePushNotifications } from "../hooks/usePushNotifications";
+import { usePushNotifications, openNotification } from "../hooks/usePushNotifications";
+import { SecureStore } from "../storage";
 
 const Notifications = require("expo-notifications");
 const { router } = require("expo-router");
@@ -44,7 +45,7 @@ beforeEach(() => {
 });
 afterEach(() => { (Platform as { OS: string }).OS = realOS; });
 
-const tap = (date: number) => ({ notification: { date, request: { content: { data: { type: "order.delivered", orderId: 42 } } } } });
+const tap = (date: number, identifier = `n-${date}`) => ({ notification: { date, request: { identifier, content: { data: { type: "order.delivered", orderId: 42 } } } } });
 
 describe("последнее нажатое уведомление", () => {
   it("в вебе не спрашивается вовсе", async () => {
@@ -62,6 +63,18 @@ describe("последнее нажатое уведомление", () => {
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/order/42"));
   });
 
+  it("пролежавшее уведомление открывается, если приложение запустили им, и только один раз", async () => {
+    // Нарочная поломка: верни сравнение date со временем — перехода не будет.
+    (Platform as { OS: string }).OS = "android";
+    await SecureStore.setItemAsync("push_last_opened", "n-old");
+    Notifications.getLastNotificationResponseAsync.mockResolvedValue(tap(Date.now() - 3_600_000, "n-new"));
+    renderHook(() => usePushNotifications());
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/order/42"));
+    renderHook(() => usePushNotifications());
+    await new Promise(r => setTimeout(r, 20));
+    expect(router.push).toHaveBeenCalledTimes(1);
+  });
+
   it("отказ нативной части не оставляет необработанного промиса", async () => {
     (Platform as { OS: string }).OS = "android";
     const unhandled = jest.fn();
@@ -73,5 +86,21 @@ describe("последнее нажатое уведомление", () => {
     process.off("unhandledRejection", unhandled);
     expect(unhandled).not.toHaveBeenCalled();
     expect(router.push).not.toHaveBeenCalled();
+  });
+});
+
+describe("куда ведёт нажатие", () => {
+  // Нарочная поломка: убери любой case — его вид уедет в список уведомлений.
+  it.each([
+    [{ type: "delivery", orderId: 7 }, "/(tabs)/deliveries"],
+    [{ type: "order", orderId: 7 }, "/order/7"],
+    [{ type: "order.status_changed", orderId: 7 }, "/order/7"],
+    [{ type: "order.failed", orderId: 7 }, "/order/7"],
+    [{ type: "salary.paid", kind: "salary" }, "/salary"],
+    [{ type: "что-то новое" }, "/notifications"],
+    [undefined, "/notifications"],
+  ])("%j → %s", (data, path) => {
+    openNotification(data as never);
+    expect(router.push).toHaveBeenCalledWith(path);
   });
 });

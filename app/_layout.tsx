@@ -122,7 +122,11 @@ export function AutoSync() {
     // Третья очередь — визиты и фото: см. store/visit-queue.
     if (pendingVisits.length > 0) {
       tasks.push(useVisitQueue.getState().sync().then(({ synced }) => {
-        if (synced > 0) qc.invalidateQueries({ queryKey: ["agentPlans"] });
+        if (synced === 0) return;
+        qc.invalidateQueries({ queryKey: ["agentPlans"] });
+        // Свои визиты живут под "plans" (главная и «План»): без сброса
+        // отправленный визит снова показывался «Запланирован».
+        qc.invalidateQueries({ queryKey: ["plans"] });
       }));
     }
     // Четвёртая очередь — новые магазины: см. store/shop-queue. Заказы — только

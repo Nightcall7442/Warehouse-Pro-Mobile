@@ -35,6 +35,8 @@ export interface DeliveryFormState {
   /** Строка из поля ввода: пустая, пока курьер ничего не набрал. */
   paidAmount: string;
   orderTotal: number;
+  /** Осталось заплатить с учётом предоплаты. Не задано — вся сумма заказа. */
+  dueTotal?: number;
   /** Сколько позиций отмечено к возврату. */
   returnedItemsCount: number;
   /** Сумма за то, что осталось у магазина после частичного возврата. */
@@ -53,7 +55,9 @@ export function validateDeliveryForm(form: DeliveryFormState): string | null {
     if (!(paid > 0)) return tt("Укажите сумму оплаты", "To'lov summasini kiriting");
     // Равная итогу сумма — это полная оплата, а не частичная. Пропустив её
     // сюда, получим заказ с долгом в ноль и пометкой «оплачен частично».
-    if (paid >= form.orderTotal) return tt("При частичной оплате сумма должна быть меньше итого", "Qisman to'lovda summa jamidan kam bo'lishi kerak");
+    const due = form.dueTotal ?? form.orderTotal;
+    if (due < form.orderTotal && paid >= due) return tt("При частичной оплате сумма должна быть меньше остатка", "Qisman to'lovda summa qoldiqdan kam bo'lishi kerak");
+    if (paid >= due) return tt("При частичной оплате сумма должна быть меньше итого", "Qisman to'lovda summa jamidan kam bo'lishi kerak");
   }
 
   // Полная оплата нулевого заказа бессмысленна: платить не за что, а отметка

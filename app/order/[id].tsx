@@ -160,6 +160,9 @@ export default function OrderDetailScreen() {
     onSuccess: () => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       notify.success(t("Количество товаров обновлено", "Mahsulot miqdori yangilandi"));
+      // Окно оставалось открытым с прежним составом: второе «Сохранить» слало
+      // те же добавленные строки ещё раз.
+      setShowEditModal(false);
       queryClient.invalidateQueries({ queryKey: ["order", id] });
       queryClient.invalidateQueries({ queryKey: ["myOrders"] });
     },

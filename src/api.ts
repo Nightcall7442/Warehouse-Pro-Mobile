@@ -434,6 +434,8 @@ export interface Order {
 }
 
 export interface OrderDetail extends Order {
+  /** Уже заплачено по заказу (предоплата). Старый сервер поля не присылает. */
+  paidTotal?: string;
   /** Почему заказ ждёт офиса (status = pending): «скидка 12 % выше порога 10 %». Сервер отдаёт всегда. */
   holdReason?: string | null;
   items: Array<{
