@@ -1570,6 +1570,10 @@ export interface MyPayout {
    * руки, а телефон он откроет вечером.
    */
   confirmedAt: string | null;
+  /** День, за который выдано («ГГГГ-ММ-ДД»). У старых записей и старого сервера пусто. */
+  forDay?: string | null;
+  /** Относится ли к запрошенному периоду: выданное за прошлый месяц видно, но остаток этого не уменьшает. */
+  inPeriod?: boolean;
 }
 
 export async function getMyPayouts(period: "week" | "month" | "quarter" = "month"): Promise<MyPayout[]> {

@@ -27,6 +27,7 @@ import { sendVisitPing } from "../../src/lib/visit-ping";
 import { formatMoney } from "../../src/store/branding";
 import { useT, useLang } from "../../src/i18n";
 import { GpsOffHint } from "../../src/components/plans/GpsOffHint";
+import { StaleNote } from "../../src/components/StaleNote";
 import { useNoOrderGate } from "../../src/components/plans/useNoOrderGate";
 
 type IconName = keyof typeof Feather.glyphMap;
@@ -266,7 +267,7 @@ export default function PlanScreen() {
   const t = useT();
   const lang = useLang();
 
-  const { data: serverPlans, isLoading: plansLoading, isError: plansError, refetch: refetchPlans } = useQuery({
+  const { data: serverPlans, isLoading: plansLoading, isError: plansError, refetch: refetchPlans, dataUpdatedAt: plansAt } = useQuery({
     queryKey: ["plans"],
     queryFn: async () => { const r = await getPlans(); return Array.isArray(r) ? r : []; },
     retry: false,
@@ -386,11 +387,12 @@ export default function PlanScreen() {
 
         <View style={{ marginTop: Spacing.md }}>
           <GpsOffHint colors={colors} />
+          {plansError && serverPlans && <StaleNote at={plansAt} />}
           {plansLoading ? (
             <View style={{ gap: 8 }}>
               {[1, 2, 3].map(i => <ShimmerSkeleton key={i} height={64} radius={Radii.lg} />)}
             </View>
-          ) : plansError ? (
+          ) : plansError && !serverPlans ? (
             // «Не удалось загрузить» и «визитов нет» — разные вещи. Раньше
             // ветки ошибки не было, и агент, открывший приложение вне зоны
             // покрытия, видел «0/0 · 0%» и считал, что на сегодня ничего не

@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../src/store/theme";
 import { Typography, Spacing, Radii, ThemeColors, safeBottomPadding } from "../../src/theme";
 import { Card, Button, Badge, SectionHeader, EmptyState } from "../../src/components/ui";
+import { StaleNote } from "../../src/components/StaleNote";
 import { mapUrl, FAIL_REASONS, FAIL_REASON_MAX, failReason, failReasonLabel } from "../../src/lib/courier-route";
 // Отметки — обычным импортом: модуль всё равно подключён ради списка, а
 // отложенный import() в тестовой среде не работает, и путь курьера после 401
@@ -187,7 +188,7 @@ export default function DeliveriesScreen() {
   */
   const bulkOut = useRef(false);
 
-  const { data: deliveries, isLoading, isError, refetch, isFetching } = useQuery({
+  const { data: deliveries, isLoading, isError, refetch, isFetching, dataUpdatedAt } = useQuery({
     queryKey: ["myDeliveries"],
     queryFn: () => listMyDeliveries(),
   });
@@ -621,7 +622,11 @@ export default function DeliveriesScreen() {
   // маршрут на сегодня не назначили — и уезжал. Баннер «нет сети» тут не
   // помогает: он показывается только при полном обрыве, а при слабом сигнале
   // запрос просто не доходит.
-  if (isError) {
+  //
+  // Но только пока показать нечего. Уже загруженный маршрут сбой обновления не
+  // стирает: курьер отъезжал в зону без связи, экран перезапрашивал список — и
+  // адреса с суммами пропадали посреди развозки.
+  if (isError && !deliveries) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg.primary, paddingTop: insets.top, justifyContent: "center", padding: Spacing.base }}>
         <EmptyState
@@ -662,6 +667,7 @@ export default function DeliveriesScreen() {
         <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.muted, marginTop: 2 }}>
           {t(`Ожидают ${assigned.length} · В пути ${inTransit.length}`, `Kutmoqda ${assigned.length} · Yo'lda ${inTransit.length}`)}
         </Text>
+        {isError && <StaleNote at={dataUpdatedAt} />}
       </View>
 
       <FlatList
