@@ -95,7 +95,8 @@ export default function SalaryScreen() {
 
   const salary = salaryQ.data;
   const payouts = payoutsQ.data ?? [];
-  const paid = payouts.reduce((s, p) => s + Number(p.amount ?? 0), 0);
+  // Сентябрь, выданный в октябре, остаток октября не уменьшает.
+  const paid = payouts.filter(p => p.inPeriod !== false).reduce((s, p) => s + Number(p.amount ?? 0), 0);
   const due = Math.max(0, (salary?.totalSalary ?? 0) - paid);
 
   return (
@@ -361,6 +362,7 @@ function PayoutRow({ payout, colors, busy, onConfirm }: {
   const t = useT();
   const lang = useLang();
   const confirmed = Boolean(payout.confirmedAt);
+  const forPeriod = t("за период по", "davr oxiri");
   const day = payout.paidAt ? new Date(payout.paidAt).toLocaleDateString(lang === "uz" ? "uz-Latn-UZ" : "ru-RU") : "—";
 
   return (
@@ -376,6 +378,7 @@ function PayoutRow({ payout, colors, busy, onConfirm }: {
           {day}
           {/* Аванс выдан до конца периода: показать его как полный расчёт
               значило бы закрыть месяц, который ещё не закрыт. */}
+          {payout.inPeriod === false && payout.forDay ? ` · ${forPeriod} ${payout.forDay.split("-").reverse().join(".")}` : ""}
           {payout.kind === "advance" ? t(" · аванс", " · avans") : ""}
           {payout.note ? ` · ${payout.note}` : ""}
         </Text>

@@ -44,7 +44,7 @@ describe("экраны отличают «пусто» от «не загруз�
     // проходила с вырезанным условием: имя оставалось в строке, где признак
     // достают из запроса. Проверка ловила объявление, а не использование.
     // Поймал это только прогон с намеренно сломанным кодом.
-    const errorBranch = src.indexOf(") : plansFailed ? (");
+    const errorBranch = src.indexOf(") : plansFailed && !todayPlans ? (");
     expect(errorBranch).toBeGreaterThan(0);
     expect(errorBranch).toBeLessThan(at);
   });

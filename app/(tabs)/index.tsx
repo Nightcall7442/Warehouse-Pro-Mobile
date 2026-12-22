@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FadeInItem, PressableScale, ShimmerSkeleton } from "../../src/components/Animated";
 import { CashCard } from "../../src/components/CashCard";
 import { Announcements } from "../../src/components/Announcements";
+import { StaleNote } from "../../src/components/StaleNote";
 import { money } from "../../src/components/order/OrderStyles";
 
 type IconName = keyof typeof Feather.glyphMap;
@@ -149,7 +150,7 @@ function AgentHome() {
 
   // Today's route. getPlans() with no arguments already scopes to today and to
   // the calling agent server-side, so nothing needs passing here.
-  const { data: todayPlans, isLoading: plansLoading, isError: plansFailed, refetch: refetchPlans } = useQuery({
+  const { data: todayPlans, isLoading: plansLoading, isError: plansFailed, refetch: refetchPlans, dataUpdatedAt: plansAt } = useQuery({
     queryKey: ["plans", "today"],
     queryFn: async () => { const r = await getPlans(); return Array.isArray(r) ? r : []; },
     retry: false, enabled: isAgentRole,
@@ -263,12 +264,13 @@ function AgentHome() {
           </PressableScale>
         </View>
         <View style={{ backgroundColor: colors.bg.card, borderRadius: 20, marginBottom: 16, ...soft(isDark).raised }}>
+          {plansFailed && todayPlans && <View style={{ paddingHorizontal: 16 }}><StaleNote at={plansAt} /></View>}
           {plansLoading ? (
             <View style={{ padding: 16, gap: 10 }}>
               <ShimmerSkeleton height={44} radius={Radii.md} />
               <ShimmerSkeleton height={44} radius={Radii.md} />
             </View>
-          ) : plansFailed ? (
+          ) : plansFailed && !todayPlans ? (
             /* Сбой связи — не пустой маршрут.
                Раньше этой ветки не было: при неудачном запросе список выходил
                пустым, и экран честно писал «На сегодня визитов нет». Агент,
