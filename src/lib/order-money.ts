@@ -74,6 +74,35 @@ export function clampQty(value: string | number | null | undefined, max: number)
   return Math.min(max, parseAmount(value));
 }
 
+/** До тийина: сервер принимает не больше двух знаков после точки. */
+const round2 = (n: number): number => Math.round(n * 100) / 100;
+
+/**
+ * Сколько стоит то, что магазин оставил после частичного возврата.
+ *
+ * Считается как на сервере (courier-delivery): товар по ценам строк минус
+ * скидка заказа В ПРОЦЕНТАХ. Экран вычитал возврат без скидки: заказ на 1000
+ * со скидкой 10 %, вернули на 500 — экран говорил 400, сервер записывал 450,
+ * и 50 молча уходили магазину в долг.
+ */
+export function keptAfterReturn(
+  order: { subtotal: string | number; discount?: string | number | null; items: ReadonlyArray<{ id: number; quantity: string | number; unitPrice: string | number }> },
+  returned: Readonly<Record<number, string | undefined>>,
+): number {
+  const kept = order.items.reduce((s, item) => {
+    const qty = Number(item.quantity);
+    return s + round2(qty - clampQty(returned[item.id], qty)) * Number(item.unitPrice);
+  }, 0);
+  const subtotal = Number(order.subtotal);
+  const rate = subtotal > 0 ? Number(order.discount ?? 0) / subtotal : 0;
+  return Math.max(0, round2(kept * (1 - rate)));
+}
+
+/** Сколько ещё взять по заказу: сумма минус то, что по нему уже заплачено. */
+export function dueNow(total: number, alreadyPaid: string | number | null | undefined): number {
+  return Math.max(0, round2(total - parseAmount(alreadyPaid)));
+}
+
 /** Скидка в процентах, зажатая в 0–100: строка заказа не может стоить меньше нуля. */
 export function clampDiscount(value: string | number | null | undefined): number {
   return Math.min(100, parseAmount(value));

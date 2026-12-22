@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { registerPushToken, removePushToken } from "../api";
 import { useAuthStore } from "../store/auth";
 import { useBrandingStore } from "../store/branding";
+import { SecureStore } from "../storage";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -35,21 +36,43 @@ async function getExpoPushToken(): Promise<string | null> {
   return tokenData.data;
 }
 
-function handleNotificationResponse(response: Notifications.NotificationResponse) {
-  const data = response.notification.request.content.data;
-
-  // Deep link based on notification type
-  if (data?.type === "order.delivered" || data?.type === "order.failed") {
-    if (data.orderId) {
-      router.push(`/order/${data.orderId}`);
-    } else {
-      router.push("/(tabs)/deliveries");
-    }
-  } else if (data?.type === "order.assigned") {
-    router.push("/(tabs)/deliveries");
-  } else if (data?.type === "order.created") {
-    router.push("/(tabs)/orders");
+/**
+ * Куда ведёт нажатое уведомление.
+ *
+ * Знали четыре вида, а сервер шлёт и другие: «delivery» (назначен курьеру),
+ * «order» (новый заказ офису), «order.status_changed» и «salary.paid». Их
+ * нажатие просто открывало приложение. Незнакомый вид — в список уведомлений:
+ * сервер может научиться новому раньше, чем обновится телефон.
+ */
+export function openNotification(data: Record<string, unknown> | null | undefined) {
+  const orderId = Number(data?.orderId);
+  switch (data?.type) {
+    case "delivery":
+    case "order.assigned":
+      return router.push("/(tabs)/deliveries");
+    case "salary.paid":
+      return router.push("/salary");
+    case "order":
+    case "order.created":
+    case "order.delivered":
+    case "order.failed":
+    case "order.status_changed":
+      return orderId > 0 ? router.push(`/order/${orderId}`) : router.push("/(tabs)/orders");
+    default:
+      return router.push("/notifications");
   }
+}
+
+const OPENED_KEY = "push_last_opened";
+let lastOpened: string | null = null;
+
+/** Одно нажатие — один переход, и память об этом переживает перезапуск. */
+function openOnce(response: Notifications.NotificationResponse) {
+  const { identifier, content } = response.notification.request;
+  if (identifier === lastOpened) return;
+  lastOpened = identifier;
+  SecureStore.setItemAsync(OPENED_KEY, identifier).catch(() => {});
+  openNotification(content.data);
 }
 
 export function usePushNotifications() {
@@ -90,7 +113,7 @@ export function usePushNotifications() {
     register();
 
     // Listen for notification taps (foreground + background)
-    const responseSubscription = Notifications.addNotificationResponseReceivedListener(handleNotificationResponse);
+    const responseSubscription = Notifications.addNotificationResponseReceivedListener(openOnce);
 
     /*
       Уведомление уводит с главной только если приложение открыли ИМ.
@@ -101,8 +124,12 @@ export function usePushNotifications() {
       которое он открывал позавчера: агент жмёт значок на рабочем столе и
       оказывается неизвестно где.
 
-      Свежесть считаем по времени нажатия: если с него прошло больше
-      полминуты, приложение открыли не им.
+      Поэтому помним, какое уведомление уже открывали. Раньше свежесть
+      считали по notification.date, но это время ПРИХОДА, а не нажатия:
+      уведомление, пролежавшее дольше полминуты, не открывало ничего. На iOS
+      это ещё и секунды, а не миллисекунды, — там не открывалось никакое.
+      По времени судим лишь один раз, пока памяти нет: после обновления
+      приложения старое нажатие не должно никуда увести.
     */
     const OPENED_BY_TAP_WITHIN_MS = 30_000;
     /*
@@ -112,11 +139,20 @@ export function usePushNotifications() {
       нативная часть откажет и на телефоне: открыть приложение это не мешает.
     */
     if (Platform.OS !== "web") {
-      Notifications.getLastNotificationResponseAsync().then((response) => {
+      Notifications.getLastNotificationResponseAsync().then(async (response) => {
         if (!response) return;
-        const tappedAt = response.notification?.date;
-        const fresh = typeof tappedAt === "number" ? Date.now() - tappedAt < OPENED_BY_TAP_WITHIN_MS : false;
-        if (fresh) handleNotificationResponse(response);
+        const id = response.notification.request.identifier;
+        const stored = await SecureStore.getItemAsync(OPENED_KEY);
+        if (cancelled || stored === id) return;
+        if (stored === null) {
+          const date = Number(response.notification.date) || 0;
+          const arrivedAt = date < 1e12 ? date * 1000 : date;
+          if (Date.now() - arrivedAt >= OPENED_BY_TAP_WITHIN_MS) {
+            await SecureStore.setItemAsync(OPENED_KEY, id);
+            return;
+          }
+        }
+        openOnce(response);
       }).catch(() => {});
     }
 

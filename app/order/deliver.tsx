@@ -23,7 +23,7 @@ import { useOfflineStore, isRetryableError } from "../../src/store/offline";
 import { useT } from "../../src/i18n";
 import { unitShort } from "../../src/lib/units";
 import { paymentMethodLabel } from "../../src/lib/order-status";
-import { parseAmount } from "../../src/lib/order-money";
+import { parseAmount, clampQty, keptAfterReturn, dueNow } from "../../src/lib/order-money";
 
 type DeliveryResult = "paid" | "partial_paid" | "returned" | "partial_returned";
 
@@ -170,26 +170,29 @@ export default function DeliveryScreen() {
   const returnedItemsList = useMemo(() => {
     if (!order) return [];
     return order.items
-      .map(item => ({ itemId: item.id, returnedQty: Number(returnedQty[item.id] || 0) }))
+      .map(item => ({ itemId: item.id, returnedQty: clampQty(returnedQty[item.id], Number(item.quantity)) }))
       .filter(ri => ri.returnedQty > 0);
   }, [order, returnedQty]);
 
   /*
-    Сколько магазин должен за то, что оставил: итог минус вернувшееся по
-    цене строки. Сервер считает так же (courier-delivery: orderTotal после
-    возврата), и оплата при частичном возврате сверяется с этой суммой.
+    Сколько стоит то, что магазин оставил (lib/order-money: как на сервере),
+    и сколько из этого ещё взять: предоплата уже принята. Экран слал полную
+    сумму, и «Оплачен полностью» при предоплате сервер отклонял — принять
+    остаток было нечем.
   */
-  const keptTotal = useMemo(() => {
-    if (!order || result !== "partial_returned") return orderTotal;
-    const returnedValue = order.items.reduce((s, item) => s + Number(returnedQty[item.id] || 0) * Number(item.unitPrice), 0);
-    return Math.max(0, Math.round((orderTotal - returnedValue) * 100) / 100);
-  }, [order, result, orderTotal, returnedQty]);
-  const owed = result === "partial_returned" ? keptTotal : orderTotal;
-  const debt = useMemo(() => Math.max(0, owed - parseAmount(paidAmount)), [owed, paidAmount]);
+  const keptTotal = order && result === "partial_returned" ? keptAfterReturn(order, returnedQty) : orderTotal;
+  const prepaid = parseAmount(order?.paidTotal);
+  const owed = dueNow(keptTotal, prepaid);
+  const debt = Math.max(0, owed - parseAmount(paidAmount));
 
+  // Поле хранит набранное как есть: «1.» и «1,» — это начало «1,5», а пересчёт
+  // в число на каждом нажатии стирал точку, и дробный возврат не вводился.
   const setItemReturnedQty = (itemId: number, maxQty: number, value: string) => {
-    const clamped = Math.max(0, Math.min(maxQty, Number(value) || 0));
-    setReturnedQty(prev => ({ ...prev, [itemId]: String(clamped) }));
+    if (!/^\d*[.,]?\d{0,2}$/.test(value)) return;
+    setReturnedQty(prev => ({ ...prev, [itemId]: parseAmount(value) > maxQty ? String(maxQty) : value }));
+  };
+  const stepReturnedQty = (itemId: number, maxQty: number, step: number) => {
+    setReturnedQty(prev => ({ ...prev, [itemId]: String(Math.round(clampQty(clampQty(prev[itemId], maxQty) + step, maxQty) * 100) / 100) }));
   };
 
   const handleSubmit = () => {
@@ -207,8 +210,9 @@ export default function DeliveryScreen() {
       result,
       paidAmount,
       orderTotal,
+      dueTotal: owed,
       returnedItemsCount: returnedItemsList.length,
-      keptTotal,
+      keptTotal: owed,
     });
     if (problem) {
       Alert.alert(t("Ошибка", "Xatolik"), problem);
@@ -217,14 +221,17 @@ export default function DeliveryScreen() {
     // Дату пишут как привыкли — «15.09.2026»; сервер ждёт ГГГГ-ММ-ДД. Разбор
     // лежал в lib/due-date и здесь не использовался: отказ приходил уже
     // после того, как товар отдан и деньги взяты.
-    const dueIso = debtDueDate.trim() ? parseDueDate(debtDueDate) : null;
-    if (debtDueDate.trim() && !dueIso) {
+    // Только там, где поле видно: дата, набранная до смены исхода, уходила и с
+    // полным возвратом — а его сервер со сроком долга не принимает.
+    const asksDue = result === "partial_paid" || (result === "partial_returned" && debt > 0);
+    const dueIso = asksDue && debtDueDate.trim() ? parseDueDate(debtDueDate) : null;
+    if (asksDue && debtDueDate.trim() && !dueIso) {
       Alert.alert(t("Дата не разобрана", "Sana tushunilmadi"), t(`«${debtDueDate}» — напишите день, месяц и год, например 15.09.2026.`, `«${debtDueDate}» — kun, oy va yilni yozing, masalan 15.09.2026.`));
       return;
     }
 
     const cur = branding.currencySymbol;
-    const total = orderTotal.toLocaleString("ru");
+    const total = owed.toLocaleString("ru");
     const paidStr = parseAmount(paidAmount).toLocaleString("ru");
     const debtStr = debt.toLocaleString("ru");
     const n = returnedItemsList.length;
@@ -248,7 +255,7 @@ export default function DeliveryScreen() {
             mutation.mutate({
               orderId: Number(id),
               result,
-              paidAmount: result === "paid" ? String(orderTotal)
+              paidAmount: result === "paid" ? String(owed)
                 : result === "partial_paid" || result === "partial_returned" ? String(parseAmount(paidAmount))
                 : undefined,
               paymentMethod,
@@ -387,10 +394,16 @@ export default function DeliveryScreen() {
               {t("ОПЛАТА", "TO'LOV")}
             </Text>
 
+            {prepaid > 0 && (
+              <Text testID="deliver-prepaid" style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.secondary, marginBottom: 8 }}>
+                {t("Уже оплачено раньше", "Avval to'langan")}: {prepaid.toLocaleString("ru")} {branding.currencySymbol}
+              </Text>
+            )}
+
             {(result === "partial_paid" || result === "partial_returned") && (
               <>
                 <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.primary, marginBottom: 4 }}>
-                  {result === "partial_returned" ? t(`Оплата (за оставшееся ${keptTotal.toLocaleString("ru")} ${branding.currencySymbol}):`, `To'lov (qolgan ${keptTotal.toLocaleString("ru")} ${branding.currencySymbol} uchun):`) : t("Сумма оплаты:", "To'lov summasi:")}
+                  {result === "partial_returned" ? t(`Оплата (за оставшееся ${owed.toLocaleString("ru")} ${branding.currencySymbol}):`, `To'lov (qolgan ${owed.toLocaleString("ru")} ${branding.currencySymbol} uchun):`) : t("Сумма оплаты:", "To'lov summasi:")}
                 </Text>
                 <TextInput
                   value={paidAmount}
@@ -419,7 +432,7 @@ export default function DeliveryScreen() {
             {result === "paid" && (
               <View style={{ padding: 10, borderRadius: Radii.md, backgroundColor: colors.status.successDim, marginBottom: 8 }}>
                 <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.lg, color: colors.status.success }}>
-                  {t("Сумма", "Summa")}: {orderTotal.toLocaleString("ru")} {branding.currencySymbol}
+                  {prepaid > 0 ? t("Осталось взять", "Olish kerak") : t("Сумма", "Summa")}: {owed.toLocaleString("ru")} {branding.currencySymbol}
                 </Text>
               </View>
             )}
@@ -507,7 +520,7 @@ export default function DeliveryScreen() {
                   {t("Возвращённое количество:", "Qaytarilgan miqdor:")}
                 </Text>
                 {order.items.map(item => {
-                  const qty = Number(returnedQty[item.id] || 0);
+                  const qty = parseAmount(returnedQty[item.id]);
                   return (
                     <View
                       key={item.id}
@@ -525,7 +538,7 @@ export default function DeliveryScreen() {
                         </Text>
                       </View>
                       <TouchableOpacity
-                        onPress={() => setItemReturnedQty(item.id, Number(item.quantity), String(qty - 1))}
+                        onPress={() => stepReturnedQty(item.id, Number(item.quantity), -1)}
                         style={{ width: 32, height: 32, borderRadius: Radii.md, backgroundColor: colors.bg.input, alignItems: "center", justifyContent: "center" }}
                       >
                         <Feather name="minus" size={14} color={colors.text.primary} />
@@ -533,9 +546,11 @@ export default function DeliveryScreen() {
                       <TextInput
                         value={returnedQty[item.id] ?? "0"}
                         onChangeText={(v) => setItemReturnedQty(item.id, Number(item.quantity), v)}
-                        keyboardType="numeric"
+                        testID={`return-qty-${item.id}`}
+                        selectTextOnFocus
+                        keyboardType="decimal-pad"
                         style={{
-                          width: 48, textAlign: "center", paddingVertical: 6,
+                          width: 64, textAlign: "center", paddingVertical: 6,
                           fontFamily: Typography.fontBold, fontSize: Typography.size.md,
                           color: qty > 0 ? colors.status.warning : colors.text.primary,
                           backgroundColor: colors.bg.input, borderRadius: Radii.md,
@@ -543,7 +558,7 @@ export default function DeliveryScreen() {
                         }}
                       />
                       <TouchableOpacity
-                        onPress={() => setItemReturnedQty(item.id, Number(item.quantity), String(qty + 1))}
+                        onPress={() => stepReturnedQty(item.id, Number(item.quantity), 1)}
                         style={{ width: 32, height: 32, borderRadius: Radii.md, backgroundColor: colors.bg.input, alignItems: "center", justifyContent: "center" }}
                       >
                         <Feather name="plus" size={14} color={colors.text.primary} />
