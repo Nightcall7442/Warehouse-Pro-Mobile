@@ -187,8 +187,6 @@ function ShopPicker({ selectedId, onSelect, colors }: { selectedId: number; onSe
     return { recentShops: recent, otherShops: other };
   }, [shops, search, cityFilter, recentIds]);
 
-  const filtered = search || cityFilter ? (shops ?? []).filter(matchSearch) : otherShops;
-
   const renderShopItem = ({ item: shop }: { item: Shop }) => {
     const selected = shop.id === selectedId;
     const hasDebt = Number(shop.debt ?? 0) > 0;
@@ -219,7 +217,7 @@ function ShopPicker({ selectedId, onSelect, colors }: { selectedId: number; onSe
   };
 
   return (
-    <View style={{ padding: Spacing.base, gap: Spacing.md, flex: 1 }}>
+    <View style={{ paddingHorizontal: Spacing.base, paddingTop: Spacing.base, gap: Spacing.md, flex: 1 }}>
       {copyNotice && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.status.warningDim, borderRadius: Radii.md, paddingVertical: 8, paddingHorizontal: 10 }}>
           <Feather name="wifi-off" size={13} color={colors.status.warning} />
@@ -243,13 +241,28 @@ function ShopPicker({ selectedId, onSelect, colors }: { selectedId: number; onSe
       )}
       {isLoading ? (
         <View style={{ gap: 10 }}>{[1, 2, 3, 4].map(i => <Skeleton key={i} height={64} radius={Radii.lg} />)}</View>
-      ) : filtered.length === 0 && recentShops.length === 0 ? (
+      ) : otherShops.length === 0 && recentShops.length === 0 ? (
         <View style={{ alignItems: "center", paddingVertical: 60 }}>
           <Feather name="search" size={32} color={colors.text.muted} />
           <Text style={{ fontSize: Typography.size.base, fontFamily: Typography.fontSemibold, color: colors.text.secondary, marginTop: Spacing.md }}>{t("Ничего не найдено", "Hech narsa topilmadi")}</Text>
         </View>
       ) : (
-        <>
+        /*
+          Список прокручивается сам, а не лежит в прокрутке экрана: внутри неё
+          FlatList с scrollEnabled={false} рисовал все магазины разом — у
+          крупного клиента это тысячи карточек на первом же шаге заказа.
+          Отрицательный отступ — чтобы края списка не срезали тени карточек.
+        */
+        <FlatList
+          testID="shop-picker-list"
+          data={otherShops}
+          keyExtractor={s => String(s.id)}
+          renderItem={renderShopItem}
+          style={{ flex: 1, marginHorizontal: -Spacing.base }}
+          contentContainerStyle={{ paddingHorizontal: Spacing.base, paddingBottom: Spacing.xl }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={<>
           {/* Recent shops */}
           {!search && !cityFilter && recentShops.length > 0 && (
             <View style={{ marginBottom: Spacing.sm }}>
@@ -258,12 +271,12 @@ function ShopPicker({ selectedId, onSelect, colors }: { selectedId: number; onSe
             </View>
           )}
           {/* All shops */}
-          {!search && !cityFilter && recentShops.length > 0 && filtered.length > 0 && (
+          {!search && !cityFilter && recentShops.length > 0 && otherShops.length > 0 && (
             <Text style={{ fontSize: Typography.size.xs, fontFamily: Typography.fontBold, color: colors.text.tertiary, letterSpacing: 0.5, marginBottom: 4 }}>{t("ВСЕ МАГАЗИНЫ", "BARCHA DO'KONLAR")}</Text>
           )}
-          <Text style={{ fontSize: 11, color: colors.text.muted, marginBottom: 4 }}>{t(`${filtered.length} магазинов`, `${filtered.length} ta do'kon`)}</Text>
-          <FlatList data={filtered} keyExtractor={s => String(s.id)} scrollEnabled={false} renderItem={renderShopItem} />
-        </>
+          <Text style={{ fontSize: 11, color: colors.text.muted, marginBottom: 4 }}>{t(`${otherShops.length} магазинов`, `${otherShops.length} ta do'kon`)}</Text>
+          </>}
+        />
       )}
     </View>
   );
@@ -1195,8 +1208,11 @@ export default function NewOrderScreen() {
       <StepIndicator step={step} total={3} colors={colors} />
 
       {/* Content */}
+      {step === 1 ? (
+        // Мимо прокрутки экрана: у выбора магазина свой список (см. ShopPicker).
+        <ShopPicker selectedId={selectedShop?.id ?? 0} onSelect={(s) => { setSelectedShop(s); setStep(2); addRecentShopSafely(s.id); }} colors={colors} />
+      ) : (
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 140 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        {step === 1 && <ShopPicker selectedId={selectedShop?.id ?? 0} onSelect={(s) => { setSelectedShop(s); setStep(2); addRecentShopSafely(s.id); }} colors={colors} />}
         {step === 2 && params.repeatOf ? (
           <View testID="repeat-notice" style={{ marginHorizontal: Spacing.base, marginTop: Spacing.sm, padding: 12, borderRadius: Radii.md, backgroundColor: colors.status.infoDim, gap: 4 }}>
             <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: colors.text.primary }}>
@@ -1212,6 +1228,7 @@ export default function NewOrderScreen() {
         {step === 2 && <ProductStep lines={lines} onChange={setLines} colors={colors} shopId={shopId} hint={hint} />}
         {step === 3 && <ReviewStep shopName={selectedShop?.name ?? ""} lines={lines} notes={notes} onNotesChange={setNotes} paymentMethod={paymentMethod} onPaymentChange={setPaymentMethod} promisedAt={promisedAt} onPromisedChange={setPromisedAt} colors={colors} />}
       </ScrollView>
+      )}
 
       {/* Bottom CTA */}
       <View style={{ padding: Spacing.base, paddingBottom: safeBottomPadding(insets.bottom, 16), borderTopWidth: 1, borderTopColor: colors.border.default, backgroundColor: colors.bg.secondary }}>
