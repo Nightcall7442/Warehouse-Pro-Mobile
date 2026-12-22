@@ -1801,3 +1801,51 @@ export interface MyCash {
 export async function getMyCash(): Promise<MyCash> {
   return trpcQuery("order.myCash");
 }
+
+/*
+  Ван-селлинг: продажа с машины. Включается в настройках фирмы; загрузку и
+  вечерний расчёт проводит склад в вебе, здесь — только работа водителя.
+*/
+export interface VanStatus { enabled: boolean; planAllows: boolean }
+export interface MyVan { id: number; name: string; plate: string | null; items: number; units: number; value: number }
+export interface VanDayLine {
+  productId: number; name: string; unit: string | null; unitPrice: number;
+  loaded: number; sold: number; onHand: number;
+  /** Сколько можно продать: остаток без просроченного. */
+  sellable: number;
+}
+export interface VanDaySale { id: number; orderNumber: string; shopName: string; total: number; paymentMethod: string | null; cash: number; credit: number; closed: boolean }
+export interface VanDay {
+  since: string | null;
+  lines: VanDayLine[];
+  sales: VanDaySale[];
+  /** cash — наличные на руках по этой машине: столько сдавать вечером. */
+  totals: { count: number; total: number; cash: number; nonCash: number; credit: number };
+}
+export interface VanShop { id: number; name: string; ownerName: string | null; address: string | null; debt: string | null; creditLimit: string | null }
+export interface VanItem { productId: number; quantity: number }
+
+export async function getVanStatus(): Promise<VanStatus> {
+  return trpcQuery("van.status");
+}
+export async function getMyVans(): Promise<MyVan[]> {
+  return trpcQuery("van.list");
+}
+export async function getVanDay(vanId: number): Promise<VanDay> {
+  return trpcQuery("van.day", { vanId });
+}
+export async function getVanDebts(): Promise<{ people: Array<{ userId: number; balance: number }> }> {
+  return trpcQuery("van.debts");
+}
+export async function getVanShops(search?: string): Promise<VanShop[]> {
+  return trpcQuery("van.shops", search ? { search } : undefined);
+}
+export async function getVanQuote(input: { vanId: number; shopId: number; items: VanItem[] }): Promise<{ total: number; lines: Array<{ productId: number; price: number }> }> {
+  return trpcQuery("van.quote", input);
+}
+export async function vanSale(input: {
+  vanId: number; shopId: number; items: VanItem[]; paymentMethod: "cash" | "card" | "transfer" | "debt";
+  paidAmount: number; expectedTotal: number; idempotencyKey: string;
+}): Promise<{ id: number; orderNumber: string; total: number; idempotent: boolean }> {
+  return trpcMutation("van.sale", input, { timeout: 30_000 });
+}
