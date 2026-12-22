@@ -108,6 +108,19 @@ describe("кнопку видно при любом содержимом", () =>
   });
 });
 
+describe("название не закрывает фотографию", () => {
+  // Жалоба клиентов 22.12.2026: крупное название лежало поверх упаковки.
+  // Нарочная поломка: вернуть подпись внутрь блока с фотографией.
+  it("название и артикул стоят под снимком, а не на нём", async () => {
+    await show();
+    const photo = screen.getByTestId("product-photo");
+    for (const text of [screen.getByText(product().name), screen.getByText(/арт\. A53/)]) {
+      expect(photo.contains(text)).toBe(false);
+      expect(photo.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+});
+
 describe("нулевой остаток", () => {
   it("кнопка говорит «Нет в наличии» и никуда не ведёт", async () => {
     await show({ available: "0" });

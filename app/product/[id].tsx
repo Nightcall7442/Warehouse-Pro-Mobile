@@ -12,7 +12,6 @@
 */
 import { useMemo, useState } from "react";
 import { View, Text, ScrollView, RefreshControl, useWindowDimensions } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, router } from "expo-router";
@@ -104,8 +103,10 @@ export default function ProductScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: Spacing.xl }} showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} tintColor={colors.accent.primary} />}>
-        {/* Фотография — во всю ширину, почти квадрат: это то, ради чего экран */}
-        <View style={{ height: heroH, backgroundColor: colors.bg.elevated }}>
+        {/* Фотография — во всю ширину, почти квадрат: это то, ради чего экран.
+            Название — под ней, а не поверх: длинное закрывало упаковку, по
+            которой товар и узнают, и само терялось на её надписях. */}
+        <View testID="product-photo" style={{ height: heroH, backgroundColor: colors.bg.elevated }}>
           {product.photoUrl ? (
             <SecureImage uri={product.photoUrl} style={{ width: "100%", height: "100%", position: "absolute" }} resizeMode="cover" />
           ) : (
@@ -113,8 +114,6 @@ export default function ProductScreen() {
               <Feather name="package" size={72} color="rgba(255,255,255,0.7)" />
             </View>
           )}
-          {/* Затемнение только у нижнего края — под подпись; сама фотография остаётся светлой */}
-          <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.62)"]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: heroH * 0.45 }} />
           <PressableScale onPress={() => router.back()} haptic="light" accessibilityLabel={t("Назад", "Orqaga")}
             style={{ position: "absolute", top: insets.top + 8, left: 16, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.4)", alignItems: "center", justifyContent: "center" }}>
             <Feather name="arrow-left" size={20} color="#fff" />
@@ -124,13 +123,13 @@ export default function ProductScreen() {
               {outOfStock ? t("Нет в наличии", "Omborda yo'q") : t(`В наличии · ${formatQty(available)} ${unit}`, `Bor · ${formatQty(available)} ${unit}`)}
             </Text>
           </View>
-          <View style={{ position: "absolute", bottom: 16, left: 16, right: 16 }}>
-            <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xxl, color: "#fff" }}>{product.name}</Text>
-            {!!sub && <Text style={{ fontFamily: Typography.fontRegular, fontSize: 13, color: "rgba(255,255,255,0.8)", marginTop: 2 }}>{sub}</Text>}
-          </View>
         </View>
 
         <View style={{ padding: Spacing.base }}>
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xxl, color: colors.text.primary }}>{product.name}</Text>
+            {!!sub && <Text style={{ fontFamily: Typography.fontRegular, fontSize: 13, color: colors.text.secondary, marginTop: 2 }}>{sub}</Text>}
+          </View>
           {/* Цена и остаток — как плашка долга у магазина: то, что спрашивают первым */}
           <View style={{ flexDirection: "row", gap: Spacing.md, marginBottom: 16 }}>
             <View style={{ flex: 1.2, backgroundColor: colors.accent.primary + "18", borderRadius: Radii.xl, padding: 16, ...soft(isDark).raisedSm }}>
