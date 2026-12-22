@@ -21,6 +21,7 @@ import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FadeInItem, PressableScale, ShimmerSkeleton } from "../../src/components/Animated";
 import { CashCard } from "../../src/components/CashCard";
+import { VanCard } from "../../src/components/VanCard";
 import { Announcements } from "../../src/components/Announcements";
 import { money } from "../../src/components/order/OrderStyles";
 
@@ -404,6 +405,7 @@ function AgentHome() {
 
       {/* ── Наличные на руках — тем, кто носит деньги ── */}
       {isAgent && <CashCard delay={195} />}
+      {isAgent && <VanCard delay={195} />}
 
       {/* ── Долги: кому идти собирать ─────────────────────────────────────── */}
       {isAgent && debtSummary && debtSummary.shops > 0 && (
@@ -696,6 +698,9 @@ function SupervisorHome() {
           </ScrollView>
         </FadeInItem>
       )}
+
+      {/* Супервайзер тоже может быть водителем машины; офису карточка не нужна. */}
+      {user?.role === "supervisor" && <VanCard delay={70} />}
 
       {/* ── Долги магазинов ──────────────────────────────────────────────
         Выше графиков намеренно.
@@ -1084,6 +1089,7 @@ function CourierHome() {
 
       {/* ── Наличные на руках ──────────────────────────────────────────────── */}
       <CashCard delay={180} />
+      <VanCard delay={180} />
 
       {/* ── Recent deliveries (matching web recent orders style) ───────────── */}
       <FadeInItem delay={200}>
