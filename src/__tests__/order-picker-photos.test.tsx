@@ -156,3 +156,32 @@ describe("окно выбора товара показывает фото", () 
     expect([...sugar.querySelectorAll("Feather")].map(f => f.getAttribute("name"))).toContain("check");
   });
 });
+
+/*
+  Первый шаг того же экрана: список магазинов прокручивается сам.
+
+  Он лежал в прокрутке экрана с scrollEnabled={false}, и FlatList рисовал все
+  магазины разом — у крупного клиента тысячи карточек.
+  Нарочная поломка: вернуть ShopPicker внутрь ScrollView — падает проверка
+  «лежит вне прокрутки»; убрать FlatList (map по otherShops) — «рисует часть».
+*/
+describe("выбор магазина на первом шаге", () => {
+  const SHOPS = Array.from({ length: 300 }, (_, i) => ({ id: i + 1, name: `Точка ${String(i + 1).padStart(3, "0")}`, city: "Ташкент" }));
+
+  it("рисует часть списка, находит дальний магазин поиском и ведёт к товарам", async () => {
+    apiMock.getAvailableShops.mockResolvedValue(SHOPS);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><NewOrderScreen /></QueryClientProvider>);
+
+    await screen.findByText("Точка 001");
+    expect(screen.getByText("300 магазинов")).toBeTruthy();
+    expect(screen.queryAllByText(/^Точка \d{3}$/).length).toBeLessThan(100);
+    // Вне прокрутки: внутри чужого ScrollView виртуализация не работает.
+    const list = screen.getByTestId("shop-picker-list");
+    for (let el = list.parentElement; el; el = el.parentElement) expect(getComputedStyle(el).overflowY).not.toBe("auto");
+
+    fireEvent.change(screen.getByPlaceholderText(/Поиск по имени/), { target: { value: "Точка 287" } });
+    fireEvent.click(await screen.findByText("Точка 287"));
+    expect(await screen.findByTestId("picker-thumb-7")).toBeTruthy();
+  });
+});
