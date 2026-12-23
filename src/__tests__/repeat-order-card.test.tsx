@@ -71,17 +71,6 @@ jest.mock("expo-camera", () => ({
   useCameraPermissions: () => [{ granted: true }, jest.fn(async () => ({ granted: true }))],
 }));
 // Карточка проявляется анимацией; нативной части в jest нет.
-jest.mock("react-native-reanimated", () => {
-  const { View } = require("react-native");
-  return {
-    __esModule: true,
-    default: { View },
-    useSharedValue: (value: unknown) => ({ value }),
-    useAnimatedStyle: () => ({}),
-    withTiming: (v: unknown) => v,
-    withRepeat: (v: unknown) => v,
-  };
-});
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));

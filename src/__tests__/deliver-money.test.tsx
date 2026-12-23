@@ -14,10 +14,6 @@ jest.mock("expo-network", () => ({ getNetworkStateAsync: jest.fn(async () => ({ 
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
-jest.mock("react-native-reanimated", () => {
-  const { View } = require("react-native");
-  return { __esModule: true, default: { View, createAnimatedComponent: (c: unknown) => c }, useSharedValue: (v: unknown) => ({ value: v }), useAnimatedStyle: () => ({}), withSpring: (v: unknown) => v, withTiming: (v: unknown) => v };
-});
 jest.mock("expo-router", () => ({ useLocalSearchParams: () => ({ id: "5" }), useRouter: () => ({ push: jest.fn(), back: jest.fn() }) }));
 jest.mock("../api", () => ({ getOrderById: jest.fn(), completeDelivery: jest.fn() }));
 

@@ -12,11 +12,6 @@ jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(async () => {}), selectionAsync: jest.fn(async () => {}), notificationAsync: jest.fn(async () => {}),
   ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" }, NotificationFeedbackType: { Success: "success", Error: "error" },
 }));
-jest.mock("react-native-reanimated", () => {
-  const { View } = require("react-native");
-  return { __esModule: true, default: { View, createAnimatedComponent: (c: unknown) => c }, FadeIn: { duration: () => ({}), delay: () => ({ duration: () => ({}) }) },
-    useSharedValue: (v: unknown) => ({ value: v }), useAnimatedStyle: () => ({}), withSpring: (v: unknown) => v, withTiming: (v: unknown) => v };
-});
 jest.mock("expo-network", () => ({ getNetworkStateAsync: jest.fn(async () => ({ isConnected: false })) }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));

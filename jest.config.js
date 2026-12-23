@@ -8,6 +8,11 @@ module.exports = {
   ],
   moduleNameMapper: {
     '^react-native$': '<rootDir>/node_modules/react-native-web/dist/cjs/index.js',
+    // Движение и жесты: родной части в jsdom нет — двойники в src/__mocks__.
+    '^react-native-reanimated$': '<rootDir>/src/__mocks__/react-native-reanimated.js',
+    '^react-native-worklets$': '<rootDir>/src/__mocks__/react-native-worklets.js',
+    '^react-native-gesture-handler$': '<rootDir>/src/__mocks__/react-native-gesture-handler.js',
+    '^react-native-gesture-handler/ReanimatedSwipeable$': '<rootDir>/src/__mocks__/reanimated-swipeable.js',
   },
   testPathIgnorePatterns: ['/node_modules/', '/__mocks__/'],
 };

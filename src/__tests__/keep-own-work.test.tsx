@@ -118,10 +118,6 @@ jest.mock("expo-router", () => ({
 // Экран доставок: связь по мнению телефона есть, запрос при этом получает 401.
 jest.mock("expo-network", () => ({ getNetworkStateAsync: jest.fn(async () => ({ isConnected: true })) }));
 // Карточки доставок проявляются анимацией; нативной части в jest нет.
-jest.mock("react-native-reanimated", () => {
-  const { View } = require("react-native");
-  return { __esModule: true, default: { View }, FadeIn: { duration: () => ({}) } };
-});
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(),
   selectionAsync: jest.fn(),

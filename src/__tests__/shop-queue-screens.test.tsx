@@ -79,7 +79,6 @@ jest.mock("@react-native-community/netinfo", () => ({ __esModule: true, default:
 jest.mock("expo-splash-screen", () => ({ preventAutoHideAsync: jest.fn(async () => {}), hideAsync: jest.fn(async () => {}) }));
 jest.mock("@expo-google-fonts/manrope", () => ({ useFonts: () => [true] }));
 jest.mock("@expo-google-fonts/jetbrains-mono", () => ({ JetBrainsMono_400Regular: 0 }));
-jest.mock("react-native-gesture-handler", () => ({ GestureHandlerRootView: ({ children }: { children: unknown }) => children }));
 // Оболочка раскладки вокруг AutoSync — здесь не проверяется, а тянет нативное.
 jest.mock("../components/LockScreen", () => ({ LockScreen: () => null }));
 jest.mock("../hooks/usePushNotifications", () => ({ usePushNotifications: () => {} }));
