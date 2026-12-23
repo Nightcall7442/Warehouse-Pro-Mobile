@@ -1,5 +1,6 @@
 import { useCallback, useRef } from "react";
 import { useFocusEffect } from "expo-router";
+import { onRetap } from "../lib/retap";
 
 /**
  * Показать экран сверху, когда на вкладку вернулись.
@@ -39,34 +40,35 @@ interface Scrollable {
   scrollToLocation?: (options: { sectionIndex: number; itemIndex: number; animated?: boolean }) => void;
 }
 
+function toTop(list: Scrollable | null, animated: boolean): void {
+  if (!list) return;
+  if (typeof list.scrollToOffset === "function") {
+    list.scrollToOffset({ offset: 0, animated });
+  } else if (typeof list.scrollTo === "function") {
+    list.scrollTo({ y: 0, animated });
+  } else if (typeof list.scrollToLocation === "function") {
+    /*
+      У SectionList своего «в начало» нет: scrollToOffset он не отдаёт, а
+      scrollToLocation на пустых секциях бросает исключение. Поэтому вызов
+      обёрнут — пустой список и так показан сверху, ронять из-за него экран
+      нельзя.
+    */
+    try {
+      list.scrollToLocation({ sectionIndex: 0, itemIndex: 0, animated });
+    } catch { /* нечего прокручивать */ }
+  }
+}
+
 export function useScrollTopOnFocus(ref: React.RefObject<Scrollable | null>): void {
   const firstFocus = useRef(true);
 
   useFocusEffect(
     useCallback(() => {
       // Первый показ и так начинается сверху; дёргать список незачем.
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      const list = ref.current;
-      if (!list) return;
-
-      if (typeof list.scrollToOffset === "function") {
-        list.scrollToOffset({ offset: 0, animated: false });
-      } else if (typeof list.scrollTo === "function") {
-        list.scrollTo({ y: 0, animated: false });
-      } else if (typeof list.scrollToLocation === "function") {
-        /*
-          У SectionList своего «в начало» нет: scrollToOffset он не отдаёт, а
-          scrollToLocation на пустых секциях бросает исключение. Поэтому вызов
-          обёрнут — пустой список и так показан сверху, ронять из-за него экран
-          нельзя.
-        */
-        try {
-          list.scrollToLocation({ sectionIndex: 0, itemIndex: 0, animated: false });
-        } catch { /* нечего прокручивать */ }
-      }
+      if (firstFocus.current) firstFocus.current = false;
+      else toTop(ref.current, false);
+      // Нажал на открытую вкладку сам — тут плавно: это ответ на его палец.
+      return onRetap(() => toTop(ref.current, true));
     }, [ref]),
   );
 }

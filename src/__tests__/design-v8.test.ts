@@ -94,11 +94,12 @@ describe("экраны v8", () => {
     expect(ui).toContain('variant === "cta" ? colors.brand.ctaInk');
   });
 
-  it("главная: плашка выручки — hero; главные плитки — cta; подписи без капса", () => {
-    const home = read("app/(tabs)/index.tsx");
+  it("главная: плашка выручки — hero; главное действие одно — cta; подписи без капса", () => {
+    const dir = "src/components/home";
+    const home = readdirSync(dir).map(f => read(`${dir}/${f}`)).join("\n");
     expect(home).toContain("backgroundColor: colors.hero.bg,");
     expect(home).toContain('{t("Выручка за сегодня", "Bugungi tushum")}');
-    expect((home.match(/backgroundColor: colors\.brand\.cta/g) ?? []).length).toBe(3);
+    expect((home.match(/backgroundColor: colors\.brand\.cta/g) ?? []).length).toBe(1);
     for (const caps of ["НОВЫЙ ЗАКАЗ", "ТРЕКИНГ", "ДОСТАВКИ", "МАГАЗИНЫ", "БАРКОД", "ПРОФИЛЬ", "ВЫРУЧКА ЗА СЕГОДНЯ"]) {
       expect(home.includes(caps)).toBe(false);
     }

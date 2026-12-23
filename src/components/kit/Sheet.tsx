@@ -19,7 +19,8 @@ import { EASE_OUT, SPRING_SETTLE, SPRING_SHEET, project } from "../../lib/motion
 import { useKeyboardLift } from "../../hooks/useKeyboardLift";
 import { useT } from "../../i18n";
 import { PressableScale } from "../Animated";
-import { SheetPortal, useSheetHost } from "./SheetHost";
+import { SheetPortal } from "./SheetHost";
+import { useSheetHost } from "./sheet-store";
 
 export interface SheetProps {
   visible: boolean;

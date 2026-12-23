@@ -186,9 +186,9 @@ describe("экран планов и запуск", () => {
   });
 
   it("визит из очереди снимает точку", () => {
-    const view = fs.readFileSync("src/components/plans/AgentPlansView.tsx", "utf-8");
-    // Три пути в очередь — три точки: без фото, с файлом, с готовой ссылкой.
-    expect(view.split("void sendVisitPing()").length - 1).toBe(5);
+    const mark = fs.readFileSync("src/hooks/useVisitMark.ts", "utf-8");
+    // Отметка дошла; легла в очередь; легла в очередь со снимком — точка снимается каждый раз.
+    expect(mark.split("void sendVisitPing()").length - 1).toBe(3);
   });
 
   it("проход стартует только по входу и выливает буфер точек", () => {

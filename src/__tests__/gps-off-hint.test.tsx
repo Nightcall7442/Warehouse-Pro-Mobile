@@ -10,7 +10,6 @@ import { Linking } from "react-native";
 import * as Location from "expo-location";
 import { readFileSync } from "node:fs";
 import { GpsOffHint } from "../components/plans/GpsOffHint";
-import { LightColors } from "../theme";
 
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(), selectionAsync: jest.fn(), notificationAsync: jest.fn(),
@@ -30,7 +29,7 @@ describe("GpsOffHint", () => {
     // В jsdom у Linking нет openSettings (react-native-web); на телефоне есть.
     const open = jest.fn(async () => {});
     (Linking as unknown as { openSettings?: () => Promise<void> }).openSettings = open;
-    render(<GpsOffHint colors={LightColors} />);
+    render(<GpsOffHint />);
     const hint = await screen.findByText(/Геолокация выключена/);
     fireEvent.click(hint);
     expect(open).toHaveBeenCalled();
@@ -39,15 +38,33 @@ describe("GpsOffHint", () => {
   it("разрешение есть — ничего не рисуется и НЕ запрашивается", async () => {
     perm.mockResolvedValueOnce({ status: "granted" });
     const ask = Location.requestForegroundPermissionsAsync as jest.Mock;
-    render(<GpsOffHint colors={LightColors} />);
+    render(<GpsOffHint />);
     await waitFor(() => expect(perm).toHaveBeenCalled());
     expect(screen.queryByText(/Геолокация выключена/)).toBeNull();
     expect(ask).not.toHaveBeenCalled();
   });
 
-  it("стоит над списком планов на обоих экранах", () => {
-    for (const f of ["src/components/plans/AgentPlansView.tsx", "app/(tabs)/plan.tsx"]) {
-      expect(readFileSync(f, "utf8")).toContain("<GpsOffHint colors={colors} />");
-    }
+  it("отказали не насовсем — по нажатию телефон спросит ещё раз, без похода в настройки", async () => {
+    perm.mockResolvedValueOnce({ status: "undetermined", canAskAgain: true });
+    const open = jest.fn(async () => {});
+    (Linking as unknown as { openSettings?: () => Promise<void> }).openSettings = open;
+    const ask = Location.requestForegroundPermissionsAsync as jest.Mock;
+    ask.mockClear();
+    render(<GpsOffHint />);
+    fireEvent.click(await screen.findByText(/Геолокация выключена/));
+    await waitFor(() => expect(ask).toHaveBeenCalledTimes(1));
+    expect(open).not.toHaveBeenCalled();
+    // Разрешили — подсказка уходит сама.
+    await waitFor(() => expect(screen.queryByText(/Геолокация выключена/)).toBeNull());
+  });
+
+  it("разрешение есть, но геолокация выключена в самом телефоне — сказано об этом", async () => {
+    (Location.hasServicesEnabledAsync as jest.Mock).mockResolvedValueOnce(false);
+    render(<GpsOffHint />);
+    expect(await screen.findByText(/выключена в самом телефоне/)).toBeTruthy();
+  });
+
+  it("стоит над списком визитов", () => {
+    expect(readFileSync("app/(tabs)/plan.tsx", "utf8")).toContain("<GpsOffHint />");
   });
 });

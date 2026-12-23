@@ -24,7 +24,10 @@ const read = (rel: string) => fs.readFileSync(path.resolve(process.cwd(), rel), 
 
 describe("экраны отличают «пусто» от «не загрузилось»", () => {
   it.each([
-    ["app/(tabs)/index.tsx", "главная агента"],
+    ["src/components/home/AgentHome.tsx", "главная агента"],
+    ["src/hooks/useTodayPlans.ts", "маршрут на сегодня"],
+    ["src/components/home/SupervisorHome.tsx", "главная начальника"],
+    ["src/components/home/CourierHome.tsx", "главная курьера"],
     ["app/(tabs)/orders.tsx", "вкладка заказов"],
     ["app/(tabs)/deliveries.tsx", "вкладка доставок"],
   ])("%s (%s) читает признак ошибки запроса", (file) => {
@@ -34,7 +37,7 @@ describe("экраны отличают «пусто» от «не загруз�
   });
 
   it("на главной «нет визитов» показывается только при успешном запросе", () => {
-    const src = read("app/(tabs)/index.tsx");
+    const src = read("src/components/home/VisitsToday.tsx");
     const at = src.indexOf("На сегодня визитов нет");
     expect(at).toBeGreaterThan(0);
 
@@ -44,21 +47,12 @@ describe("экраны отличают «пусто» от «не загруз�
     // проходила с вырезанным условием: имя оставалось в строке, где признак
     // достают из запроса. Проверка ловила объявление, а не использование.
     // Поймал это только прогон с намеренно сломанным кодом.
-    const errorBranch = src.indexOf(") : plansFailed && !todayPlans ? (");
+    const errorBranch = src.indexOf(") : failed ? (");
     expect(errorBranch).toBeGreaterThan(0);
     expect(errorBranch).toBeLessThan(at);
   });
 
-  it("на вкладке заказов «заказов нет» зависит от признака ошибки", () => {
-    const src = read("app/(tabs)/orders.tsx");
-    const at = src.indexOf("Заказов пока нет");
-    expect(at).toBeGreaterThan(0);
-
-    // Смотрим на сам текст: он должен стоять в тернарнике с isError, а не
-    // печататься безусловно.
-    const around = src.slice(Math.max(0, at - 200), at + 40);
-    expect(around).toContain("isError");
-  });
+  // Вкладка заказов — orders-list.test.tsx: сбой и пустой список проверяются на самом экране.
 });
 
 describe("созданный заказ появляется в списке", () => {

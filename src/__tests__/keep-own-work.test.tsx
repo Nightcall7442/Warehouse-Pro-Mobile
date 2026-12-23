@@ -615,37 +615,27 @@ describe("ответ 401 на само действие: работа остаё
       expect(sentBy("agent.updatePlanStatus")).toEqual([A.id]);
     }, 15_000);
 
-    const agentView = async (press: 1 | 2) => {
-      const { AgentPlansView } = require("../components/plans/AgentPlansView");
-      // В окне «Подтвердить визит»: 1 — «Без фото», 2 — «С фото».
-      alert.mockImplementation((_t, _m, buttons) => { buttons?.[press]?.onPress?.(); });
+    const withPhoto = async () => {
+      const PlanScreen = require("../../app/(tabs)/plan").default;
       await signIn(A);
-      show(<AgentPlansView />);
-      return screen.findByText("Готово");
+      show(<PlanScreen />);
+      return screen.findByLabelText("Отметить с фото");
     };
 
-    it("маршрут агента, «Без фото» — отметка А", async () => {
-      mockServer.replies = { "agent.getPlans": [plan] };
-      const done = await agentView(1);
-      expireSilently();
-      fireEvent.click(done);
-      expect(await queuedOwner()).toBe(A.id);
-    }, 15_000);
-
-    it("маршрут агента, «С фото», снимок не загрузился — отметка со снимком А", async () => {
+    it("«План» с камерой, снимок не загрузился — отметка со снимком А", async () => {
       const picker = require("expo-image-picker");
       const { preparePhoto } = require("../lib/prepare-photo");
       picker.launchCameraAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///cache/visit.jpg" }] });
       preparePhoto.mockResolvedValueOnce({ dataUrl: "data:image/jpeg;base64,AAAA" });
       mockServer.replies = { "agent.getPlans": [plan] };
-      const done = await agentView(2);
+      const done = await withPhoto();
       expireSilently();
       fireEvent.click(done);
       expect(await queuedOwner()).toBe(A.id);
       expect(useVisitQueue.getState().actions[0].photoUri).toBe("file:///cache/visit.jpg");
     }, 15_000);
 
-    it("маршрут агента, «С фото», снимок загружен, привязка получила 401 — отметка А", async () => {
+    it("«План» с камерой, снимок загружен, привязка получила 401 — отметка А", async () => {
       const picker = require("expo-image-picker");
       const { preparePhoto } = require("../lib/prepare-photo");
       picker.launchCameraAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///cache/visit.jpg" }] });
@@ -653,7 +643,7 @@ describe("ответ 401 на само действие: работа остаё
       mockServer.replies = { "agent.getPlans": [plan], "upload.file": { url: "https://s3/visits/5.jpg" } };
       // Токен истекает сразу после загрузки снимка.
       mockServer.after = p => { if (p === "upload.file") expireSilently(); };
-      fireEvent.click(await agentView(2));
+      fireEvent.click(await withPhoto());
       expect(await queuedOwner()).toBe(A.id);
       expect(useVisitQueue.getState().actions[0].photoUrl).toBe("https://s3/visits/5.jpg");
     }, 15_000);
@@ -1071,22 +1061,14 @@ describe("действие без вошедшего: не отправляем,
         async () => { fireEvent.click(screen.getByText("Готово")); }, "agent.updatePlanStatus");
     }, 15_000);
 
-    it("маршрут агента, «Без фото»", async () => {
-      const { AgentPlansView } = require("../components/plans/AgentPlansView");
-      mockServer.replies = { "agent.getPlans": [plan] };
-      confirmWith(1);
-      await pressWithoutSession(async () => { show(<AgentPlansView />); await screen.findByText("Готово"); },
-        async () => { fireEvent.click(screen.getByText("Готово")); }, "agent.updatePlanStatus");
-    }, 15_000);
-
-    it("маршрут агента, «С фото»", async () => {
-      const { AgentPlansView } = require("../components/plans/AgentPlansView");
+    it("«План» с камерой: камера даже не открывается", async () => {
+      const PlanScreen = require("../../app/(tabs)/plan").default;
       const picker = require("expo-image-picker");
-      picker.launchCameraAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///cache/visit.jpg" }] });
+      picker.launchCameraAsync.mockClear();
       mockServer.replies = { "agent.getPlans": [plan] };
-      confirmWith(2);
-      await pressWithoutSession(async () => { show(<AgentPlansView />); await screen.findByText("Готово"); },
-        async () => { fireEvent.click(screen.getByText("Готово")); }, "upload.file");
+      await pressWithoutSession(async () => { show(<PlanScreen />); await screen.findByText("Готово"); },
+        async () => { fireEvent.click(screen.getByLabelText("Отметить с фото")); }, "upload.file");
+      expect(picker.launchCameraAsync).not.toHaveBeenCalled();
     }, 15_000);
   });
 });

@@ -1,95 +1,96 @@
-import { useEffect, useRef, useState } from "react";
-import { Animated, Text, View, Easing } from "react-native";
+import { useCallback, useEffect, useMemo } from "react";
+import { Text, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useToastStore } from "../store/toast";
+import { useToastStore, type ToastVariant } from "../store/toast";
 import { useThemeColors, useThemeStore } from "../store/theme";
-import { Typography, Radii, Shadows, soft } from "../theme";
+import { Radii, Spacing, Typography, soft } from "../theme";
+import { EASE_OUT, SPRING_SHEET, project } from "../lib/motion";
 
-const AUTO_DISMISS_MS = 3200;
+/** Ошибку читают дольше, чем «Готово»: в ней надо понять, что делать. */
+const LIVES_MS: Record<ToastVariant, number> = { success: 2600, info: 3200, warning: 4200, error: 4800 };
 
-const ICONS: Record<string, keyof typeof Feather.glyphMap> = {
-  success: "check-circle",
+const ICONS: Record<ToastVariant, keyof typeof Feather.glyphMap> = {
+  success: "check",
   error:   "alert-circle",
   info:    "info",
   warning: "alert-triangle",
 };
 
 /**
- * Brand toast — replaces the bare-system `Alert.alert()` for non-blocking
- * feedback (errors, success confirmations). Mount this once near the root
- * (app/_layout.tsx) so it renders above every screen.
+ * Сообщение сверху — вместо системного окна там, где выбора нет: «заказ
+ * отправлен», «не удалось». Одно на приложение, стоит в корне над экранами.
  *
- * Confirmations that require a real choice ("Cancel order? Yes/No") still
- * use Alert.alert — a toast can't wait for an answer and shouldn't.
+ * Вопросы («Отменить заказ?») остаются за Alert.alert: сообщение не умеет
+ * ждать ответа и не должно.
  */
 export function ToastHost() {
-  const { isDark } = useThemeStore();
-  const { toast, hide } = useToastStore();
+  const toast = useToastStore(s => s.toast);
+  // key: новое сообщение — новая плашка со своим временем. Раньше уход старой
+  // гасил и ту, что пришла вслед за ней («Заказ отправлен» не показывалось).
+  return toast ? <ToastCard key={toast.id} id={toast.id} message={toast.message} variant={toast.variant} /> : null;
+}
+
+function ToastCard({ id, message, variant }: { id: number; message: string; variant: ToastVariant }) {
+  const isDark = useThemeStore(s => s.isDark);
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const y = useSharedValue(-24);
+  const seen = useSharedValue(0);
 
-  const [translateY] = useState(() => new Animated.Value(-80));
-  const [opacity]     = useState(() => new Animated.Value(0));
-  const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Убирает именно себя: если уже стоит следующее сообщение — не трогает его.
+  const gone = useCallback(() => {
+    if (useToastStore.getState().toast?.id === id) useToastStore.getState().hide();
+  }, [id]);
 
   useEffect(() => {
-    if (!toast) return;
+    y.set(withSpring(0, SPRING_SHEET));
+    seen.set(withTiming(1, { duration: 160, easing: EASE_OUT }));
+    const timer = setTimeout(() => {
+      y.set(withTiming(-24, { duration: 180, easing: EASE_OUT }));
+      seen.set(withTiming(0, { duration: 180, easing: EASE_OUT }, () => { scheduleOnRN(gone); }));
+    }, LIVES_MS[variant]);
+    return () => clearTimeout(timer);
+  }, [variant, gone, y, seen]);
 
-    Animated.parallel([
-      Animated.timing(translateY, { toValue: 0, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-      Animated.timing(opacity,    { toValue: 1, duration: 220, useNativeDriver: true }),
-    ]).start();
+  // Мешает — смахнули вверх. Вниз тянется туго: видно, что ушло бы наверх.
+  const flick = useMemo(() => Gesture.Pan()
+    .activeOffsetY([-6, 6])
+    .onUpdate(e => { y.set(e.translationY < 0 ? e.translationY : e.translationY * 0.15); })
+    .onEnd(e => {
+      if (y.get() + project(e.velocityY) < -28) {
+        seen.set(withTiming(0, { duration: 140, easing: EASE_OUT }));
+        y.set(withSpring(-120, { ...SPRING_SHEET, dampingRatio: 1, velocity: e.velocityY, overshootClamping: true }, () => { scheduleOnRN(gone); }));
+        return;
+      }
+      y.set(withSpring(0, SPRING_SHEET));
+    }), [gone, seen, y]);
 
-    if (dismissTimer.current) clearTimeout(dismissTimer.current);
-    dismissTimer.current = setTimeout(() => {
-      Animated.parallel([
-        Animated.timing(translateY, { toValue: -80, duration: 220, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
-        Animated.timing(opacity,    { toValue: 0, duration: 180, useNativeDriver: true }),
-      ]).start(() => hide());
-    }, AUTO_DISMISS_MS);
-
-    return () => { if (dismissTimer.current) clearTimeout(dismissTimer.current); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toast?.id]);
-
-  if (!toast) return null;
-
-  const accentColor =
-    toast.variant === "success" ? colors.accent.success :
-    toast.variant === "error"   ? colors.accent.danger :
-    toast.variant === "warning" ? colors.accent.warning :
-    colors.accent.info;
+  const card = useAnimatedStyle(() => ({ opacity: seen.get(), transform: [{ translateY: y.get() }] }));
+  const color = colors.status[variant === "error" ? "danger" : variant];
+  const tint = variant === "error" ? colors.status.dangerDim : colors.status[`${variant}Dim`];
 
   return (
-    <Animated.View
-      pointerEvents="box-none"
-      style={{
-        position: "absolute", top: 0, left: 0, right: 0, zIndex: 999,
-        paddingTop: insets.top + 8, paddingHorizontal: 16,
-        transform: [{ translateY }], opacity,
-      }}
-    >
-      <View
-        style={{
-          flexDirection: "row", alignItems: "center", gap: 10,
-          backgroundColor: colors.bg.card,
-          borderRadius: Radii.lg, ...soft(isDark).raised,
-          borderLeftWidth: 3, borderLeftColor: accentColor,
-          paddingVertical: 12, paddingHorizontal: 14,
-          ...Shadows.lg,
-        }}
-        accessibilityRole="alert"
-        accessibilityLiveRegion="assertive"
-      >
-        <Feather name={ICONS[toast.variant]} size={18} color={accentColor} />
-        <Text
-          style={{ flex: 1, fontFamily: Typography.fontMedium, fontSize: 14, color: colors.text.primary }}
-          numberOfLines={3}
+    <View pointerEvents="box-none" style={{ position: "absolute", top: insets.top + Spacing.sm, left: Spacing.lg, right: Spacing.lg, zIndex: 999, alignItems: "center" }}>
+      <GestureDetector gesture={flick}>
+        <Animated.View
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+          style={[{
+            flexDirection: "row", alignItems: "center", gap: Spacing.md, width: "100%", maxWidth: 480,
+            backgroundColor: colors.bg.elevated, borderRadius: Radii.xl, borderCurve: "continuous", padding: 10, paddingRight: Spacing.lg,
+            ...soft(isDark).raised, boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
+          }, card]}
         >
-          {toast.message}
-        </Text>
-      </View>
-    </Animated.View>
+          <View style={{ width: 36, height: 36, borderRadius: 11, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: tint }}>
+            <Feather name={ICONS[variant]} size={18} color={color} />
+          </View>
+          <Text style={{ flex: 1, fontFamily: Typography.fontMedium, fontSize: Typography.size.md, lineHeight: 20, color: colors.text.primary }} numberOfLines={3}>{message}</Text>
+        </Animated.View>
+      </GestureDetector>
+    </View>
   );
 }

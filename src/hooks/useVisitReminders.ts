@@ -1,9 +1,8 @@
 import { useEffect } from "react";
 import * as Notifications from "expo-notifications";
-import { useQuery } from "@tanstack/react-query";
-import { getPlans } from "../api";
 import { useAuthStore } from "../store/auth";
 import { useT } from "../i18n";
+import { useTodayPlans } from "./useTodayPlans";
 
 /**
  * Одно напоминание в день о запланированных визитах.
@@ -41,12 +40,10 @@ const REMINDER_ID = "visit-summary-reminder";
 export function useVisitReminders() {
   const isAuthenticated = useAuthStore(s => s.isAuthenticated);
   const t = useT();
-  const { data: plans } = useQuery({
-    queryKey: ["plans"],
-    queryFn: () => getPlans(),
-    enabled: isAuthenticated,
-    staleTime: 5 * 60 * 1000,
-  });
+  // Напоминание — тому, кто сам ходит по магазинам. Начальнику тот же запрос
+  // отдаёт визиты всей команды, и утром он читал «Запланировано визитов: 57».
+  const visits = useAuthStore(s => s.user?.role === "agent" || s.user?.role === "merchandiser");
+  const { plans } = useTodayPlans({ enabled: isAuthenticated && visits });
 
   const plannedCount = plans?.filter(p => p.status === "planned").length ?? 0;
 

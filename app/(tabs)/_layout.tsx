@@ -2,29 +2,38 @@
 import { useMemo } from "react";
 import { Tabs } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/tabs";
-import { View, Text, Pressable } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import { View, Text } from "react-native";
+import Animated from "react-native-reanimated";
+import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../src/store/theme";
 import { Typography, Spacing, Radii, TAB_BAR_HEIGHT } from "../../src/theme";
 import { useAuthStore } from "../../src/store/auth";
 import { isTabVisible } from "../../src/lib/tabs";
+import { retap } from "../../src/lib/retap";
+import { CSS_EASE_OUT, SMALL_MS } from "../../src/lib/motion";
+import { PressableScale } from "../../src/components/Animated";
 import { useT } from "../../src/i18n";
 
-type IconName = keyof typeof Feather.glyphMap;
+/*
+  Открытая вкладка — значок залитый, остальные — контуром. Это видно боковым
+  зрением и не держится на одном цвете: золото на тёмном и серое рядом с ним
+  дальтоник не различит. Контурный значок у Ionicons — то же имя с «-outline».
+*/
+type IconName = "home" | "storefront" | "grid" | "receipt" | "flag" | "calendar" | "trending-up" | "cube" | "person" | "map" | "wallet" | "ellipse";
 
 const TAB_ICONS: Record<string, IconName> = {
   index: "home",
-  shops: "shopping-bag",
+  shops: "storefront",
   catalog: "grid",
-  orders: "clipboard",
-  plan: "target",
+  orders: "receipt",
+  plan: "flag",
   plans: "calendar",
   targets: "trending-up",
-  deliveries: "truck",
-  profile: "user",
+  deliveries: "cube",
+  profile: "person",
   tracking: "map",
-  debtors: "alert-circle",
+  debtors: "wallet",
 };
 
 // Подписи — функцией от t: язык выбирают на телефоне, а не при сборке.
@@ -48,7 +57,7 @@ function CustomTabBar(props: BottomTabBarProps) {
   const { state, descriptors, navigation } = props;
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const { user } = useAuthStore();
+  const role = useAuthStore(s => s.user?.role);
 
   // Агент: Главная, Магазины, Каталог, Заказы, Профиль
   // Надзор:  Главная, Карта, Планы, Магазины («Нормы» — из «Планов»)
@@ -56,7 +65,7 @@ function CustomTabBar(props: BottomTabBarProps) {
   // Правило вынесено в src/lib/tabs.ts и проверяется тестом: его ошибка не
   // выглядит поломкой — экран остаётся в приложении, просто до него нечем
   // дойти. Так «Слежение» с картой агентов и пропало у супервайзеров.
-  const visibleRoutes = state.routes.filter((route: { name: string }) => isTabVisible(route.name, user?.role));
+  const visibleRoutes = state.routes.filter((route: { name: string }) => isTabVisible(route.name, role));
 
   /*
     На сканере панели быть не должно.
@@ -92,7 +101,7 @@ function CustomTabBar(props: BottomTabBarProps) {
       {visibleRoutes.map((route: { name: string; key: string }) => {
         const { options } = descriptors[route.key];
         const isFocused = state.index === state.routes.indexOf(route);
-        const iconName = TAB_ICONS[route.name] ?? "circle";
+        const icon = TAB_ICONS[route.name] ?? "ellipse";
         const label = TAB_LABELS[route.name] ?? options.title ?? route.name;
 
         const onPress = () => {
@@ -101,24 +110,31 @@ function CustomTabBar(props: BottomTabBarProps) {
             target: route.key,
             canPreventDefault: true,
           });
-          if (!isFocused && !event.defaultPrevented)
-            navigation.navigate(route.name);
+          if (event.defaultPrevented) return;
+          if (isFocused) retap();
+          else navigation.navigate(route.name);
         };
 
         return (
-          <Pressable
+          <PressableScale
             key={route.key}
             onPress={onPress}
+            haptic={isFocused ? "none" : "selection"}
+            scaleTo={0.94}
+            hitSlop={{ top: 0, bottom: 0, left: 0, right: 0 }}
             accessibilityRole="tab"
             accessibilityState={{ selected: isFocused }}
             accessibilityLabel={label}
-            style={({ pressed }) => ({ flex: 1, alignItems: "center", justifyContent: "center", minHeight: TAB_BAR_HEIGHT - 6, opacity: pressed ? 0.6 : 1 })}
+            style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: TAB_BAR_HEIGHT - 6 }}
           >
-            <View style={{
-              width: 52, height: 30, borderRadius: Radii.full, alignItems: "center", justifyContent: "center",
-              backgroundColor: isFocused ? colors.brand.primaryDim : "transparent",
-            }}>
-              <Feather name={iconName} size={22} color={isFocused ? colors.tab.active : colors.tab.inactive} />
+            <View style={{ width: 56, height: 30, alignItems: "center", justifyContent: "center" }}>
+              {/* Подушка разворачивается от середины значка, а не вспыхивает целиком. */}
+              <Animated.View pointerEvents="none" style={{
+                position: "absolute", top: 0, bottom: 0, left: 0, right: 0, borderRadius: Radii.full, backgroundColor: colors.brand.primaryDim,
+                opacity: isFocused ? 1 : 0, transform: [{ scaleX: isFocused ? 1 : 0.6 }],
+                transitionProperty: ["opacity", "transform"], transitionDuration: SMALL_MS, transitionTimingFunction: CSS_EASE_OUT,
+              }} />
+              <Ionicons name={isFocused ? icon : `${icon}-outline`} size={22} color={isFocused ? colors.tab.active : colors.tab.inactive} />
             </View>
             <Text
               maxFontSizeMultiplier={1.2}
@@ -133,7 +149,7 @@ function CustomTabBar(props: BottomTabBarProps) {
             >
               {label}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>
@@ -143,8 +159,6 @@ function CustomTabBar(props: BottomTabBarProps) {
 export default function TabsLayout() {
   const colors = useThemeColors();
   const t = useT();
-  const { user } = useAuthStore();
-  void user;
 
   const screenOptions = useMemo(() => ({
     headerStyle: { backgroundColor: colors.bg.secondary },

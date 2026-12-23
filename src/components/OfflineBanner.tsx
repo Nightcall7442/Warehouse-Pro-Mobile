@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
-import { View, Text, Animated } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { View, Text } from "react-native";
+import Animated from "react-native-reanimated";
 import NetInfo from "@react-native-community/netinfo";
 import { Feather } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOfflineStore, isOwnedBy } from "../store/offline";
 import { useAuthStore } from "../store/auth";
 import { useVisitQueue } from "../store/visit-queue";
@@ -10,18 +11,29 @@ import { useMyPendingShops } from "../store/shop-queue";
 import { Typography } from "../theme";
 import { useThemeColors } from "../store/theme";
 import { plural } from "../lib/plural";
-import { readableInk } from "../lib/contrast";
+import { APPEAR_MS, CSS_EASE_OUT } from "../lib/motion";
 import { useT } from "../i18n";
 
-const BANNER_HEIGHT = 36;
+const STRIP = 30;
+const DROP = { from: { opacity: 0, transform: [{ translateY: -STRIP }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } };
 
-export function OfflineBanner() {
+/**
+ * Полоса «нет связи / ждёт отправки» и всё приложение под ней.
+ *
+ * Полоса сама стоит под часами, поэтому экранам под ней верхний отступ уже не
+ * нужен: пока она на экране, они получают ноль. Раньше отступ под вырез брали
+ * оба — и над каждым заголовком висела пустая ладонь.
+ *
+ * Высота не анимируется: телефон на каждом кадре раскладывал бы заново весь
+ * открытый экран. Место освобождается сразу, а въезжает в него сама надпись.
+ */
+export function OfflineBanner({ children }: { children?: React.ReactNode }) {
   const colors = useThemeColors();
   const t = useT();
   const insets = useSafeAreaInsets();
   const [isOnline, setIsOnline] = useState(true);
-  const [animVal] = useState(new Animated.Value(0));
-  const { orders, deliveryActions } = useOfflineStore();
+  const orders = useOfflineStore(s => s.orders);
+  const deliveryActions = useOfflineStore(s => s.deliveryActions);
   // Только своё — как на вкладке «Заказы» (isOwnedBy): на сменном телефоне Б
   // читал «1 заказ ожидает» про заказ А, которого у него нигде нет.
   const userId = useAuthStore(s => s.user?.id);
@@ -45,29 +57,11 @@ export function OfflineBanner() {
     return unsub;
   }, []);
 
-  useEffect(() => {
-    Animated.timing(animVal, {
-      toValue: !isOnline || pendingCount > 0 ? 1 : 0,
-      duration: 300,
-      useNativeDriver: false,
-    }).start();
-  }, [isOnline, pendingCount, animVal]);
+  const shown = !isOnline || pendingCount > 0;
+  const under = useMemo(() => (shown ? { ...insets, top: 0 } : insets), [shown, insets]);
 
-  // Полоса — первый элемент корневой раскладки, а с Expo 54 содержимое на
-  // Android по умолчанию рисуется под системной строкой. Без верхнего отступа
-  // единственная надпись, объясняющая человеку, почему экраны пустые, наполовину
-  // закрыта часами и значком батареи. Все прочие шапки приложения отступ берут.
-  const height = animVal.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, BANNER_HEIGHT + insets.top],
-  });
-
-  const bgColor = !isOnline ? colors.status.danger : colors.status.warning;
-  // Чернила подбираются по яркости заливки. Белым литералом было прописано и
-  // на жёлтой полосе «ожидают отправки»: единственная надпись, объясняющая
-  // человеку происходящее, тонула в собственном фоне.
-  const ink = readableInk(bgColor);
-  const icon = !isOnline ? "wifi-off" : "refresh-cw";
+  const color = !isOnline ? colors.status.danger : colors.status.warning;
+  const icon: keyof typeof Feather.glyphMap = !isOnline ? "wifi-off" : "upload-cloud";
 
   // «Отправка», а не «синхронизация»: тем же словом названа эта очередь на
   // экране заказов, и человеку незачем догадываться, что это одно и то же.
@@ -87,29 +81,21 @@ export function OfflineBanner() {
     ? t("Нет подключения к интернету", "Internet aloqasi yo'q")
     : t(`${queued} ${plural(pendingCount, "ожидает", "ожидают", "ожидают")} отправки`, `${queued} yuborishni kutmoqda`);
 
-  if (isOnline && pendingCount === 0) return null;
-
   return (
-    <Animated.View style={{ height, overflow: "hidden" }}>
-      <View style={{
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 8,
-        backgroundColor: bgColor,
-        paddingTop: insets.top + 8,
-        paddingBottom: 8,
-        paddingHorizontal: 16,
-      }}>
-        <Feather name={icon as keyof typeof Feather.glyphMap} size={14} color={ink} />
-        <Text style={{
-          fontFamily: Typography.fontSemibold,
-          fontSize: Typography.size.xs,
-          color: ink,
-        }}>
-          {text}
-        </Text>
-      </View>
-    </Animated.View>
+    <View style={{ flex: children ? 1 : undefined }}>
+      {shown ? (
+        <View accessibilityLiveRegion="polite" style={{ height: insets.top + STRIP, paddingTop: insets.top, overflow: "hidden", backgroundColor: !isOnline ? colors.status.dangerDim : colors.status.warningDim }}>
+          {/* Знак цветом, слова обычными чернилами: работать без связи — штатно,
+              сплошная красная полоса поверх часов читалась как авария. */}
+          <Animated.View style={{ height: STRIP, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 16, animationName: DROP, animationDuration: APPEAR_MS, animationTimingFunction: CSS_EASE_OUT }}>
+            <Feather name={icon} size={14} color={color} />
+            <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ flexShrink: 1, fontFamily: Typography.fontSemibold, fontSize: Typography.size.sm, color: colors.text.primary }}>
+              {text}
+            </Text>
+          </Animated.View>
+        </View>
+      ) : null}
+      {children ? <SafeAreaInsetsContext.Provider value={under}>{children}</SafeAreaInsetsContext.Provider> : null}
+    </View>
   );
 }

@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider, useQueryClient, focusManager } from "
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as SplashScreen from "expo-splash-screen";
 import NetInfo from "@react-native-community/netinfo";
-import { AppState, type AppStateStatus } from "react-native";
+import { AppState, Platform, View, type AppStateStatus } from "react-native";
 /*
   Manrope вместо DM Sans, JetBrains Mono вместо DM Mono.
 
@@ -22,6 +22,7 @@ import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono";
 import { useAuthStore } from "../src/store/auth";
 import { useOfflineStore } from "../src/store/offline";
 import { useVisitQueue } from "../src/store/visit-queue";
+import { recoverShot } from "../src/lib/lost-shot";
 import { useShopQueue } from "../src/store/shop-queue";
 /*
   Фоновая задача GPS объявляется здесь, в точке входа, а не там, где её
@@ -37,6 +38,8 @@ import { useBrandingStore } from "../src/store/branding";
 import { ToastHost } from "../src/components/Toast";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { OfflineBanner } from "../src/components/OfflineBanner";
+import { SheetHost } from "../src/components/kit/SheetHost";
+import { useSheetOpen } from "../src/components/kit/sheet-store";
 import { LockScreen } from "../src/components/LockScreen";
 import { usePushNotifications } from "../src/hooks/usePushNotifications";
 import { useAutoLock } from "../src/hooks/useAutoLock";
@@ -123,7 +126,6 @@ export function AutoSync() {
     if (pendingVisits.length > 0) {
       tasks.push(useVisitQueue.getState().sync().then(({ synced }) => {
         if (synced === 0) return;
-        qc.invalidateQueries({ queryKey: ["agentPlans"] });
         // Свои визиты живут под "plans" (главная и «План»): без сброса
         // отправленный визит снова показывался «Запланирован».
         qc.invalidateQueries({ queryKey: ["plans"] });
@@ -144,7 +146,6 @@ export function AutoSync() {
           qc.invalidateQueries({ queryKey: ["myOrders"] });
           // Заказ ушёл из очереди — планы должны узнать о нём (hasOrder),
           // иначе «Готово» спросило бы «почему без заказа» по старому списку.
-          qc.invalidateQueries({ queryKey: ["agentPlans"] });
           qc.invalidateQueries({ queryKey: ["plans"] });
         }
       });
@@ -182,6 +183,13 @@ export function AutoSync() {
   useEffect(() => {
     if (loaded && authed) runSync();
   }, [loaded, authed, runSync]);
+
+  // Снимок визита, сделанный, пока Android выгружал приложение из-под камеры.
+  useEffect(() => {
+    const userId = useAuthStore.getState().user?.id;
+    if (!authed || userId == null) return;
+    void recoverShot(userId).then(found => { if (found) runSync(); });
+  }, [authed, runSync]);
 
   useEffect(() => {
     const unsub = NetInfo.addEventListener((state) => {
@@ -240,6 +248,21 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+/*
+  Экран едет поверх прежнего, а прежний чуть отъезжает — видно, что он остался
+  внизу и к нему вернутся. slide_from_right возил обе страницы целиком, как
+  слайды. На iOS это и есть системный переход, время у него своё.
+*/
+const PUSH = Platform.OS === "android" ? "ios_from_right" : "default";
+/** Страница-карточка («Новый магазин», «Рядом», отчёт) приходит снизу; на iOS так делает сама система. */
+const RISE = { headerShown: false, presentation: "modal", animation: Platform.OS === "android" ? "slide_from_bottom" : "default" } as const;
+
+/** Пока открыта шторка, экран под ней не читается вслух и не ловит фокус. */
+function UnderSheet({ children }: { children: React.ReactNode }) {
+  const open = useSheetOpen();
+  return <View style={{ flex: 1 }} importantForAccessibility={open ? "no-hide-descendants" : "auto"}>{children}</View>;
+}
+
 export default function RootLayout() {
   const { load } = useOfflineStore();
   const { loadTheme, isDark, colors } = useThemeStore();
@@ -272,9 +295,9 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthGate>
             <AutoSync />
-            <OfflineBanner />
             <StatusBar style={isDark ? "light" : "dark"} />
-            <ToastHost />
+            <OfflineBanner>
+            <UnderSheet>
             <Stack
               screenOptions={{
                 headerStyle: { backgroundColor: colors.bg.secondary },
@@ -283,8 +306,7 @@ export default function RootLayout() {
                 contentStyle: { backgroundColor: colors.bg.primary },
                 headerShadowVisible: false,
                 headerBackTitle: t("Назад", "Orqaga"),
-                animation: "slide_from_right",
-                animationDuration: 300,
+                animation: PUSH,
               }}
             >
               <Stack.Screen name="(auth)" options={{ headerShown: false }} />
@@ -295,13 +317,12 @@ export default function RootLayout() {
                   дважды подряд (кадр лендинга 25.09.2026). title остаётся для
                   истории навигации и чтения экрана. */}
               <Stack.Screen name="order/new" options={{ title: t("Новый заказ", "Yangi buyurtma"), headerShown: false }} />
-              <Stack.Screen name="shop/new" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="shop/new" options={RISE} />
               <Stack.Screen name="shop/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="product/[id]" options={{ headerShown: false }} />
-              <Stack.Screen name="shop/nearby" options={{ headerShown: false, presentation: "modal" }} />
               <Stack.Screen name="order/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="order/deliver" options={{ headerShown: false }} />
-              <Stack.Screen name="merchandiser/visit" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="merchandiser/visit" options={RISE} />
               {/*
                 Своя шапка, поэтому системная выключена: иначе на экране
                 оказались бы два заголовка друг над другом — незаявленный
@@ -313,6 +334,11 @@ export default function RootLayout() {
               <Stack.Screen name="van/index" options={{ headerShown: false }} />
               <Stack.Screen name="van/sell" options={{ headerShown: false }} />
             </Stack>
+            </UnderSheet>
+            </OfflineBanner>
+            <SheetHost />
+            {/* Над шторкой: «не удалось» из неё иначе осталось бы под ней. */}
+            <ToastHost />
             {/* Поверх всего: экран блокировки по простою. Ниже Stack, чтобы
                 закрывать любой открытый экран, включая модальные. */}
             <LockScreen />

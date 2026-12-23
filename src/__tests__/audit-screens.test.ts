@@ -42,7 +42,6 @@ jest.mock("../api", () => ({
   createOrder: jest.fn(async () => ({ id: 1 })),
   getMyShops: jest.fn(async () => []),
   getAvailableShops: jest.fn(async () => []),
-  getAllShopsForSupervisor: jest.fn(async () => []),
   submitVisitReport: jest.fn(async () => ({ id: 1 })),
   updatePlanStatus: jest.fn(async () => undefined),
   uploadFile: jest.fn(async () => "https://example.test/photo.jpg"),

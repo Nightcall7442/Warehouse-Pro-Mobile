@@ -15,22 +15,7 @@
  * там остаётся Modal. Нет корня (экран в тесте) — тоже Modal.
  */
 import React, { useEffect, useId, useLayoutEffect } from "react";
-import { create } from "zustand";
-
-interface Layer { id: string; node: React.ReactNode }
-interface HostState { mounted: boolean; layers: Layer[] }
-
-export const useSheetHost = create<HostState>(() => ({ mounted: false, layers: [] }));
-
-function put(id: string, node: React.ReactNode) {
-  useSheetHost.setState(s => {
-    const at = s.layers.findIndex(l => l.id === id);
-    if (at < 0) return { layers: [...s.layers, { id, node }] };
-    const layers = s.layers.slice();
-    layers[at] = { id, node };
-    return { layers };
-  });
-}
+import { dropSheet, putSheet, useSheetHost } from "./sheet-store";
 
 /** Корень: рисует открытые шторки по порядку, последняя — сверху. */
 export function SheetHost() {
@@ -45,12 +30,7 @@ export function SheetHost() {
 /** Переносит содержимое в корень. Сам экран при этом ничего не рисует. */
 export function SheetPortal({ children }: { children: React.ReactNode }) {
   const id = useId();
-  useLayoutEffect(() => { put(id, children); });
-  useLayoutEffect(() => () => {
-    useSheetHost.setState(s => ({ layers: s.layers.filter(l => l.id !== id) }));
-  }, [id]);
+  useLayoutEffect(() => { putSheet(id, children); });
+  useLayoutEffect(() => () => dropSheet(id), [id]);
   return null;
 }
-
-/** Открыта ли сейчас хоть одна шторка: экран под ней прячется от чтения вслух. */
-export const useSheetOpen = () => useSheetHost(s => s.layers.length > 0);

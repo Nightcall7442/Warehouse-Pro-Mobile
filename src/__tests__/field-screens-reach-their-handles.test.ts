@@ -25,7 +25,6 @@ const root = join(__dirname, "..", "..");
 const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8").replace(/\r\n/g, "\n");
 
 const API = read("src", "api.ts");
-const HOME = read("app", "(tabs)", "index.tsx");
 const PROFILE = read("app", "(tabs)", "profile.tsx");
 const DELIVERIES = read("app", "(tabs)", "deliveries.tsx");
 const LAYOUT = read("app", "_layout.tsx");
@@ -58,24 +57,7 @@ describe("уведомления", () => {
     }
   });
 
-  test("счётчик стоит на главной у всех трёх ролей", () => {
-    /*
-      Главные три — агентская, начальничья и курьерская. Колокол один на всех:
-      уведомления приходят каждому, а три копии значка разъедутся при первой же
-      правке.
-    */
-    must(HOME.includes("function NotificationBell()"), "колокола нет");
-    const uses = HOME.split("<NotificationBell />").length - 1;
-    must(uses === 3, `колокол стоит на ${uses} главных из трёх`);
-  });
-
-  test("отказ по счётчику не роняет главную", () => {
-    // Главная не про уведомления: значка просто не будет.
-    const at = HOME.indexOf('queryKey: ["notificationCounts"]');
-    must(at > 0, "запрос счётчика на главной не найден");
-    must(HOME.slice(at, HOME.indexOf("});", at)).includes(".catch(() => null)"),
-      "отказ по счётчику уронит главную");
-  });
+  // Колокол на главной у каждой роли и отказ счётчика — home-by-role.test.tsx.
 
   test("прочитанным помечает нажатие, а не пролистывание", () => {
     /*
@@ -234,18 +216,19 @@ describe("визиты и доставки: дыры, найденные раз�
 
   it("«Готово» у мерчандайзера открывает отчёт о визите, а не ставит галочку", () => {
     /*
-      Единственный переход на /merchandiser/visit лежал в AgentPlansView —
-      на вкладке, которой у мерчандайзера нет. В бою роль не производила ни
-      одного отчёта, а KPI считал визиты сделанными.
+      Единственный переход на /merchandiser/visit лежал на вкладке, которой у
+      мерчандайзера нет. В бою роль не производила ни одного отчёта, а KPI
+      считал визиты сделанными.
     */
     expect(PLAN).toContain('pathname: "/merchandiser/visit"');
-    expect(PLAN).toMatch(/isMerchandiser[\s\S]{0,200}router\.push/);
+    expect(PLAN).toMatch(/if \(isMerchandiser\) \{[\s\S]{0,420}router\.push/);
   });
 
   it("отметка визита агента без связи ложится в очередь, а не в «повторите позже»", () => {
-    expect(PLAN).toContain("useVisitQueue");
-    expect(PLAN).toContain("queueVisit.add(");
-    expect(PLAN).toContain("isRetryableError(e)");
+    expect(PLAN).toContain("useVisitMark()");
+    const mark = read("src", "hooks", "useVisitMark.ts");
+    expect(mark).toContain("useVisitQueue(s => s.add)");
+    expect(mark).toContain("isRetryableError(e)");
   });
 
   it("отвергнутая сервером отметка курьера — с текстом и кнопками «Повторить» / «Убрать»", () => {

@@ -1,469 +1,169 @@
-// Warehouse Pro — Plan tab: monthly norms + today's visits + KPI
-import React, { useState, useCallback, useRef } from "react";
-import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
-import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
-import { View, Text, ScrollView, RefreshControl } from "react-native";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Feather } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import * as Haptics from "expo-haptics";
-import { useThemeColors, useThemeStore } from "../../src/store/theme";
-import { Typography, Spacing, Radii, KpiColors, BOTTOM_TAB_HEIGHT, soft } from "../../src/theme";
-import { Card, Badge, EmptyState } from "../../src/components/ui";
-// Высота плавающей панели вкладок — одна на приложение. Здесь стояло голое
-// 100 (80 панели + отбивка), и такие же числа расползлись по другим экранам.
-import { ProgressRing, NeumorphicProgressBar } from "../../src/components/Charts";
-import { FadeInItem, PressableScale, ShimmerSkeleton } from "../../src/components/Animated";
-import { getPlans, updatePlanStatus, getMyQuota, getAgentKpi, getMySalary, Plan, type NoOrderChoice } from "../../src/api";
+/**
+ * План: маршрут на сегодня и как идёт месяц.
+ *
+ * Порядок блоков прежний — норма, визиты, долги, показатели. Изменилось
+ * главное: следующий визит развёрнут, с заказом, картой, звонком и отметкой
+ * под рукой; ход дня стоит под заголовком и не уезжает.
+ */
+import React, { useCallback, useMemo, useRef, useState } from "react";
+import { View } from "react-native";
+import Animated from "react-native-reanimated";
 import { useRouter } from "expo-router";
-import { notify } from "../../src/store/toast";
+import type { Plan } from "../../src/api";
+import { useLocation } from "../../src/hooks/useLocation";
+import { usePullQueries } from "../../src/hooks/usePullRefresh";
+import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
+import { useScreenFocused } from "../../src/hooks/useScreenFocused";
+import { useScrollBar } from "../../src/hooks/useScrollBar";
+import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
+import { useShopFacts } from "../../src/hooks/useShopFacts";
+import { useTodayPlans } from "../../src/hooks/useTodayPlans";
+import { useVisitMark } from "../../src/hooks/useVisitMark";
+import { useT } from "../../src/i18n";
+import { mapUrl } from "../../src/lib/courier-route";
+import { dayPlan, nearestOrder, planRows, type DayPart, type PlanItem } from "../../src/lib/day-plan";
+import { callPhone, openMap } from "../../src/lib/outside";
+import { ROUTE_LIMIT } from "../../src/lib/shop-list";
+import { dots } from "../../src/lib/text";
+import { kmBetween, routeLink } from "../../src/lib/way";
 import { useAuthStore } from "../../src/store/auth";
-import { ownerOrThrow } from "../../src/lib/offline-guard";
-import { useVisitQueue } from "../../src/store/visit-queue";
-import { useQueuedPlans } from "../../src/lib/plan-queue";
-import { QueueNote } from "../../src/components/plans/QueueNote";
-import { isRetryableError } from "../../src/store/offline";
-import { sendVisitPing } from "../../src/lib/visit-ping";
-import { formatMoney } from "../../src/store/branding";
-import { useT, useLang } from "../../src/i18n";
-import { GpsOffHint } from "../../src/components/plans/GpsOffHint";
+import { useThemeColors } from "../../src/store/theme";
+import { notify } from "../../src/store/toast";
+import { Spacing } from "../../src/theme";
+import { MonthlyPlanCard } from "../../src/components/MonthlyPlanCard";
 import { StaleNote } from "../../src/components/StaleNote";
+import { EmptyNote } from "../../src/components/kit/EmptyNote";
+import { Group, RowsSkeleton, SectionHead } from "../../src/components/kit/Group";
+import { SCREEN_END } from "../../src/components/kit/sizes";
+import { BarButton, TopBar } from "../../src/components/kit/TopBar";
+import { DayStrip } from "../../src/components/plans/DayStrip";
+import { GpsOffHint } from "../../src/components/plans/GpsOffHint";
+import { RouteDebts } from "../../src/components/plans/RouteDebts";
+import { ScoreCard } from "../../src/components/plans/ScoreCard";
+import { VisitCell, type VisitHandlers } from "../../src/components/plans/VisitCell";
 import { useNoOrderGate } from "../../src/components/plans/useNoOrderGate";
 
-type IconName = keyof typeof Feather.glyphMap;
+const KEYS = [["plans"], ["myQuota"], ["agentKpi"], ["mySalary"]];
 
-// ── Quota Card (monthly norms) ───────────────────────────────────────────────
-function QuotaCard({ colors }: { colors: ReturnType<typeof useThemeColors> }) {
-  const t = useT();
-  const { data: quota, isLoading } = useQuery({
-    queryKey: ["myQuota"],
-    queryFn: () => getMyQuota().catch(() => null),
-    retry: false,
-  });
-
-  if (isLoading) return <ShimmerSkeleton height={160} radius={Radii.xxl} />;
-  if (!quota) return null;
-
-  const overall = Math.round(quota.revenue.pct * 0.5 + quota.orders.pct * 0.3 + quota.visits.pct * 0.2);
-  const progressColor = (pct: number) => pct >= 100 ? colors.status.success : pct >= 70 ? colors.status.warning : colors.status.danger;
-
-  const metrics = [
-    { icon: "dollar-sign" as IconName, label: t("Выручка", "Tushum"), actual: `${(quota.revenue.actual / 1000).toFixed(0)}K`, target: `${(quota.revenue.target / 1000).toFixed(0)}K`, pct: quota.revenue.pct },
-    { icon: "shopping-cart" as IconName, label: t("Заказы", "Buyurtmalar"), actual: String(quota.orders.actual), target: String(quota.orders.target), pct: quota.orders.pct },
-    { icon: "map-pin" as IconName, label: t("Визиты", "Tashriflar"), actual: `${Math.round(quota.visits.actual)}%`, target: `${Math.round(quota.visits.target)}%`, pct: quota.visits.pct },
-  ];
-
-  return (
-    <Card style={{ marginBottom: Spacing.base }}>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: Spacing.md }}>
-        <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.xs, color: colors.text.tertiary, letterSpacing: 1 }}>{t("ПЛАН МЕСЯЦА", "OYLIK REJA")}</Text>
-        <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: progressColor(overall) }}>{overall}%</Text>
-      </View>
-
-      <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.lg, marginBottom: Spacing.md }}>
-        <ProgressRing value={overall} size={64} strokeWidth={6} color={progressColor(overall)} />
-        <View style={{ flex: 1, flexDirection: "row", gap: Spacing.sm }}>
-          {metrics.map(m => (
-            <View key={m.label} style={{ flex: 1, alignItems: "center" }}>
-              <Feather name={m.icon} size={14} color={progressColor(m.pct)} />
-              <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: colors.text.primary, marginTop: 2 }}>{m.actual}</Text>
-              <Text style={{ fontFamily: Typography.fontRegular, fontSize: 9, color: colors.text.muted }}>/{m.target}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      {metrics.map(m => (
-        <View key={m.label} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 }}>
-          <Text style={{ fontFamily: Typography.fontMedium, fontSize: 10, color: colors.text.muted, width: 50 }}>{m.label}</Text>
-          <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.bg.elevated, overflow: "hidden" }}>
-            <View style={{ height: "100%", borderRadius: 3, width: `${Math.min(100, m.pct)}%`, backgroundColor: progressColor(m.pct) }} />
-          </View>
-          <Text style={{ fontFamily: Typography.fontBold, fontSize: 10, color: progressColor(m.pct), width: 32, textAlign: "right" }}>{m.pct}%</Text>
-        </View>
-      ))}
-    </Card>
-  );
-}
-
-// ── Visit Card ───────────────────────────────────────────────────────────────
-function VisitCard({ plan, colors, isDark, onDone, onSkip, index, isPending }: {
-  plan: Plan; colors: ReturnType<typeof useThemeColors>; isDark: boolean;
-  onDone: () => void; onSkip: () => void; index: number; isPending: boolean;
-}) {
-  const t = useT();
-  const STATUS_META: Record<string, { icon: IconName; color: string; bg: string; label: string }> = {
-    visited: { icon: "check-circle", color: colors.status.success, bg: colors.status.successDim, label: t("Посещён", "Tashrif qilindi") },
-    skipped: { icon: "clock", color: colors.status.warning, bg: colors.status.warningDim, label: t("Пропущен", "O'tkazildi") },
-    planned: { icon: "circle", color: colors.status.info, bg: colors.status.infoDim, label: t("Запланирован", "Rejalangan") },
-  };
-  // То же правило: незнакомое состояние показывается кодом, а не «Запланирован».
-  const cfg = STATUS_META[plan.status] ?? { ...STATUS_META.planned, label: plan.status };
-  const hasDebt = Number(plan.shopDebt ?? 0) > 0;
-
-  return (
-    <FadeInItem delay={index * 50}>
-      <View style={{
-        flexDirection: "row", alignItems: "center",
-        backgroundColor: colors.bg.card, borderRadius: Radii.lg,
-        padding: 12, marginBottom: 8,
-        // Пара теней вместо волосяной обводки и одиночной тени: строка плана
-        // выступает из холста так же, как карточка списка.
-        ...soft(isDark).raised,
-        opacity: plan.status === "visited" ? 0.6 : 1,
-      }}>
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: cfg.bg, alignItems: "center", justifyContent: "center" }}>
-          <Feather name={cfg.icon} size={16} color={cfg.color} />
-        </View>
-        <View style={{ flex: 1, marginLeft: 10 }}>
-          <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.text.primary }} numberOfLines={1}>
-            {plan.shopName ?? t("Магазин", "Do'kon")}
-          </Text>
-          <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary, marginTop: 1 }} numberOfLines={1}>
-            {plan.shopAddress ?? t("Адрес не указан", "Manzil ko'rsatilmagan")}
-          </Text>
-          {hasDebt && (
-            <Text style={{ fontFamily: Typography.fontMedium, fontSize: 11, color: colors.status.danger, marginTop: 2 }}>
-              {t("Долг", "Qarz")}: {formatMoney(plan.shopDebt)}
-            </Text>
-          )}
-        </View>
-        {plan.status === "planned" ? (
-          <View style={{ flexDirection: "row", gap: 6 }}>
-            <PressableScale disabled={isPending} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onSkip(); }} haptic="none" scaleTo={0.9}>
-              {/*
-                Рядом с «Готово» стояла кнопка из одной иконки-часов.
-
-                Что она делает, приходилось угадывать: часы одинаково читаются
-                и как «отложить», и как «история», и как «время визита». Обе
-                кнопки меняют состояние визита, и обе обязаны говорить, что
-                именно они меняют.
-              */}
-              <View style={{ backgroundColor: colors.bg.elevated, borderRadius: Radii.sm, paddingVertical: 6, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <Feather name="clock" size={14} color={colors.status.warning} />
-                <Text style={{ fontFamily: Typography.fontSemibold, fontSize: 11, color: colors.status.warning }}>{t("Отложить", "Keyinga")}</Text>
-              </View>
-            </PressableScale>
-            <PressableScale disabled={isPending} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); onDone(); }} haptic="none" scaleTo={0.9}>
-              <View style={{ backgroundColor: colors.status.success, borderRadius: Radii.sm, paddingVertical: 6, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <Feather name="check" size={14} color="#fff" />
-                <Text style={{ fontFamily: Typography.fontSemibold, fontSize: 11, color: "#fff" }}>{t("Готово", "Tayyor")}</Text>
-              </View>
-            </PressableScale>
-          </View>
-        ) : (
-          <Badge variant={plan.status === "visited" ? "success" : "warning"} style={{ marginLeft: 8 }}>
-            {cfg.label}
-          </Badge>
-        )}
-      </View>
-    </FadeInItem>
-  );
-}
-
-// ── KPI Summary Card ─────────────────────────────────────────────────────────
-function KpiSummaryCard({ colors }: { colors: ReturnType<typeof useThemeColors> }) {
-  const t = useT();
-  const { data: kpi, isLoading } = useQuery({
-    queryKey: ["agentKpi", "month"],
-    queryFn: () => getAgentKpi("month").catch(() => null),
-    retry: false,
-  });
-
-  /*
-    Зарплата — отдельным запросом, потому что она и живёт отдельно: агентский
-    KPI её не считает и никогда не содержал.
-
-    Отказ гасится в null: у кого зарплата не настроена, строки просто не
-    будет — показывать ему ошибку на экране плана незачем.
-  */
-  const { data: salary } = useQuery({
-    queryKey: ["mySalary", "month"],
-    queryFn: () => getMySalary("month").then((res) => res.totalSalary).catch(() => null),
-    retry: false,
-  });
-
-  const router = useRouter();
-
-  if (isLoading) return <ShimmerSkeleton height={120} radius={Radii.xxl} />;
-  if (!kpi) return null;
-
-  const GRADE_COLORS: Record<string, string> = { A: colors.status.success, B: colors.status.info, C: colors.status.warning, D: colors.status.danger, F: colors.status.danger };
-  const gradeColor = GRADE_COLORS[kpi.kpiGrade] ?? colors.text.muted;
-
-  return (
-    <Card style={{ marginBottom: Spacing.base }}>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: Spacing.md }}>
-        <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.xs, color: colors.text.tertiary, letterSpacing: 1 }}>{t("ПОКАЗАТЕЛИ", "KO'RSATKICHLAR")}</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <View style={{ width: 28, height: 28, borderRadius: Radii.sm, backgroundColor: gradeColor + "20", alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: 14, color: gradeColor }}>{kpi.kpiGrade}</Text>
-          </View>
-          <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: colors.text.primary }}>{kpi.kpiScore}/100</Text>
-        </View>
-      </View>
-
-      {/* Score breakdown bars */}
-      {[
-        { label: t("Визиты", "Tashriflar"), pct: kpi.visitCompletionRate, weight: "30%", color: KpiColors.teal },
-        { label: t("Выручка", "Tushum"), pct: Math.min(100, kpi.revenue / 10_000_000 * 100), weight: "25%", color: KpiColors.blue },
-        { label: t("Конверсия", "Konversiya"), pct: kpi.orderCount > 0 && kpi.totalPlans > 0 ? Math.min(100, (kpi.orderCount / kpi.totalPlans) * 100) : 0, weight: "20%", color: KpiColors.amber },
-        { label: t("Без возвратов", "Qaytarishsiz"), pct: Math.max(0, 100 - kpi.returnRate), weight: "15%", color: KpiColors.green },
-        { label: t("Долги", "Qarz"), pct: kpi.debtCollectionRate, weight: "10%", color: KpiColors.coral },
-      ].map(item => (
-        <View key={item.label} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 }}>
-          <Text style={{ fontFamily: Typography.fontMedium, fontSize: 10, color: colors.text.muted, width: 80 }}>{item.label} ({item.weight})</Text>
-          <View style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.bg.elevated, overflow: "hidden" }}>
-            <View style={{ height: "100%", borderRadius: 3, width: `${Math.min(100, item.pct)}%`, backgroundColor: item.color }} />
-          </View>
-          <Text style={{ fontFamily: Typography.fontBold, fontSize: 10, color: item.color, width: 28, textAlign: "right" }}>{Math.round(item.pct)}</Text>
-        </View>
-      ))}
-
-      {/*
-        Зарплата.
-
-        Здесь стояло `{kpi.salary && …}`, и оно не рисовалось НИКОГДА:
-        kpi.agentKpi поля salary не возвращает и не возвращал — блок ждал
-        числа, которого в ответе нет. Со стороны это выглядело как «зарплату
-        на телефоне не показывают».
-
-        Теперь число берётся у своей ручки (kpi.salary) и ведёт на разбор:
-        одной суммой человек её не проверит, а спорить о зарплате приходят с
-        разложением.
-      */}
-      {salary != null && (
-        <PressableScale onPress={() => router.push("/salary")} haptic="light">
-          <View style={{ marginTop: Spacing.md, paddingTop: Spacing.md, borderTopWidth: 1, borderTopColor: colors.border.subtle }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.secondary }}>{t("Зарплата", "Oylik")}</Text>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.lg, color: colors.text.primary }}>
-                  {formatMoney(salary)}
-                </Text>
-                <Feather name="chevron-right" size={16} color={colors.text.tertiary} />
-              </View>
-            </View>
-          </View>
-        </PressableScale>
-      )}
-    </Card>
-  );
-}
-
-// ── Main Plan Screen ─────────────────────────────────────────────────────────
 export default function PlanScreen() {
-  // Вкладку не размонтируют при переключении, поэтому запрос уходит один раз
-  // за запуск. Здесь данные этого экрана помечаются устаревшими при возврате
-  // на него — подробности в самом хуке.
-  useRefreshOnFocus([["plans"], ["myQuota"], ["agentKpi"]]);
-  const scrollRef = useRef<ScrollView>(null);
-  useScrollTopOnFocus(scrollRef);
-  const colors = useThemeColors();
-  const { isDark } = useThemeStore();
-  const insets = useSafeAreaInsets();
-  const qc = useQueryClient();
-  const [refreshing, setRefreshing] = useState(false);
-  const t = useT();
-  const lang = useLang();
-
-  const { data: serverPlans, isLoading: plansLoading, isError: plansError, refetch: refetchPlans, dataUpdatedAt: plansAt } = useQuery({
-    queryKey: ["plans"],
-    queryFn: async () => { const r = await getPlans(); return Array.isArray(r) ? r : []; },
-    retry: false,
-  });
-  // Очередь визитов наложена на список: отмеченный без связи — отмечен.
-  const { plans, queued } = useQueuedPlans(serverPlans);
-
   const router = useRouter();
-  const { user } = useAuthStore();
-  const isMerchandiser = user?.role === "merchandiser";
-  const queueVisit = useVisitQueue();
+  const t = useT();
+  const colors = useThemeColors();
+  const isMerchandiser = useAuthStore(s => s.user?.role) === "merchandiser";
+  const listRef = useRef<Animated.FlatList<PlanItem>>(null);
+  const { y, onScroll } = useScrollBar();
+  useScrollTopOnFocus(listRef);
+  useRefreshOnFocus(KEYS);
+  const { control } = usePullQueries(KEYS);
 
-  /*
-    Без ветки onError отметка визита пропадала молча: агент жал «Посещён»,
-    ничего не происходило — ни галочки, ни сообщения, — он жал ещё раз и
-    бросал. Вечером в отчёте оказывалось три визита из четырнадцати, а
-    посещаемость весит 30% в его KPI. Восстановить это потом нечем.
+  const { plans, queued, loading, failed: plansError, staleAt } = useTodayPlans({ live: useScreenFocused() });
+  const factsOf = useShopFacts(plans);
+  const { mark, markWithPhoto, busy } = useVisitMark();
+  const { ask, sheet } = useNoOrderGate();
+  // Место здесь только подсказывает расстояние: само разрешение экран не спрашивает.
+  const { location, refresh: findMe } = useLocation({ ask: false });
+  const [picked, setPicked] = useState<number | null>(null);
+  // «Сначала ближайшие»: порядок считается один раз, по нажатию, — иначе точки
+  // менялись бы местами под пальцем, пока агент едет.
+  const [order, setOrder] = useState<readonly number[] | null>(null);
 
-    Нет связи — отметка в очередь, а не «повторите позже»: половина визитов
-    делается в подсобках без сети, и просить агента помнить о повторе —
-    значит терять их. Очередь (store/visit-queue) была написана для этого
-    экрана, но подключена только к AgentPlansView.
-  */
-  const updateMutation = useMutation({
-    // Агент — до запроса: при 401 отметка ложится в очередь уже после того,
-    // как перехватчик обнулил вошедшего (см. add в store/visit-queue).
-    // Вошедшего нет уже сейчас — отказ до запроса (lib/offline-guard).
-    onMutate: () => ownerOrThrow(),
-    // choice — почему без заказа (шторка useNoOrderGate); уходит тем же запросом.
-    mutationFn: ({ planId, status, choice }: { planId: number; status: Plan["status"]; choice?: NoOrderChoice }) =>
-      updatePlanStatus(planId, status, undefined, choice),
-    onSuccess: (_d, variables) => {
-      qc.invalidateQueries({ queryKey: ["plans"] });
-      qc.invalidateQueries({ queryKey: ["myQuota"] });
-      // Точка на карте начальника — следом за отметкой, как в AgentPlansView.
-      if (variables.status === "visited") void sendVisitPing();
-    },
-    onError: async (e: Error, variables, ownerId) => {
-      if (!isRetryableError(e)) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        notify.error(t(`Отметка не сохранена: ${e.message}`, `Belgi saqlanmadi: ${e.message}`));
-        return;
-      }
-      const ok = await queueVisit.add({ planId: variables.planId, status: variables.status, noOrder: variables.choice, ownerId });
-      if (ok) notify.info(t("Нет связи — отметка сохранена и уйдёт сама", "Aloqa yo'q — belgi saqlandi, o'zi yuboriladi"));
-      else notify.error(t(`Отметка не сохранена: ${e.message}. Повторите, когда появится связь.`, `Belgi saqlanmadi: ${e.message}. Aloqa paydo bo'lganda qayta urining.`));
-    },
-  });
+  const day = useMemo(() => dayPlan(plans ?? [], order), [plans, order]);
+  const rows = useMemo(() => planRows(day, picked), [day, picked]);
+  const points = useMemo(() => day.ahead.flatMap(s => factsOf(s.plan).at ?? []).slice(0, ROUTE_LIMIT), [day, factsOf]);
 
-  /*
-    «Готово» у мерчандайзера — это отчёт: фото полки, чек-лист, заметки.
-    Кнопка ставила visited без ничего, и единственный переход на экран отчёта
-    лежал в AgentPlansView — на вкладке, которой у мерчандайзера нет. В бою
-    роль не производила ни одного отчёта, а KPI считал визиты сделанными.
-  */
-  // Визит без заказа закрывается только с причиной — шторка «Почему без заказа?».
-  const gate = useNoOrderGate();
-
-  const handleDone = (plan: Plan) => {
-    if (isMerchandiser) {
-      router.push({
-        pathname: "/merchandiser/visit",
-        params: { planId: String(plan.id), shopId: String(plan.shopId ?? ""), shopName: plan.shopName ?? t("Магазин", "Do'kon") },
-      });
-      return;
-    }
-    // Без заказа — сначала причина (шторка), отметка уходит вместе с ней.
-    gate.ask(plan, choice => updateMutation.mutate({ planId: plan.id, status: "visited", choice }));
+  const toggleNearest = async () => {
+    if (order) { setOrder(null); return; }
+    const me = location ?? await findMe();
+    if (!me) { notify.error(t("Не нашли, где вы. Включите геолокацию и попробуйте ещё раз.", "Qayerdaligingiz topilmadi. Geolokatsiyani yoqib, qayta urinib ko'ring.")); return; }
+    const near = nearestOrder(day.ahead, me, p => factsOf(p).at);
+    if (near.length === 0) { notify.info(t("У магазинов маршрута нет точек на карте", "Marshrutdagi do'konlarning xaritadagi nuqtasi yo'q")); return; }
+    setOrder(near);
+    setPicked(null);
   };
 
-  const handleRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try { await Promise.all([refetchPlans(), qc.invalidateQueries({ queryKey: ["myQuota"] }), qc.invalidateQueries({ queryKey: ["agentKpi"] })]); }
-    finally { setRefreshing(false); }
-  }, [refetchPlans, qc]);
+  const on = useMemo<VisitHandlers>(() => {
+    const shop = (plan: Plan) => { if (plan.shopId) router.push({ pathname: "/shop/[id]", params: { id: String(plan.shopId) } }); };
+    const common = { expand: setPicked, shop, way: openMap, call: callPhone, postpone: (p: Plan) => { void mark(p, "skipped"); }, restore: (p: Plan) => { setPicked(p.id); void mark(p, "planned"); } };
+    if (isMerchandiser) {
+      /*
+        «Готово» у мерчандайзера — это отчёт: фото полки, чек-лист, заметки.
+        Кнопка ставила «посещён» без ничего: роль не производила ни одного
+        отчёта, а KPI считал визиты сделанными.
+      */
+      return { ...common, done: p => router.push({ pathname: "/merchandiser/visit", params: { planId: String(p.id), shopId: String(p.shopId ?? ""), shopName: p.shopName ?? t("Магазин", "Do'kon") } }) };
+    }
+    return {
+      ...common,
+      order: p => router.push({ pathname: "/order/new", params: { shopId: String(p.shopId ?? ""), shopName: p.shopName ?? "" } }),
+      // Без заказа — сначала причина: отметка (и снимок) уходит вместе с ней.
+      done: p => ask(p, choice => { void mark(p, "visited", choice); }),
+      photo: p => ask(p, choice => { void markWithPhoto(p, choice); }),
+    };
+  }, [ask, isMerchandiser, mark, markWithPhoto, router, t]);
 
-  const visited = plans?.filter(p => p.status === "visited").length ?? 0;
-  const total = plans?.length ?? 0;
-  const pct = total > 0 ? Math.round((visited / total) * 100) : 0;
-  const debtShops = plans?.filter(p => Number(p.shopDebt ?? 0) > 0) ?? [];
-  const totalDebt = debtShops.reduce((s, p) => s + Number(p.shopDebt ?? 0), 0);
+  const renderItem = useCallback(({ item }: { item: PlanItem }) => {
+    if (item.type === "head") return <PartHead part={item.part} count={item.count} onRoute={item.part === "ahead" && points.length > 1 ? () => openMap(routeLink(points)) : undefined} />;
+    const { plan } = item.stop;
+    const facts = factsOf(plan);
+    return (
+      <VisitCell
+        item={item} on={on} busy={busy.has(plan.id)} action={queued.get(plan.id)}
+        km={location && facts.at ? kmBetween(location, facts.at) : null} phone={facts.phone} photo={facts.photo}
+        way={facts.at ? routeLink([facts.at]) : mapUrl(plan)}
+      />
+    );
+  }, [busy, factsOf, location, on, points, queued]);
 
-  const now = new Date();
-  const monthName = now.toLocaleDateString(lang === "uz" ? "uz-Latn-UZ" : "ru", { month: "long", year: "numeric" });
+  const allDone = day.total > 0 && day.ahead.length === 0 && day.postponed.length === 0;
+  const withOrder = day.passed.filter(s => s.plan.hasOrder).length;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
-      {gate.sheet}
-      {/* Header */}
-      <View style={{ paddingTop: insets.top + Spacing.sm, paddingHorizontal: Spacing.base, paddingBottom: Spacing.md, backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border.default }}>
-        <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: 22, color: colors.text.primary }}>{t("План", "Reja")}</Text>
-        <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.secondary, marginTop: 2, textTransform: "capitalize" }}>{monthName}</Text>
-      </View>
-
-      <ScrollView
-        ref={scrollRef}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: Spacing.base, paddingTop: Spacing.md, paddingBottom: insets.bottom + BOTTOM_TAB_HEIGHT + Spacing.xl }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.brand.primary} />}
-        showsVerticalScrollIndicator={false}
+      <TopBar
+        title={t("План", "Reja")} y={y} onBack={isMerchandiser ? undefined : () => router.back()}
+        right={day.ahead.length > 1 ? <BarButton icon="navigation" active={order !== null} label={t("Сначала ближайшие", "Avval yaqinlari")} onPress={() => { void toggleNearest(); }} testID="plan-nearest" /> : null}
       >
-        {/* Monthly norms */}
-        <FadeInItem delay={0}>
-          <QuotaCard colors={colors} />
-        </FadeInItem>
-
-        {/* Today's visits */}
-        <FadeInItem delay={80}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: Spacing.sm }}>
-            <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.xs, color: colors.text.tertiary, letterSpacing: 1 }}>{t("ВИЗИТЫ НА СЕГОДНЯ", "BUGUNGI TASHRIFLAR")}</Text>
-            <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: pct >= 80 ? colors.status.success : colors.brand.primary }}>
-              {visited}/{total} · {pct}%
-            </Text>
+        <DayStrip day={day} loading={loading} />
+      </TopBar>
+      <Animated.FlatList
+        ref={listRef} data={rows} keyExtractor={row => row.key} renderItem={renderItem}
+        onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false}
+        initialNumToRender={8} maxToRenderPerBatch={10} windowSize={9}
+        contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: SCREEN_END }}
+        ListHeaderComponent={
+          <View style={{ gap: Spacing.md }}>
+            <MonthlyPlanCard quiet={isMerchandiser} />
+            <GpsOffHint />
+            {staleAt !== null ? <StaleNote at={staleAt} /> : null}
+            {allDone ? (
+              <Group style={{ marginBottom: Spacing.sm }}>
+                <EmptyNote compact icon="check-circle" tone="green" title={t("Все визиты пройдены", "Barcha tashriflar bajarildi")}
+                  text={isMerchandiser ? undefined : dots(t(`с заказом ${withOrder}`, `buyurtma bilan ${withOrder}`), day.total > withOrder && t(`без заказа ${day.total - withOrder}`, `buyurtmasiz ${day.total - withOrder}`))} />
+              </Group>
+            ) : null}
           </View>
-          <NeumorphicProgressBar value={pct} height={6} color={pct >= 80 ? colors.status.success : colors.brand.primary} />
-        </FadeInItem>
-
-        <View style={{ marginTop: Spacing.md }}>
-          <GpsOffHint colors={colors} />
-          {plansError && serverPlans && <StaleNote at={plansAt} />}
-          {plansLoading ? (
-            <View style={{ gap: 8 }}>
-              {[1, 2, 3].map(i => <ShimmerSkeleton key={i} height={64} radius={Radii.lg} />)}
-            </View>
-          ) : plansError && !serverPlans ? (
-            // «Не удалось загрузить» и «визитов нет» — разные вещи. Раньше
-            // ветки ошибки не было, и агент, открывший приложение вне зоны
-            // покрытия, видел «0/0 · 0%» и считал, что на сегодня ничего не
-            // назначено.
-            <EmptyState
-              icon="alert-circle"
-              title={t("Не удалось загрузить план", "Rejani yuklab bo'lmadi")}
-              description={t("Это сбой связи, а не пустой день. Потяните вниз, чтобы повторить.", "Bu aloqa xatosi, bo'sh kun emas. Qayta urinish uchun pastga torting.")}
-            />
-          ) : !plans?.length ? (
-            <EmptyState icon="calendar" title={t("На сегодня визитов нет", "Bugun tashrif yo'q")} description={t("Планы визитов появятся здесь", "Tashrif rejalari shu yerda chiqadi")} />
-          ) : (
-            plans.map((plan, idx) => (
-              <View key={plan.id}>
-              <VisitCard
-                plan={plan}
-                colors={colors}
-                isDark={isDark}
-                index={idx}
-                onDone={() => handleDone(plan)}
-                onSkip={() => updateMutation.mutate({ planId: plan.id, status: "skipped" })}
-                // Пендинг — по строке, а не по всему экрану. isPending у
-                // мутации один на список, и отметка одного визита гасила
-                // «Готово» и «Отложить» во ВСЕХ карточках: на медленной связи
-                // список замирал целиком, и агент ждал вместо того, чтобы
-                // отмечать следующий магазин. Сравниваем с planId строки —
-                // приём уже применён в app/(tabs)/deliveries.tsx.
-                isPending={updateMutation.isPending && updateMutation.variables?.planId === plan.id}
-              />
-              {queued.has(plan.id) && <QueueNote action={queued.get(plan.id)!} colors={colors} />}
-              </View>
-            ))
-          )}
-        </View>
-
-        {/* Debts section */}
-        <FadeInItem delay={160}>
-          <Card style={{ marginTop: Spacing.base, marginBottom: Spacing.base }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: Spacing.md }}>
-              <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.xs, color: colors.text.tertiary, letterSpacing: 1 }}>{t("ДОЛГИ", "QARZLAR")}</Text>
-              {debtShops.length > 0 ? (
-                <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: colors.status.danger }}>
-                  {t(`${debtShops.length} маг.`, `${debtShops.length} ta do'kon`)} · {formatMoney(totalDebt)}
-                </Text>
-              ) : (
-                <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: colors.status.success }}>{t("Нет долгов", "Qarz yo'q")}</Text>
-              )}
-            </View>
-            {debtShops.length > 0 ? debtShops.slice(0, 5).map(p => (
-              <View key={p.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border.subtle }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.sm, color: colors.text.primary }} numberOfLines={1}>{p.shopName ?? t("Магазин", "Do'kon")}</Text>
-                </View>
-                <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: colors.status.danger }}>
-                  {formatMoney(p.shopDebt)}
-                </Text>
-              </View>
-            )) : (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 }}>
-                <Feather name="check-circle" size={16} color={colors.status.success} />
-                <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.muted }}>{t("Все магазины без задолженности", "Hech bir do'konda qarz yo'q")}</Text>
-              </View>
-            )}
-          </Card>
-        </FadeInItem>
-
-        {/* KPI Summary */}
-        <FadeInItem delay={200}>
-          <KpiSummaryCard colors={colors} />
-        </FadeInItem>
-      </ScrollView>
+        }
+        ListEmptyComponent={
+          loading ? <View style={{ paddingTop: Spacing.lg }}><RowsSkeleton count={4} lead={36} /></View>
+          // «Не загрузилось» и «визитов нет» — разные вещи: без этой ветки агент
+          // вне зоны покрытия видел пустой день и считал, что ничего не назначено.
+          : plansError ? <EmptyNote icon="wifi-off" tone="amber" title={t("Не удалось загрузить план", "Rejani yuklab bo'lmadi")} text={t("Это сбой связи, а не пустой день. Потяните вниз, чтобы повторить.", "Bu aloqa xatosi, bo'sh kun emas. Qayta urinish uchun pastga torting.")} />
+          : <EmptyNote icon="calendar" title={t("На сегодня визитов нет", "Bugun tashrif yo'q")} text={t("Планы визитов появятся здесь", "Tashrif rejalari shu yerda chiqadi")} />
+        }
+        ListFooterComponent={
+          <View style={{ gap: Spacing.xl, paddingTop: Spacing.xl }}>
+            {plans && plans.length > 0 && !isMerchandiser ? <RouteDebts plans={plans} onShop={on.shop} /> : null}
+            <ScoreCard />
+          </View>
+        }
+      />
+      {sheet}
     </View>
   );
+}
+
+function PartHead({ part, count, onRoute }: { part: DayPart; count: number; onRoute?: () => void }) {
+  const t = useT();
+  const title = { ahead: t("Впереди", "Oldinda"), postponed: t("Отложены", "Keyinga qoldirilgan"), passed: t("Пройдено", "Bajarilgan") }[part];
+  return <SectionHead title={title} count={String(count)} action={onRoute ? t("Весь маршрут", "Butun marshrut") : undefined} onAction={onRoute} style={{ marginTop: Spacing.lg }} />;
 }

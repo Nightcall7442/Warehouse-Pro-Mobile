@@ -110,6 +110,11 @@ export const DarkColors = {
     dangerDim: "rgba(255,122,122,0.14)",
     info: "#7cb8e6",
     infoDim: "rgba(124,184,230,0.14)",
+    // Слово состояния поверх бледной заливки того же цвета (плашка «Посещён»).
+    successInk: "#3ddc97",
+    warningInk: "#f0b545",
+    dangerInk: "#ff8f8f",
+    infoInk: "#8cc3ec",
   },
   tab: {
     active: "#dcb748",
@@ -204,6 +209,12 @@ export const LightColors = {
     dangerDim: "rgba(229,72,77,0.11)",
     info: "#3b82c4",
     infoDim: "rgba(59,130,196,0.12)",
+    // На белом яркий цвет состояния словом не читается (зелёный — 2,6:1), поэтому
+    // слово набрано тёмным того же тона, а яркий остаётся заливке и значку.
+    successInk: "#14683f",
+    warningInk: "#7d5200",
+    dangerInk: "#b3252a",
+    infoInk: "#22608f",
   },
   tab: {
     active: "#0e4f49",

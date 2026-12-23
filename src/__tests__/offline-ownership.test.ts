@@ -150,11 +150,10 @@ describe("сбой загрузки не выглядит как пустой д
   });
 
   it("несохранённая отметка визита показывается агенту", () => {
-    const src = read("app/(tabs)/plan.tsx");
-    const mutation = src.slice(src.indexOf("const updateMutation"));
     // Молчание здесь стоило агенту KPI: посещаемость весит 30%, а отметки
-    // просто не доходили.
-    expect(mutation.slice(0, 900)).toContain("onError");
+    // просто не доходили. Поведение — в plan-screen.test.
+    expect(read("app/(tabs)/plan.tsx")).toContain("useVisitMark()");
+    expect(read("src/hooks/useVisitMark.ts")).toContain("Отметка не сохранена: ${why}");
   });
 });
 
@@ -197,9 +196,7 @@ describe("длинные списки виртуализированы", () => {
     const src = read("app/(tabs)/shops.tsx");
     // Шестьсот карточек разом — это ещё и шестьсот параллельных запросов за
     // фотографиями по сотовой сети, ради шести видимых.
-    expect(src).not.toMatch(/\{filtered\.map\(/);
-    expect(src).not.toMatch(/\{selectedShops\.map\(/);
-    expect(src).toContain("data={filtered}");
-    expect(src).toContain("data={selectedShops}");
+    expect(src).toMatch(/<Animated\.FlatList\s+ref=\{listRef\} data=\{rows\}/);
+    expect(src).not.toMatch(/\{(rows|all|shops)\.map\(/);
   });
 });

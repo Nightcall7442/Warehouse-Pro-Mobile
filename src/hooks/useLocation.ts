@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState, Linking } from "react-native";
 import * as Location from "expo-location";
 import { tt } from "../i18n";
 
@@ -11,95 +12,132 @@ export interface LocationCoords {
 interface UseLocationOptions {
   enabled?: boolean;
   accuracy?: Location.Accuracy;
+  /**
+   * false — само разрешение не спрашивает, берёт место, только если уже можно.
+   * Для экранов, где место лишь помогает: системное окно поверх плана дня
+   * читается как сбой. По нажатию (refresh) спросит всё равно.
+   */
+  ask?: boolean;
 }
 
 interface UseLocationResult {
   location: LocationCoords | null;
   error: string | null;
   loading: boolean;
-  refresh: () => Promise<void>;
+  /** Не разрешено — в отличие от «не нашлось»: просить надо другое. */
+  denied: boolean;
+  /** По просьбе человека: спросит разрешение ещё раз, а когда система уже не спрашивает — откроет настройки. */
+  refresh: () => Promise<LocationCoords | null>;
+  /** Перечитать, если место определено раньше, чем ageMs назад; свежее не трогает. */
+  refreshIfOlder: (ageMs: number) => Promise<void>;
 }
 
+const WAIT_MS = 15_000;
+/** Недавнее место система отдаёт сразу; годится, чтобы список «рядом» не ждал спутников. */
+const RECENT = { maxAge: 10 * 60 * 1000, requiredAccuracy: 500 };
+/** Сдвиг меньше этого — та же улица: порядок магазинов от него не меняется, а список дёрнулся бы. */
+const SAME_PLACE_KM = 0.05;
+
+/** Разрешения нет: это не поломка, и повторять молча бесполезно. */
+class Denied extends Error {
+  constructor(readonly final: boolean) { super("denied"); }
+}
+
+const coordsOf = (pos: Location.LocationObject): LocationCoords =>
+  ({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy ?? 999 });
+
+async function whereAmI(accuracy: Location.Accuracy, ask: boolean, asked: boolean, onRecent: (at: LocationCoords) => void): Promise<LocationCoords> {
+  let allowed = await Location.getForegroundPermissionsAsync();
+  // Отказал однажды — сами больше не спрашиваем, только по его нажатию.
+  if ((ask && allowed.status === "undetermined") || (asked && allowed.status !== "granted" && allowed.canAskAgain)) allowed = await Location.requestForegroundPermissionsAsync();
+  if (allowed.status !== "granted") throw new Denied(allowed.canAskAgain === false);
+  const recent = await Location.getLastKnownPositionAsync(RECENT).catch(() => null);
+  if (recent) onRecent(coordsOf(recent));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return coordsOf(await Promise.race([
+      Location.getCurrentPositionAsync({ accuracy }),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("no fix")), WAIT_MS); }),
+    ]));
+  } catch (e) {
+    // Под крышей спутников нет, а где был минуту назад — известно: это лучше, чем «не определить».
+    if (recent) return coordsOf(recent);
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Где я. Определяется при открытии экрана и по просьбе.
+ *
+ * Прежнее место не пропадает, пока ищется новое: список «рядом» не мигает и
+ * не пустеет от одной неудачной попытки под крышей.
+ */
 export function useLocation(options: UseLocationOptions = {}): UseLocationResult {
-  const { enabled = true, accuracy = Location.Accuracy.Balanced } = options;
+  const { enabled = true, accuracy = Location.Accuracy.Balanced, ask = true } = options;
   const [location, setLocation] = useState<LocationCoords | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState<"denied" | "lost" | null>(null);
+  const [loading, setLoading] = useState(enabled);
+  const alive = useRef(true);
+  const running = useRef<Promise<LocationCoords | null> | null>(null);
+  const foundAt = useRef(0);
 
-  const refresh = useCallback(async () => {
-    if (!enabled) return;
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      let { status } = await Location.getForegroundPermissionsAsync();
-      if (status === "undetermined") {
-        ({ status } = await Location.requestForegroundPermissionsAsync());
-      }
-      if (status !== "granted") {
-        setError(tt("Разрешение на геолокацию не выдано", "Joylashuvga ruxsat berilmagan"));
-        setLoading(false);
-        return;
-      }
-
-      const pos = await Promise.race([
-        Location.getCurrentPositionAsync({ accuracy }),
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("GPS timeout")), 15_000)
-        ),
-      ]);
-      setLocation({
-        latitude: pos.coords.latitude,
-        longitude: pos.coords.longitude,
-        accuracy: pos.coords.accuracy ?? 999,
-      });
-    } catch {
-      setError(tt("Не удалось определить местоположение", "Joylashuv aniqlanmadi"));
-    } finally {
-      setLoading(false);
+  const find = useCallback(async (asked = false): Promise<LocationCoords | null> => {
+    if (!enabled) return null;
+    // Поиск уже идёт — дождаться его: на кнопку «ближайшие», нажатую сразу по
+    // открытии экрана, отвечали «не нашли», не дослушав первый поиск.
+    while (running.current) {
+      const at = await running.current;
+      if (at || !asked) return at;
     }
-  }, [enabled, accuracy]);
-
-  useEffect(() => {
-    let cancelled = false;
-    const init = async () => {
-      if (!enabled) return;
-      setLoading(true);
-      setError(null);
+    const put = (at: LocationCoords) => {
+      if (!alive.current) return;
+      setLocation(was => (was && getDistanceKm(was.latitude, was.longitude, at.latitude, at.longitude) < SAME_PLACE_KM ? was : at));
+    };
+    const search = async () => {
       try {
-        let { status } = await Location.getForegroundPermissionsAsync();
-        if (status === "undetermined") {
-          ({ status } = await Location.requestForegroundPermissionsAsync());
-        }
-        if (status !== "granted") {
-          if (!cancelled) setError(tt("Разрешение на геолокацию не выдано", "Joylashuvga ruxsat berilmagan"));
-          return;
-        }
-        const pos = await Promise.race([
-          Location.getCurrentPositionAsync({ accuracy }),
-          new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error("GPS timeout")), 15_000)
-          ),
-        ]);
-        if (!cancelled) {
-          setLocation({
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
-            accuracy: pos.coords.accuracy ?? 999,
-          });
-        }
-      } catch {
-        if (!cancelled) setError(tt("Не удалось определить местоположение", "Joylashuv aniqlanmadi"));
+        const at = await whereAmI(accuracy, ask, asked, put);
+        put(at);
+        foundAt.current = Date.now();
+        if (alive.current) setProblem(null);
+        return at;
+      } catch (e) {
+        if (!alive.current) return null;
+        setProblem(e instanceof Denied ? "denied" : "lost");
+        if (asked && e instanceof Denied && e.final) Linking.openSettings?.().catch(() => {});
+        return null;
       } finally {
-        if (!cancelled) setLoading(false);
+        running.current = null;
+        if (alive.current) setLoading(false);
       }
     };
-    init();
-    return () => { cancelled = true; };
-  }, [enabled, accuracy]);
+    running.current = search();
+    return running.current;
+  }, [enabled, accuracy, ask]);
 
-  return { location, error, loading, refresh };
+  const refresh = useCallback(async () => {
+    if (enabled) setLoading(true);
+    return find(true);
+  }, [enabled, find]);
+
+  const refreshIfOlder = useCallback(async (ageMs: number) => {
+    if (foundAt.current > 0 && Date.now() - foundAt.current > ageMs) await find();
+  }, [find]);
+
+  useEffect(() => {
+    alive.current = true;
+    // Первый поиск: «ищем» стоит с самого начала, поэтому сразу здесь ничего не меняется.
+    const start = async () => { await find(); };
+    void start();
+    // Вернулся из настроек, где только что разрешил, — найдётся само, без второго нажатия.
+    const sub = AppState.addEventListener("change", state => { if (state === "active" && foundAt.current === 0) void find(); });
+    return () => { alive.current = false; sub.remove(); };
+  }, [find]);
+
+  const error = problem === "denied" ? tt("Геолокация не разрешена", "Joylashuvga ruxsat berilmagan")
+    : problem === "lost" ? tt("Не удалось понять, где вы", "Joylashuv aniqlanmadi") : null;
+  return { location, error, denied: problem === "denied", loading, refresh, refreshIfOlder };
 }
 
 /**

@@ -138,7 +138,7 @@ export function DonutChart({ segments, size = 140, strokeWidth = 20, centerLabel
             </Text>
           )}
           {centerSublabel && (
-            <Text style={{ fontFamily: Typography.fontMedium, fontSize: size * 0.08, color: colors.text.tertiary, marginTop: 2 }}>
+            <Text style={{ fontFamily: Typography.fontMedium, fontSize: Math.max(11.5, size * 0.08), color: colors.text.tertiary }}>
               {centerSublabel}
             </Text>
           )}

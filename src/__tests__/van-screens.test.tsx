@@ -23,6 +23,7 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ back: mockBack, push: mockPush, replace: jest.fn() }),
 }));
 jest.mock("../api", () => ({
+  getMyCash: jest.fn(async () => null), getMyDebts: jest.fn(), getReceivablesAging: jest.fn(),
   getVanStatus: jest.fn(), getMyVans: jest.fn(), getVanDay: jest.fn(), getVanDebts: jest.fn(), getVanShops: jest.fn(), getVanQuote: jest.fn(), vanSale: jest.fn(),
 }));
 
@@ -30,7 +31,7 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as api from "../api";
-import { VanCard } from "../components/VanCard";
+import { MoneyRows } from "../components/home/MoneyRows";
 
 const mock = api as unknown as Record<string, jest.Mock>;
 const VAN = { id: 7, name: "Газель", plate: "01 A 123 AA", items: 1, units: 3, value: 300 };
@@ -55,13 +56,13 @@ beforeEach(() => {
 describe("ван-селлинг на телефоне", () => {
   it("карточка: выключено — нет и лишнего запроса; включено — ведёт к машине", async () => {
     mock.getVanStatus.mockResolvedValue({ enabled: false, planAllows: true });
-    const off = show(<VanCard />);
+    const off = show(<MoneyRows role="courier" />);
     await waitFor(() => expect(mock.getVanStatus).toHaveBeenCalled());
     expect(mock.getMyVans).not.toHaveBeenCalled();
     expect(screen.queryByTestId("home-van-card")).toBeNull();
     off.unmount();
     mock.getVanStatus.mockResolvedValue({ enabled: true, planAllows: true });
-    show(<VanCard />);
+    show(<MoneyRows role="courier" />);
     expect(await screen.findByTestId("home-van-card")).toBeTruthy();
   });
 

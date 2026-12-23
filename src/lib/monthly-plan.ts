@@ -8,14 +8,62 @@ import { tt } from "../i18n";
  * exporting it doesn't cost the card its fast refresh.
  */
 
+/** Число и единица порознь: «118,4» и «млн». У круглого нуля после запятой нет: «150 млн», а не «150,0 млн». */
+function short(n: number): [value: string, unit: string] {
+  if (!Number.isFinite(n) || n <= 0) return ["0", ""];
+  const tenths = (size: number) => (n / size).toFixed(1).replace(/\.0$/, "").replace(".", ",");
+  if (n >= 1_000_000_000) return [tenths(1_000_000_000), tt("млрд", "mlrd")];
+  // 999 960 000 округляется до «1000 млн» — это уже миллиард.
+  if (n >= 999_950_000) return ["1", tt("млрд", "mlrd")];
+  if (n >= 1_000_000) return [tenths(1_000_000), tt("млн", "mln")];
+  if (n >= 999_500) return ["1", tt("млн", "mln")];
+  if (n >= 1_000) return [String(Math.round(n / 1_000)), tt("тыс", "ming")];
+  return [Math.round(n).toLocaleString("ru"), ""];
+}
+
+const joined = ([value, unit]: [string, string]): string => (unit ? value + " " + unit : value);
+
 /** Money the agent recognises: 12 400 000 → "12,4 млн". */
-export function money(n: number): string {
-  if (!Number.isFinite(n) || n <= 0) return "0";
-  // Единица — отдельной строкой, а не внутри шаблона: храповик видит шаблон целиком.
-  if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(1).replace(".", ",") + " " + tt("млрд", "mlrd");
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(".", ",") + " " + tt("млн", "mln");
-  if (n >= 1_000) return Math.round(n / 1_000) + " " + tt("тыс", "ming");
-  return Math.round(n).toLocaleString("ru");
+export const money = (n: number): string => joined(short(n));
+
+/** «Сделано из нормы»: единица одна на двоих, если она та же, — «118,4» и «150 млн». */
+export function moneyPair(actual: number, target: number): [actual: string, target: string] {
+  const a = short(actual), b = short(target);
+  return [a[1] === b[1] || a[0] === "0" ? a[0] : joined(a), joined(b)];
+}
+
+export type QuotaPartKey = "revenue" | "orders" | "visits";
+export interface QuotaPart { key: QuotaPartKey; actual: number; target: number; pct: number; weight: number }
+
+/*
+  Из чего складывается выполнение нормы: выручка — половина, заказы — 30 %,
+  визиты — 20 %.
+
+  ── Что было ────────────────────────────────────────────────────────────────
+
+  Веса не менялись, даже когда супервайзер ставил норму только по выручке:
+  заказы и визиты без цели входили нулями, и агент с закрытой нормой читал
+  «50 %». Теперь незаданная часть в счёт не идёт, а её вес делится между
+  остальными.
+
+  Визиты приходят процентами — и факт, и норма: «78 из 90» это выполнено на
+  87 %. Раньше показывали 78: доля от нормы у выручки, а у визитов — нет.
+*/
+const WEIGHTS: readonly [QuotaPartKey, number][] = [["revenue", 50], ["orders", 30], ["visits", 20]];
+
+/** Только части, по которым норма есть. */
+export function quotaParts(quota: MyQuota): QuotaPart[] {
+  return WEIGHTS.flatMap(([key, weight]) => {
+    const actual = Number(quota[key].actual) || 0, target = Number(quota[key].target) || 0;
+    return target > 0 ? [{ key, weight, actual, target, pct: Math.min(100, Math.round((actual / target) * 100)) }] : [];
+  });
+}
+
+/** Выполнение нормы целиком, 0–100; не задана ни одна часть — null. */
+export function quotaOverall(quota: MyQuota): number | null {
+  const parts = quotaParts(quota);
+  const weight = parts.reduce((sum, p) => sum + p.weight, 0);
+  return weight > 0 ? Math.round(parts.reduce((sum, p) => sum + p.pct * p.weight, 0) / weight) : null;
 }
 
 interface Pace {

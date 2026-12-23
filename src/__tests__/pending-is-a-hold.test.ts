@@ -27,9 +27,5 @@ describe("pending", () => {
     expect(readFileSync("src/api.ts", "utf8")).toContain("holdReason?: string | null;");
   });
 
-  it("в списке заказов у строки есть магазин и состояние; pending — «Ждёт офиса»", () => {
-    const list = readFileSync("app/(tabs)/orders.tsx", "utf8");
-    expect(list).toContain("{order.shopName ?? order.orderNumber}");
-    expect(list).toContain('order.status === "pending" ? t("Ждёт офиса", "Ofisni kutmoqda") : orderStatusLabel(order.status)');
-  });
+  // Строка списка («Ждёт офиса» у задержанного) — orders-list.test.tsx: проверяется сам экран.
 });

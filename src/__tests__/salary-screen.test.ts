@@ -22,7 +22,7 @@ const root = join(__dirname, "..", "..");
 const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8").replace(/\r\n/g, "\n");
 
 const SALARY = read("app", "salary.tsx");
-const PLAN = read("app", "(tabs)", "plan.tsx");
+const PLAN = read("src", "components", "plans", "ScoreCard.tsx");
 const PROFILE = read("app", "(tabs)", "profile.tsx");
 const API = read("src", "api.ts");
 
@@ -73,13 +73,15 @@ describe("число берётся у своей ручки", () => {
     expect(API).toContain('trpcMutation("kpi.confirmPayout"');
   });
 
-  test("отказ по зарплате не роняет экран плана", () => {
-    // У кого зарплата не настроена, строки просто не будет: показывать ошибку
-    // на экране плана незачем — он не про деньги.
-    const at = PLAN.indexOf('queryKey: ["mySalary"');
-    must(at > 0, "запрос зарплаты на экране плана не найден");
-    const block = PLAN.slice(at, PLAN.indexOf("});", at));
-    must(block.includes(".catch(() => null)"), "отказ по зарплате не погашен");
+  test("под ключом зарплаты лежит один и тот же ответ, кто бы его ни запросил", () => {
+    /*
+      «План» клал под ["mySalary", "month"] одно число, а «Зарплата» ждала под
+      тем же ключом разбор целиком: открыл План, потом Зарплату — экран падал.
+      Сумму берут из ответа при чтении (select), в кэше ответ не портя.
+      Поведение — в plan-screen.test.
+    */
+    must(/queryKey: \["mySalary", "month"\], queryFn: \(\) => getMySalary\("month"\), select:/.test(PLAN), "в кэш зарплаты кладётся не ответ сервера");
+    must(!/getMySalary\("month"\)\.(then|catch)/.test(PLAN_CODE), "ответ переделан до того, как лёг в кэш");
   });
 });
 

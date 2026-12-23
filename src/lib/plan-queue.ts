@@ -28,7 +28,10 @@ export function useQueuedPlans(plans: Plan[] | undefined): { plans: Plan[]; queu
     for (const a of actions) if (!a.synced && isOwnedBy(a, userId)) queued.set(a.planId, a);
     const overlaid = (plans ?? []).map(p => {
       const a = queued.get(p.id);
-      return a && !isRejected(a) && p.status === "planned" ? { ...p, status: a.status } : p;
+      // Посещённый по словам сервера остаётся посещённым; отложенный мог вернуться
+      // в план или закрыться уже без связи — тогда вернее телефон.
+      if (!a || isRejected(a) || p.status === "visited" || a.status === p.status) return p;
+      return { ...p, status: a.status, ...(a.status === "visited" ? { visitedAt: a.createdAt, noOrderReason: a.noOrder?.noOrderReason ?? p.noOrderReason, noOrderNote: a.noOrder?.noOrderNote ?? p.noOrderNote } : null) };
     });
     return { plans: overlaid, queued };
   }, [plans, actions, userId]);

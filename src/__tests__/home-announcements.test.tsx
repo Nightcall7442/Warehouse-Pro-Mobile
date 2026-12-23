@@ -1,5 +1,5 @@
 /**
- * Главная: объявления платформы и карточка «Трекинг».
+ * Главная: объявления платформы и карточка «Слежение».
  *
  * ── Объявления (веб #154) ───────────────────────────────────────────────────
  *
@@ -12,7 +12,7 @@
  *     уйдёт снова, когда сервер опять пришлёт это объявление;
  *   · без связи — ни карточки, ни ошибки.
  *
- * ── «Трекинг» у оператора ──────────────────────────────────────────────────
+ * ── «Слежение» у оператора ──────────────────────────────────────────────────
  *
  * Карточка открывала карту, которую сервер оператору не отдаёт
  * (agent.getLocations — supervisorQuery: ceo и супервайзер). Теперь она по
@@ -182,20 +182,20 @@ describe("объявления платформы", () => {
   });
 });
 
-describe("карточка «Трекинг» и экран карты", () => {
+describe("карточка «Слежение» и экран карты", () => {
   it("оператор карточки не видит — сервер карту ему не отдаёт", async () => {
     asRole("operator");
     const Home = require("../../app/(tabs)/index").default;
     withClient(<Home />);
-    expect(await screen.findByText("ПЛАНЫ")).toBeTruthy();
-    expect(screen.queryByText("Трекинг")).toBeNull();
+    expect(await screen.findByText("Планы")).toBeTruthy();
+    expect(screen.queryByText("Слежение")).toBeNull();
   });
 
   it.each(["supervisor", "ceo"])("%s видит", async (role) => {
     asRole(role);
     const Home = require("../../app/(tabs)/index").default;
     withClient(<Home />);
-    expect(await screen.findByText("Трекинг")).toBeTruthy();
+    expect(await screen.findByText("Слежение")).toBeTruthy();
   });
 
   it("прямой адрес карты: оператор уходит на главную, запрос не уходит", async () => {

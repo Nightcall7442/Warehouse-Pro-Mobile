@@ -300,6 +300,14 @@ export interface Plan {
   shopAddress?: string;
   shopDebt?: string;
   shopCity?: string;
+  /*
+    Как доехать и позвонить. undefined — сервер старее этих полей: тогда их
+    берут из списка магазинов (hooks/useShopFacts); null — у магазина их нет.
+  */
+  shopPhone?: string | null;
+  shopGpsLat?: string | null;
+  shopGpsLng?: string | null;
+  shopPhotoUrl?: string | null;
   agentName?: string;
   agentId?: number;
   /**
@@ -569,10 +577,6 @@ export async function getMyShops(): Promise<Shop[]> {
 
 export async function getAvailableShops(): Promise<Shop[]> {
   return trpcQuery<Shop[]>("agent.availableShops");
-}
-
-export async function getAllShopsForSupervisor(): Promise<Shop[]> {
-  return trpcQuery<Shop[]>("agent.listAllShops");
 }
 
 /**

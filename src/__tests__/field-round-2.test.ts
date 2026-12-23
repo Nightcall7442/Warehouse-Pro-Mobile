@@ -20,9 +20,7 @@ const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8").replace(
 
 const DELIVERIES = read("app", "(tabs)", "deliveries.tsx");
 const DELIVER = read("app", "order", "deliver.tsx");
-const HOME = read("app", "(tabs)", "index.tsx");
 const NEW_ORDER = read("app", "order", "new.tsx");
-const ORDERS = read("app", "(tabs)", "orders.tsx");
 
 function must(ok: boolean, why: string): void {
   if (!ok) throw new Error(why);
@@ -117,35 +115,7 @@ describe("состав заказа курьеру", () => {
   });
 });
 
-describe("долги на главной агента", () => {
-  it("плитка ведёт в /debts и считается по тому же запросу, что и экран долгов", () => {
-    must(HOME.includes('queryKey: ["myDebts"]'), "долги на главной не запрашиваются");
-    must(HOME.includes('router.push("/debts")'), "плитка долгов никуда не ведёт");
-    must(/enabled: isAgent,/.test(HOME), "долги запрашиваются не только у агента");
-    must(/getMyDebts\(\)\.catch\(\(\) => null\)/.test(HOME), "отказ по долгам уронит главную");
-  });
-
-  it("считает магазины, а не строки", () => {
-    must(HOME.includes("new Set(myDebts.map(d => d.shopId)).size"), "долги считаются по накладным, а не по точкам");
-  });
-});
-
-describe("главная мерчандайзера без чужих блоков", () => {
-  it("тренд выручки, новый заказ, баркод и заказы дня — только тем, кто продаёт", () => {
-    const gated = HOME.split("{sells && (").length - 1;
-    must(gated >= 5, `за sells стоит ${gated} блоков, ждём тренд, новый заказ, баркод, выручку и заказы дня`);
-    must(HOME.includes('const sells = isAgentRole && !isMerchandiser;'), "правило «продаёт» пропало");
-    for (const q of ['queryKey: ["revenueTrend"]', 'queryKey: ["myOrders"]']) {
-      const at = HOME.indexOf(q);
-      must(HOME.slice(at, HOME.indexOf("});", at)).includes("enabled: sells"), `${q} запрашивается у мерчандайзера`);
-    }
-  });
-
-  it("визиты остаются всем", () => {
-    const at = HOME.indexOf('queryKey: ["plans", "today"]');
-    must(HOME.slice(at, HOME.indexOf("});", at)).includes("enabled: isAgentRole"), "визиты отняли у мерчандайзера");
-  });
-});
+// Долги на главной агента и главная мерчандайзера — home-by-role.test.tsx.
 
 describe("остаток в окне выбора товара", () => {
   it("остаток стоит рядом с ценой, «+» глохнет на границе", () => {
@@ -166,15 +136,5 @@ describe("отложенные заказы — карточками", () => {
     expect(offlineOrderTotal({ quotedTotal: 2500, input: { items } })).toBe(2500);
     expect(offlineOrderTotal({ input: { items } })).toBe(2700);
   });
-
-  it("в списке заказов отложенные стоят первыми с магазином, суммой, временем и значком", () => {
-    const at = ORDERS.indexOf('result.push({ type: "pending", order, key: `p-${order.id}` })');
-    must(at > 0, "отложенные не попадают в список");
-    must(at < ORDERS.indexOf("for (const order of sorted)"), "отложенные не первые");
-    const card = ORDERS.slice(ORDERS.indexOf('if (item.type === "pending")'), ORDERS.indexOf("const order = item.order;"));
-    must(card.includes("{o.shopName}"), "на карточке нет магазина");
-    must(card.includes("offlineOrderTotal(o)"), "на карточке нет суммы");
-    must(card.includes('"HH:mm"'), "на карточке нет времени");
-    must(card.includes("Ожидает отправки"), "на карточке нет значка «ожидает отправки»");
-  });
+  // Сама карточка очереди: магазин, сумма, причина, кнопки — orders-list.test.tsx.
 });

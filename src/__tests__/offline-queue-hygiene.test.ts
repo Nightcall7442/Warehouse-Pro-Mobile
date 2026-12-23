@@ -181,12 +181,11 @@ describe("очередь визитов видна", () => {
     expect(useVisitQueue.getState().actions).toEqual([]);
   });
 
-  it("оба экрана планов и баннер читают очередь", () => {
-    for (const f of ["src/components/plans/AgentPlansView.tsx", "app/(tabs)/plan.tsx"]) {
-      const src = readFileSync(f, "utf8");
-      expect(src).toContain("useQueuedPlans(serverPlans)");
-      expect(src).toContain("<QueueNote action={queued.get(plan.id)!}");
-    }
+  it("маршрут на главной и на «Плане» и баннер читают очередь", () => {
+    // Очередь наложена в одном месте, и оба экрана берут маршрут оттуда.
+    expect(readFileSync("src/hooks/useTodayPlans.ts", "utf8")).toContain("useQueuedPlans(known)");
+    for (const f of ["src/components/home/AgentHome.tsx", "app/(tabs)/plan.tsx"]) expect(readFileSync(f, "utf8")).toContain("useTodayPlans(");
+    expect(readFileSync("src/components/plans/VisitCell.tsx", "utf8")).toContain("<QueueNote action={action} />");
     expect(readFileSync("src/components/OfflineBanner.tsx", "utf8")).toContain("useVisitQueue(s => s.actions.filter(a => !a.synced && a.retryable !== false && isOwnedBy(a, userId)).length)");
   });
 });

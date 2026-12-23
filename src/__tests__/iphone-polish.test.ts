@@ -11,10 +11,9 @@ import { isTabVisible } from "../lib/tabs";
  *     кого не вкладка, но дверь к ним есть — из «Планов», со стрелкой назад;
  *   · навигатор не рисует свою шапку над экранами, которые рисуют свою:
  *     иначе на iOS две шапки, а у «gps» — имя маршрута в заголовке;
- *   · каждый экран во вкладках красит корень цветом фона, отбивает верх под
- *     чёлку (insets.top или ScreenHeader) и низ под плавающую панель
- *     (insets.bottom) — иначе на iPhone белые/чёрные пятна и карточки под
- *     панелью;
+ *   · каждый экран во вкладках красит корень цветом фона и отбивает верх под
+ *     чёлку — сам (insets.top) или общей полосой: TopBar, HomeBar, ScreenHeader;
+ *     иначе на iPhone белые/чёрные пятна и заголовок под часами;
  *   · карточка заказа отбивает низ под домашнюю полоску.
  */
 const root = join(__dirname, "..", "..");
@@ -52,14 +51,22 @@ describe("панель вкладок", () => {
 
 describe("safe-area на iPhone", () => {
   const screens = readdirSync(join(root, "app", "(tabs)")).filter(f => f.endsWith(".tsx") && f !== "_layout.tsx" && f !== "plans.tsx");
-  it("каждый экран во вкладках: корень крашен, верх под чёлку, низ под панель", () => {
-    const files = [...screens.map(f => ["app", "(tabs)", f]), ["src", "components", "plans", "SupervisorPlansView.tsx"], ["src", "components", "plans", "AgentPlansView.tsx"]];
+  it("каждый экран во вкладках: корень крашен, верх под чёлку", () => {
+    // Главная — только выбор по роли; её каркас один на всех: HomeScroll.
+    const files = [...screens.filter(f => f !== "index.tsx").map(f => ["app", "(tabs)", f]), ["src", "components", "home", "HomeScroll.tsx"], ["src", "components", "plans", "SupervisorPlansView.tsx"]];
     for (const p of files) {
       const src = strip(read(...p));
       must(/flex: 1, backgroundColor: colors\.bg\.primary|backgroundColor: colors\.bg\.primary, flex: 1/.test(src), `${p.at(-1)}: корень не крашен`);
-      must(/insets\.top|<ScreenHeader/.test(src), `${p.at(-1)}: верх не отбит под чёлку`);
-      must(src.includes("insets.bottom"), `${p.at(-1)}: низ не отбит под панель`);
+      must(/insets\.top|<ScreenHeader|<TopBar|<HomeBar/.test(src), `${p.at(-1)}: верх не отбит под чёлку`);
     }
+    // Сами полосы отбивают чёлку сами; домашняя строится на общей.
+    expect(strip(read("src", "components", "kit", "TopBar.tsx"))).toContain("paddingTop: insets.top");
+    expect(strip(read("src", "components", "home", "HomeBar.tsx"))).toContain("<TopBar");
+  });
+  it("панель вкладок стоит под экраном, а не поверх него: низ экрана она не закрывает", () => {
+    // Пока панель висела поверх, каждый экран считал её высоту сам, и половина ошибалась.
+    must(!/position: "absolute", (?:left|bottom)/.test(LAYOUT.slice(LAYOUT.indexOf("function CustomTabBar"))) || !LAYOUT.includes("function CustomTabBar"), "панель снова висит поверх экрана");
+    expect(LAYOUT).toContain("insets.bottom");
   });
   it("карточка заказа отбивает низ под домашнюю полоску", () => {
     expect(read("src", "components", "order", "OrderStyles.tsx")).toContain("paddingBottom: Spacing.base + bottomInset + 24");

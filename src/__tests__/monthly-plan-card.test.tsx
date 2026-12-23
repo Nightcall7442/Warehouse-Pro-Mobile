@@ -14,21 +14,6 @@
  * сравнением текста сообщения. Теперь пустота доезжает сюда как null — а
  * проверка нужна та же: обе ветки по-прежнему не видны по типам.
  */
-jest.mock("../store/theme", () => ({
-  useThemeColors: () => ({
-    bg: { card: "#fff", elevated: "#f0f0f0", input: "#e0e0e0", primary: "#000" },
-    text: { primary: "#000", secondary: "#666", muted: "#999", tertiary: "#888" },
-    border: { default: "#ddd", subtle: "#eee" },
-    brand: { primary: "#3b6fe0", primaryDim: "#e8edf8", primaryLight: "#5b8cf0", ink: "#fff" },
-    accent: { primary: "#3b6fe0", success: "#34c473", warning: "#d4973a", danger: "#d45050", info: "#3b6fe0" },
-    status: {
-      success: "#34c473", warning: "#d4973a", danger: "#d45050", info: "#3b6fe0",
-      successDim: "#e8f8f0", warningDim: "#fdf0e0", dangerDim: "#fde8e8", infoDim: "#e8edf8",
-    },
-  }),
-  useThemeStore: () => ({ isDark: false }),
-}));
-
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(),
   ImpactFeedbackStyle: { Light: "light", Medium: "medium" },
@@ -43,7 +28,7 @@ jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("../api", () => ({ getMyQuota: jest.fn() }));
 
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MonthlyPlanCard } from "../components/MonthlyPlanCard";
 import { getMyQuota } from "../api";
@@ -76,6 +61,53 @@ describe("MonthlyPlanCard", () => {
     renderCard();
 
     expect(await screen.findByText("Норма на этот месяц не назначена")).toBeTruthy();
+    expect(screen.queryByText("Не удалось загрузить норму месяца")).toBeNull();
+  });
+
+  const quota = (over: object = {}) => ({
+    revenue: { target: 100_000_000, actual: 40_000_000, pct: 40 },
+    orders: { target: 0, actual: 12, pct: 0 },
+    visits: { target: 0, actual: 78, pct: 78 },
+    month: "2026-12-01", daysTotal: 31, daysElapsed: 21, ...over,
+  });
+
+  it("в графах только то, по чему норма поставлена", async () => {
+    mockedQuota.mockResolvedValue(quota());
+    renderCard();
+    expect(await screen.findByText("Выручка")).toBeTruthy();
+    expect(screen.queryByText("Заказы")).toBeNull();
+    expect(screen.queryByText("Визиты")).toBeNull();
+    expect(screen.getByText("План месяца")).toBeTruthy();
+    // Единица одна на двоих: «40 млн / 100 млн» на узком телефоне не помещалось.
+    expect(screen.getByText("Выручка").nextElementSibling?.textContent).toBe("40 / 100 млн");
+    // 60 млн за 10 дней — по 6 млн в день.
+    expect(screen.getByText("Осталось 60 млн · по 6 млн в день")).toBeTruthy();
+    expect(screen.getByText("Отстаёте")).toBeTruthy();
+  });
+
+  it("норма по выручке закрыта — 100 %, а не половина", async () => {
+    mockedQuota.mockResolvedValue(quota({ revenue: { target: 100, actual: 130, pct: 100 } }));
+    renderCard();
+    expect(await screen.findByText("100%")).toBeTruthy();
+    expect(screen.getByText("Выполнен")).toBeTruthy();
+  });
+
+  it("нормы по выручке нет — про «выполнен» и деньги ни слова", async () => {
+    mockedQuota.mockResolvedValue(quota({ revenue: { target: 0, actual: 5_000_000, pct: 0 }, visits: { target: 90, actual: 45, pct: 45 } }));
+    renderCard();
+    expect(await screen.findByText("50%")).toBeTruthy();
+    expect(screen.queryByText("Выполнен")).toBeNull();
+    expect(screen.queryByText(/Осталось|Норма закрыта/)).toBeNull();
+  });
+
+  it("обновить не вышло, а норма уже была на экране — она и остаётся", async () => {
+    mockedQuota.mockResolvedValueOnce(quota());
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><MonthlyPlanCard /></QueryClientProvider>);
+    await screen.findByText("Отстаёте");
+    mockedQuota.mockRejectedValue(new Error("Network Error"));
+    await act(async () => { await client.refetchQueries({ queryKey: ["myQuota"] }); });
+    expect(screen.getByText("Отстаёте")).toBeTruthy();
     expect(screen.queryByText("Не удалось загрузить норму месяца")).toBeNull();
   });
 });

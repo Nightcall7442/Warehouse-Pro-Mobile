@@ -53,25 +53,19 @@ describe("новый заказ", () => {
 describe("магазины", () => {
   const src = read("app/(tabs)/shops.tsx");
 
-  it("поиск находит магазины, а не территории", () => {
-    // Поиск фильтровал магазины, а на экране оставались карточки территорий:
-    // набрал «Dokon Super» → видишь «Ташкент · 1 магазинов» → второй тап.
-    // При непустом поиске список плоский.
-    expect(src).toContain("(sortByDistance && location) || search.trim() ? (");
+  it("район — отбор на том же экране, а не экран внутри вкладки", () => {
+    // Заход в территорию был сменой состояния со своей стрелкой, о которой
+    // система не знала: «назад» уводила с вкладки, а из первой закрывала
+    // приложение. Теперь второго вида нет — и перехватывать «назад» незачем.
+    // Поиск при этом идёт по всем магазинам: см. shops-list.test.tsx.
+    expect(src).not.toContain("BackHandler");
+    expect(src).not.toContain("selectedTerritory");
+    expect(src).toContain("<FilterChips");
   });
 
-  it("аппаратная «назад» возвращает из территории, а не уводит с вкладки", () => {
-    // Заход в территорию — смена состояния экрана, а не переход. Система о
-    // нём не знает, поэтому «назад» уводила с вкладки целиком, а из первой
-    // вкладки закрывала приложение. При этом на экране нарисована своя
-    // стрелка «назад» — человек видит её и жмёт привычную системную.
-    expect(src).toContain("BackHandler.addEventListener");
-    expect(src).toContain("setSelectedTerritory(null)");
-
-    const at = src.indexOf("BackHandler.addEventListener");
-    const handler = src.slice(at - 900, at);
-    // Окно рабочих зон закрывается раньше, чем снимается территория:
-    // оно лежит поверх, и «назад» должна убирать верхнее.
-    expect(handler.indexOf("showWorkZones")).toBeLessThan(handler.indexOf("selectedTerritory"));
+  it("поверх списка — только шторки: они закрываются системной «назад» сами", () => {
+    expect(src).not.toMatch(/<Modal\b/);
+    expect(read("src/components/shops/ShopSheets.tsx")).toContain("<Sheet");
+    expect(read("src/components/kit/Sheet.tsx")).toContain('BackHandler.addEventListener("hardwareBackPress"');
   });
 });

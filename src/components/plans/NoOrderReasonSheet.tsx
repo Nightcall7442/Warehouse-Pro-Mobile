@@ -1,13 +1,3 @@
-import { useState } from "react";
-import { View, Text, Modal, Pressable, TextInput, ScrollView } from "react-native";
-import { Feather } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useThemeColors, useThemeStore } from "../../store/theme";
-import { Typography, Spacing, Radii, safeBottomPadding, soft } from "../../theme";
-import { useT, useLang } from "../../i18n";
-import type { NoOrderChoice } from "../../api";
-import { NO_ORDER_REASONS, NO_ORDER_NOTE_MAX, noOrderInputError, noOrderReasonLabel, type NoOrderReason } from "../../lib/no-order-reason";
-
 /*
   «Почему без заказа?» — шторка при закрытии визита, в котором нет заказа.
 
@@ -20,16 +10,37 @@ import { NO_ORDER_REASONS, NO_ORDER_NOTE_MAX, noOrderInputError, noOrderReasonLa
   Причина уходит тем же запросом, что отметка: без связи — тем же местом в
   очереди визитов (store/visit-queue, поле noOrder).
 */
+import { useState } from "react";
+import { Text, TextInput, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { useThemeColors } from "../../store/theme";
+import { Radii, Spacing, Typography } from "../../theme";
+import { useLang, useT } from "../../i18n";
+import type { NoOrderChoice } from "../../api";
+import { NO_ORDER_NOTE_MAX, NO_ORDER_REASONS, noOrderInputError, noOrderReasonLabel, type NoOrderReason } from "../../lib/no-order-reason";
+import { PressableRow } from "../Animated";
+import { IconTile } from "../kit/Group";
+import { MiniButton } from "../kit/MiniButton";
+import { Sheet } from "../kit/Sheet";
+import type { Tone } from "../kit/tone";
 
-export function NoOrderReasonSheet({ shopName, onCancel, onConfirm, onOrder }: {
+const FACE: Record<NoOrderReason, [React.ComponentProps<typeof IconTile>["icon"], Tone]> = {
+  closed: ["lock", "coral"],
+  no_money: ["credit-card", "amber"],
+  has_stock: ["package", "teal"],
+  competitor: ["repeat", "indigo"],
+  no_owner: ["user-x", "blue"],
+  other: ["edit-3", "pink"],
+};
+
+export function NoOrderReasonSheet({ visible = true, shopName, onCancel, onConfirm, onOrder }: {
+  visible?: boolean;
   shopName?: string | null;
   onCancel: () => void;
   onConfirm: (choice: NoOrderChoice) => void;
   onOrder?: () => void;
 }) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
-  const insets = useSafeAreaInsets();
   const t = useT();
   const lang = useLang();
   const [reason, setReason] = useState<NoOrderReason | null>(null);
@@ -51,142 +62,50 @@ export function NoOrderReasonSheet({ shopName, onCancel, onConfirm, onOrder }: {
   };
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onCancel}>
-      <View style={{ flex: 1, justifyContent: "flex-end" }}>
-        <Pressable
-          onPress={onCancel}
-          accessibilityLabel={t("Закрыть", "Yopish")}
-          style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.bg.overlayDark }}
-        />
-        <View
-          testID="no-order-sheet"
-          style={{
-            backgroundColor: colors.bg.secondary,
-            borderTopLeftRadius: Radii.xxl, borderTopRightRadius: Radii.xxl,
-            ...soft(isDark).raisedLg,
-            paddingHorizontal: Spacing.base, paddingTop: Spacing.lg,
-            paddingBottom: safeBottomPadding(insets.bottom, Spacing.base),
-            maxHeight: "92%",
-          }}
-        >
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: Spacing.md }}>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text accessibilityRole="header" style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.xl, color: colors.text.primary }}>
-                  {t("Почему без заказа?", "Nega buyurtmasiz?")}
-                </Text>
-                {shopName ? (
-                  <Text numberOfLines={1} style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.tertiary, marginTop: 2 }}>{shopName}</Text>
-                ) : null}
-              </View>
-              <Pressable
-                onPress={onCancel}
-                accessibilityRole="button"
-                accessibilityLabel={t("Закрыть", "Yopish")}
-                hitSlop={4}
-                style={{ width: 44, height: 44, borderRadius: Radii.md, backgroundColor: colors.bg.card, alignItems: "center", justifyContent: "center", ...soft(isDark).raisedSm }}
-              >
-                <Feather name="x" size={18} color={colors.text.secondary} />
-              </Pressable>
-            </View>
-
-            <View accessibilityRole="radiogroup" accessibilityLabel={t("Причина", "Sabab")} style={{ gap: Spacing.sm, marginTop: Spacing.base }}>
-              {NO_ORDER_REASONS.map(r => {
-                const on = reason === r;
-                return (
-                  <Pressable
-                    key={r}
-                    testID={`no-order-${r}`}
-                    onPress={() => setReason(r)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: on }}
-                    style={{
-                      minHeight: 48, flexDirection: "row", alignItems: "center", gap: Spacing.md,
-                      paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radii.lg,
-                      // Выбор — вдавленная плашка с заливкой бренда, а не обводка (язык v8: объём вместо линии).
-                      backgroundColor: on ? colors.brand.primaryDim : colors.bg.card,
-                      ...(on ? soft(isDark).insetSm : soft(isDark).raisedSm),
-                    }}
-                  >
-                    <View style={{
-                      width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center",
-                      backgroundColor: on ? colors.brand.primary : colors.bg.primary,
-                      ...(on ? null : soft(isDark).insetSm),
-                    }}>
-                      {on && <Feather name="check" size={13} color={colors.brand.ink} />}
-                    </View>
-                    <Text style={{ flex: 1, fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, color: on ? colors.accent.primary : colors.text.primary }}>
-                      {noOrderReasonLabel(r, lang)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            {reason === "other" && (
-              <View style={{ marginTop: Spacing.md }}>
-                <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.xs, color: colors.text.secondary, marginBottom: 6 }}>
-                  {t("Что случилось", "Nima bo'ldi")}
-                </Text>
-                <TextInput
-                  testID="no-order-note"
-                  value={note}
-                  onChangeText={setNote}
-                  autoFocus
-                  multiline
-                  maxLength={NO_ORDER_NOTE_MAX + 50}
-                  placeholder={t("Коротко: ремонт, переезд, сменился владелец…", "Qisqa: ta'mir, ko'chish, egasi almashgan…")}
-                  placeholderTextColor={colors.text.tertiary}
-                  style={{
-                    minHeight: 64, borderRadius: Radii.md,
-                    backgroundColor: colors.bg.input, color: colors.text.primary, ...soft(isDark).inset,
-                    paddingHorizontal: 12, paddingVertical: 10,
-                    fontFamily: Typography.fontRegular, fontSize: Typography.size.base, textAlignVertical: "top",
-                  }}
-                />
-              </View>
-            )}
-
-            {hint && (
-              <Text testID="no-order-hint" accessibilityLiveRegion="polite" style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.tertiary, marginTop: Spacing.md }}>
-                {hint}
-              </Text>
-            )}
-
-            <View style={{ flexDirection: "row", gap: Spacing.sm, marginTop: Spacing.base }}>
-              {onOrder && (
-                <Pressable
-                  onPress={onOrder}
-                  accessibilityRole="button"
-                  style={{
-                    minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
-                    paddingHorizontal: Spacing.base, borderRadius: Radii.lg,
-                    backgroundColor: colors.bg.card, ...soft(isDark).raisedSm,
-                  }}
-                >
-                  <Feather name="plus-circle" size={16} color={colors.text.primary} />
-                  <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.text.primary }}>{t("Оформить заказ", "Buyurtma berish")}</Text>
-                </Pressable>
-              )}
-              <Pressable
-                testID="no-order-confirm"
-                onPress={submit}
-                disabled={!ready}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !ready }}
-                style={{
-                  flex: 1, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
-                  paddingHorizontal: Spacing.base, borderRadius: Radii.lg,
-                  backgroundColor: colors.brand.primary, opacity: ready ? 1 : 0.4,
-                }}
-              >
-                <Feather name="check" size={16} color={colors.brand.ink} />
-                <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.base, color: colors.brand.ink }}>{t("Закрыть визит", "Tashrifni yopish")}</Text>
-              </Pressable>
-            </View>
-          </ScrollView>
+    <Sheet
+      visible={visible} onClose={onCancel} testID="no-order-sheet"
+      title={t("Почему без заказа?", "Nega buyurtmasiz?")} subtitle={shopName ?? undefined}
+      footer={
+        <View style={{ gap: Spacing.sm }}>
+          {hint ? <Text testID="no-order-hint" accessibilityLiveRegion="polite" style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary, textAlign: "center" }}>{hint}</Text> : null}
+          <View style={{ flexDirection: "row", gap: Spacing.sm }}>
+            {onOrder ? <MiniButton grow height={50} tone="brand" label={t("Оформить заказ", "Buyurtma berish")} onPress={onOrder} /> : null}
+            <MiniButton grow height={50} tone="solid" icon="check" label={t("Закрыть визит", "Tashrifni yopish")} onPress={submit} disabled={!ready} testID="no-order-confirm" />
+          </View>
         </View>
+      }
+    >
+      <View accessibilityRole="radiogroup" accessibilityLabel={t("Причина", "Sabab")} style={{ borderRadius: Radii.xl, borderCurve: "continuous", overflow: "hidden", backgroundColor: colors.bg.card }}>
+        {NO_ORDER_REASONS.map((r, i) => {
+          const on = reason === r;
+          const [icon, tone] = FACE[r];
+          return (
+            <View key={r}>
+              {i > 0 ? <View style={{ height: 1, marginLeft: Spacing.lg + 34 + Spacing.md, backgroundColor: colors.border.subtle }} /> : null}
+              <PressableRow
+                testID={`no-order-${r}`} haptic="selection" onPress={() => setReason(r)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+                style={{ minHeight: 54, flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, backgroundColor: on ? colors.brand.primaryDim : undefined }}
+              >
+                <IconTile icon={icon} tone={tone} size={34} />
+                <Text style={{ flex: 1, fontFamily: on ? Typography.fontSemibold : Typography.fontMedium, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary }}>{noOrderReasonLabel(r, lang)}</Text>
+                <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.brand.primary : colors.bg.primary }}>
+                  {on ? <Feather name="check" size={15} color={colors.brand.ink} /> : null}
+                </View>
+              </PressableRow>
+            </View>
+          );
+        })}
       </View>
-    </Modal>
+      {reason === "other" ? (
+        <View style={{ marginTop: Spacing.md }}>
+          <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.secondary, marginBottom: 6, marginLeft: Spacing.xs }}>{t("Что случилось", "Nima bo'ldi")}</Text>
+          <TextInput
+            testID="no-order-note" value={note} onChangeText={setNote} autoFocus multiline maxLength={NO_ORDER_NOTE_MAX + 50}
+            placeholder={t("Коротко: ремонт, переезд, сменился владелец…", "Qisqa: ta'mir, ko'chish, egasi almashgan…")} placeholderTextColor={colors.text.tertiary}
+            style={{ minHeight: 76, borderRadius: Radii.lg, borderCurve: "continuous", backgroundColor: colors.bg.card, color: colors.text.primary, paddingHorizontal: Spacing.base, paddingVertical: Spacing.md, fontFamily: Typography.fontRegular, fontSize: 16, lineHeight: 22, textAlignVertical: "top" }}
+          />
+        </View>
+      ) : null}
+    </Sheet>
   );
 }

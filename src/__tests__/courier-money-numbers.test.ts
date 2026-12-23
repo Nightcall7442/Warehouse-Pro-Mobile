@@ -21,14 +21,7 @@ describe("экран сдачи", () => {
   });
 });
 
-describe("главная курьера", () => {
-  it("довезённое за день — из KPI за «сегодня», не из списка не довезённого", () => {
-    const src = read("app/(tabs)/index.tsx");
-    expect(src).toContain('getCourierKpi("today")');
-    expect(src).toContain("const delivered = todayKpi?.delivered ?? 0;");
-    expect(src).not.toContain('d.deliveryStatus === "delivered"');
-  });
-});
+// «Доставлено» на главной курьера — home-by-role.test.tsx: проверяется сам экран.
 
 describe("зарплата", () => {
   it("«Выдано / Остаток» — только за месяц; иначе подсказка", () => {

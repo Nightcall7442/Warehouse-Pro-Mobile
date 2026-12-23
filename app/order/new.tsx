@@ -1067,7 +1067,6 @@ export default function NewOrderScreen() {
       queryClient.invalidateQueries({ queryKey: ["myOrders"] });
       // Планы дня тоже: у визита теперь есть заказ (hasOrder), и «Готово» не
       // должно спрашивать «почему без заказа» по списку до заказа.
-      queryClient.invalidateQueries({ queryKey: ["agentPlans"] });
       queryClient.invalidateQueries({ queryKey: ["plans"] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       // Заказ оформлен, но ждёт офиса (скидка выше порога или просроченный долг

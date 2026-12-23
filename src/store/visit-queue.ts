@@ -138,18 +138,21 @@ async function send(a: VisitAction, still: () => boolean): Promise<string | unde
   await updatePlanStatus(a.planId, a.status, a.createdAt, ...reason(a));
 }
 
+/** Чтение с диска одно: второе, начатое раньше и вернувшееся позже, стёрло бы из памяти новую запись. */
+let reading: Promise<void> | null = null;
+
 export const useVisitQueue = create<VisitQueue>((set, get) => ({
   actions: [],
   loaded: false,
   syncing: false,
 
-  load: async () => {
+  load: () => (reading ??= (async () => {
     const actions = await read();
     // Отметки прежних сборок без хозяина — хозяину по профилю или никому (см. adoptOwnerless).
     const own = await adoptOwnerless(actions);
     set({ actions: own ?? actions, loaded: true });
     if (own) await write(own);
-  },
+  })().finally(() => { reading = null; })),
 
   settleOwnerless: async (ownerId) => {
     // Не прочитанная ещё очередь в памяти пуста: запись поверх стёрла бы диск.
@@ -166,6 +169,9 @@ export const useVisitQueue = create<VisitQueue>((set, get) => ({
     // Без хозяина — отказ: иначе визит агента А отметил бы сменщик Б.
     const ownerId = a.ownerId ?? useAuthStore.getState().user?.id;
     if (ownerId == null) return false;
+    // Сразу после запуска очередь ещё читается: отметка поверх пустой памяти
+    // стирала с диска всё, что копилось без связи.
+    if (!get().loaded) await get().load();
     const entry: VisitAction = {
       ...a, id: uuidv4(), createdAt: new Date().toISOString(), synced: false,
       ownerId, status_: "pending",

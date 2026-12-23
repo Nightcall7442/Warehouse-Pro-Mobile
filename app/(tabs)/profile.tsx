@@ -293,7 +293,10 @@ export default function ProfileScreen() {
           <Row icon="globe" title={t("Язык", "Til")} colors={colors}
             right={<Segment value={lang} colors={colors} onChange={(v) => { void setLang(v); }}
               // Каждый язык назван на самом себе: это и есть подпись переключателя.
-              options={[{ key: "ru", label: "Русский" }, { key: "uz", label: "O'zbekcha" }]} />} />  // i18n-ignore
+              options={[
+                { key: "ru", label: "Русский" }, // i18n-ignore
+                { key: "uz", label: "O'zbekcha" },
+              ]} />} />
         </Group>
 
         {/* ── Выход ── */}

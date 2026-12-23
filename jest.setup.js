@@ -52,10 +52,29 @@ jest.mock("expo-location", () => ({
     coords: { latitude: 41.3, longitude: 69.24, accuracy: 10 },
     timestamp: 0,
   })),
+  getLastKnownPositionAsync: jest.fn(async () => null),
+  hasServicesEnabledAsync: jest.fn(async () => true),
 }));
 
 jest.mock("expo-battery", () => ({
   getBatteryLevelAsync: jest.fn(async () => 1),
+}));
+
+/*
+  Камера и уменьшение снимков: их тянет за собой очередь визитов, а её —
+  главная, «План» и корень приложения. Кто проверяет сами снимки, подменяет
+  модуль у себя.
+*/
+jest.mock("expo-image-picker", () => ({
+  requestCameraPermissionsAsync: jest.fn(async () => ({ status: "granted", granted: true })),
+  requestMediaLibraryPermissionsAsync: jest.fn(async () => ({ status: "granted", granted: true })),
+  launchCameraAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+  getPendingResultAsync: jest.fn(async () => null),
+}));
+jest.mock("expo-image-manipulator", () => ({
+  ImageManipulator: { manipulate: jest.fn() },
+  SaveFormat: { JPEG: "jpeg", PNG: "png", WEBP: "webp" },
 }));
 
 /**

@@ -237,7 +237,7 @@ describe("часть не больше целого", () => {
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8").replace(/\r\n/g, "\n");
 const TABS = read("src/lib/tabs.ts");
 const SCREEN = read("app/(tabs)/debtors.tsx");
-const HOME = read("app/(tabs)/index.tsx");
+const HOME = read("src/components/home/MoneyRows.tsx");
 const LAYOUT = read("app/(tabs)/_layout.tsx");
 const API = read("src/api.ts");
 

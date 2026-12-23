@@ -5,10 +5,10 @@
  * толе внизу, которым невозможно найти».
  *
  * Внизу экрана Android рисует свою панель — полосу жестов или три кнопки, от
- * 24 до 48 точек. Поверх экрана приложение вешает собственный таб-бар: он
- * абсолютный, места в разметке не занимает, высота ≈80. Всё, что нарисовано у
- * нижнего края без учёта обоих, оказывается под ними: элемент видно, а
- * нажатие уходит системе.
+ * 24 до 48 точек. Когда-то поверх экрана висел и собственный таб-бар: он был
+ * абсолютным и места в разметке не занимал. Всё, что рисовалось у нижнего
+ * края без учёта обоих, оказывалось под ними: элемент видно, а нажатие уходит
+ * системе.
  *
  * Так был потерян сканер штрихкодов: paddingBottom стоял числом 32, и кнопка
  * «Заказать этот товар» — единственный способ добавить отсканированный товар
@@ -16,17 +16,22 @@
  *
  * ── Правило ─────────────────────────────────────────────────────────────────
  *
- * Отступ снизу у прокручиваемого содержимого на вкладке = insets.bottom плюс
- * не меньше высоты таб-бара. Высота объявлена в самом проекте:
- * BOTTOM_TAB_HEIGHT = 80 (app/(tabs)/orders.tsx, src/components/Layout.tsx).
+ * Панель вкладок теперь стоит ПОД экраном и сама отбивает системную полосу
+ * (iphone-polish.test.ts). Поэтому на вкладке достаточно общих запасов из
+ * components/kit/sizes: SCREEN_END — воздух под последней строкой, FAB_ROOM —
+ * место под висячую кнопку. Экраны, ещё не переведённые на общую полосу,
+ * держатся прежнего правила: insets.bottom плюс не меньше 80.
  */
 const fs = require("node:fs") as typeof import("node:fs");
 const path = require("node:path") as typeof import("node:path");
 
-/** Высота плавающего таб-бара, объявленная в проекте. */
+/** Запас на экранах, ещё не переведённых на общую полосу. */
 const TAB_BAR_HEIGHT = 80;
 
 const ROOT = process.cwd();
+
+/** Общий запас, счёт от системной полосы или своя функция. */
+const SAFE = /insets\.bottom|safeBottomPadding|SCREEN_END|FAB_ROOM/;
 
 /** Экраны вкладок и то, что на них рисуется. */
 function tabScreenFiles(): string[] {
@@ -70,7 +75,7 @@ function scrollBottomPaddings(): BottomPadding[] {
       const pad = /paddingBottom:\s*([^,}\n]+)/.exec(body);
       if (!pad) continue;
       const raw = pad[1].trim();
-      const usesInsets = /insets\.bottom|safeBottomPadding/.test(raw);
+      const usesInsets = SAFE.test(raw);
       const plus = /insets\.bottom\s*\+\s*(\d+)/.exec(raw);
       found.push({
         file: path.relative(ROOT, file).split(path.sep).join("/"),
@@ -95,7 +100,7 @@ describe("отступ снизу считается от системной п�
   it.each(scrollBottomPaddings().map(p => [p.file, p.raw] as const))(
     "%s: paddingBottom %s учитывает системную панель",
     (file, raw) => {
-      expect(/insets\.bottom|safeBottomPadding/.test(raw)).toBe(true);
+      expect(SAFE.test(raw)).toBe(true);
     },
   );
 

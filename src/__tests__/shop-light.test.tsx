@@ -38,7 +38,6 @@ jest.mock("../api", () => ({
   getShopLights: jest.fn(async () => []),
   getMyShops: jest.fn(async () => []),
   getAvailableShops: jest.fn(async () => []),
-  getAllShopsForSupervisor: jest.fn(async () => []),
   getMyWorkZones: jest.fn(async () => []),
   getShop: jest.fn(),
   getShopForSupervisor: jest.fn(),
@@ -186,7 +185,7 @@ describe("2. список магазинов агента: пакетом и т�
   it("у супервайзера светофор в списке не запрашивается", async () => {
     useAuthStore.setState({ user: { id: 20, name: "Сув", role: "supervisor" } as never });
     const ShopsScreen = require("../../app/(tabs)/shops").default;
-    apiMock.getAllShopsForSupervisor.mockResolvedValue([shop(1, "Хумо")]);
+    apiMock.getAvailableShops.mockResolvedValue([shop(1, "Хумо")]);
     show(<ShopsScreen />);
     await screen.findByText("Хумо");
     await settle();

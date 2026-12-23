@@ -13,7 +13,8 @@ import { join, relative } from "path";
  * «Сохранить» в правке заказа, рабочие зоны в магазинах.
  *
  * Правило: у каждой шторки (Modal с flex-end или bottom: 0) внутри блока
- * есть insets.bottom или safeBottomPadding.
+ * есть insets.bottom или safeBottomPadding. Новые шторки строит одна деталь,
+ * kit/Sheet, — отступ в ней один на всех.
  *
  * Нарочная поломка: в FailReasonSheet верни paddingBottom: Spacing.xxl —
  * падает, называя deliveries.tsx.
@@ -46,7 +47,14 @@ describe("шторки и системная панель", () => {
         }
       }
     }
-    expect(sheets).toBeGreaterThanOrEqual(6);
+    // Старых остаётся всё меньше: они переезжают на kit/Sheet.
+    expect(sheets).toBeGreaterThan(0);
     expect(bad).toEqual([]);
+  });
+
+  it("общая шторка сама отступает от системной панели — и с кнопками внизу, и без", () => {
+    const sheet = read(join(ROOT, "src", "components", "kit", "Sheet.tsx"));
+    expect(sheet).toMatch(/const bottom = [^\n]*safeBottomPadding\(insets\.bottom/);
+    expect(sheet.match(/paddingBottom: (footer \? [^:]+ : )?bottom/g)?.length).toBeGreaterThanOrEqual(3);
   });
 });

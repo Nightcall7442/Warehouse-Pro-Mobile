@@ -2,7 +2,7 @@ jest.mock("../api", () => ({ getMyQuota: jest.fn() }));
 jest.mock("../store/theme", () => ({ useThemeColors: () => ({}) }));
 jest.mock("../components/Animated", () => ({ ShimmerSkeleton: () => null }));
 
-import { computePace } from "../lib/monthly-plan";
+import { computePace, money, moneyPair, quotaOverall, quotaParts } from "../lib/monthly-plan";
 import type { MyQuota } from "../api";
 
 /**
@@ -89,5 +89,45 @@ describe("computePace", () => {
     expect(p.expectedPct).toBe(50);
     expect(p.status).toBe("onTrack");
     expect(p.daysLeft).toBe(14);
+  });
+});
+
+/**
+ * Веса частей — 50/30/20, но только между теми, что поставлены.
+ *
+ * Супервайзер ставит норму по выручке, остальное оставляет пустым: заказы и
+ * визиты без цели входили нулями, и закрытая норма читалась как «50 %».
+ */
+describe("деньги коротко", () => {
+  it("круглое — без нуля после запятой; перед круглой единицей не «1000 млн»", () => {
+    expect([12_400_000, 150_000_000, 999_960_000, 999_600, 84_300, 0].map(money)).toEqual(["12,4 млн", "150 млн", "1 млрд", "1 млн", "84 тыс", "0"]);
+  });
+
+  it("пара «сделано / норма»: единица одна, пока она общая", () => {
+    expect(moneyPair(118_400_000, 150_000_000)).toEqual(["118,4", "150 млн"]);
+    expect(moneyPair(800_000, 12_000_000)).toEqual(["800 тыс", "12 млн"]);
+    expect(moneyPair(0, 12_000_000)).toEqual(["0", "12 млн"]);
+  });
+});
+
+describe("выполнение нормы целиком", () => {
+  const full = { month: "2026-12-01", daysTotal: 31, daysElapsed: 10 };
+  const part = (actual: number, target: number) => ({ actual, target, pct: 0 });
+
+  it("стоит только выручка и она закрыта — сто процентов", () => {
+    expect(quotaOverall({ ...full, revenue: part(120, 100), orders: part(7, 0), visits: part(60, 0) })).toBe(100);
+  });
+
+  it("стоят все три — веса как прежде", () => {
+    // 0,5·50 + 0,3·100 + 0,2·50 = 65
+    expect(quotaOverall({ ...full, revenue: part(50, 100), orders: part(40, 40), visits: part(45, 90) })).toBe(65);
+  });
+
+  it("визиты приходят процентами: «45 из 90» — это половина нормы, а не 45", () => {
+    expect(quotaParts({ ...full, revenue: part(0, 0), orders: part(0, 0), visits: part(45, 90) })).toEqual([{ key: "visits", weight: 20, actual: 45, target: 90, pct: 50 }]);
+  });
+
+  it("не поставлено ничего — числа нет, а не ноль", () => {
+    expect(quotaOverall({ ...full, revenue: part(10, 0), orders: part(2, 0), visits: part(80, 0) })).toBeNull();
   });
 });

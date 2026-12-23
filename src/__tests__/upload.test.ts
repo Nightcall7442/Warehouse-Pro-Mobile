@@ -117,7 +117,7 @@ describe("image screens", () => {
     "app/shop/new.tsx",
     "app/shop/[id].tsx",
     "app/merchandiser/visit.tsx",
-    "src/components/plans/AgentPlansView.tsx",
+    "src/hooks/useVisitMark.ts",
   ];
 
   it.each(screens)("%s uploads the image rather than storing a device path", (screen) => {
