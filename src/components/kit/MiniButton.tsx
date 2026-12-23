@@ -30,11 +30,11 @@ export function MiniButton({ label, icon, tone = "brand", onPress, busy, disable
       hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
       style={[{
         flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, minHeight: height, minWidth: height, flexGrow: grow ? 1 : 0, flexShrink: 1, flexBasis: grow ? 0 : "auto",
-        paddingHorizontal: label ? Spacing.base : 0, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: bg,
+        paddingHorizontal: !label ? 0 : grow ? Spacing.sm : Spacing.base, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: bg,
       }, style]}
     >
       {busy ? <ActivityIndicator size="small" color={ink} /> : icon ? <Feather name={icon} size={label ? 16 : 18} color={ink} /> : null}
-      {label ? <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ flexShrink: 1, fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: ink }}>{label}</Text> : null}
+      {label ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.2} style={{ flexShrink: 1, fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: ink }}>{label}</Text> : null}
     </PressableScale>
   );
 }

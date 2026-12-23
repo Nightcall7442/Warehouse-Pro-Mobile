@@ -1,0 +1,31 @@
+/** Месяц и стрелки вокруг него. Вперёд дальше текущего не пускает. */
+import React from "react";
+import { Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { useLang, useT } from "../../i18n";
+import { monthTitle } from "../../lib/months";
+import { useThemeColors } from "../../store/theme";
+import { Radii, Typography } from "../../theme";
+import { PressableScale } from "../Animated";
+
+/** Дальше трёх лет сервер зарплату не считает. */
+const FAR = 36;
+
+export function MonthSwitch({ back, onChange }: { back: number; onChange: (back: number) => void }) {
+  const t = useT();
+  const lang = useLang();
+  const colors = useThemeColors();
+  const arrow = (icon: "chevron-left" | "chevron-right", label: string, to: number, off: boolean) => (
+    <PressableScale onPress={() => onChange(to)} disabled={off} haptic="selection" accessibilityLabel={label} testID={`month-${icon === "chevron-left" ? "prev" : "next"}`}
+      style={{ width: 44, height: 44, borderRadius: Radii.full, alignItems: "center", justifyContent: "center", opacity: off ? 0.35 : 1 }}>
+      <Feather name={icon} size={22} color={colors.text.primary} />
+    </PressableScale>
+  );
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+      {arrow("chevron-left", t("Прошлый месяц", "Oldingi oy"), back + 1, back >= FAR)}
+      <Text accessibilityLiveRegion="polite" numberOfLines={1} style={{ flex: 1, textAlign: "center", fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>{monthTitle(back, lang)}</Text>
+      {arrow("chevron-right", t("Следующий месяц", "Keyingi oy"), back - 1, back <= 0)}
+    </View>
+  );
+}

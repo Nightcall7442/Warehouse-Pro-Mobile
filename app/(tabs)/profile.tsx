@@ -19,17 +19,7 @@ import { Typography, Spacing, Radii, BOTTOM_TAB_HEIGHT, soft, type ThemeColors }
 import { Badge, Button } from "../../src/components/ui";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
-
-type IconName = keyof typeof Feather.glyphMap;
-
-const roleMetaFor = (t: (ru: string, uz: string) => string): Record<string, { label: string; icon: IconName }> => ({
-  agent: { label: t("Агент", "Agent"), icon: "truck" },
-  supervisor: { label: t("Супервайзер", "Supervayzer"), icon: "eye" },
-  ceo: { label: t("Руководитель", "Rahbar"), icon: "briefcase" },
-  operator: { label: t("Оператор", "Operator"), icon: "headphones" },
-  merchandiser: { label: t("Мерчандайзер", "Merchandayzer"), icon: "tag" },
-  courier: { label: t("Курьер", "Kuryer"), icon: "truck" },
-});
+import { roleMetaFor, type IconName } from "../../src/lib/roles";
 
 /*
   Что здесь поменялось и почему.

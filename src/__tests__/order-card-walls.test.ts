@@ -8,6 +8,7 @@
  * Вкладка «Детали» у агента не сохранялась никогда (order.update — офис).
  */
 import { readFileSync } from "node:fs";
+import { isOffice } from "../lib/tabs";
 
 const card = readFileSync("app/order/[id].tsx", "utf8");
 const actions = readFileSync("src/components/order/OrderActions.tsx", "utf8");
@@ -16,7 +17,8 @@ const items = readFileSync("src/components/order/OrderItems.tsx", "utf8");
 
 describe("карточка заказа", () => {
   it("удаление и «Детали» — только офису; «Изменить» — пока состав можно менять", () => {
-    expect(card).toContain('const office = user?.role === "ceo" || user?.role === "operator";');
+    expect(card).toContain("const office = isOffice(user?.role);");
+    expect(["ceo", "operator", "supervisor", "agent", undefined].map(isOffice)).toEqual([true, true, false, false, false]);
     expect(card).toMatch(/const canDelete = office && \(/);
     expect(card).toContain('const canEdit = order.status === "new" || order.status === "processing" || order.status === "pending";');
     expect(card).toContain("canEditDetails={office}");

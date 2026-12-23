@@ -43,6 +43,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "../store/auth";
 import { useLangStore } from "../i18n";
 import { daysOfRange } from "../lib/sales-days";
+import { officeAnswers } from "../__mocks__/office-answers";
 
 const api = require("../api") as Record<string, jest.Mock>;
 const digits = (id: string) => screen.getByTestId(id).textContent?.replace(/\D/g, "");
@@ -72,6 +73,7 @@ beforeEach(async () => {
   api.getVanStatus.mockReset().mockResolvedValue({ enabled: false });
   api.getReceivablesAging.mockReset().mockResolvedValue({ totalDebt: 0, debtorCount: 0, shops: [] });
   api.getCourierKpi.mockReset().mockResolvedValue({ delivered: 0 });
+  officeAnswers(api);
 });
 
 describe("мерчандайзер", () => {

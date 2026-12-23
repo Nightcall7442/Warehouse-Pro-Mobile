@@ -26,7 +26,10 @@ describe("экраны отличают «пусто» от «не загруз�
   it.each([
     ["src/components/home/AgentHome.tsx", "главная агента"],
     ["src/hooks/useTodayPlans.ts", "маршрут на сегодня"],
-    ["src/components/home/SupervisorHome.tsx", "главная начальника"],
+    ["src/components/home/CompanyPlate.tsx", "день фирмы"],
+    ["src/components/home/Overview.tsx", "продажи, статусы и последние заказы"],
+    ["src/components/home/Decisions.tsx", "что ждёт решения"],
+    ["src/components/orders/CompanyOrders.tsx", "заказы фирмы"],
     ["src/components/home/CourierHome.tsx", "главная курьера"],
     ["app/(tabs)/orders.tsx", "вкладка заказов"],
     ["app/(tabs)/deliveries.tsx", "вкладка доставок"],

@@ -40,7 +40,7 @@ export function PlateBar({ share, height = 4 }: { share: number; height?: number
   );
 }
 
-export function PlateWell({ label, value, of, share, onPress }: { label: string; value: string; of?: string; share?: number; onPress: () => void }) {
+export function PlateWell({ label, value, of, share, onPress }: { label: string; value: string; of?: string; share?: number; /** Некуда идти — окно просто показывает. */ onPress?: () => void }) {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
   const { small, big } = usePlateText();
@@ -48,13 +48,14 @@ export function PlateWell({ label, value, of, share, onPress }: { label: string;
     flex: 1, borderRadius: isDark ? Radii.xl : Radii.lg, borderCurve: "continuous", paddingHorizontal: 14, paddingVertical: 12,
     ...(isDark ? { backgroundColor: colors.hero.bg, ...soft(true).raised } : { backgroundColor: "rgba(255,255,255,0.13)" }),
   };
-  return (
-    <PressableScale onPress={onPress} style={box}>
+  const body = (
+    <>
       <Text numberOfLines={1} style={small}>{label}</Text>
-      <Text numberOfLines={1} style={big}>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2} style={big}>
         {value}{of ? <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, letterSpacing: 0, color: colors.hero.inkSoft }}>{of}</Text> : null}
       </Text>
       {share !== undefined ? <View style={{ marginTop: 6 }}><PlateBar share={share} /></View> : null}
-    </PressableScale>
+    </>
   );
+  return onPress ? <PressableScale onPress={onPress} style={box}>{body}</PressableScale> : <View style={box}>{body}</View>;
 }

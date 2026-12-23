@@ -12,7 +12,8 @@ import {
 } from "../../theme";
 import { Card, IconCircle, Badge } from "../ui";
 import { FadeInItem } from "../Animated";
-import { useT } from "../../i18n";
+import { useLang, useT } from "../../i18n";
+import { holdReasonText } from "../../lib/hold-reason";
 import { STATUS_CONFIG, PIPELINE_STEPS, fmt, makeStyles, IconName } from "./OrderStyles";
 
 /** Animated pulsing skeleton row */
@@ -72,6 +73,7 @@ export function LoadingState({ colors }: { colors: ThemeColors }) {
 export function PipelineBanner({ status, holdReason, colors }: { status: string; holdReason?: string | null; colors: ThemeColors }) {
   const { isDark } = useThemeStore();
   const t = useT();
+  const lang = useLang();
   // Незнакомое состояние не выдаётся за «Новый»: пропуск виден, неправда нет.
   const cfg = STATUS_CONFIG[status] ?? { ...STATUS_CONFIG.new, label: status, step: 0 };
   // Ждёт офиса — отдельная плашка с причиной, а не диаграмма: диаграмма
@@ -85,7 +87,7 @@ export function PipelineBanner({ status, holdReason, colors }: { status: string;
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: Typography.size.lg, fontFamily: Typography.fontBold, color: colors.text.primary, marginBottom: 6 }}>{t("Ждёт подтверждения офиса", "Ofis tasdig'ini kutmoqda")}</Text>
           <Text style={{ fontSize: Typography.size.sm, color: colors.text.muted }}>
-            {holdReason || t("Офис проверит заказ и подтвердит или отклонит. До этого срок доставки не обещайте.", "Ofis buyurtmani tekshirib tasdiqlaydi yoki rad etadi. Ungacha yetkazish muddatini va'da qilmang.")}
+            {holdReasonText(holdReason, lang) || t("Офис проверит заказ и подтвердит или отклонит. До этого срок доставки не обещайте.", "Ofis buyurtmani tekshirib tasdiqlaydi yoki rad etadi. Ungacha yetkazish muddatini va'da qilmang.")}
           </Text>
         </View>
       </Card>

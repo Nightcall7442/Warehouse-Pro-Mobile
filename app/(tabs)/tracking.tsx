@@ -1,6 +1,6 @@
 // Warehouse Pro — Tracking v2 (cold palette, Card component)
 import React, { useMemo, useRef, useState, useCallback } from "react";
-import { useFocusEffect, Redirect } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter, Redirect } from "expo-router";
 import {
   View,
   Text,
@@ -15,7 +15,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAgentLocations, AgentLocation } from "../../src/api";
 import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { Typography, Spacing, Radii, KpiColors, BOTTOM_TAB_HEIGHT, soft } from "../../src/theme";
-import { Card, ScreenHeader, Badge } from "../../src/components/ui";
+import { Card, Badge } from "../../src/components/ui";
+import { BarButton, TopBar } from "../../src/components/kit/TopBar";
 import { ShimmerSkeleton, PressableScale, FadeInItem } from "../../src/components/Animated";
 import YandexMapView, { centerOnAgent, fitAllMarkers } from "../../src/components/YandexMapView";
 import type { WebView } from "react-native-webview";
@@ -49,14 +50,17 @@ function batteryColor(level: number): string {
   return KpiColors.red;
 }
 
-export default function TrackingScreen() {
+export default function TrackingScreen({ over }: { /** Открыт поверх другого экрана, а не вкладкой: нужна стрелка назад. */ over?: boolean }) {
+  const router = useRouter();
   const { isDark } = useThemeStore();
   const { width: SCREEN_W } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
 
   const webViewRef = useRef<WebView>(null);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  // Со страницы сотрудника карта открывается сразу на нём.
+  const asked = Number(useLocalSearchParams<{ agent?: string }>().agent) || null;
+  const [selectedId, setSelectedId] = useState<number | null>(asked);
   const t = useT();
   const lang = useLang();
 
@@ -67,7 +71,8 @@ export default function TrackingScreen() {
     показывал отказ сервера. Остальных уводим на главную ДО запроса, как
     «Долги магазинов» (canSeeDebtors).
   */
-  const allowed = canSeeAgentMap(useAuthStore(s => s.user)?.role);
+  const role = useAuthStore(s => s.user?.role);
+  const allowed = canSeeAgentMap(role);
 
   /*
     Опрос идёт, только пока экран открыт.
@@ -158,21 +163,13 @@ export default function TrackingScreen() {
 
   const selectedLoc = locations.find(l => l.agentId === selectedId);
 
+  // Роль ещё читается с диска — ждём: уводили на главную и тех, кому карта положена.
+  if (!role) return null;
   if (!allowed) return <Redirect href="/" />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
-      <ScreenHeader
-        title={t("Трекинг", "Kuzatuv")}
-        right={
-          <PressableScale onPress={fitAll} haptic="light">
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.bg.elevated, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radii.full, ...soft(isDark).raised}}>
-              <Feather name="maximize-2" size={13} color={colors.text.secondary} />
-              <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.secondary }}>{t("Все", "Hammasi")}</Text>
-            </View>
-          </PressableScale>
-        }
-      />
+      <TopBar title={t("Слежение", "Kuzatuv")} onBack={over ? () => router.back() : undefined} right={<BarButton icon="maximize-2" label={t("Показать всех", "Hammasini ko'rsatish")} onPress={fitAll} />} />
 
       {/* Stats */}
       <FadeInItem delay={0}>

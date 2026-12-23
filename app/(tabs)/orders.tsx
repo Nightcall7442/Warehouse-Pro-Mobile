@@ -7,23 +7,21 @@
  * заказы оставалась половина, и кнопок «новый заказ» было две.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { isToday, isYesterday } from "date-fns";
-import { useLang, useT } from "../../src/i18n";
+import { useT } from "../../src/i18n";
 import { getMyOrders, type Order } from "../../src/api";
-import { clock, dayMonth, dayShort } from "../../src/lib/dates";
+import { clock } from "../../src/lib/dates";
 import { rowsByDay, inFilter, type DayRow, type OrderFilter } from "../../src/lib/order-days";
 import { orderStatusLabel } from "../../src/lib/order-status";
 import { orderTone } from "../../src/lib/order-tone";
-import { plural } from "../../src/lib/plural";
 import { useAuthStore } from "../../src/store/auth";
 import { formatMoney } from "../../src/store/branding";
 import { useOfflineStore } from "../../src/store/offline";
 import { useThemeColors } from "../../src/store/theme";
-import { Spacing, Typography } from "../../src/theme";
+import { Spacing } from "../../src/theme";
 import { usePullRefresh } from "../../src/hooks/usePullRefresh";
 import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
@@ -34,13 +32,22 @@ import { EmptyNote } from "../../src/components/kit/EmptyNote";
 import { GroupedCell, Row, RowsSkeleton, StatePill } from "../../src/components/kit/Group";
 import { FilterChips, type FilterChip } from "../../src/components/kit/Segmented";
 import { TopBar } from "../../src/components/kit/TopBar";
+import { CompanyOrders } from "../../src/components/orders/CompanyOrders";
+import { DayHead } from "../../src/components/orders/DayHead";
 import { OrderQueue } from "../../src/components/orders/OrderQueue";
 import { sendMyQueue, useMyQueue } from "../../src/hooks/useMyQueue";
+import { isOffice } from "../../src/lib/tabs";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
 
 type ListRow = DayRow<Order>;
 
+/** Директору и оператору — заказы всей фирмы, агенту — свои: сервер отдаёт их разными ручками. */
 export default function OrdersScreen() {
+  const role = useAuthStore(s => s.user?.role);
+  return isOffice(role) ? <CompanyOrders /> : <MyOrders />;
+}
+
+function MyOrders() {
   const router = useRouter();
   const t = useT();
   const colors = useThemeColors();
@@ -55,7 +62,7 @@ export default function OrdersScreen() {
     queryKey: ["myOrders"],
     queryFn: getMyOrders,
     retry: false, staleTime: 2 * 60 * 1000,
-    enabled: role === "agent" || role === "ceo" || role === "operator",
+    enabled: role === "agent",
   });
 
   useScrollTopOnFocus(listRef);
@@ -99,7 +106,7 @@ export default function OrdersScreen() {
 
   const open = useCallback((id: number) => router.push({ pathname: "/order/[id]", params: { id: String(id) } }), [router]);
   const renderItem = useCallback(({ item }: { item: ListRow }) => (
-    item.type === "day" ? <DayHead row={item} money={filter !== "off"} /> : <OrderRow order={item.order} first={item.first} last={item.last} onOpen={open} />
+    item.type === "day" ? <DayHead at={item.at} count={item.count} sum={filter === "off" ? null : item.sum} /> : <OrderRow order={item.order} first={item.first} last={item.last} onOpen={open} />
   ), [filter, open]);
 
   return (
@@ -124,23 +131,6 @@ export default function OrdersScreen() {
         }
       />
       <ActionFab y={y} label={t("Новый заказ", "Yangi buyurtma")} onPress={() => router.push("/order/new")} testID="orders-new" />
-    </View>
-  );
-}
-
-function DayHead({ row, money }: { row: Extract<ListRow, { type: "day" }>; money: boolean }) {
-  const t = useT();
-  const lang = useLang();
-  const colors = useThemeColors();
-  const { at, count, sum } = row;
-  const title = !at ? t("Без даты", "Sanasiz") : isToday(at) ? t("Сегодня", "Bugun") : isYesterday(at) ? t("Вчера", "Kecha") : `${dayMonth(at, lang)}, ${dayShort(at, lang)}`;
-  const orders = t(`${count} ${plural(count, "заказ", "заказа", "заказов")}`, `${count} ta`);
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm, minHeight: 40, paddingHorizontal: Spacing.xs, paddingTop: Spacing.xs, backgroundColor: colors.bg.primary }}>
-      <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>{title}</Text>
-      <Text numberOfLines={1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.secondary, fontVariant: ["tabular-nums"] }}>
-        {money && sum > 0 ? `${orders} · ${formatMoney(sum)}` : orders}
-      </Text>
     </View>
   );
 }

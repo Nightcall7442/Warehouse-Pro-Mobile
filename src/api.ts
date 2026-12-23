@@ -341,7 +341,13 @@ export interface DashboardKpis {
   activeAgents: number;
   totalStock: number;
   customerDebt: number;
+  /** Доля прибыли за 90 дней, %. Показывать только директору. */
   grossMargin: number;
+  yesterdayOrders: number;
+  yesterdayRevenue: number;
+  deliveredToday: number;
+  /** Назначены или уже едут, но ещё не довезены. */
+  deliveryPending: number;
 }
 
 export interface TrendPoint {
@@ -366,6 +372,8 @@ export interface ActivityOrder {
 }
 
 export interface SmartAlert {
+  /** low_stock, pending_orders, high_debt, expired_stock… — у старого сервера пусто. */
+  type?: string;
   severity: "info" | "warning" | "danger";
   title: string;
   message: string;
@@ -719,6 +727,11 @@ export interface AgentLocation {
   accuracy?: string;
   batteryLevel?: number;
   createdAt: string;
+  /**
+   * Когда человек был в этой точке. createdAt — когда её приняли: точки, что
+   * копились без связи, приходят пачкой и все выглядели бы «только что».
+   */
+  at?: string;
 }
 
 export async function getAgentLocations(): Promise<AgentLocation[]> {
@@ -807,8 +820,9 @@ export async function getDashboardActivity(): Promise<ActivityOrder[]> {
   return trpcQuery<ActivityOrder[]>("dashboard.activity");
 }
 
-export async function getSmartAlerts(): Promise<SmartAlert[]> {
-  return trpcQuery<SmartAlert[]>("notification.smartAlerts");
+/** Подсказки дня; без языка сервер отвечает по-русски и узбекскому экрану. */
+export async function getSmartAlerts(lang: "ru" | "uz" = "ru"): Promise<SmartAlert[]> {
+  return trpcQuery<SmartAlert[]>("notification.smartAlerts", { lang });
 }
 
 /* ── Уведомления ───────────────────────────────────────────────────────────
@@ -1552,6 +1566,8 @@ export interface MySalary {
     base: number;
     commission: number;
     fraudDeduction: number;
+    /** Недостача в кассе и машине: вычтена из итога, со знаком минус. */
+    cashShortage?: number;
     delivery: number;
     allowance: number;
   };
@@ -1604,6 +1620,8 @@ export interface Return {
   notes?: string;
   totalAmount: string;
   createdAt: string;
+  /** Кто завёл: агент с телефона или оператор с сайта. */
+  createdByName?: string | null;
 }
 
 export interface ReturnItem {
@@ -1618,8 +1636,13 @@ export interface ReturnItem {
   condition?: string;
 }
 
-export async function getReturns(filters?: { status?: Return["status"]; shopId?: number }): Promise<{ data: Return[]; total: number }> {
+export async function getReturns(filters?: { status?: Return["status"]; shopId?: number; page?: number; pageSize?: number }): Promise<{ data: Return[]; total: number }> {
   return trpcQuery("returns.list", filters);
+}
+
+/** Решение офиса: одобрить или отклонить; одобренный — провести на склад или списать. */
+export async function setReturnStatus(id: number, status: "approved" | "rejected" | "completed", disposition?: "restock" | "write_off"): Promise<{ success: boolean }> {
+  return trpcMutation<{ success: boolean }>("returns.updateStatus", { id, status, disposition });
 }
 
 export async function getReturnById(id: number): Promise<(Return & { items: ReturnItem[] }) | null> {
@@ -1852,4 +1875,249 @@ export async function vanSale(input: {
   paidAmount: number; expectedTotal: number; idempotencyKey: string;
 }): Promise<{ id: number; orderNumber: string; total: number; idempotent: boolean }> {
   return trpcMutation("van.sale", input, { timeout: 30_000 });
+}
+
+/* ══ Офис: заказы всей фирмы ══════════════════════════════════════════════
+   Директор и оператор видят все заказы (order.list), агент — свои
+   (order.myOrders). Решение по удержанному заказу — смена статуса: «новый» —
+   подтвердили, «отменён» — отказали.
+   ────────────────────────────────────────────────────────────────────────── */
+export type OrderStatusName = "new" | "processing" | "shipped" | "pending" | "delivered" | "cancelled" | "returned";
+
+export interface CompanyOrder {
+  id: number;
+  orderNumber: string;
+  status: OrderStatusName;
+  total: string;
+  createdAt: string;
+  shopId: number;
+  shopName: string | null;
+  agentName: string | null;
+  courierName: string | null;
+  paymentMethod: string | null;
+  deliveryStatus: string | null;
+  /** Почему заказ ждёт офиса; старый сервер в списке её не присылает — причина есть в самом заказе. */
+  holdReason?: string | null;
+}
+
+export async function getCompanyOrders(input: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: OrderStatusName;
+  /** Доставлены, а деньги офис ещё не принял. */
+  awaitingMoney?: boolean;
+  agentIds?: number[];
+  dateFrom?: string;
+  dateTo?: string;
+}): Promise<{ data: CompanyOrder[]; total: number }> {
+  return trpcQuery<{ data: CompanyOrder[]; total: number }>("order.list", input);
+}
+
+export interface OrderCounts {
+  newCount: number;
+  processingCount: number;
+  shippedCount: number;
+  pendingCount: number;
+  /** Доставлены и ждут расчёта. */
+  awaitingMoneyCount: number;
+}
+
+export async function getOrderCounts(): Promise<OrderCounts> {
+  return trpcQuery<OrderCounts>("order.stats");
+}
+
+export async function setOrderStatus(id: number, status: OrderStatusName): Promise<{ success: boolean }> {
+  return trpcMutation<{ success: boolean }>("order.updateStatus", { id, status });
+}
+
+/* ══ Директор: план, команда, деньги ═══════════════════════════════════════ */
+
+export type ForecastTone = "green" | "yellow" | "red" | "early" | "none";
+
+/** Продано с начала месяца, план и чем месяц кончится при нынешнем темпе. */
+export interface ForecastLine {
+  fact: number;
+  plan: number | null;
+  forecast: number;
+  forecastPct: number | null;
+  needPerDay: number | null;
+  tone: ForecastTone;
+}
+
+export interface PlanForecast {
+  month: string;
+  days: { total: number; passed: number; left: number };
+  /** Первые рабочие дни месяца: судить рано. */
+  early: boolean;
+  company: ForecastLine;
+  agents: Array<ForecastLine & { userId: number; name: string }>;
+}
+
+export async function getPlanForecast(): Promise<PlanForecast> {
+  return trpcQuery<PlanForecast>("salesTarget.forecast");
+}
+
+export type KpiPeriod = "week" | "month" | "quarter";
+
+export interface TeamAgent {
+  agentId: number;
+  agentName: string;
+  orderCount: number;
+  revenue: number;
+  totalPlans: number;
+  visitedPlans: number;
+  kpiScore: number;
+  kpiGrade: "A" | "B" | "C" | "D" | "F";
+}
+
+export async function getTeamAgents(period: KpiPeriod): Promise<TeamAgent[]> {
+  return trpcQuery<TeamAgent[]>("kpi.agentList", { period });
+}
+
+export interface TeamCourier {
+  courierId: number;
+  courierName: string;
+  delivered: number;
+  failed: number;
+  returned: number;
+  deliveredAmount: number;
+  cashCollected: number;
+  successRate: number;
+}
+
+export async function getTeamCouriers(period: KpiPeriod): Promise<TeamCourier[]> {
+  return trpcQuery<TeamCourier[]>("kpi.courierList", { period });
+}
+
+/** Заказы дня по агентам: сколько оформил и на сколько. */
+export interface AgentDay {
+  agentId: number;
+  agentName: string | null;
+  orderCount: number;
+  totalValue: string;
+}
+
+export async function getAgentDays(day: string): Promise<AgentDay[]> {
+  return trpcQuery<AgentDay[]>("order.agentSummary", { dateFrom: day, dateTo: day });
+}
+
+export interface Employee {
+  id: number;
+  name: string;
+  phone: string | null;
+  avatar: string | null;
+  role: string;
+  status: string;
+  lastSignInAt: string | null;
+}
+
+export async function getEmployees(): Promise<{ data: Employee[]; total: number }> {
+  return trpcQuery<{ data: Employee[]; total: number }>("user.list", { page: 1, pageSize: 1000 });
+}
+
+export async function getAgentDetail(agentId: number, period: KpiPeriod): Promise<AgentKpiData> {
+  return trpcQuery<AgentKpiData>("kpi.agentDetail", { agentId, period });
+}
+
+/** Работа одного курьера за срок. */
+export async function getCourierDetail(courierId: number, period: KpiPeriod): Promise<{ stats: CourierStats }> {
+  return trpcQuery<{ stats: CourierStats }>("kpi.courierDetail", { courierId, period });
+}
+
+export async function getSalaryOf(agentId: number, period: KpiPeriod): Promise<MySalary> {
+  return trpcQuery<MySalary>("kpi.salaryOf", { agentId, period });
+}
+
+/** Итог периода: выручка, себестоимость, расходы, прибыль. Только директору. */
+export interface PnlPeriod {
+  revenue: number;
+  discount: number;
+  orderCount: number;
+  cogs: number;
+  grossProfit: number;
+  grossMarginPct: number;
+  /** Траты на приходы: доставка, растаможка. */
+  purchaseExpenses: number;
+  /** Выданные зарплаты и авансы — по дню выдачи. */
+  payrollExpenses: number;
+  operatingExpenses: number;
+  netProfit: number;
+  netMarginPct: number;
+}
+
+/** День, неделя или месяц ряда: «ГГГГ-ММ-ДД» с первого по последний день. */
+export interface PnlPoint { start: string; end: string; revenue: number; netProfit: number; operatingExpenses: number }
+
+export interface Pnl {
+  current: PnlPeriod;
+  /** Пусто — за прошлый срок данных нет, сравнивать не с чем. */
+  previous: PnlPeriod | null;
+  deltas: { revenue: number | null; grossProfit: number | null; operatingExpenses: number | null; netProfit: number | null };
+  series: { granularity: "day" | "week" | "month"; points: PnlPoint[] };
+  /** С каким сроком сравнили: столько же дней сразу перед этим. */
+  prevPeriod: { from: string; to: string } | null;
+}
+
+export async function getPnl(from: string, to: string): Promise<Pnl> {
+  return trpcQuery<Pnl>("analytics.pnl", { from, to });
+}
+
+/** Начислено каждому за месяц. */
+export interface SalaryRow {
+  agentId: number;
+  agentName: string;
+  role: string;
+  totalSalary: number;
+}
+
+/** offset — сколько месяцев назад: 0 — этот. */
+export async function getSalaryReport(offset: number, period: KpiPeriod = "month"): Promise<SalaryRow[]> {
+  return trpcQuery<SalaryRow[]>("kpi.salaryReport", { period, offset });
+}
+
+/** Выдано на руки: аванс или выплата. */
+export interface TeamPayout {
+  id: number;
+  userId: number;
+  userName: string;
+  kind: "payout" | "advance";
+  amount: string;
+  paidAt: string;
+  note: string | null;
+  confirmedAt: string | null;
+}
+
+export async function getTeamPayouts(offset: number, period: KpiPeriod = "month"): Promise<TeamPayout[]> {
+  return trpcQuery<TeamPayout[]>("kpi.payouts", { period, offset });
+}
+
+export async function getControlStatus(): Promise<{ enabled: boolean; planAllows: boolean }> {
+  return trpcQuery<{ enabled: boolean; planAllows: boolean }>("control.status");
+}
+
+/** Деньги в поле: у кого на руках и сколько заказов ждут расчёта. */
+export interface FieldMoney {
+  onHands: Array<{ userId: number; name: string; amount: number; orders: number; hours: number }>;
+  awaiting: { count: number; total: number; oldestAt: string | null };
+}
+
+export async function getFieldMoney(): Promise<FieldMoney> {
+  return trpcQuery<FieldMoney>("control.money");
+}
+
+export async function getStockValue(): Promise<{ totalCostValue: string; totalRetailValue: string; totalUnits: string }> {
+  return trpcQuery<{ totalCostValue: string; totalRetailValue: string; totalUnits: string }>("warehouse.valuation");
+}
+
+/** Что не успеет продаться до срока и что уже просрочено. */
+export interface ExpirySummary {
+  riskCount: number;
+  riskSale: number;
+  expiredCount: number;
+  expiredSale: number;
+}
+
+export async function getExpirySummary(): Promise<ExpirySummary> {
+  return trpcQuery<ExpirySummary>("warehouseReports.expiringSummary", { withinDays: 30 });
 }

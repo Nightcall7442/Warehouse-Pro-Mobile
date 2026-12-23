@@ -21,6 +21,7 @@ import { useCartStore, useCartSummary, useMyCartLines } from "../../src/store/ca
 import { plural } from "../../src/lib/plural";
 import { SearchInput, Card, Button } from "../../src/components/ui";
 import { SecureImage } from "../../src/components/SecureImage";
+import { TopBar } from "../../src/components/kit/TopBar";
 import { useDebounce } from "../../src/hooks/useDebounce";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -112,7 +113,7 @@ function ProductCard({
   );
 }
 
-export default function CatalogScreen() {
+export default function CatalogScreen({ over }: { /** Открыт поверх другого экрана, а не вкладкой: нужна стрелка назад. */ over?: boolean }) {
   const { isDark } = useThemeStore();
   // Вкладку не размонтируют при переключении, поэтому запрос уходит один раз
   // за запуск. Здесь данные этого экрана помечаются устаревшими при возврате
@@ -222,10 +223,11 @@ export default function CatalogScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
       {/* Header */}
-      <View style={{ paddingTop: insets.top + Spacing.sm, paddingHorizontal: Spacing.base, paddingBottom: Spacing.md }}>
-        <Text style={{ color: colors.text.primary, fontSize: Typography.size.xxl, fontFamily: Typography.fontExtraBold, marginBottom: Spacing.md }}>{t("Каталог", "Katalog")}</Text>
-        <SearchInput value={search} onChangeText={setSearch} placeholder={t("Поиск товаров…", "Mahsulot qidirish…")} />
-      </View>
+      <TopBar title={over ? t("Товары", "Tovarlar") : t("Каталог", "Katalog")} onBack={over ? () => router.back() : undefined}>
+        <View style={{ paddingHorizontal: Spacing.base, paddingBottom: Spacing.md }}>
+          <SearchInput value={search} onChangeText={setSearch} placeholder={t("Поиск товаров…", "Mahsulot qidirish…")} />
+        </View>
+      </TopBar>
 
       {/* Category chips.
           flexGrow/flexShrink: 0 обязательны: у ScrollView по умолчанию

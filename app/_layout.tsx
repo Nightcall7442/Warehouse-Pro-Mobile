@@ -332,6 +332,14 @@ export default function RootLayout() {
               <Stack.Screen name="notifications" options={{ headerShown: false }} />
               <Stack.Screen name="debts" options={{ headerShown: false }} />
               <Stack.Screen name="van/index" options={{ headerShown: false }} />
+              {/* Часть директора: открывается поверх его вкладок, шапки у экранов свои. */}
+              <Stack.Screen name="team/[id]" options={{ headerShown: false }} />
+              <Stack.Screen name="team/map" options={{ headerShown: false }} />
+              <Stack.Screen name="team/plans" options={{ headerShown: false }} />
+              <Stack.Screen name="team/norms" options={{ headerShown: false }} />
+              <Stack.Screen name="money/salaries" options={{ headerShown: false }} />
+              <Stack.Screen name="goods" options={{ headerShown: false }} />
+              <Stack.Screen name="returns" options={{ headerShown: false }} />
               <Stack.Screen name="van/sell" options={{ headerShown: false }} />
             </Stack>
             </UnderSheet>

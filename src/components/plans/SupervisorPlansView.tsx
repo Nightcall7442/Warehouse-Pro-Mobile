@@ -1,13 +1,14 @@
 import { useState, useMemo, useCallback } from "react";
 import { View, Text, FlatList, SectionList, RefreshControl, TextInput, KeyboardAvoidingView, Platform, ScrollView, Modal } from "react-native";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getPlans, getAgentsList, createSalesTarget, Plan } from "../../api";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Typography, Spacing, Radii, Gradients, BOTTOM_TAB_HEIGHT, soft } from "../../theme";
-import { ScreenHeader, EmptyState } from "../ui";
+import { EmptyState } from "../ui";
+import { BarButton, TopBar } from "../kit/TopBar";
 import { ErrorState } from "../QueryState";
 import { NeumorphicProgressBar } from "../Charts";
 import { FadeInItem, PressableScale, ShimmerSkeleton } from "../Animated";
@@ -22,14 +23,16 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useCurrencySymbol } from "../../store/branding";
 import { useT, useLang } from "../../i18n";
 
-export function SupervisorPlansView() {
+export function SupervisorPlansView({ over }: { /** Открыт поверх другого экрана, а не вкладкой: нужна стрелка назад. */ over?: boolean }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const colors = useThemeColors();
   const { isDark } = useThemeStore();
   const qc = useQueryClient();
   const [date, setDate] = useState(new Date());
-  const [filterAgentId, setFilterAgentId] = useState<number | null>(null);
+  // Со страницы сотрудника планы открываются сразу его.
+  const asked = Number(useLocalSearchParams<{ agent?: string }>().agent) || null;
+  const [filterAgentId, setFilterAgentId] = useState<number | null>(asked);
   const [showCreate, setShowCreate] = useState(false);
   const [showCreateTarget, setShowCreateTarget] = useState(false);
   const [showAgentPicker, setShowAgentPicker] = useState(false);
@@ -95,29 +98,12 @@ export function SupervisorPlansView() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
-      <ScreenHeader
-        title={t("Планы", "Rejalar")}
-        right={
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            {/* Нормы и визиты: экран норм ушёл из панели вкладок — дверь сюда. */}
-            <PressableScale onPress={() => router.push("/(tabs)/targets")} haptic="light">
-              <View style={{ backgroundColor: colors.bg.elevated, borderRadius: Radii.full, width: 36, height: 36, alignItems: "center", justifyContent: "center", ...soft(isDark).raisedSm }}>
-                <Feather name="trending-up" size={18} color={colors.text.primary} />
-              </View>
-            </PressableScale>
-            <PressableScale onPress={() => setShowCreateTarget(true)} haptic="light">
-              <View style={{ backgroundColor: colors.accent.warning, borderRadius: Radii.full, width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
-                <Feather name="target" size={18} color="#fff" />
-              </View>
-            </PressableScale>
-            <PressableScale onPress={() => setShowCreate(true)} haptic="light">
-              <View style={{ backgroundColor: colors.accent.primary, borderRadius: Radii.full, width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
-                <Feather name="plus" size={20} color={colors.brand.ink} />
-              </View>
-            </PressableScale>
-          </View>
-        }
-      />
+      <TopBar title={t("Планы", "Rejalar")} onBack={over ? () => router.back() : undefined} right={<>
+        {/* Нормы и визиты: экран норм ушёл из панели вкладок — дверь сюда. */}
+        <BarButton icon="trending-up" label={t("Нормы", "Normalar")} onPress={() => router.push("/team/norms")} />
+        <BarButton icon="target" label={t("Поставить норму", "Norma qo'yish")} onPress={() => setShowCreateTarget(true)} />
+        <BarButton icon="plus" label={t("Назначить визит", "Tashrif belgilash")} active onPress={() => setShowCreate(true)} />
+      </>} />
 
       <View style={{ paddingHorizontal: Spacing.base, paddingTop: Spacing.md, gap: Spacing.sm }}>
         <DateNav date={date} isToday={isToday} colors={colors}

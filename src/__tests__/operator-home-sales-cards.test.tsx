@@ -58,6 +58,8 @@ import { useAuthStore } from "../store/auth";
 import { useLangStore } from "../i18n";
 import { canSeeSalesDashboard } from "../lib/tabs";
 
+import { officeAnswers } from "../__mocks__/office-answers";
+
 const api = require("../api");
 const SALES = ["getDashboardTrends", "getDashboardStatusBreakdown", "getDashboardActivity"] as const;
 const TITLES = ["Динамика продаж", "Статусы заказов", "Последние заказы"];
@@ -76,6 +78,7 @@ beforeEach(() => {
   useLangStore.setState({ lang: "ru" });
   for (const fn of SALES) api[fn].mockClear();
   api.getSmartAlerts.mockClear();
+  officeAnswers(api);
 });
 
 describe("сводка продаж на главной — по роли", () => {

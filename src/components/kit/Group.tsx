@@ -133,7 +133,7 @@ export interface RowProps {
   kicker?: string;
   subtitle?: string | null;
   /** Третья строка цветом: то, ради чего строку открывают. */
-  note?: { text: string; color: string; lines?: number };
+  note?: { text: string; color: string; lines?: number; /** Во всю ширину под строкой: длинная причина не теснится рядом с суммой. */ wide?: boolean };
   /** Слева: значок плиткой, время, фото. */
   lead?: React.ReactNode;
   /** Справа крупно: сумма, число. */
@@ -162,6 +162,7 @@ export interface RowProps {
 /** Строка: слева знак, посередине имя и пояснение, справа число или состояние. */
 export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value, valueColor, side, action, actionWidth = 40, below, chevron, dim, onPress, onLongPress, testID, accessibilityLabel }: RowProps) {
   const colors = useThemeColors();
+  const said = note ? <Text numberOfLines={note.lines ?? 1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: note.color }}>{note.text}</Text> : null;
   const body = (
     <>
       <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: 40 }}>
@@ -170,7 +171,7 @@ export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value
           {kicker ? <Text numberOfLines={1} style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary }}>{kicker}</Text> : null}
           <Text numberOfLines={titleLines} style={{ fontFamily: kicker ? Typography.fontBold : dim ? Typography.fontMedium : Typography.fontSemibold, fontSize: kicker ? 16 : Typography.size.md, lineHeight: kicker ? 23 : 21, color: dim ? colors.text.secondary : colors.text.primary, fontVariant: kicker ? ["tabular-nums"] : undefined }}>{title}</Text>
           {subtitle ? <Text numberOfLines={1} style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: dim ? colors.text.tertiary : colors.text.secondary, marginTop: 1 }}>{subtitle}</Text> : null}
-          {note ? <Text numberOfLines={note.lines ?? 1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: note.color }}>{note.text}</Text> : null}
+          {note?.wide ? null : said}
         </View>
         {value || side ? (
           <View style={{ alignItems: "flex-end", gap: 3, flexShrink: 0, maxWidth: "48%" }}>
@@ -180,6 +181,7 @@ export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value
         ) : null}
         {chevron ? <Feather name="chevron-right" size={18} color={colors.text.tertiary} style={{ marginLeft: -4 }} /> : null}
       </View>
+      {note?.wide ? said : null}
       {below}
     </>
   );

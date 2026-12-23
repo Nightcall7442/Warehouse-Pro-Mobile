@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../src/store/theme";
 import { Typography, Spacing, Radii, TAB_BAR_HEIGHT } from "../../src/theme";
 import { useAuthStore } from "../../src/store/auth";
-import { isTabVisible } from "../../src/lib/tabs";
+import { tabsOf } from "../../src/lib/tabs";
 import { retap } from "../../src/lib/retap";
 import { CSS_EASE_OUT, SMALL_MS } from "../../src/lib/motion";
 import { PressableScale } from "../../src/components/Animated";
@@ -20,7 +20,7 @@ import { useT } from "../../src/i18n";
   зрением и не держится на одном цвете: золото на тёмном и серое рядом с ним
   дальтоник не различит. Контурный значок у Ionicons — то же имя с «-outline».
 */
-type IconName = "home" | "storefront" | "grid" | "receipt" | "flag" | "calendar" | "trending-up" | "cube" | "person" | "map" | "wallet" | "ellipse";
+type IconName = "home" | "storefront" | "grid" | "receipt" | "flag" | "calendar" | "trending-up" | "cube" | "person" | "people" | "map" | "wallet" | "ellipse";
 
 const TAB_ICONS: Record<string, IconName> = {
   index: "home",
@@ -34,6 +34,8 @@ const TAB_ICONS: Record<string, IconName> = {
   profile: "person",
   tracking: "map",
   debtors: "wallet",
+  team: "people",
+  money: "wallet",
 };
 
 // Подписи — функцией от t: язык выбирают на телефоне, а не при сборке.
@@ -49,6 +51,8 @@ const tabLabels = (t: (ru: string, uz: string) => string): Record<string, string
   profile: t("Профиль", "Profil"),
   tracking: t("Слежение", "Kuzatuv"),
   debtors: t("Долги", "Qarzlar"),
+  team: t("Команда", "Jamoa"),
+  money: t("Деньги", "Moliya"),
 });
 
 function CustomTabBar(props: BottomTabBarProps) {
@@ -60,12 +64,13 @@ function CustomTabBar(props: BottomTabBarProps) {
   const role = useAuthStore(s => s.user?.role);
 
   // Агент: Главная, Магазины, Каталог, Заказы, Профиль
-  // Надзор:  Главная, Карта, Планы, Магазины («Нормы» — из «Планов»)
+  // Директор: Главная, Заказы, Команда, Магазины, Деньги
+  // Супервайзер: Главная, Карта, Планы, Магазины («Нормы» — из «Планов»)
   //
   // Правило вынесено в src/lib/tabs.ts и проверяется тестом: его ошибка не
   // выглядит поломкой — экран остаётся в приложении, просто до него нечем
   // дойти. Так «Слежение» с картой агентов и пропало у супервайзеров.
-  const visibleRoutes = state.routes.filter((route: { name: string }) => isTabVisible(route.name, role));
+  const visibleRoutes = tabsOf(state.routes, role);
 
   /*
     На сканере панели быть не должно.
@@ -172,6 +177,9 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      // «Назад» — туда, откуда пришли. По умолчанию возвращало на главную: из
+      // «Долгов», открытых с «Магазинов», человек попадал не туда.
+      backBehavior="history"
       tabBar={(props) => <CustomTabBar {...props} />}
       screenOptions={screenOptions}
     >
@@ -213,6 +221,8 @@ export default function TabsLayout() {
         name="debtors"
         options={{ title: t("Долги", "Qarzlar"), headerShown: false }}
       />
+      <Tabs.Screen name="team" options={{ title: t("Команда", "Jamoa"), headerShown: false }} />
+      <Tabs.Screen name="money" options={{ title: t("Деньги", "Moliya"), headerShown: false }} />
       {/* Скрытые экраны рисуют свою шапку — навигатор свою не показывает: иначе на iOS две шапки, а у gps в ней имя маршрута. */}
       <Tabs.Screen name="gps" options={{ title: t("Геолокация", "Geolokatsiya"), tabBarButton: () => null, headerShown: false }} />
       <Tabs.Screen name="barcode" options={{ title: t("Сканер", "Skaner"), tabBarButton: () => null, headerShown: false }} />

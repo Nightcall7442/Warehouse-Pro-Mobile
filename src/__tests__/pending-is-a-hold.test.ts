@@ -22,7 +22,8 @@ describe("pending", () => {
     const info = readFileSync("src/components/order/OrderInfo.tsx", "utf8");
     expect(info).toContain('if (status === "pending")');
     expect(info).toContain("Ждёт подтверждения офиса");
-    expect(info).toContain("{holdReason || t(");
+    // Сервер хранит причину по-русски — узбекский экран переводит её сам.
+    expect(info).toContain("{holdReasonText(holdReason, lang) || t(");
     expect(readFileSync("app/order/[id].tsx", "utf8")).toContain("holdReason={order.holdReason}");
     expect(readFileSync("src/api.ts", "utf8")).toContain("holdReason?: string | null;");
   });

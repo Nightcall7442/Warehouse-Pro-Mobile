@@ -9,7 +9,7 @@ import { tt } from "../i18n";
  */
 
 /** Число и единица порознь: «118,4» и «млн». У круглого нуля после запятой нет: «150 млн», а не «150,0 млн». */
-function short(n: number): [value: string, unit: string] {
+export function moneyParts(n: number): [value: string, unit: string] {
   if (!Number.isFinite(n) || n <= 0) return ["0", ""];
   const tenths = (size: number) => (n / size).toFixed(1).replace(/\.0$/, "").replace(".", ",");
   if (n >= 1_000_000_000) return [tenths(1_000_000_000), tt("млрд", "mlrd")];
@@ -21,14 +21,15 @@ function short(n: number): [value: string, unit: string] {
   return [Math.round(n).toLocaleString("ru"), ""];
 }
 
-const joined = ([value, unit]: [string, string]): string => (unit ? value + " " + unit : value);
+// Пробел неразрывный: «12,7» в конце строки и «млн» в начале следующей читаются двумя числами.
+const joined = ([value, unit]: [string, string]): string => (unit ? value + "\u00a0" + unit : value);
 
 /** Money the agent recognises: 12 400 000 → "12,4 млн". */
-export const money = (n: number): string => joined(short(n));
+export const money = (n: number): string => joined(moneyParts(n));
 
 /** «Сделано из нормы»: единица одна на двоих, если она та же, — «118,4» и «150 млн». */
 export function moneyPair(actual: number, target: number): [actual: string, target: string] {
-  const a = short(actual), b = short(target);
+  const a = moneyParts(actual), b = moneyParts(target);
   return [a[1] === b[1] || a[0] === "0" ? a[0] : joined(a), joined(b)];
 }
 

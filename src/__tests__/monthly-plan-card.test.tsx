@@ -79,7 +79,7 @@ describe("MonthlyPlanCard", () => {
     expect(screen.queryByText("Визиты")).toBeNull();
     expect(screen.getByText("План месяца")).toBeTruthy();
     // Единица одна на двоих: «40 млн / 100 млн» на узком телефоне не помещалось.
-    expect(screen.getByText("Выручка").nextElementSibling?.textContent).toBe("40 / 100 млн");
+    expect(screen.getByText("Выручка").nextElementSibling?.textContent).toBe("40 / 100\u00a0млн");
     // 60 млн за 10 дней — по 6 млн в день.
     expect(screen.getByText("Осталось 60 млн · по 6 млн в день")).toBeTruthy();
     expect(screen.getByText("Отстаёте")).toBeTruthy();

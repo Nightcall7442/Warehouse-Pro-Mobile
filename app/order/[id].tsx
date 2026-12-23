@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Share,
   Alert,
-  RefreshControl,
 } from "react-native";
 import Animated, {
   useSharedValue,
@@ -24,6 +23,7 @@ import {
   deleteOrder,
   updateOrder,
   updateOrderItems,
+  setOrderStatus,
   setPromisedDelivery,
   getProducts,
   getRepeatDraft,
@@ -56,12 +56,16 @@ import { Spacing } from "../../src/theme";
 import { errorText } from "../../src/lib/error-text";
 import { useT } from "../../src/i18n";
 import { useAuthStore } from "../../src/store/auth";
+import { isOffice } from "../../src/lib/tabs";
+import { ORDER_FIGURES } from "../../src/lib/stale-keys";
+import { usePullRefresh } from "../../src/hooks/usePullRefresh";
+import { HoldDecision } from "../../src/components/order/HoldDecision";
 
 export default function OrderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const user = useAuthStore(st => st.user);
-  const office = user?.role === "ceo" || user?.role === "operator";
+  const office = isOffice(user?.role);
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const styles = makeStyles(colors, insets.top, insets.bottom);
@@ -74,20 +78,26 @@ export default function OrderDetailScreen() {
   // Агент на слабой связи открывал свой же заказ и читал, что заказа нет, а
   // ниже — что его, возможно, удалили или лишили прав. Он звонил в офис вместо
   // того, чтобы просто повторить.
-  const { data: order, isLoading, isError, error, refetch, isFetching } = useQuery<OrderDetail | null>({
+  const { data: order, isLoading, isError, error, refetch } = useQuery<OrderDetail | null>({
     queryKey: ["order", id],
     queryFn: () => getOrderById(Number(id)),
     enabled: !!id,
     staleTime: 30_000,
   });
+  // Кружок — только когда тянут: на isFetching он выезжал сам при каждом возврате на экран.
+  const { control } = usePullRefresh(() => refetch());
 
+  /*
+    order.cancel снимает только НОВЫЙ заказ — на заказ в обработке он отвечает
+    отказом, а кнопка стояла и там. Офис снимает его сменой статуса.
+  */
   const cancelMutation = useMutation({
-    mutationFn: () => cancelOrder(Number(id)),
+    mutationFn: async () => { await (order?.status === "new" ? cancelOrder(Number(id)) : setOrderStatus(Number(id), "cancelled")); },
     onSuccess: () => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       notify.success(t("Заказ отменён", "Buyurtma bekor qilindi"));
       queryClient.invalidateQueries({ queryKey: ["order", id] });
-      queryClient.invalidateQueries({ queryKey: ["myOrders"] });
+      for (const queryKey of ORDER_FIGURES) queryClient.invalidateQueries({ queryKey });
     },
     onError: (e) => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -100,6 +110,7 @@ export default function OrderDetailScreen() {
     onSuccess: () => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       notify.success(t("Заказ удалён", "Buyurtma o'chirildi"));
+      for (const queryKey of ORDER_FIGURES) queryClient.invalidateQueries({ queryKey });
       router.back();
     },
     onError: (e) => {
@@ -322,7 +333,7 @@ export default function OrderDetailScreen() {
     );
   }
 
-  const canCancel = order.status === "new" || order.status === "processing";
+  const canCancel = order.status === "new" || (office && order.status === "processing");
   // Удаление и «Детали» (заметки, скидка) на сервере — только офис
   // (order.delete / order.update = operatorQuery); состав — пока заказ не
   // ушёл к курьеру (FIELD_EDITABLE_STATUSES). Кнопки — только там, где
@@ -330,10 +341,8 @@ export default function OrderDetailScreen() {
   const canEdit = order.status === "new" || order.status === "processing" || order.status === "pending";
   const canDelete = office && (order.status === "new" || order.status === "processing" || order.status === "cancelled");
   const subtotal = Number(order.subtotal ?? order.total ?? 0);
-  const discountAmount = Number(order.discount ?? 0);
-  // OrderFinancialSummary renders this as "−{discount}%" — order.discount is
-  // stored as money, so convert to the percentage it represents for display.
-  const discount = subtotal > 0 ? (discountAmount / subtotal) * 100 : 0;
+  // Скидка хранится суммой; процент из неё считает карточка итога — и округляет.
+  const discount = Number(order.discount ?? 0);
 
   return (
     <View style={styles.root}>
@@ -359,9 +368,10 @@ export default function OrderDetailScreen() {
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={isFetching} onRefresh={() => refetch()} tintColor={colors.accent.primary} />}
+          refreshControl={control}
         >
         <PipelineBanner status={order.status} holdReason={order.holdReason} colors={colors} />
+        {office && order.status === "pending" ? <HoldDecision order={order} /> : null}
         <OrderInfoCard order={order} colors={colors} />
         {/*
           Обещанный срок — сразу под сведениями о заказе: агент, открывший

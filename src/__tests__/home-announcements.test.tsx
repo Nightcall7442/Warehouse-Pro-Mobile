@@ -70,6 +70,8 @@ import { useLangStore } from "../i18n";
 import { Announcements } from "../components/Announcements";
 import { localizedAnnouncement } from "../lib/announcement-text";
 
+import { officeAnswers } from "../__mocks__/office-answers";
+
 const api = require("../api");
 
 const UPDATE = { id: 11, level: "info", title: "Обновление в субботу", body: "С 02:00 до 03:00 приложение недоступно.", titleUz: "Shanba kuni yangilanish", bodyUz: "02:00 dan 03:00 gacha ilova ishlamaydi." };
@@ -97,6 +99,7 @@ beforeEach(() => {
   api.getActiveAnnouncements.mockResolvedValue([UPDATE, DEBT]);
   api.dismissAnnouncement.mockResolvedValue({ ok: true });
   api.getAgentLocations.mockResolvedValue([]);
+  officeAnswers(api);
   useLangStore.setState({ lang: "ru" });
 });
 
@@ -187,7 +190,7 @@ describe("карточка «Слежение» и экран карты", () =>
     asRole("operator");
     const Home = require("../../app/(tabs)/index").default;
     withClient(<Home />);
-    expect(await screen.findByText("Планы")).toBeTruthy();
+    expect(await screen.findByText("Возвраты")).toBeTruthy();
     expect(screen.queryByText("Слежение")).toBeNull();
   });
 

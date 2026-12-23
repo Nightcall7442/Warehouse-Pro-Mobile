@@ -12,6 +12,7 @@ import { FadeInItem } from "../Animated";
 import { money, makeStyles } from "./OrderStyles";
 import { unitShort } from "../../lib/units";
 import { useT } from "../../i18n";
+import { minus } from "../../lib/minus";
 import type { OrderDetail } from "../../api";
 
 /** Single product line in the order */
@@ -96,11 +97,13 @@ export function OrderItemsList({ order, colors }: { order: OrderDetail; colors: 
   );
 }
 
-/** Financial summary card */
+/** Итог заказа; discount — суммой, как её хранит сервер. */
 export function OrderFinancialSummary({ order, subtotal, discount, colors }: {
   order: OrderDetail; subtotal: number; discount: number; colors: ThemeColors;
 }) {
   const t = useT();
+  // Было «−2.349716075974153%» и ни слова о сумме: процент выводится из суммы и ровным не бывает.
+  const pct = subtotal > 0 ? String(Math.round((discount / subtotal) * 1000) / 10).replace(".", ",") : "0";
   return (
     <FadeInItem delay={80}>
       <Card style={{ marginBottom: Spacing.sm, padding: 0, overflow: "hidden" }}>
@@ -117,9 +120,9 @@ export function OrderFinancialSummary({ order, subtotal, discount, colors }: {
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: Spacing.base, paddingVertical: 10 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Feather name="tag" size={13} color={colors.status.success} />
-              <Text style={{ fontSize: Typography.size.sm, color: colors.status.success }}>{t("Скидка", "Chegirma")}</Text>
+              <Text style={{ fontSize: Typography.size.sm, color: colors.status.success }}>{t("Скидка", "Chegirma")} {pct}%</Text>
             </View>
-            <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontMedium, color: colors.status.success }}>−{discount}%</Text>
+            <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontMedium, color: colors.status.success }}>{minus(discount)}</Text>
           </View>
         )}
         <View style={{ height: 1, backgroundColor: colors.border.default, marginHorizontal: Spacing.base, marginVertical: 4 }} />

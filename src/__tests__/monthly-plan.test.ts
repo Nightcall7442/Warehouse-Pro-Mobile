@@ -29,6 +29,10 @@ function quota(over: {
   };
 }
 
+/** Число с единицей не рвётся между строками — пробел неразрывный; в проверках пишем обычный. */
+const plain = (text: string) => text.replace(/\u00a0/g, " ");
+const plainPair = (a: number, b: number) => moneyPair(a, b).map(plain);
+
 describe("computePace", () => {
   it("expects a straight line through the month", () => {
     expect(computePace(quota({ actual: 0, target: 100, daysElapsed: 10 })).expectedPct).toBe(33);
@@ -100,13 +104,13 @@ describe("computePace", () => {
  */
 describe("деньги коротко", () => {
   it("круглое — без нуля после запятой; перед круглой единицей не «1000 млн»", () => {
-    expect([12_400_000, 150_000_000, 999_960_000, 999_600, 84_300, 0].map(money)).toEqual(["12,4 млн", "150 млн", "1 млрд", "1 млн", "84 тыс", "0"]);
+    expect([12_400_000, 150_000_000, 999_960_000, 999_600, 84_300, 0].map(n => plain(money(n)))).toEqual(["12,4 млн", "150 млн", "1 млрд", "1 млн", "84 тыс", "0"]);
   });
 
   it("пара «сделано / норма»: единица одна, пока она общая", () => {
-    expect(moneyPair(118_400_000, 150_000_000)).toEqual(["118,4", "150 млн"]);
-    expect(moneyPair(800_000, 12_000_000)).toEqual(["800 тыс", "12 млн"]);
-    expect(moneyPair(0, 12_000_000)).toEqual(["0", "12 млн"]);
+    expect(plainPair(118_400_000, 150_000_000)).toEqual(["118,4", "150 млн"]);
+    expect(plainPair(800_000, 12_000_000)).toEqual(["800 тыс", "12 млн"]);
+    expect(plainPair(0, 12_000_000)).toEqual(["0", "12 млн"]);
   });
 });
 

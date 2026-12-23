@@ -13,6 +13,26 @@
 /** Экраны, до которых ходят из других мест, а не с панели вкладок. */
 export const ALWAYS_HIDDEN = ["gps", "barcode", "plan", "deliveries"];
 
+/**
+ * Вкладки директора — и их порядок.
+ *
+ * Раньше директор открывал приложение супервайзера: карта и планы визитов на
+ * панели, а заказов фирмы, людей и денег не было вовсе. Его работа — решить,
+ * что ждёт решения, и увидеть итог. Карта и планы открываются с «Команды».
+ */
+export const CEO_TABS: readonly string[] = ["index", "orders", "team", "shops", "money"];
+
+/**
+ * Вкладки оператора — те же, что у него на сайте.
+ *
+ * Стояли «Планы», и всегда пустые: чужих визитов сервер оператору не отдаёт, а
+ * своих у него нет. Заказов, с которыми он работает весь день, не было.
+ */
+export const OPERATOR_TABS: readonly string[] = ["index", "orders", "shops", "profile"];
+
+/** У кого набор вкладок свой, а не собран правилами ниже. */
+const OWN_TABS: Partial<Record<string, readonly string[]>> = { ceo: CEO_TABS, operator: OPERATOR_TABS };
+
 export type Role = "ceo" | "operator" | "supervisor" | "agent" | "merchandiser" | "courier";
 
 /** Роли, которые смотрят за чужой работой: у них своя главная и свои экраны. */
@@ -45,12 +65,29 @@ export function canSeeSalesDashboard(role: string | undefined): boolean {
   return role === "ceo" || role === "supervisor";
 }
 
+/** Кто решает по чужим заказам: order.updateStatus на сервере — operatorQuery. */
+export function isOffice(role: string | undefined): boolean {
+  return role === "ceo" || role === "operator";
+}
+
 /** Кому сервер отдаёт местоположения агентов (agent.getLocations). */
 export function canSeeAgentMap(role: string | undefined): boolean {
   return role === "ceo" || role === "supervisor";
 }
 
+/** Вкладки роли в порядке панели. Своего набора нет — порядок, в котором объявлены экраны. */
+export function tabsOf<T extends { name: string }>(routes: readonly T[], role: string | undefined): T[] {
+  const shown = routes.filter(r => isTabVisible(r.name, role));
+  const own = OWN_TABS[role ?? ""];
+  return own ? shown.sort((a, b) => own.indexOf(a.name) - own.indexOf(b.name)) : shown;
+}
+
 export function isTabVisible(name: string, role: string | undefined): boolean {
+  const own = OWN_TABS[role ?? ""];
+  if (own) return own.includes(name);
+  // «Команда» и «Деньги» — деньги и зарплаты всей фирмы: только директору.
+  if (name === "team" || name === "money") return false;
+
   /*
     Исключение из списка скрытых: план визитов мерчендайзеру.
 
@@ -97,11 +134,8 @@ export function isTabVisible(name: string, role: string | undefined): boolean {
   }
 
   /*
-    Карта агентов — только тем, кому её отдаёт сервер.
-
-    agent.getLocations стоит на supervisorQuery, а это ceo и супервайзер;
-    оператор в надзорные роли входит, но этот запрос получит отказом. Вкладка,
-    открывающая экран с ошибкой, хуже отсутствующей.
+    Карта агентов — только тем, кому её отдаёт сервер (agent.getLocations).
+    Вкладка, открывающая экран с ошибкой, хуже отсутствующей.
   */
   if (name === "tracking") return canSeeAgentMap(role);
 
