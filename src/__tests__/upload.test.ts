@@ -113,11 +113,10 @@ describe("uploadFile", () => {
 // failure nobody reports because on the device that set it, it looks fine.
 describe("image screens", () => {
   const screens = [
-    "app/(tabs)/profile.tsx",
-    "app/shop/new.tsx",
-    "app/shop/[id].tsx",
-    "app/merchandiser/visit.tsx",
-    "src/components/plans/AgentPlansView.tsx",
+    "src/components/profile/PersonCard.tsx",
+    // Новый магазин, визит и отчёт мерчандайзера — одной дорогой.
+    "src/lib/send-photo.ts",
+    "src/components/shop/ShopPage.tsx",
   ];
 
   it.each(screens)("%s uploads the image rather than storing a device path", (screen) => {

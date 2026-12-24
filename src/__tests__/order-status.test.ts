@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from "@jest/globals";
 import { ORDER_STATUSES, orderStatusLabel, orderStatusColor } from "../lib/order-status";
-import { STATUS_CONFIG } from "../components/order/OrderStyles";
+import { orderSlice, orderTone } from "../lib/order-tone";
 
 /** Статусы заказа, которые отдаёт сервер (Order.status в src/api.ts). */
 const SERVER_STATUSES = [
@@ -49,14 +49,14 @@ describe("названия статусов", () => {
   });
 });
 
-describe("экран заказа читает те же слова", () => {
-  it("STATUS_CONFIG не заводит своих названий", () => {
-    /*
-      Из-за собственной таблицы на экране заказа всё и началось. Проверка ловит
-      возврат к своим словам: подписи должны совпадать посимвольно.
-    */
+// Слова на экране заказа — order-page.test.tsx: своей таблицы у него больше нет.
+describe("тон состояния", () => {
+  it("свой у каждого статуса сервера: незнакомый стоял бы серым и «прочим»", () => {
     for (const s of SERVER_STATUSES) {
-      expect(STATUS_CONFIG[s].label).toBe(orderStatusLabel(s));
+      expect(orderTone(s)).not.toBe(orderTone("archived"));
+      expect(orderSlice(s)).not.toBe(orderSlice("archived"));
     }
+    // В кольце состояние узнают только по цвету — одинаковых нет.
+    expect(new Set(SERVER_STATUSES.map(orderSlice)).size).toBe(SERVER_STATUSES.length);
   });
 });

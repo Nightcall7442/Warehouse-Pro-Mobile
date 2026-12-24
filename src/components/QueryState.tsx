@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { Spacing, Radii } from "../theme";
 import { Button, EmptyState } from "./ui";
 import { ShimmerSkeleton } from "./Animated";
+import { StaleNote } from "./StaleNote";
 import { isRetryableError } from "../store/offline";
 import { errorText } from "../lib/error-text";
 import { useT } from "../i18n";
@@ -27,6 +28,9 @@ export interface QueryLike {
   /** Идёт ли запрос прямо сейчас — чтобы кнопка «Повторить» показывала работу. */
   isFetching?: boolean;
   error?: unknown;
+  /** Что загрузилось в прошлый раз и когда: неудачное обновление этого не отменяет. */
+  data?: unknown;
+  dataUpdatedAt?: number;
   refetch: () => unknown;
 }
 
@@ -104,7 +108,8 @@ export function QueryState({
   if (query.isLoading) {
     return <>{loading ?? <DefaultSkeleton />}</>;
   }
-  if (query.isError) {
+  const loaded = query.data !== undefined;
+  if (query.isError && !loaded) {
     return (
       <ErrorState
         what={what}
@@ -115,8 +120,10 @@ export function QueryState({
       />
     );
   }
-  if (isEmpty && empty) return <>{empty}</>;
-  return <>{children}</>;
+  // Обновить не вышло, а показать есть что: сорвавшаяся связь прятала уже
+  // загруженный список под «Не удалось загрузить».
+  const stale = query.isError && query.dataUpdatedAt ? <StaleNote at={query.dataUpdatedAt} /> : null;
+  return <>{stale}{isEmpty && empty ? empty : children}</>;
 }
 
 function DefaultSkeleton() {

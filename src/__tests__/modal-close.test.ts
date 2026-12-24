@@ -6,7 +6,7 @@
  * Разбор подтвердил три беды, и все три — в местах, где человек уже потратил
  * время:
  *
- *   • окно правки заказа: ни крестика, ни «Отмена», ни onRequestClose.
+ *   • правка заказа, тогда окном: ни крестика, ни «Отмена», ни onRequestClose.
  *     Единственный выход — нажать мимо панели, и он стирал изменённые
  *     количества. Аппаратная кнопка «назад» не делала вообще ничего: без
  *     обработчика диалог Android поглощает событие;
@@ -71,7 +71,8 @@ describe("из окна есть выход аппаратной кнопкой 
   const tags = modalTags();
 
   it("окна вообще нашлись — иначе разбор пуст и проверка бессмысленна", () => {
-    expect(tags.length).toBeGreaterThan(3);
+    // Их всё меньше: окна собраны в общую шторку kit/Sheet.
+    expect(tags.length).toBeGreaterThan(1);
   });
 
   it("новых окон без onRequestClose не появилось", () => {
@@ -101,34 +102,24 @@ describe("из окна есть выход аппаратной кнопкой 
   });
 });
 
-describe("окно правки заказа", () => {
-  const src = fs.readFileSync(
-    path.join(ROOT, "src", "components", "order", "OrderEditModal.tsx"), "utf8",
-  );
-
-  it("количества заполняются один раз, а не на каждый рендер родителя", () => {
-    // Родитель собирает массив items заново на каждом рендере, поэтому
-    // эффект с зависимостью [visible, items] срабатывал на каждую букву в
-    // «Заметках» и молча возвращал количества к исходным.
-    expect(src).toContain("wasVisible");
-    expect(src).toContain("visible && !wasVisible.current");
-  });
-
-  it("есть выход, и он спрашивает при несохранённых правках", () => {
-    expect(src).toContain("onRequestClose={requestClose}");
-    expect(src).toContain("Закрыть без сохранения?");
-    // Крестик в шапке: раньше единственным выходом было нажатие мимо панели.
-    expect(src).toContain('name="x"');
+// Правка заказа теперь страница, а не окно: выход из неё — order-edit-page.test.tsx.
+describe("окна с набранным", () => {
+  it("окна назначения и нормы с набранным не уезжают от броска вниз, а спрашивают", () => {
+    const plans = (f: string) => fs.readFileSync(path.join(ROOT, "src", "components", "plans", f), "utf8");
+    expect(plans("CreatePlanModal.tsx")).toMatch(/locked=\{step === "person" \|\| dirty \|\| assign\.isPending\}/);
+    expect(plans("NormWindow.tsx")).toMatch(/locked=\{dirty \|\| save\.isPending\}/);
+    // На внутреннем шаге бросок увёл бы шторку, а окно осталось бы открытым — невидимым.
+    expect(plans("VisitWindow.tsx")).toContain("locked={step !== job.step}");
   });
 });
 
-describe("анкета нового магазина", () => {
-  it("крестик спрашивает, если что-то заполнено", () => {
-    const src = fs.readFileSync(path.join(ROOT, "app", "shop", "new.tsx"), "utf8");
-    expect(src).toContain("onPress={requestClose}");
-    expect(src).toContain("Выйти без сохранения?");
-    // Снятая у витрины точка GPS считается заполненным: потерять её обиднее
-    // прочего.
-    expect(src).toContain("gpsLat");
+/**
+ * Формы, набранное в которых жалко. Раньше спрашивал только крестик анкеты, а
+ * системная «назад» и смахивание закрывали её молча. Сам вопрос проверяют
+ * экраны (shop-card-screen, deliver-money); здесь — что формы его не потеряли.
+ */
+describe("уход с формы ловит useLeaveGuard", () => {
+  it.each(["app/shop/new.tsx", "src/components/shop/ShopEdit.tsx", "src/hooks/useOrderEdit.ts", "src/components/order/OrderComments.tsx", "src/hooks/useHandoverForm.ts"])("%s", file => {
+    expect(fs.readFileSync(path.join(ROOT, file), "utf8")).toContain("useLeaveGuard(");
   });
 });

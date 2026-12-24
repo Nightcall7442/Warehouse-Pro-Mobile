@@ -67,7 +67,7 @@ jest.mock("axios", () => {
   const h: { req?: (c: any) => Promise<any>; err?: (e: any) => Promise<any> } = {};
   const call = async (url: string, body?: any) => {
     const cfg = await h.req!({ url, headers: {} });
-    const fail = (extra: object) => h.err!(Object.assign(new Error("Network Error"), { config: { url } }, extra));
+    const fail = (extra: object) => h.err!(Object.assign(new Error("Network Error"), { config: { url, headers: cfg.headers } }, extra));
     const procedure = url.replace(/^\//, "").split("?")[0];
     mockServer.tried.push(procedure);
     if (!mockServer.online) return fail({});
@@ -99,7 +99,8 @@ jest.mock("axios", () => {
     create: () => instance,
     isAxiosError: () => true,
     // Вход: новый токен на каждый вход, как у настоящего сервера.
-    post: async (_url: string, body: { email: string }) => {
+    post: async (url: string, body: { email: string }) => {
+      if (url.endsWith("/api/logout")) return { data: { success: true } };
       const user = mockServer.people[body.email];
       const token = `${user.id}-${++mockServer.seq}`;
       mockServer.tokens[token] = user;
@@ -115,13 +116,7 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => mockRouteParams,
   useFocusEffect: jest.fn(),
 }));
-// Экран доставок: связь по мнению телефона есть, запрос при этом получает 401.
-jest.mock("expo-network", () => ({ getNetworkStateAsync: jest.fn(async () => ({ isConnected: true })) }));
 // Карточки доставок проявляются анимацией; нативной части в jest нет.
-jest.mock("react-native-reanimated", () => {
-  const { View } = require("react-native");
-  return { __esModule: true, default: { View }, FadeIn: { duration: () => ({}) } };
-});
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(),
   selectionAsync: jest.fn(),
@@ -129,7 +124,6 @@ jest.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" },
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-camera", () => ({
   CameraView: "CameraView",
@@ -154,6 +148,7 @@ import { bufferLocation, flushPendingLocations } from "../backgroundLocation";
 import { orderDraftSlot, visitDraftSlot, saveUserDraft, loadUserDraft } from "../lib/user-draft";
 import { saveOfflineCopy, loadOfflineCopy, SHOP_PRICES_MAX } from "../lib/offline-copy";
 import { useCartStore } from "../store/cart";
+import { flat } from "../__mocks__/screen-doubles";
 
 const signIn = (who: Person) => useAuthStore.getState().login(who === A ? "a@test.local" : "b@test.local", "pw");
 /** Токен истёк на сервере — первый же запрос получает 401 и проходит настоящий перехватчик. */
@@ -165,7 +160,7 @@ async function expireSession() {
 const pt = (n: number) => ({ lat: 41 + n / 1000, lng: 69.24, accuracy: 10, recordedAt: `2026-09-28T10:00:${String(n).padStart(2, "0")}.000Z` });
 const stored = async () => JSON.parse((await AsyncStorage.getItem("pending_locations")) ?? "[]") as { lat: number; ownerId?: number }[];
 /** Кто что отправил: [автор по токену, широта]. */
-const sentPoints = () => mockServer.sent.filter(s => s.procedure === "agent.saveLocation").map(s => [s.userId, Number(s.input.lat)]);
+const sentPoints = () => mockServer.sent.filter(s => s.procedure === "agent.saveLocations").flatMap(s => s.input.points.map((p: { lat: string }) => [s.userId, Number(p.lat)]));
 
 const ORDER_DRAFT = {
   shop: { id: 1, name: "Магазин у дома" },
@@ -349,9 +344,10 @@ describe("копия каталога без связи — своего маг�
     expect((await loadOfflineCopy("products", A.id, "shop2"))?.cardPrices).toBe(false);
   });
 
-  it("окно выбора без связи показывает цены своего магазина, а не последнего открытого", async () => {
+  it("товары без связи — с ценами своего магазина, а не последнего открытого", async () => {
     const NewOrderScreen = require("../../app/order/new").default;
     await signIn(A);
+    const goods = () => flat(screen.queryByTestId("order-goods"));
     const open = (shopId: number) => {
       Object.assign(mockRouteParams, { shopId: String(shopId), shopName: `Магазин ${shopId}` });
       const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -360,20 +356,21 @@ describe("копия каталога без связи — своего маг�
 
     // Со связью открыт только первый магазин — его цены и отложены.
     const online = open(1);
-    await screen.findByText(/^11 000 сум/);
+    await waitFor(() => expect(goods()).toContain("11000сум"));
     await waitFor(async () => expect(await AsyncStorage.getItem("offlineCopy.products.7.shop1")).not.toBeNull());
     online.unmount();
 
     mockServer.online = false;
     const second = open(2);
-    await screen.findByText(/^12 000 сум/);
-    expect(screen.queryByText(/^11 000 сум/)).toBeNull();
+    await waitFor(() => expect(goods()).toContain("12000сум"));
+    expect(goods()).not.toContain("11000сум");
     expect(screen.getByText(/Цен этого магазина на телефоне нет/)).toBeTruthy();
     second.unmount();
 
     open(1);
-    await screen.findByText(/^11 000 сум/);
-    expect(screen.getByText(/Каталог сохранён/)).toBeTruthy();
+    await waitFor(() => expect(goods()).toContain("11000сум"));
+    expect(await screen.findByTestId("stale-note")).toBeTruthy();
+    expect(screen.queryByTestId("card-prices")).toBeNull();
   }, 15_000);
 
   it("строки заказа без связи считаются по копии своего магазина, чужие ступени не берут", async () => {
@@ -390,16 +387,18 @@ describe("копия каталога без связи — своего маг�
       return render(<QueryClientProvider client={client}><NewOrderScreen /></QueryClientProvider>);
     };
 
+    const sum = () => flat(screen.getByTestId("line-total-1"));
+
     // Первый магазин, строки из корзины по карточке: ступень «от 10 — 9 000» из его копии.
     const first = fromCart(1, 12000);
-    expect(await screen.findByText("90 000")).toBeTruthy();
+    await waitFor(() => expect(sum()).toBe("90000сум"));
 
-    // Назад и другой магазин: копия первого ещё в памяти экрана, пока читается
-    // второй, — и не должна посчитать строки ни на один кадр.
-    fireEvent.click(document.querySelector('feather[name="arrow-left"]') as Element);
+    // Другой магазин: копия первого ещё в памяти экрана, пока читается второй, —
+    // и не должна посчитать строки ни на один кадр.
+    fireEvent.click(screen.getByTestId("order-shop-change"));
     fireEvent.click(await screen.findByText("Магазин 2"));
-    expect(screen.queryByText("90 000")).toBeNull();
-    expect(await screen.findByText("120 000")).toBeTruthy();
+    expect(sum()).not.toBe("90000сум");
+    await waitFor(() => expect(sum()).toBe("120000сум"));
     first.unmount();
 
     // Второго на телефоне нет: строки держат цену, с которой их набрали
@@ -407,9 +406,7 @@ describe("копия каталога без связи — своего маг�
     fromCart(2, 10500);
     // Копия читается с диска после первого кадра — ждём, пока прочтётся.
     await act(async () => { await new Promise(r => { setTimeout(r, 50); }); });
-    expect(screen.getByText("105 000")).toBeTruthy();
-    expect(screen.queryByText("90 000")).toBeNull();
-    expect(screen.queryByText("120 000")).toBeNull();
+    expect(sum()).toBe("105000сум");
   }, 15_000);
 });
 
@@ -488,7 +485,7 @@ describe("ответ 401 на само действие: работа остаё
     useCartStore.setState({ carts: { [A.id]: [{ productId: 1, name: "Сахар 1 кг", unitPrice: 11000, quantity: "3", discount: "0", available: 25 }] as any } });
     Object.assign(mockRouteParams, { fromCart: "1", shopId: "1", shopName: "Магазин у дома" });
     const form = show(<NewOrderScreen />);
-    fireEvent.click(await screen.findByText("Продолжить →"));
+    await screen.findByText("Подтвердить заказ");
     expireSilently();
     fireEvent.click(await screen.findByText("Подтвердить заказ"));
     await afterUnauthorized();
@@ -550,18 +547,6 @@ describe("ответ 401 на само действие: работа остаё
       expect(sentBy("courier.markOutForDelivery")).toEqual([A.id]);
     }, 15_000);
 
-    it("«Доставлено» с наличными — отметка А", async () => {
-      const Deliveries = require("../../app/(tabs)/deliveries").default;
-      mockServer.replies = { "courier.listMyDeliveries": [delivery("out_for_delivery")], "kpi.courierKpi": null };
-      alert.mockImplementation((_t, _m, buttons) => { buttons?.[1]?.onPress?.(); });
-      await signIn(A);
-      show(<Deliveries />);
-      const deliver = await screen.findByText("Доставлено");
-      expireSilently();
-      fireEvent.click(deliver);
-      expect(await queuedOwner()).toBe(A.id);
-    }, 15_000);
-
     it("«Не доставлено» с причиной — отметка А", async () => {
       const Deliveries = require("../../app/(tabs)/deliveries").default;
       mockServer.replies = { "courier.listMyDeliveries": [delivery("out_for_delivery")], "kpi.courierKpi": null };
@@ -570,8 +555,7 @@ describe("ответ 401 на само действие: работа остаё
       fireEvent.click(await screen.findByText("Не доставлено"));
       fireEvent.click(await screen.findByText("Магазин закрыт"));
       expireSilently();
-      // Последняя «Не доставлено» — кнопка окна причин.
-      fireEvent.click(screen.getAllByText("Не доставлено").at(-1)!);
+      fireEvent.click(screen.getByTestId("fail-confirm"));
       expect(await queuedOwner()).toBe(A.id);
     }, 15_000);
 
@@ -580,12 +564,11 @@ describe("ответ 401 на само действие: работа остаё
       Object.assign(mockRouteParams, { id: "41" });
       mockServer.replies = { "order.getById": { id: 41, orderNumber: "ЗК-41", status: "processing", total: "33000", subtotal: "33000", createdAt: new Date().toISOString(),
         items: [{ id: 1, productId: 1, productName: "Сахар 1 кг", quantity: "3", unitPrice: "11000", subtotal: "33000" }], shop: { id: 1, name: "Магазин у дома" } } };
-      alert.mockImplementation((_t, _m, buttons) => { buttons?.[1]?.onPress?.(); });
       await signIn(A);
       show(<DeliveryScreen />);
-      const submit = await screen.findByText("ЗАВЕРШИТЬ ДОСТАВКУ");
+      fireEvent.click(await screen.findByTestId("given-full"));
       expireSilently();
-      fireEvent.click(submit);
+      fireEvent.click(screen.getByTestId("deliver-send"));
       expect(await queuedOwner()).toBe(A.id);
     }, 15_000);
   });
@@ -619,37 +602,27 @@ describe("ответ 401 на само действие: работа остаё
       expect(sentBy("agent.updatePlanStatus")).toEqual([A.id]);
     }, 15_000);
 
-    const agentView = async (press: 1 | 2) => {
-      const { AgentPlansView } = require("../components/plans/AgentPlansView");
-      // В окне «Подтвердить визит»: 1 — «Без фото», 2 — «С фото».
-      alert.mockImplementation((_t, _m, buttons) => { buttons?.[press]?.onPress?.(); });
+    const withPhoto = async () => {
+      const PlanScreen = require("../../app/(tabs)/plan").default;
       await signIn(A);
-      show(<AgentPlansView />);
-      return screen.findByText("Готово");
+      show(<PlanScreen />);
+      return screen.findByLabelText("Отметить с фото");
     };
 
-    it("маршрут агента, «Без фото» — отметка А", async () => {
-      mockServer.replies = { "agent.getPlans": [plan] };
-      const done = await agentView(1);
-      expireSilently();
-      fireEvent.click(done);
-      expect(await queuedOwner()).toBe(A.id);
-    }, 15_000);
-
-    it("маршрут агента, «С фото», снимок не загрузился — отметка со снимком А", async () => {
+    it("«План» с камерой, снимок не загрузился — отметка со снимком А", async () => {
       const picker = require("expo-image-picker");
       const { preparePhoto } = require("../lib/prepare-photo");
       picker.launchCameraAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///cache/visit.jpg" }] });
       preparePhoto.mockResolvedValueOnce({ dataUrl: "data:image/jpeg;base64,AAAA" });
       mockServer.replies = { "agent.getPlans": [plan] };
-      const done = await agentView(2);
+      const done = await withPhoto();
       expireSilently();
       fireEvent.click(done);
       expect(await queuedOwner()).toBe(A.id);
       expect(useVisitQueue.getState().actions[0].photoUri).toBe("file:///cache/visit.jpg");
     }, 15_000);
 
-    it("маршрут агента, «С фото», снимок загружен, привязка получила 401 — отметка А", async () => {
+    it("«План» с камерой, снимок загружен, привязка получила 401 — отметка А", async () => {
       const picker = require("expo-image-picker");
       const { preparePhoto } = require("../lib/prepare-photo");
       picker.launchCameraAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///cache/visit.jpg" }] });
@@ -657,7 +630,7 @@ describe("ответ 401 на само действие: работа остаё
       mockServer.replies = { "agent.getPlans": [plan], "upload.file": { url: "https://s3/visits/5.jpg" } };
       // Токен истекает сразу после загрузки снимка.
       mockServer.after = p => { if (p === "upload.file") expireSilently(); };
-      fireEvent.click(await agentView(2));
+      fireEvent.click(await withPhoto());
       expect(await queuedOwner()).toBe(A.id);
       expect(useVisitQueue.getState().actions[0].photoUrl).toBe("https://s3/visits/5.jpg");
     }, 15_000);
@@ -735,12 +708,12 @@ describe("смена входа при открытом экране не пиш
     useCartStore.setState({ carts: { [A.id]: [{ productId: 1, name: "Сахар 1 кг", unitPrice: 11000, quantity: "3", discount: "0", available: 25 }] as any } });
     Object.assign(mockRouteParams, { fromCart: "1", shopId: "1", shopName: "Магазин у дома" });
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><NewOrderScreen /></QueryClientProvider>);
-    await screen.findByText("Продолжить →");
+    await screen.findByText("Подтвердить заказ");
     // Экран пережил смену входа (скрытый путь: сейчас AuthGate его размонтирует).
     act(() => { useAuthStore.setState({ user: B as never }); });
     await settle();
-    expect(await AsyncStorage.getItem(orderDraftSlot(B.id)!.key)).toBeNull();
-    expect((await loadUserDraft<typeof ORDER_DRAFT>(orderDraftSlot(A.id)))?.lines).toHaveLength(1);
+    expect((await AsyncStorage.getAllKeys()).filter(k => k.startsWith(`order_draft:${B.id}`))).toEqual([]);
+    expect((await loadUserDraft<typeof ORDER_DRAFT>(orderDraftSlot(A.id, 1)))?.lines).toHaveLength(1);
   }, 15_000);
 
   it("отчёт о визите", async () => {
@@ -749,6 +722,7 @@ describe("смена входа при открытом экране не пиш
     await signIn(A);
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><VisitScreen /></QueryClientProvider>);
     await screen.findByText("Сахар 1 кг");
+    fireEvent.click(screen.getByLabelText("Есть: Сахар 1 кг"));
     act(() => { useAuthStore.setState({ user: B as never }); });
     await settle();
     expect(await AsyncStorage.getItem(visitDraftSlot(B.id, "5")!.key)).toBeNull();
@@ -852,11 +826,11 @@ describe("смена входа посреди прохода: остаток А
     await backAsA();
     await useVisitQueue.getState().sync();
     expect(preparePhoto.mock.calls.filter((c: string[]) => c[0] === "file:///cache/visit5.jpg")).toHaveLength(1);
-    expect(sentBy("upload.file")).toEqual([A.id]);
-    // Визит 5 привязан к тому самому снимку под А. Заглушки снимков 6 и 7 истрачены
-    // первым проходом — они уходят без фото, проверка не о них.
+    // Под А — снимок 5 в первый проход и снимок 6 во второй; файла 7 на телефоне уже нет.
+    expect(sentBy("upload.file")).toEqual([A.id, A.id]);
     expect(mockServer.sent.filter(s => s.procedure === "agent.saveVisitPhoto").map(s => [s.userId, s.input.planId, s.input.photoUrl]))
-      .toEqual([[A.id, 5, "https://s3/visits/5.jpg"]]);
+      .toEqual([[A.id, 5, "https://s3/visits/5.jpg"], [A.id, 6, "https://s3/visits/5.jpg"]]);
+    expect(mockServer.sent.filter(s => s.procedure === "agent.updatePlanStatus").map(s => [s.userId, s.input.planId])).toEqual([[A.id, 7]]);
   });
 
   it("новые магазины: снимок висел — магазин не создаётся под Б, ссылка на снимок сохранена", async () => {
@@ -894,37 +868,51 @@ describe("смена входа посреди прохода: остаток А
     }
   });
 
-  it("точки GPS из буфера", async () => {
+  it("точки GPS из буфера: вторая порция ждёт хозяина", async () => {
+    // За раз сервер берёт двести точек — остаток уходит следующим запросом.
+    const day = Array.from({ length: 201 }, (_, n) => ({ ...pt(n), recordedAt: new Date(Date.parse("2026-09-28T10:00:00.000Z") + n * 120_000).toISOString() }));
     await signIn(A);
-    await bufferLocation(pt(1), pt(2));
-    let release: () => void = () => {};
-    let first = true;
-    mockServer.gate = p => { if (p !== "agent.saveLocation" || !first) return undefined; first = false; return new Promise<void>(r => { release = r; }); };
-    const flushing = flushPendingLocations();
-    await waitFor(() => expect(sentPoints()).toHaveLength(1));
-    // Выход ждёт своей очереди к буферу, поэтому ответ приходит, пока выход в пути.
-    const out = useAuthStore.getState().logout();
-    await waitFor(async () => expect(await AsyncStorage.getItem("gps_owner")).toBeNull());
-    release();
-    await flushing;
-    await out;
-    mockServer.gate = undefined;
-    await signIn(B);
+    await bufferLocation(...day);
+    expect(await switchMidPass("agent.saveLocations", flushPendingLocations)).toEqual([A.id]);
+    expect(sentPoints()).toHaveLength(200);
     await flushPendingLocations();
-    expect(sentPoints()).toEqual([[A.id, pt(1).lat]]);
-    expect((await stored()).map(p => [p.lat, p.ownerId])).toEqual([[pt(2).lat, A.id]]);
+    expect((await stored()).map(p => [p.lat, p.ownerId])).toEqual([[pt(200).lat, A.id]]);
     await backAsA();
     await flushPendingLocations();
-    expect(sentPoints()).toEqual([[A.id, pt(1).lat], [A.id, pt(2).lat]]);
+    expect(sentPoints()).toHaveLength(201);
+    expect(sentBy("agent.saveLocations")).toEqual([A.id, A.id]);
+    expect(await stored()).toEqual([]);
   });
 
-  it("пачка точек от системы", async () => {
-    const task = (require("expo-task-manager").defineTask as jest.Mock).mock.calls.find(c => c[0] === "background-location-task")![1];
-    const fix = (n: number) => ({ coords: { latitude: pt(n).lat, longitude: 69.24, accuracy: 10 }, timestamp: Date.parse(pt(n).recordedAt) });
+  it("выход не ждёт ответа на точки: экран входа появляется сразу", async () => {
+    // Раньше проход держал буфер, пока сервер не ответит, а выход ждал буфер.
     await signIn(A);
-    expect(await switchMidPass("agent.saveLocation", () => task({ data: { locations: [fix(1), fix(2)] }, error: null }))).toEqual([A.id]);
-    // Вторая точка — в буфере под А, а не у сервера под Б.
-    expect((await stored()).map(p => [p.lat, p.ownerId])).toEqual([[pt(2).lat, A.id]]);
+    await bufferLocation(pt(1));
+    let release: () => void = () => {};
+    mockServer.gate = p => (p === "agent.saveLocations" ? new Promise<void>(r => { release = r; }) : undefined);
+    const flushing = flushPendingLocations();
+    await waitFor(() => expect(sentPoints()).toHaveLength(1));
+    await useAuthStore.getState().logout();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    release();
+    await flushing;
+    expect(await stored()).toEqual([]);
+  });
+
+  it("пачка точек от системы: связь пропала на полпути — точки лежат под А, Б их не отправляет", async () => {
+    const task = (require("expo-task-manager").defineTask as jest.Mock).mock.calls.find(c => c[0] === "background-location-task")![1];
+    // Час между точками: частые система отдаёт, но на карту они не идут.
+    const at = (n: number) => Date.parse("2026-09-28T10:00:00.000Z") + n * 3_600_000;
+    const fix = (n: number) => ({ coords: { latitude: pt(n).lat, longitude: 69.24, accuracy: 10 }, timestamp: at(n) });
+    await signIn(A);
+    mockServer.online = false;
+    await task({ data: { locations: [fix(1), fix(2)] }, error: null });
+    mockServer.online = true;
+    await useAuthStore.getState().logout();
+    await signIn(B);
+    await flushPendingLocations();
+    expect(sentPoints()).toEqual([]);
+    expect((await stored()).map(p => [p.lat, p.ownerId])).toEqual([[pt(1).lat, A.id], [pt(2).lat, A.id]]);
   });
 });
 
@@ -935,9 +923,9 @@ describe("смена входа посреди прохода: остаток А
   по всем» после 401 на первой точке давал такое окно на каждую следующую.
 
   Нарочные поломки (каждая роняет проверки ниже): ownerOrThrow снова отдаёт
-  пустого хозяина; любой экран снова берёт хозяина из стора без него; из
-  цикла «Выехал по всем» убрана остановка; экран заказа кладёт в очередь без
-  проверки isSessionEnded (магазин -5).
+  пустого хозяина; любой экран снова берёт хозяина из стора без него;
+  «Выехал по всем» кладёт в очередь только первую точку; экран заказа кладёт в
+  очередь без проверки isSessionEnded (магазин -5).
 */
 describe("действие без вошедшего: не отправляем, не кладём, говорим честно", () => {
   const { useOfflineStore } = require("../store/offline") as typeof import("../store/offline");
@@ -957,7 +945,7 @@ describe("действие без вошедшего: не отправляем,
   });
   afterEach(() => { alert.mockRestore(); mockServer.people["a@test.local"] = A; });
 
-  it("«Выехал по всем» на трёх точках, 401 на первой: одно сообщение, без «нет места»", async () => {
+  it("«Выехал по всем» на трёх точках, 401 на первой: все три остались за курьером, без «нет места»", async () => {
     const Deliveries = require("../../app/(tabs)/deliveries").default;
     const d = (id: number) => ({ id, orderNumber: `ЗК-${id}`, status: "processing", deliveryStatus: "assigned", total: "33000", shopName: `Магазин ${id}`,
       shopAddress: null, shopCity: null, shopGpsLat: null, shopGpsLng: null, createdAt: new Date().toISOString(), deliveredAt: null });
@@ -971,13 +959,18 @@ describe("действие без вошедшего: не отправляем,
     for (const token of Object.keys(mockServer.tokens)) mockServer.expired.add(token);
     fireEvent.click(all);
 
-    await waitFor(() => expect(useToastStore.getState().toast?.message).toBe(SESSION));
-    // Кроме самого вопроса — ни одного окна: сессия кончилась, сказано тостом.
+    await waitFor(() => expect(mockServer.tried.filter(p => p === "courier.markOutForDelivery")).toHaveLength(1));
+    await waitFor(() => expect(useAuthStore.getState().user).toBeNull());
+    // Кроме самого вопроса — ни одного окна.
     expect(alert.mock.calls.filter(c => c[0] !== "Выехал по всем?")).toEqual([]);
     expect(noSpaceText()).toBe(false);
-    // Первая точка — в очереди под курьером (уйдёт, когда он войдёт); две другие не пробовали вовсе.
-    expect(useOfflineStore.getState().deliveryActions.map(a => [a.action.type === "markOutForDelivery" && a.action.orderId, a.ownerId])).toEqual([[41, A.id]]);
+    // Отметки легли на телефон до отправки: две другие не пробовали — без входа не уйдут, — но и не потеряны.
+    expect(useOfflineStore.getState().deliveryActions.map(a => [a.action.type === "markOutForDelivery" && a.action.orderId, a.ownerId, a.synced])).toEqual([[41, A.id, false], [42, A.id, false], [43, A.id, false]]);
     expect(mockServer.tried.filter(p => p === "courier.markOutForDelivery")).toHaveLength(1);
+
+    await signIn(A);
+    await act(async () => { await useOfflineStore.getState().syncDeliveryActions({ now: true }); });
+    expect(mockServer.sent.filter(s => s.procedure === "courier.markOutForDelivery").map(s => s.userId)).toEqual([A.id, A.id, A.id]);
   }, 15_000);
 
   // Магазин с сервера и новый, ещё не ушедший (заказ на него идёт прямо в очередь).
@@ -985,9 +978,9 @@ describe("действие без вошедшего: не отправляем,
     const NewOrderScreen = require("../../app/order/new").default;
     await signIn(A);
     useCartStore.setState({ carts: { [A.id]: [{ productId: 1, name: "Сахар 1 кг", unitPrice: 11000, quantity: "3", discount: "0", available: 25 }] as any } });
+    useShopQueue.setState({ shops: [{ localId: -5, ownerId: A.id, synced: false, status_: "pending", createdAt: new Date().toISOString(), input: { name: "Магазин у дома", idempotencyKey: "м" } }] });
     Object.assign(mockRouteParams, { fromCart: "1", shopId, shopName: "Магазин у дома" });
     show(<NewOrderScreen />);
-    fireEvent.click(await screen.findByText("Продолжить →"));
     await screen.findByText("Подтвердить заказ");
     // 401 пришёл на другой запрос — вошедшего уже нет, а экран ещё открыт.
     await expireSession();
@@ -1035,16 +1028,6 @@ describe("действие без вошедшего: не отправляем,
       expect(useVisitQueue.getState().actions).toEqual([]);
     }
     const asCourier = () => { mockServer.people["a@test.local"] = { ...A, role: "courier" }; };
-    const confirmWith = (i: number) => alert.mockImplementation((_t, _m, buttons) => { buttons?.[i]?.onPress?.(); });
-
-    it("доставки: «Доставлено»", async () => {
-      const Deliveries = require("../../app/(tabs)/deliveries").default;
-      asCourier();
-      mockServer.replies = { "courier.listMyDeliveries": [delivery("out_for_delivery")], "kpi.courierKpi": null };
-      confirmWith(1);
-      await pressWithoutSession(async () => { show(<Deliveries />); await screen.findByText("Доставлено"); },
-        async () => { fireEvent.click(screen.getByText("Доставлено")); }, "courier.markDelivered");
-    }, 15_000);
 
     it("доставки: «Не доставлено»", async () => {
       const Deliveries = require("../../app/(tabs)/deliveries").default;
@@ -1054,7 +1037,7 @@ describe("действие без вошедшего: не отправляем,
         show(<Deliveries />);
         fireEvent.click(await screen.findByText("Не доставлено"));
         fireEvent.click(await screen.findByText("Магазин закрыт"));
-      }, async () => { fireEvent.click(screen.getAllByText("Не доставлено").at(-1)!); }, "courier.markFailed");
+      }, async () => { fireEvent.click(screen.getByTestId("fail-confirm")); }, "courier.markFailed");
     }, 15_000);
 
     it("сдача доставки", async () => {
@@ -1063,9 +1046,8 @@ describe("действие без вошедшего: не отправляем,
       Object.assign(mockRouteParams, { id: "41" });
       mockServer.replies = { "order.getById": { id: 41, orderNumber: "ЗК-41", status: "processing", total: "33000", subtotal: "33000", createdAt: new Date().toISOString(),
         items: [{ id: 1, productId: 1, productName: "Сахар 1 кг", quantity: "3", unitPrice: "11000", subtotal: "33000" }], shop: { id: 1, name: "Магазин у дома" } } };
-      confirmWith(1);
-      await pressWithoutSession(async () => { show(<DeliveryScreen />); await screen.findByText("ЗАВЕРШИТЬ ДОСТАВКУ"); },
-        async () => { fireEvent.click(screen.getByText("ЗАВЕРШИТЬ ДОСТАВКУ")); }, "courier.completeDelivery");
+      await pressWithoutSession(async () => { show(<DeliveryScreen />); fireEvent.click(await screen.findByTestId("given-full")); },
+        async () => { fireEvent.click(screen.getByTestId("deliver-send")); }, "courier.completeDelivery");
     }, 15_000);
 
     it("вкладка «План», «Готово»", async () => {
@@ -1075,22 +1057,14 @@ describe("действие без вошедшего: не отправляем,
         async () => { fireEvent.click(screen.getByText("Готово")); }, "agent.updatePlanStatus");
     }, 15_000);
 
-    it("маршрут агента, «Без фото»", async () => {
-      const { AgentPlansView } = require("../components/plans/AgentPlansView");
-      mockServer.replies = { "agent.getPlans": [plan] };
-      confirmWith(1);
-      await pressWithoutSession(async () => { show(<AgentPlansView />); await screen.findByText("Готово"); },
-        async () => { fireEvent.click(screen.getByText("Готово")); }, "agent.updatePlanStatus");
-    }, 15_000);
-
-    it("маршрут агента, «С фото»", async () => {
-      const { AgentPlansView } = require("../components/plans/AgentPlansView");
+    it("«План» с камерой: камера даже не открывается", async () => {
+      const PlanScreen = require("../../app/(tabs)/plan").default;
       const picker = require("expo-image-picker");
-      picker.launchCameraAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///cache/visit.jpg" }] });
+      picker.launchCameraAsync.mockClear();
       mockServer.replies = { "agent.getPlans": [plan] };
-      confirmWith(2);
-      await pressWithoutSession(async () => { show(<AgentPlansView />); await screen.findByText("Готово"); },
-        async () => { fireEvent.click(screen.getByText("Готово")); }, "upload.file");
+      await pressWithoutSession(async () => { show(<PlanScreen />); await screen.findByText("Готово"); },
+        async () => { fireEvent.click(screen.getByLabelText("Отметить с фото")); }, "upload.file");
+      expect(picker.launchCameraAsync).not.toHaveBeenCalled();
     }, 15_000);
   });
 });
@@ -1121,7 +1095,7 @@ describe("корзина каталога — того, кто её набрал
       const view = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><NewOrderScreen /></QueryClientProvider>);
       await act(async () => { await new Promise(r => { setTimeout(r, 50); }); });
       // Строка корзины — «3 × 11 000 = 33 000»; сам товар виден и в каталоге экрана.
-      const hasLine = screen.queryByText("33 000") !== null;
+      const hasLine = screen.queryByTestId("order-line-1") !== null;
       view.unmount();
       return hasLine;
     };
@@ -1160,7 +1134,6 @@ describe("корзина каталога — того, кто её набрал
     mockServer.replies = { "order.create": { id: 5002, total: 22000 } };
     Object.assign(mockRouteParams, { fromCart: "1", shopId: "1", shopName: "Магазин у дома" });
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><NewOrderScreen /></QueryClientProvider>);
-    fireEvent.click(await screen.findByText("Продолжить →"));
     fireEvent.click(await screen.findByText("Подтвердить заказ"));
     await waitFor(() => expect(lines()).toEqual([]));
     expect(mockServer.sent.filter(s => s.procedure === "order.create").map(s => [s.userId, s.input.items[0].quantity])).toEqual([[B.id, 2]]);
@@ -1329,7 +1302,7 @@ describe("хозяин точек GPS до первого входа новой 
 /*
   Карточки доставок ключуются номером заказа. Заказ переназначили с курьера А
   на Б — отметка А по нему ложилась на карточку Б, а «Убрать» стирало работу
-  А. Нарочные поломки: убрать фильтр своих отметок в deliveries.tsx; убрать
+  А. Нарочные поломки: убрать хозяина из byOrder (lib/route); убрать
   сверку хозяина в discardDeliveryAction.
 */
 describe("заказ переназначили с А на Б", () => {

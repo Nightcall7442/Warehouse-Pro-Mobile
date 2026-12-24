@@ -131,5 +131,10 @@ export function formatMoney(value: string | number | null | undefined): string {
   return symbolPosition === "before" ? `${currencySymbol} ${shown}` : `${shown} ${currencySymbol}`;
 }
 
+/** Сумма без знака валюты — в столбце, где она у всех одна и только отнимает место у имени. */
+export function formatAmount(value: number): string {
+  return (Number.isFinite(value) ? value : 0).toLocaleString("ru");
+}
+
 /** Один знак валюты — для подписей вроде «Норма выручки (сум)». */
 export const useCurrencySymbol = () => useBrandingStore(s => s.branding.currencySymbol);

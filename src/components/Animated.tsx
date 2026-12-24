@@ -1,464 +1,190 @@
-// Warehouse Pro — Lightweight components (no animations, no battery drain)
-import React from "react";
-import { View, Text, TouchableOpacity, ViewStyle, TextStyle, ActivityIndicator } from "react-native";
-import * as Haptics from "expo-haptics";
-import { useThemeStore, useThemeColors } from "../store/theme";
-import { Radii } from "../theme";
+// Warehouse Pro — живые детали: отклик на нажатие, появление, загрузка.
+//
+// Раньше здесь лежали одни обманки: «PressableScale» не сжималась, «Shimmer»
+// не мерцал, «FadeIn» был простым View. Экраны от этого читались страницей:
+// палец касается, а в ответ ничего. Теперь движение настоящее и считается в
+// потоке интерфейса (react-native-reanimated), поэтому не рвётся, пока JS
+// занят, и не держит процессор, когда ничего не меняется.
+import React, { useState } from "react";
+import { Platform, Pressable, View, type AccessibilityState, type Insets, type StyleProp, type ViewStyle } from "react-native";
+import Animated, { useReducedMotion } from "react-native-reanimated";
+import { useThemeStore } from "../store/theme";
+import { APPEAR_MS, CSS_EASE_OUT, PRESS_MS, SMALL_MS } from "../lib/motion";
+import { haptic as buzz, type HapticKind } from "../lib/haptics";
 
-// ── FadeInItem → plain View (no animation) ──────────────────────────────────
-export function FadeInItem({
-  children,
-  delay: _delay,
-  style,
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  style?: ViewStyle;
-}) {
-  return <View style={style}>{children}</View>;
-}
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-// ── FadeInTop → plain View ───────────────────────────────────────────────────
-export function FadeInTop({
-  children,
-  delay: _delay,
-  style,
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  style?: ViewStyle;
-}) {
-  return <View style={style}>{children}</View>;
-}
+/*
+  Пока палец только лёг, неизвестно, нажатие это или начало прокрутки. Без
+  короткой задержки список под пальцем вспыхивал бы строкой на каждое
+  движение. Быстрое касание задержка не съедает: отклик показывается в момент
+  отпускания.
+*/
+const PRESS_DELAY = 45;
 
-// ── SlideIn → plain View ─────────────────────────────────────────────────────
-export function SlideIn({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
-  return <View style={style}>{children}</View>;
-}
+/*
+  Запас вокруг кнопки: многие рисуются 32–36 точек, а палец надёжно попадает с
+  44. Где кнопки стоят вплотную, передают свой hitSlop.
+*/
+const DEFAULT_HIT_SLOP: Insets = { top: 6, bottom: 6, left: 6, right: 6 };
 
-// ── ScaleIn → plain View ─────────────────────────────────────────────────────
-export function ScaleIn({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
-  return <View style={style}>{children}</View>;
-}
-
-// ── PressableScale → TouchableOpacity (no scale animation) ───────────────────
-// Default hitSlop of 6pt/side pads out small icon buttons (many are sized
-// 32-36pt visually) toward the ~44pt accessible touch-target floor without
-// changing any rendered layout. Callers with tight adjacent spacing can pass
-// hitSlop={undefined} or a smaller value to opt out.
-const DEFAULT_HIT_SLOP = { top: 6, bottom: 6, left: 6, right: 6 };
-
-export function PressableScale({
-  children,
-  onPress,
-  style,
-  scaleTo: _scaleTo,
-  haptic = "light",
-  disabled = false,
-  accessibilityLabel,
-  hitSlop = DEFAULT_HIT_SLOP,
-}: {
+interface PressProps {
   children: React.ReactNode;
   onPress?: () => void;
-  style?: ViewStyle;
-  scaleTo?: number;
-  haptic?: "light" | "medium" | "heavy" | "selection" | "success" | "error" | "none";
+  onLongPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+  haptic?: HapticKind;
   disabled?: boolean;
   accessibilityLabel?: string;
-  hitSlop?: { top: number; bottom: number; left: number; right: number };
-}) {
-  const handlePress = () => {
-    if (haptic !== "none") {
-      switch (haptic) {
-        case "light":
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          break;
-        case "medium":
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          break;
-        case "heavy":
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-          break;
-        case "selection":
-          Haptics.selectionAsync();
-          break;
-        case "success":
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          break;
-        case "error":
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-          break;
-      }
-    }
-    onPress?.();
-  };
+  accessibilityHint?: string;
+  accessibilityState?: AccessibilityState;
+  accessibilityRole?: "button" | "link" | "radio" | "checkbox" | "switch" | "tab";
+  hitSlop?: Insets;
+  testID?: string;
+}
 
+function usePress({ onPress, onLongPress, haptic, disabled }: Pick<PressProps, "onPress" | "onLongPress" | "haptic" | "disabled">) {
+  const [pressed, setPressed] = useState(false);
+  return {
+    pressed: pressed && !disabled,
+    handlers: {
+      onPressIn: () => setPressed(true),
+      onPressOut: () => setPressed(false),
+      onPress: () => { if (haptic) buzz(haptic); onPress?.(); },
+      onLongPress: onLongPress ? () => { buzz("heavy"); onLongPress(); } : undefined,
+      unstable_pressDelay: PRESS_DELAY,
+      disabled,
+    },
+  };
+}
+
+/** Кнопка, плитка, карточка: чуть сжимается под пальцем. */
+export function PressableScale({
+  children, onPress, onLongPress, style, scaleTo = 0.97, haptic = "light", disabled = false,
+  accessibilityLabel, accessibilityHint, accessibilityState, accessibilityRole = "button", hitSlop = DEFAULT_HIT_SLOP, testID,
+}: PressProps & { scaleTo?: number }) {
+  const reduced = useReducedMotion();
+  const { pressed, handlers } = usePress({ onPress, onLongPress, haptic, disabled });
   return (
-    <TouchableOpacity
-      activeOpacity={0.85}
-      onPress={handlePress}
-      disabled={disabled}
-      style={[{ opacity: disabled ? 0.5 : 1 }, style]}
-      accessibilityLabel={accessibilityLabel}
-      accessibilityRole="button"
+    <AnimatedPressable
+      {...handlers}
+      testID={testID}
       hitSlop={hitSlop}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ ...accessibilityState, disabled }}
+      style={[
+        style,
+        {
+          opacity: disabled ? 0.5 : pressed && reduced ? 0.8 : 1,
+          transform: [{ scale: pressed && !reduced ? scaleTo : 1 }],
+          transitionProperty: ["transform", "opacity"],
+          transitionDuration: PRESS_MS,
+          transitionTimingFunction: CSS_EASE_OUT,
+        },
+      ]}
     >
       {children}
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 }
 
-// ── ShimmerSkeleton → static placeholder ─────────────────────────────────────
-export function ShimmerSkeleton({
-  width,
-  height,
-  style,
-  radius,
-}: {
-  width?: number | string;
-  height: number;
-  style?: ViewStyle;
-  radius?: number;
-}) {
-  const { isDark } = useThemeStore();
-  const bgColor = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
-
+/**
+ * Строка списка во всю ширину: подсвечивается, а не сжимается — сжатая строка
+ * читается как «поехал весь экран». Переход на другой экран и есть ответ на
+ * нажатие, поэтому без отклика в руку.
+ */
+export function PressableRow({
+  children, onPress, onLongPress, style, haptic = "none", disabled = false,
+  accessibilityLabel, accessibilityHint, accessibilityState, accessibilityRole = "button", hitSlop, testID,
+}: PressProps) {
+  const isDark = useThemeStore(s => s.isDark);
+  const { pressed, handlers } = usePress({ onPress, onLongPress, haptic, disabled });
+  // Прозрачный край — тем же цветом: иначе переход идёт через серый.
+  const lit = isDark ? "rgba(255,255,255,0.06)" : "rgba(14,79,73,0.07)";
+  const calm = isDark ? "rgba(255,255,255,0)" : "rgba(14,79,73,0)";
   return (
-    <View
+    <AnimatedPressable
+      {...handlers}
+      testID={testID}
+      hitSlop={hitSlop}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ ...accessibilityState, disabled }}
+      aria-checked={accessibilityState?.checked}
       style={[
-        {
-          height,
-          borderRadius: radius ?? 12,
-          backgroundColor: bgColor,
-          overflow: "hidden",
-        },
-        width ? { width: width as number } : { width: "100%" },
         style,
+        {
+          backgroundColor: pressed ? lit : calm,
+          transitionProperty: "backgroundColor",
+          // Загорается сразу, гаснет мягко: так же ведут себя системные списки.
+          transitionDuration: pressed ? 40 : SMALL_MS,
+          transitionTimingFunction: "linear",
+        },
+      ]}
+    >
+      {children}
+    </AnimatedPressable>
+  );
+}
+
+const APPEAR = { from: { opacity: 0, transform: [{ translateY: 8 }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } };
+
+/**
+ * Кусок экрана мягко проявляется, когда пришли данные.
+ *
+ * Очередь короткая: дольше 160 мс последний блок ждать незачем. В строках
+ * длинных списков не ставить — они рождаются заново при каждой прокрутке.
+ */
+export function FadeInItem({ children, delay = 0, style }: { children: React.ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
+  const reduced = useReducedMotion();
+  if (reduced) return <View style={style}>{children}</View>;
+  return (
+    <Animated.View
+      style={[
+        style,
+        {
+          animationName: APPEAR,
+          animationDuration: APPEAR_MS,
+          animationDelay: Math.min(delay, 160),
+          animationTimingFunction: CSS_EASE_OUT,
+          animationFillMode: "backwards",
+        },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+const BREATHE = { from: { opacity: 1 }, to: { opacity: 0.45 } };
+
+/** Место под данные, которые ещё едут: дышит, а не стоит мёртвым пятном. */
+export function ShimmerSkeleton({ width, height, style, radius }: { width?: number | string; height: number; style?: StyleProp<ViewStyle>; radius?: number }) {
+  const isDark = useThemeStore(s => s.isDark);
+  const reduced = useReducedMotion();
+  const box: ViewStyle = {
+    height,
+    width: (width ?? "100%") as ViewStyle["width"],
+    borderRadius: radius ?? 12,
+    backgroundColor: isDark ? "rgba(255,255,255,0.07)" : "rgba(14,79,73,0.08)",
+  };
+  if (reduced || Platform.OS === "web") return <View style={[box, style]} />;
+  return (
+    <Animated.View
+      style={[
+        box,
+        style,
+        {
+          animationName: BREATHE,
+          animationDuration: 900,
+          animationIterationCount: "infinite",
+          animationDirection: "alternate",
+          animationTimingFunction: "ease-in-out",
+        },
       ]}
     />
-  );
-}
-
-// ── AnimatedNumber → plain Text ──────────────────────────────────────────────
-export function AnimatedNumber({
-  value,
-  style,
-  duration: _duration,
-  prefix = "",
-  suffix = "",
-}: {
-  value: number;
-  style?: TextStyle;
-  duration?: number;
-  prefix?: string;
-  suffix?: string;
-}) {
-  return (
-    <Text style={style}>
-      {prefix}{value.toLocaleString("ru")}{suffix}
-    </Text>
-  );
-}
-
-// ── AnimatedCounter → plain Text ─────────────────────────────────────────────
-export function AnimatedCounter({
-  value,
-  style,
-  duration: _duration,
-}: {
-  value: number;
-  style?: TextStyle;
-  duration?: number;
-}) {
-  return <Text style={style}>{value}</Text>;
-}
-
-// ── AnimatedGradient → plain View with gradient ──────────────────────────────
-export function AnimatedGradient({
-  colors: _colors,
-  style,
-}: {
-  colors: readonly [string, string, ...string[]];
-  style?: ViewStyle;
-}) {
-  return <View style={[{ overflow: "hidden" }, style]} />;
-}
-
-// ── PulseGlow → static dot ──────────────────────────────────────────────────
-export function PulseGlow({
-  color,
-  size = 8,
-  style,
-}: {
-  color?: string;
-  size?: number;
-  style?: ViewStyle;
-}) {
-  const colors = useThemeColors();
-  return (
-    <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: color ?? colors.brand.primary }, style]} />
-  );
-}
-
-// ── OnlineIndicator → static dot ─────────────────────────────────────────────
-export function OnlineIndicator({
-  online,
-  size = 8,
-  style,
-}: {
-  online: boolean;
-  size?: number;
-  style?: ViewStyle;
-}) {
-  const colors = useThemeColors();
-  const color = online ? colors.status.success : colors.text.muted;
-  return (
-    <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }, style]} />
-  );
-}
-
-// ── StaggerContainer → plain View ────────────────────────────────────────────
-export function StaggerContainer({
-  children,
-  staggerDelay: _staggerDelay,
-  style,
-}: {
-  children: React.ReactNode;
-  staggerDelay?: number;
-  style?: ViewStyle;
-}) {
-  return <View style={style}>{children}</View>;
-}
-
-// ── AnimatedCard → plain View/TouchableOpacity ───────────────────────────────
-export function AnimatedCard({
-  children,
-  onPress,
-  style,
-  variant: _variant,
-}: {
-  children: React.ReactNode;
-  onPress?: () => void;
-  style?: ViewStyle;
-  variant?: "default" | "glass" | "elevated";
-}) {
-  if (onPress) {
-    return (
-      <TouchableOpacity activeOpacity={0.85} onPress={onPress} style={style}>
-        {children}
-      </TouchableOpacity>
-    );
-  }
-  return <View style={style}>{children}</View>;
-}
-
-// ── FloatingActionButton → plain TouchableOpacity ───────────────────────────
-export function FloatingActionButton({
-  icon,
-  onPress,
-  color,
-  style,
-}: {
-  icon: React.ReactNode;
-  onPress: () => void;
-  color?: string;
-  style?: ViewStyle;
-}) {
-  const colors = useThemeColors();
-  const bgColor = color ?? colors.brand.primary;
-  return (
-    <TouchableOpacity
-      activeOpacity={0.85}
-      onPress={onPress}
-      style={[
-        {
-          width: 56,
-          height: 56,
-          borderRadius: 28,
-          backgroundColor: bgColor,
-          alignItems: "center",
-          justifyContent: "center",
-        },
-        style,
-      ]}
-    >
-      {icon}
-    </TouchableOpacity>
-  );
-}
-
-// ── ProgressRing → static View ───────────────────────────────────────────────
-export function ProgressRing({
-  progress,
-  size = 64,
-  strokeWidth = 6,
-  color,
-  bgColor = "rgba(255,255,255,0.1)",
-  style,
-}: {
-  progress: number;
-  size?: number;
-  strokeWidth?: number;
-  color?: string;
-  bgColor?: string;
-  style?: ViewStyle;
-}) {
-  const colors = useThemeColors();
-  const ringColor = color ?? colors.brand.primary;
-  return (
-    <View style={[{ width: size, height: size }, style]}>
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: strokeWidth,
-          borderColor: bgColor,
-          position: "absolute",
-        }}
-      />
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: strokeWidth,
-          borderColor: ringColor,
-          borderRightColor: progress < 50 ? bgColor : ringColor,
-          borderBottomColor: progress < 75 ? bgColor : ringColor,
-          borderLeftColor: progress < 100 ? bgColor : ringColor,
-        }}
-      />
-    </View>
-  );
-}
-
-// ── GlowBorder → plain View ──────────────────────────────────────────────────
-export function GlowBorder({
-  children,
-  color,
-  intensity = 0.4,
-  style,
-}: {
-  children: React.ReactNode;
-  color?: string;
-  intensity?: number;
-  style?: ViewStyle;
-}) {
-  const colors = useThemeColors();
-  const glowColor = color ?? colors.brand.primary;
-  return (
-    <View
-      style={[
-        {
-          shadowColor: glowColor,
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: intensity,
-          shadowRadius: 16,
-          elevation: 8,
-        },
-        style,
-      ]}
-    >
-      {children}
-    </View>
-  );
-}
-
-// ── GradientBorder → plain View ──────────────────────────────────────────────
-export function GradientBorder({
-  colors: _colors,
-  borderWidth = 1.5,
-  borderRadius = 18,
-  children,
-  style,
-}: {
-  colors: readonly [string, string, ...string[]];
-  borderWidth?: number;
-  borderRadius?: number;
-  children: React.ReactNode;
-  style?: ViewStyle;
-}) {
-  return (
-    <View style={[{ padding: borderWidth, borderRadius }, style]}>
-      <View style={{ borderRadius: borderRadius - borderWidth, overflow: "hidden" }}>
-        {children}
-      </View>
-    </View>
-  );
-}
-
-// ── DataPulse → plain View ───────────────────────────────────────────────────
-export function DataPulse({
-  children,
-  trigger: _trigger,
-  color: _color,
-  style,
-}: {
-  children: React.ReactNode;
-  trigger: number;
-  color?: string;
-  style?: ViewStyle;
-}) {
-  return <View style={style}>{children}</View>;
-}
-
-// ── ParallaxScroll → plain ScrollView ────────────────────────────────────────
-export function ParallaxScroll({
-  headerHeight = 260,
-  headerContent,
-  children,
-  style,
-  contentContainerStyle,
-  refreshControl: _refreshControl,
-  showsVerticalScrollIndicator: _showsVerticalScrollIndicator = false,
-}: {
-  headerHeight?: number;
-  headerContent: React.ReactNode;
-  children: React.ReactNode;
-  style?: ViewStyle;
-  contentContainerStyle?: ViewStyle;
-  refreshControl?: React.ReactElement;
-  showsVerticalScrollIndicator?: boolean;
-}) {
-  return (
-    <View style={[{ flex: 1 }, style]}>
-      <View style={{ height: headerHeight }}>{headerContent}</View>
-      <View style={contentContainerStyle}>{children}</View>
-    </View>
-  );
-}
-
-// ── SwipeToDelete → plain View (no gesture) ──────────────────────────────────
-export function SwipeToDelete({
-  children,
-  onDelete: _onDelete,
-  onDeleteLabel: _onDeleteLabel,
-  style,
-}: {
-  children: React.ReactNode;
-  onDelete: () => void;
-  onDeleteLabel?: string;
-  style?: ViewStyle;
-}) {
-  return <View style={[{ borderRadius: Radii.xl }, style]}>{children}</View>;
-}
-
-// ── PullRefreshIndicator → ActivityIndicator ─────────────────────────────────
-export function PullRefreshIndicator({
-  refreshing,
-  progress: _progress,
-  style,
-}: {
-  refreshing: boolean;
-  progress: number;
-  style?: ViewStyle;
-}) {
-  const colors = useThemeColors();
-  if (!refreshing) return null;
-  return (
-    <View style={[{ alignItems: "center", marginVertical: 8 }, style]}>
-      <ActivityIndicator size="small" color={colors.brand.primary} />
-    </View>
   );
 }

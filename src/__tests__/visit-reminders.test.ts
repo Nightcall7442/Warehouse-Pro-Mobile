@@ -1,0 +1,119 @@
+/**
+ * Утреннее «Запланировано визитов: N».
+ *
+ * Было: ставилось только на сегодня и только если приложение открыли до девяти.
+ * Агент открывает его уже в дороге — и напоминания не получал никогда. А тому,
+ * кто вышел в восемь, телефон в девять говорил о чужих визитах.
+ */
+jest.mock("expo-notifications", () => ({
+  setNotificationHandler: jest.fn(),
+  scheduleNotificationAsync: jest.fn(async () => "id"),
+  cancelScheduledNotificationAsync: jest.fn(async () => {}),
+  SchedulableTriggerInputTypes: { DATE: "date" },
+  AndroidImportance: { HIGH: 4 },
+}));
+jest.mock("expo-router", () => ({ router: {} }));
+jest.mock("../api", () => ({ getPlans: jest.fn(), registerPushToken: jest.fn() }));
+
+import React from "react";
+import { act, renderHook } from "@testing-library/react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useVisitReminders } from "../hooks/useVisitReminders";
+import { dayKey } from "../lib/dates";
+import { useAuthStore } from "../store/auth";
+import { useVisitQueue } from "../store/visit-queue";
+
+const { scheduleNotificationAsync: schedule, cancelScheduledNotificationAsync: cancel } = require("expo-notifications") as Record<string, jest.Mock>;
+const { getPlans } = require("../api") as { getPlans: jest.Mock };
+
+const EVERY = ["performance", "queueMicrotask", "nextTick", "setTimeout", "clearTimeout", "setInterval", "clearInterval", "setImmediate", "clearImmediate", "requestAnimationFrame", "cancelAnimationFrame", "requestIdleCallback", "cancelIdleCallback", "hrtime"] as const;
+const at = (when: string) => jest.useFakeTimers({ now: new Date(when), doNotFake: [...EVERY] });
+/** Сколько визитов ждёт по дням; строка — этого дня не узнать. */
+const days = (counts: Record<string, number | "нет связи">) => getPlans.mockImplementation(async (_who: unknown, date?: string) => {
+  const n = counts[date ?? dayKey(new Date())] ?? 0;
+  if (n === "нет связи") throw new Error("Network Error");
+  return Array.from({ length: n + 1 }, (_, i) => ({ id: i + 1, status: i < n ? "planned" : "visited", planDate: date }));
+});
+const run = async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const shown = renderHook(() => useVisitReminders(), { wrapper: ({ children }) => React.createElement(QueryClientProvider, { client }, children) });
+  for (let i = 0; i < 4; i++) await act(async () => { await new Promise(r => setTimeout(r, 15)); });
+  return shown;
+};
+const last = () => { const { identifier, content, trigger } = schedule.mock.calls.at(-1)[0]; return { identifier, body: content.body, day: dayKey(trigger.date), hour: trigger.date.getHours(), channelId: trigger.channelId }; };
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  await AsyncStorage.clear();
+  useVisitQueue.setState({ actions: [] } as never);
+  useAuthStore.setState({ user: { id: 1, name: "Агент", role: "agent" } as never, isAuthenticated: true, isLoading: false });
+});
+afterEach(() => jest.useRealTimers());
+
+// 24 декабря 2026 — четверг, 26-е — суббота.
+describe("напоминание о визитах", () => {
+  it("до девяти — на сегодня: ждут только неотмеченные", async () => {
+    at("2026-12-24T08:10:00");
+    days({ "2026-12-24": 5, "2026-12-25": 9 });
+    await run();
+    expect(last()).toEqual({ identifier: "visit-summary-reminder", body: "Запланировано визитов: 5", day: "2026-12-24", hour: 9, channelId: "default" });
+    // На завтра пока незачем и спрашивать.
+    expect(getPlans).toHaveBeenCalledTimes(1);
+  });
+
+  it("открыли в дороге — на завтрашнее утро", async () => {
+    at("2026-12-24T11:30:00");
+    days({ "2026-12-24": 5, "2026-12-25": 1 });
+    await run();
+    expect(last()).toMatchObject({ body: "Запланирован 1 визит", day: "2026-12-25", hour: 9 });
+  });
+
+  it("утром сегодня визитов нет — ближайший день, где они есть", async () => {
+    at("2026-12-26T08:00:00");
+    days({ "2026-12-28": 7 });
+    await run();
+    expect(last()).toMatchObject({ body: "Запланировано визитов: 7", day: "2026-12-28" });
+  });
+
+  it("визитов впереди нет — прежнее напоминание снято", async () => {
+    at("2026-12-24T11:30:00");
+    days({ "2026-12-24": 5 });
+    await run();
+    expect(schedule).not.toHaveBeenCalled();
+    expect(cancel).toHaveBeenCalledWith("visit-summary-reminder");
+  });
+
+  it("завтрашний день не загрузился — прежнее напоминание на месте", async () => {
+    at("2026-12-24T11:30:00");
+    days({ "2026-12-24": 5, "2026-12-25": "нет связи" });
+    await run();
+    expect(schedule).not.toHaveBeenCalled();
+    expect(cancel).not.toHaveBeenCalled();
+  });
+
+  it("вышел — о его визитах телефон больше не говорит", async () => {
+    at("2026-12-24T08:10:00");
+    days({ "2026-12-24": 5 });
+    await run();
+    expect(cancel).not.toHaveBeenCalled();
+    act(() => useAuthStore.setState({ user: null, isAuthenticated: false }));
+    expect(cancel).toHaveBeenCalledWith("visit-summary-reminder");
+  });
+
+  it("пока неизвестно, кто вошёл, — ничего не снимается", async () => {
+    at("2026-12-24T08:10:00");
+    useAuthStore.setState({ user: null, isAuthenticated: false, isLoading: true });
+    await run();
+    expect(cancel).not.toHaveBeenCalled();
+  });
+
+  it("супервайзеру чужие визиты не считаются", async () => {
+    at("2026-12-24T08:10:00");
+    useAuthStore.setState({ user: { id: 1, name: "С", role: "supervisor" } as never });
+    days({ "2026-12-24": 57 });
+    await run();
+    expect(getPlans).not.toHaveBeenCalled();
+    expect(schedule).not.toHaveBeenCalled();
+  });
+});

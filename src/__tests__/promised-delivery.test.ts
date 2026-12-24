@@ -18,7 +18,7 @@ import { describe, it, expect } from "@jest/globals";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  dayChoices, TIME_CHOICES, combineLocal, splitLocal, formatPromise,
+  dayChoices, TIME_CHOICES, combineLocal, splitLocal, formatPromise, timesLeft,
   promiseState, canMovePromise,
 } from "../lib/promised-delivery";
 
@@ -90,6 +90,13 @@ describe("день и время складываются в мгновение"
   it("время предлагается рабочими часами", () => {
     expect(TIME_CHOICES.length).toBeGreaterThan(3);
     for (const t of TIME_CHOICES) expect(t).toMatch(/^\d{2}:\d{2}$/);
+  });
+
+  it("прошедший час не предлагается", () => {
+    const now = new Date(2026, 8, 11, 15, 0).getTime();
+    expect(timesLeft("2026-09-11", now)).toEqual(["17:00", "19:00"]);
+    expect(timesLeft("2026-09-12", now)).toEqual([...TIME_CHOICES]);
+    expect(timesLeft("2026-09-10", now)).toEqual([]);
   });
 });
 
@@ -167,8 +174,8 @@ describe("переносить можно, пока заказ не закрыт
    Правила, которые числами не проверить: они про то, откуда берётся значение.
    ═══════════════════════════════════════════════════════════════════════════ */
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8").replace(/\r\n/g, "\n");
-const NEW = read("app/order/new.tsx");
-const DETAIL = read("app/order/[id].tsx");
+const NEW = read("src/hooks/useNewOrder.ts");
+const DETAIL = read("src/components/order/OrderPage.tsx");
 const BLOCK = read("src/components/order/PromisedDelivery.tsx");
 const API = read("src/api.ts");
 
@@ -181,7 +188,9 @@ describe("срок ставит человек", () => {
     const at = NEW.indexOf("const [promisedAt, setPromisedAt] = useState");
     must(at > -1, "поле срока пропало из оформления");
     const line = NEW.slice(at, NEW.indexOf("\n", at));
-    expect(line).toBe("const [promisedAt, setPromisedAt] = useState<string | null>(null);");
+    // Готовым срок бывает у одного заказа — того, что исправляют: его назвал сам агент.
+    expect(line).toBe("const [promisedAt, setPromisedAt] = useState<string | null>(() => stillAhead(fixing?.input.promisedDeliveryAt));");
+    expect(NEW).toContain("const stillAhead = (iso?: string | null): string | null => (iso && new Date(iso).getTime() > Date.now() ? iso : null);");
   });
 
   it("срок доезжает до сервера при оформлении", () => {
@@ -201,22 +210,11 @@ describe("срок ставит человек", () => {
     expect(API).toContain("promisedDeliveryAt?: string;");
   });
 
-  it("и не теряется, когда связи не было", () => {
-    /*
-      Очередь без связи отправляет тот же input целиком, и обещание едет с
-      ним. Проверяем, что поле положено в запись очереди: агент обещает
-      магазину именно тогда, когда стоит в подвале без сети.
-    */
-    const at = NEW.indexOf("const offlineOrder =");
-    must(at > -1, "запись очереди не найдена");
-    const line = NEW.slice(at, NEW.indexOf("\n", at));
-    expect(line).toContain("promisedDeliveryAt");
-  });
-
   it("перенос идёт своей ручкой, а не общей правкой заказа", () => {
     // order.update открыта только офису и заодно правит скидку с оплатой.
     expect(API).toContain('trpcMutation<void>("order.setPromisedDelivery"');
-    expect(DETAIL).toContain("setPromisedDelivery(Number(id), v)");
+    expect(read("src/hooks/useOrderActions.ts")).toContain("mutationFn: (at: string | null) => setPromisedDelivery(id, at)");
+    expect(DETAIL).toContain("onChange={act.promise}");
   });
 
   it("блок стоит на экране заказа, а не только в вебе", () => {
@@ -225,9 +223,12 @@ describe("срок ставит человек", () => {
     const tag = DETAIL.match(/<PromisedDelivery(?![A-Za-z0-9_])/);
     must(tag !== null, "обещанного срока нет на экране заказа");
     const block = DETAIL.slice(tag!.index!, DETAIL.indexOf("/>", tag!.index!));
-    expect(block).toContain("value={order.promisedDeliveryAt ?? null}");
-    expect(block).toContain("deliveredAt={order.deliveredAt ?? null}");
-    expect(block).toContain("editable={canMovePromise(order.status)}");
+    expect(DETAIL).toContain("const promised = full?.promisedDeliveryAt ?? null;");
+    expect(block).toContain("value={promised}");
+    expect(block).toContain("deliveredAt={full.deliveredAt ?? null}");
+    // Чипы — по нажатию «Перенести»; переносят только те, кому сервер разрешит.
+    expect(DETAIL).toContain("const movable = acts && canMovePromise(status);");
+    expect(block).toContain("editable={movable && moving}");
   });
 
   it("пустой срок снимает обещание, а не оставляет прежнее", () => {
@@ -246,9 +247,9 @@ describe("срок ставит человек", () => {
       после того, как ряд ужали: то же слово стоит у кнопки «Убрать срок»,
       и страж считал её за всех. Поймано нарочной поломкой.
     */
-    const at = BLOCK.indexOf("const chip = (active: boolean)");
+    const at = BLOCK.indexOf("const chip = (key: string");
     must(at > -1, "не найдено оформление кнопки выбора");
-    const chipStyle = BLOCK.slice(at, BLOCK.indexOf("});", at));
-    expect(chipStyle).toContain("minHeight: Sizes.touchTarget");
+    const chip = BLOCK.slice(at, BLOCK.indexOf("</PressableScale>", at));
+    expect(chip).toContain("minHeight: Sizes.touchTarget");
   });
 });

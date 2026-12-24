@@ -28,7 +28,12 @@ import { capAtMarkdown, type Markdown } from "./sell-first";
  * другого, и показать чужие точки хуже, чем не показать никаких.
  */
 
-export type OfflineKind = "shops" | "products";
+/**
+ * plans — маршрут на сегодня: { day, plans } (hooks/useTodayPlans); route — рейс
+ * курьера: { orders } (hooks/useRoute); debts — долги своих заказов: { debts }
+ * (hooks/useMyDebts).
+ */
+export type OfflineKind = "shops" | "products" | "plans" | "route" | "debts";
 
 interface Stored<T> {
   data: T;
@@ -98,6 +103,8 @@ async function save<T>(kind: OfflineKind, ownerId: number, data: T, scope?: stri
     const savedAt = new Date().toISOString();
     await AsyncStorage.setItem(key(kind, ownerId), JSON.stringify({ data, savedAt } satisfies Stored<T>));
     if (kind !== "products" || !scope || !Array.isArray(data)) return;
+    // Прежняя версия держала каталог ещё раз под своим именем: сотни килобайт, которые никто не читает.
+    await AsyncStorage.removeItem("cached_products");
 
     const prices: ShopPrices = {};
     for (const r of data as CatalogRow[]) {

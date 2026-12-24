@@ -2,7 +2,7 @@ jest.mock("../api", () => ({ getMyQuota: jest.fn() }));
 jest.mock("../store/theme", () => ({ useThemeColors: () => ({}) }));
 jest.mock("../components/Animated", () => ({ ShimmerSkeleton: () => null }));
 
-import { computePace } from "../lib/monthly-plan";
+import { computePace, money, moneyPair, quotaOverall, quotaParts } from "../lib/monthly-plan";
 import type { MyQuota } from "../api";
 
 /**
@@ -29,7 +29,19 @@ function quota(over: {
   };
 }
 
+/** Число с единицей не рвётся между строками — пробел неразрывный; в проверках пишем обычный. */
+const plain = (text: string) => text.replace(/\u00a0/g, " ");
+const plainPair = (a: number, b: number) => moneyPair(a, b).map(plain);
+
 describe("computePace", () => {
+  it("рабочие дни названы — темп по ним, а не по календарю", () => {
+    // 24 декабря из 31, рабочих прошло 20 из 26: осталось шесть, а не семь.
+    const q = { ...quota({ actual: 40, target: 100, daysElapsed: 24, daysTotal: 31 }), workDays: { total: 26, passed: 20, left: 6 } };
+    expect(computePace(q)).toMatchObject({ expectedPct: 77, daysLeft: 6, perDay: 10 });
+    // Последнее воскресенье месяца: рабочих дней нет, календарный — есть.
+    expect(computePace({ ...q, workDays: { total: 26, passed: 26, left: 0 } })).toMatchObject({ expectedPct: 100, daysLeft: 0, perDay: 60 });
+  });
+
   it("expects a straight line through the month", () => {
     expect(computePace(quota({ actual: 0, target: 100, daysElapsed: 10 })).expectedPct).toBe(33);
     expect(computePace(quota({ actual: 0, target: 100, daysElapsed: 15 })).expectedPct).toBe(50);
@@ -89,5 +101,47 @@ describe("computePace", () => {
     expect(p.expectedPct).toBe(50);
     expect(p.status).toBe("onTrack");
     expect(p.daysLeft).toBe(14);
+  });
+});
+
+/**
+ * Веса частей — 50/30/20, но только между теми, что поставлены.
+ *
+ * Супервайзер ставит норму по выручке, остальное оставляет пустым: заказы и
+ * визиты без цели входили нулями, и закрытая норма читалась как «50 %».
+ */
+describe("деньги коротко", () => {
+  it("круглое — без нуля после запятой; перед круглой единицей не «1000 млн»", () => {
+    // Части складываются в целое: 0,71 + 1,85 + 1,45 = 4,01.
+    expect([4_010_000, 1_850_000, 1_450_000, 9_999_999, 12_350_000].map(n => plain(money(n)))).toEqual(["4,01 млн", "1,85 млн", "1,45 млн", "10 млн", "12,4 млн"]);
+    expect([12_400_000, 150_000_000, 999_960_000, 999_600, 84_300, 0].map(n => plain(money(n)))).toEqual(["12,4 млн", "150 млн", "1 млрд", "1 млн", "84 тыс", "0"]);
+  });
+
+  it("пара «сделано / норма»: единица одна, пока она общая", () => {
+    expect(plainPair(118_400_000, 150_000_000)).toEqual(["118,4", "150 млн"]);
+    expect(plainPair(800_000, 12_000_000)).toEqual(["800 тыс", "12 млн"]);
+    expect(plainPair(0, 12_000_000)).toEqual(["0", "12 млн"]);
+  });
+});
+
+describe("выполнение нормы целиком", () => {
+  const full = { month: "2026-12-01", daysTotal: 31, daysElapsed: 10 };
+  const part = (actual: number, target: number) => ({ actual, target, pct: 0 });
+
+  it("стоит только выручка и она закрыта — сто процентов", () => {
+    expect(quotaOverall({ ...full, revenue: part(120, 100), orders: part(7, 0), visits: part(60, 0) })).toBe(100);
+  });
+
+  it("стоят все три — веса как прежде", () => {
+    // 0,5·50 + 0,3·100 + 0,2·50 = 65
+    expect(quotaOverall({ ...full, revenue: part(50, 100), orders: part(40, 40), visits: part(45, 90) })).toBe(65);
+  });
+
+  it("визиты приходят процентами: «45 из 90» — это половина нормы, а не 45", () => {
+    expect(quotaParts({ ...full, revenue: part(0, 0), orders: part(0, 0), visits: part(45, 90) })).toEqual([{ key: "visits", weight: 20, actual: 45, target: 90, pct: 50 }]);
+  });
+
+  it("не поставлено ничего — числа нет, а не ноль", () => {
+    expect(quotaOverall({ ...full, revenue: part(10, 0), orders: part(2, 0), visits: part(80, 0) })).toBeNull();
   });
 });

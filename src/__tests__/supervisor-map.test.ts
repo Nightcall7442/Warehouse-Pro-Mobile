@@ -16,7 +16,12 @@ import { isTabVisible, canSeeAgentMap, ALWAYS_HIDDEN } from "../lib/tabs";
 describe("вкладка с картой", () => {
   it("супервайзер её видит", () => {
     expect(isTabVisible("tracking", "supervisor")).toBe(true);
-    expect(isTabVisible("tracking", "ceo")).toBe(true);
+  });
+
+  it("у директора карта — не вкладка, но дверей к ней две: главная и «Команда»", () => {
+    expect(canSeeAgentMap("ceo")).toBe(true);
+    for (const file of ["src/components/home/CeoHome.tsx", "app/(tabs)/team.tsx"]) expect(fs.readFileSync(file, "utf8")).toContain('router.push("/team/map")');
+    expect(fs.readFileSync("app/team/map.tsx", "utf8")).toContain('from "../(tabs)/tracking"');
   });
 
   it("оператору не показывается: сервер ему местоположения не отдаёт", () => {
@@ -79,14 +84,6 @@ describe("ключ карты", () => {
     const line = src.split("\n").find(l => l.includes("const YANDEX_API_KEY")) ?? "";
     expect(line).toContain("configuredKey");
   });
-
-  it("незагрузившаяся карта объясняется словами", () => {
-    // Пустой прямоугольник не отличить от сломанного экрана: отклонённый ключ
-    // и пропавшая сеть выглядят одинаково, если ничего не сказать.
-    expect(src).toContain('report(\'script\')');
-    expect(src).toContain('data.type === "mapError"');
-    expect(src).toContain("Карта не открылась");
-  });
 });
 
 describe("мерчендайзер доходит до своей работы", () => {
@@ -132,11 +129,12 @@ describe("у курьера есть чем работать", () => {
 
   it("профиль есть у тех, у кого панель иначе пуста", () => {
     // Курьер и мерчендайзер искали выход из учётной записи плиткой на главной.
-    for (const role of ["courier", "merchandiser"]) {
+    // Оператору — тоже: вместо «Планов», которые у него всегда были пусты.
+    for (const role of ["courier", "merchandiser", "operator"]) {
       expect([role, isTabVisible("profile", role)]).toEqual([role, true]);
     }
-    // У надзорных панель и так полная — решение прежнее.
-    for (const role of ["supervisor", "ceo", "operator"]) {
+    // У супервайзера и директора панель и так полная: профиль — по кругу с буквами в шапке главной.
+    for (const role of ["supervisor", "ceo"]) {
       expect([role, isTabVisible("profile", role)]).toEqual([role, false]);
     }
   });

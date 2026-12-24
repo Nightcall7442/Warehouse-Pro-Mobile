@@ -94,20 +94,24 @@ describe("экраны v8", () => {
     expect(ui).toContain('variant === "cta" ? colors.brand.ctaInk');
   });
 
-  it("главная: плашка выручки — hero; главные плитки — cta; подписи без капса", () => {
-    const home = read("app/(tabs)/index.tsx");
+  it("главная: плашка выручки — hero; главное действие одно — cta; подписи без капса", () => {
+    const dir = "src/components/home";
+    const home = readdirSync(dir).map(f => read(`${dir}/${f}`)).join("\n");
     expect(home).toContain("backgroundColor: colors.hero.bg,");
     expect(home).toContain('{t("Выручка за сегодня", "Bugungi tushum")}');
-    expect((home.match(/backgroundColor: colors\.brand\.cta/g) ?? []).length).toBe(3);
+    expect((home.match(/backgroundColor: colors\.brand\.cta/g) ?? []).length).toBe(1);
     for (const caps of ["НОВЫЙ ЗАКАЗ", "ТРЕКИНГ", "ДОСТАВКИ", "МАГАЗИНЫ", "БАРКОД", "ПРОФИЛЬ", "ВЫРУЧКА ЗА СЕГОДНЯ"]) {
       expect(home.includes(caps)).toBe(false);
     }
   });
 
   it("вход: шапка — hero, «Войти» — главное действие", () => {
+    // Шапка вынесена в LoginHead, а «Войти» — общая главная кнопка: заливка у неё в MiniButton.
     const login = read("app/(auth)/login.tsx");
-    expect(login).toContain("heroBg: [colors.hero.bg, colors.hero.bg] as const,");
-    expect(login).toContain("colors={[colors.brand.cta, colors.brand.cta]}");
-    expect(login).not.toMatch(/color: "#fff"/);
+    const head = read("src/components/login/LoginHead.tsx");
+    expect(head).toContain("backgroundColor: hero.bg");
+    expect(login).toMatch(/<MiniButton testID="login-submit" tone="solid"/);
+    expect(read("src/components/kit/MiniButton.tsx")).toContain('tone === "solid" ? [colors.brand.cta, colors.brand.ctaInk]');
+    expect(login + head).not.toMatch(/color: "#fff"/);
   });
 });

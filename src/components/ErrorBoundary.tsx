@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { Typography, Spacing, Radii } from "../theme";
 import { useThemeColors } from "../store/theme";
 import { useT } from "../i18n";

@@ -40,7 +40,6 @@ describe("API Functions", () => {
     expect(api.getMe).toBeDefined();
     expect(api.getMyShops).toBeDefined();
     expect(api.getProducts).toBeDefined();
-    expect(api.getCategories).toBeDefined();
     expect(api.createOrder).toBeDefined();
     expect(api.getAgentDashboard).toBeDefined();
     expect(api.getPlans).toBeDefined();
@@ -52,7 +51,6 @@ describe("API Functions", () => {
     expect(api.getReorderAlerts).toBeDefined();
     expect(api.getOptimizedRoute).toBeDefined();
     expect(api.registerPushToken).toBeDefined();
-    expect(api.removePushToken).toBeDefined();
   });
 });
 

@@ -85,8 +85,10 @@ describe("оформление берётся из темы", () => {
       меток на чужой карте, тема к ней отношения не имеет. contrast.ts и
       brand-palette.ts: сами константы, по которым считается читаемость —
       фон карточки каждой темы нужен числом, от него идёт контраст.
+      shop-avatar.ts: плашки магазинов — числа те же, что на сайте, иначе одна
+      точка в телефоне и у оператора была бы разного цвета.
     */
-    const ALLOWED = /^(src\/lib\/order-status\.ts|src\/components\/YandexMapView\.tsx|src\/lib\/contrast\.ts|src\/lib\/brand-palette\.ts|src\/theme\.ts)$/;
+    const ALLOWED = /^(src\/lib\/order-status\.ts|src\/components\/YandexMapView\.tsx|src\/lib\/contrast\.ts|src\/lib\/brand-palette\.ts|src\/lib\/shop-avatar\.ts|src\/theme\.ts)$/;
 
     const offenders = FILES
       .filter(f => !ALLOWED.test(f.rel))

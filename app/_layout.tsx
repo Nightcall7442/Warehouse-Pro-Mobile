@@ -1,45 +1,49 @@
-import { useEffect, useCallback, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useLangStore, useT } from "../src/i18n";
-import { Stack, useRouter, useSegments } from "expo-router";
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { QueryClient, QueryClientProvider, useQueryClient, focusManager } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, focusManager, onlineManager } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as SplashScreen from "expo-splash-screen";
 import NetInfo from "@react-native-community/netinfo";
-import { AppState, type AppStateStatus } from "react-native";
+import { AppState, Platform, View, type AppStateStatus } from "react-native";
 /*
   Manrope вместо DM Sans, JetBrains Mono вместо DM Mono.
 
   У DM Sans и DM Mono в наборе только латиница. Приложение русское, поэтому
   каждое слово подменялось системным шрифтом — молча, без единой ошибки, и
   оттого незаметно. У обоих новых кириллица родная.
+
+  Каждое начертание — своим путём: из общего файла в установочный пакет ехали
+  все шестнадцать. На Android они вшиты в само приложение (app.json, expo-font),
+  и ждать их при запуске не приходится.
 */
-import {
-  useFonts, Manrope_400Regular, Manrope_500Medium,
-  Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold,
-} from "@expo-google-fonts/manrope";
-import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono";
+import { useFonts } from "expo-font";
+import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
+import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
+import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
+import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
+import { Manrope_800ExtraBold } from "@expo-google-fonts/manrope/800ExtraBold";
+import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
 import { useAuthStore } from "../src/store/auth";
 import { useOfflineStore } from "../src/store/offline";
 import { useVisitQueue } from "../src/store/visit-queue";
 import { useShopQueue } from "../src/store/shop-queue";
-/*
-  Фоновая задача GPS объявляется здесь, в точке входа, а не там, где её
-  включают. Когда система будит убитое приложение ради накопленных точек, она
-  поднимает JS-бандл и ищет задачу по имени; вкладка «GPS» при этом не
-  открывается, и объявленная только в ней задача «не найдена» — точки за всё
-  время до следующего запуска вкладки выбрасывались.
-*/
-import { flushPendingLocations } from "../src/backgroundLocation";
 import { Typography } from "../src/theme";
-import { useThemeStore } from "../src/store/theme";
+import { useThemeColors, useThemeStore } from "../src/store/theme";
 import { useBrandingStore } from "../src/store/branding";
+import { AutoSync } from "../src/components/AutoSync";
 import { ToastHost } from "../src/components/Toast";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { OfflineBanner } from "../src/components/OfflineBanner";
+import { SheetHost } from "../src/components/kit/SheetHost";
+import { useSheetOpen } from "../src/components/kit/sheet-store";
 import { LockScreen } from "../src/components/LockScreen";
+import { EngineLocator } from "../src/components/gps/EngineLocator";
 import { usePushNotifications } from "../src/hooks/usePushNotifications";
 import { useAutoLock } from "../src/hooks/useAutoLock";
+import { CONTENT_MAX } from "../src/hooks/useContentWidth";
+import { useSessionCheck } from "../src/hooks/useSessionCheck";
 import { useVisitReminders } from "../src/hooks/useVisitReminders";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -52,7 +56,12 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 */
 // eslint-disable-next-line react-refresh/only-export-components
 export const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, staleTime: 60_000, gcTime: 5 * 60_000 } },
+  defaultOptions: {
+    // always: без связи запрос всё равно пробуется и честно отказывает. По умолчанию
+    // он вставал бы на паузу — ни ошибки, ни данных, и экран говорил «пусто».
+    queries: { retry: 1, staleTime: 60_000, gcTime: 5 * 60_000, networkMode: "always", refetchOnReconnect: true },
+    mutations: { networkMode: "always" },
+  },
 });
 
 /**
@@ -94,129 +103,18 @@ AppState.addEventListener("change", (status: AppStateStatus) => {
   focusManager.setFocused(status === "active");
 });
 
-/** Экспорт — только для теста порядка очередей (shop-queue-screens.test). */
-export function AutoSync() {
-  const { syncAll, syncDeliveryActions } = useOfflineStore();
-  const qc = useQueryClient();
-  const wasOffline = useRef(false);
-  const syncing = useRef(false);
-  // Связь вернулась, пока проход ещё висел на таймаутах, — событие не
-  // теряется: проход повторится сразу по завершении.
-  const rerun = useRef(false);
-  // Себя же по ссылке: функция не может сослаться на своё имя до объявления.
-  const runSyncRef = useRef<() => void>(() => {});
+/** Связь вернулась — открытый экран перечитывает своё сам. Об этом в телефоне react-query тоже не узнаёт. */
+onlineManager.setEventListener(setOnline => NetInfo.addEventListener(state => setOnline(state.isConnected ?? true)));
 
-  // Helper to run sync if there are pending items
-  const runSync = useCallback(() => {
-    if (syncing.current) { rerun.current = true; return; }
-    // Пока не известно, кто вошёл, не отправляем ничего: записи с владельцем
-    // ушли бы под первым попавшимся токеном (см. shouldAutoSync).
-    if (!useAuthStore.getState().user) return;
-    syncing.current = true;
-    const { orders, deliveryActions } = useOfflineStore.getState();
-    const pendingOrders = orders.filter((o) => !o.synced);
-    const pendingActions = deliveryActions.filter((a) => !a.synced);
-    const pendingVisits = useVisitQueue.getState().actions.filter((a) => !a.synced);
-
-    const tasks: Promise<unknown>[] = [];
-    // Третья очередь — визиты и фото: см. store/visit-queue.
-    if (pendingVisits.length > 0) {
-      tasks.push(useVisitQueue.getState().sync().then(({ synced }) => {
-        if (synced === 0) return;
-        qc.invalidateQueries({ queryKey: ["agentPlans"] });
-        // Свои визиты живут под "plans" (главная и «План»): без сброса
-        // отправленный визит снова показывался «Запланирован».
-        qc.invalidateQueries({ queryKey: ["plans"] });
-      }));
-    }
-    // Четвёртая очередь — новые магазины: см. store/shop-queue. Заказы — только
-    // после неё: заказ на магазин, заведённый без связи, получает настоящий id
-    // лишь когда уйдёт сам магазин, а до того проход его пропускает.
-    tasks.push(useShopQueue.getState().sync().then(({ synced }) => {
-      if (synced > 0) {
-        qc.invalidateQueries({ queryKey: ["shops"] });
-        qc.invalidateQueries({ queryKey: ["availableShops"] });
-        qc.invalidateQueries({ queryKey: ["myShops"] });
-      }
-      if (pendingOrders.length === 0) return;
-      return syncAll().then(({ synced }) => {
-        if (synced > 0) {
-          qc.invalidateQueries({ queryKey: ["myOrders"] });
-          // Заказ ушёл из очереди — планы должны узнать о нём (hasOrder),
-          // иначе «Готово» спросило бы «почему без заказа» по старому списку.
-          qc.invalidateQueries({ queryKey: ["agentPlans"] });
-          qc.invalidateQueries({ queryKey: ["plans"] });
-        }
-      });
-    }));
-    if (pendingActions.length > 0) {
-      tasks.push(syncDeliveryActions().then(({ synced }) => {
-        if (synced > 0) qc.invalidateQueries({ queryKey: ["myDeliveries"] });
-      }));
-    }
-    // Точки, снятые без связи (визиты, ручные), — тем же проходом: у агента
-    // без фонового сбора их иначе некому вылить.
-    tasks.push(flushPendingLocations());
-
-    Promise.all(tasks).finally(() => {
-      syncing.current = false;
-      if (rerun.current) { rerun.current = false; runSyncRef.current(); }
-    });
-  }, [syncAll, syncDeliveryActions, qc]);
-  useEffect(() => { runSyncRef.current = runSync; }, [runSync]);
-
-  // Sync once the queue has actually been read off disk — catches pending
-  // items from a previous session.
-  //
-  // This used to run on mount, which was always too early: React runs a
-  // child's effects before its parent's, and load() is kicked off in
-  // RootLayout's effect, so this fired while `orders` was still the empty
-  // initial state and synced nothing. Anything queued offline then sat there
-  // until the agent happened to open the Orders tab or the connection
-  // flapped — long enough for them to assume the order hadn't gone through
-  // and enter it a second time.
-  const loaded = useOfflineStore((s) => s.loaded);
-  // И после входа: на холодном старте очередь прочитана раньше, чем сессия, и
-  // первый вызов уходит впустую — второй, по входу, отправляет накопленное.
-  const authed = useAuthStore((s) => s.isAuthenticated);
-  useEffect(() => {
-    if (loaded && authed) runSync();
-  }, [loaded, authed, runSync]);
-
-  useEffect(() => {
-    const unsub = NetInfo.addEventListener((state) => {
-      const online = state.isConnected ?? false;
-
-      if (online && wasOffline.current) {
-        runSync();
-      }
-
-      wasOffline.current = !online;
-    });
-    // Возврат из фона — третий повод: у курьера и мерчандайзера нет вкладки
-    // «Заказы», и без флапа сети их очередь ждала часами.
-    const app = AppState.addEventListener("change", (s: AppStateStatus) => { if (s === "active") runSync(); });
-
-    return () => { unsub(); app.remove(); };
-  }, [runSync]);
-
-  return null;
-}
-
-function AuthGate({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading, hydrate } = useAuthStore();
-  const router = useRouter();
-  const segments = useSegments();
+/** То, что держится на вошедшем: уведомления, замок, сверка входа, напоминания, бренд. */
+function Signed({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = useAuthStore(s => s.isAuthenticated);
 
   // Register push token on auth
   usePushNotifications();
   useAutoLock();
+  useSessionCheck();
   useVisitReminders();
-
-  useEffect(() => {
-    hydrate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Бренд арендатора известен только по токену: до входа сервер не знает, чей
   // это телефон. Поэтому запрос идёт здесь, а не при запуске приложения, —
@@ -226,55 +124,67 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     if (isAuthenticated) useBrandingStore.getState().refresh();
   }, [isAuthenticated]);
 
-  useEffect(() => {
-    if (isLoading) return;
-    const inAuthGroup = segments[0] === "(auth)";
-    if (!isAuthenticated && !inAuthGroup) {
-      router.replace("/(auth)/login");
-    } else if (isAuthenticated && inAuthGroup) {
-      router.replace("/(tabs)");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, isLoading, segments]);
-
   return <>{children}</>;
 }
 
-export default function RootLayout() {
-  const { load } = useOfflineStore();
-  const { loadTheme, isDark, colors } = useThemeStore();
-  const { load: loadBranding } = useBrandingStore();
-  const t = useT();
+/*
+  Экран едет поверх прежнего, а прежний чуть отъезжает — видно, что он остался
+  внизу и к нему вернутся. slide_from_right возил обе страницы целиком, как
+  слайды. На iOS это и есть системный переход, время у него своё.
+*/
+const PUSH = Platform.OS === "android" ? "ios_from_right" : "default";
+/** Страница-карточка («Новый магазин», «Рядом», отчёт) приходит снизу; на iOS так делает сама система. */
+const RISE = { headerShown: false, presentation: "modal", animation: Platform.OS === "android" ? "slide_from_bottom" : "default" } as const;
 
-  const [fontsLoaded] = useFonts({
+/** Пока открыта шторка, экран под ней не читается вслух и не ловит фокус. */
+function UnderSheet({ children }: { children: React.ReactNode }) {
+  const open = useSheetOpen();
+  return <View style={{ flex: 1 }} importantForAccessibility={open ? "no-hide-descendants" : "auto"}>{children}</View>;
+}
+
+export default function RootLayout() {
+  // Корень слушает только то, что рисует: прежде каждая запись в очередь
+  // заказов перерисовывала приложение от самого верха.
+  const isDark = useThemeStore(s => s.isDark);
+  const colors = useThemeColors();
+  const t = useT();
+  const known = useAuthStore(s => !s.isLoading);
+  const authed = useAuthStore(s => s.isAuthenticated);
+  const [dressed, setDressed] = useState(false);
+
+  const [fontsLoaded, fontsFailed] = useFonts({
     Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold,
     JetBrainsMono_400Regular,
   });
 
   useEffect(() => {
-    load(); loadTheme(); loadBranding(); void useLangStore.getState().loadLang();
+    void useAuthStore.getState().hydrate();
+    void Promise.all([useThemeStore.getState().loadTheme(), useBrandingStore.getState().load(), useLangStore.getState().loadLang()]).finally(() => setDressed(true));
+    void useOfflineStore.getState().load();
     void useVisitQueue.getState().load();
     void useShopQueue.getState().load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onLayout = useCallback(async () => {
-    if (fontsLoaded) await SplashScreen.hideAsync().catch(() => {});
-  }, [fontsLoaded]);
-
-  useEffect(() => { onLayout(); }, [onLayout]);
-
-  if (!fontsLoaded) return null;
+  /*
+    Заставка стоит, пока неизвестно, кто вошёл, на каком языке и в какой теме:
+    иначе вслед за ней мелькали пустая страница, экран входа и чужие цвета. Шрифт
+    не загрузился — открываемся системным: раньше заставка не уходила никогда.
+  */
+  const ready = (fontsLoaded || fontsFailed != null) && dressed && known;
+  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  if (!ready) return null;
 
   return (
     <ErrorBoundary>
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg.primary }}>
         <QueryClientProvider client={queryClient}>
-          <AuthGate>
+          <Signed>
             <AutoSync />
-            <OfflineBanner />
+            <EngineLocator />
             <StatusBar style={isDark ? "light" : "dark"} />
-            <ToastHost />
+            <OfflineBanner>
+            <UnderSheet>
+            <View style={{ flex: 1, width: "100%", maxWidth: CONTENT_MAX, alignSelf: "center" }}>
             <Stack
               screenOptions={{
                 headerStyle: { backgroundColor: colors.bg.secondary },
@@ -283,11 +193,18 @@ export default function RootLayout() {
                 contentStyle: { backgroundColor: colors.bg.primary },
                 headerShadowVisible: false,
                 headerBackTitle: t("Назад", "Orqaga"),
-                animation: "slide_from_right",
-                animationDuration: 300,
+                animation: PUSH,
               }}
             >
+              {/*
+                Каких страниц вошедшему не положено, тех для системы нет вовсе.
+                Раньше вход ставили поверх открытого: под ним оставались вкладки
+                прежнего человека, и «назад» их показывал.
+              */}
+              <Stack.Protected guard={!authed}>
               <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+              </Stack.Protected>
+              <Stack.Protected guard={authed}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               {/* Новый заказ — страница, не модалка (владелец: «другая страница, где
                   агент добавляет товары»), и без системной шапки: у экрана своя —
@@ -295,13 +212,12 @@ export default function RootLayout() {
                   дважды подряд (кадр лендинга 25.09.2026). title остаётся для
                   истории навигации и чтения экрана. */}
               <Stack.Screen name="order/new" options={{ title: t("Новый заказ", "Yangi buyurtma"), headerShown: false }} />
-              <Stack.Screen name="shop/new" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="shop/new" options={RISE} />
               <Stack.Screen name="shop/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="product/[id]" options={{ headerShown: false }} />
-              <Stack.Screen name="shop/nearby" options={{ headerShown: false, presentation: "modal" }} />
               <Stack.Screen name="order/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="order/deliver" options={{ headerShown: false }} />
-              <Stack.Screen name="merchandiser/visit" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="merchandiser/visit" options={RISE} />
               {/*
                 Своя шапка, поэтому системная выключена: иначе на экране
                 оказались бы два заголовка друг над другом — незаявленный
@@ -311,12 +227,28 @@ export default function RootLayout() {
               <Stack.Screen name="notifications" options={{ headerShown: false }} />
               <Stack.Screen name="debts" options={{ headerShown: false }} />
               <Stack.Screen name="van/index" options={{ headerShown: false }} />
+              {/* Часть директора: открывается поверх его вкладок, шапки у экранов свои. */}
+              <Stack.Screen name="team/[id]" options={{ headerShown: false }} />
+              <Stack.Screen name="team/map" options={{ headerShown: false }} />
+              <Stack.Screen name="team/plans" options={{ headerShown: false }} />
+              <Stack.Screen name="team/norms" options={{ headerShown: false }} />
+              <Stack.Screen name="money/salaries" options={{ headerShown: false }} />
+              <Stack.Screen name="goods" options={{ headerShown: false }} />
+              <Stack.Screen name="unsent" options={{ headerShown: false }} />
+              <Stack.Screen name="returns" options={{ headerShown: false }} />
               <Stack.Screen name="van/sell" options={{ headerShown: false }} />
+              </Stack.Protected>
             </Stack>
+            </View>
+            </UnderSheet>
+            </OfflineBanner>
+            <SheetHost />
+            {/* Над шторкой: «не удалось» из неё иначе осталось бы под ней. */}
+            <ToastHost />
             {/* Поверх всего: экран блокировки по простою. Ниже Stack, чтобы
                 закрывать любой открытый экран, включая модальные. */}
             <LockScreen />
-          </AuthGate>
+          </Signed>
         </QueryClientProvider>
       </GestureHandlerRootView>
     </ErrorBoundary>

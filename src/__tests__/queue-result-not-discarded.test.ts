@@ -78,24 +78,5 @@ describe("Признак записи в очередь", () => {
     });
   }
 
-  test("курьерский экран не рапортует об успехе, не проверив признак", () => {
-    const deliver = readFileSync(join(root, "app", "order", "deliver.tsx"), "utf8");
-
-    // Признак должен доехать из queueOffline до обработчика.
-    expect(deliver).toContain("const queued = await addDeliveryAction(");
-    expect(deliver).toMatch(/return \{ offline: true as const, queued,/);
-
-    // И там его должны прочитать раньше, чем показать спокойное сообщение.
-    const ok = deliver.indexOf("if (!data.queued)");
-    const calm = deliver.indexOf("Доставка сохранена офлайн");
-    expect(ok).toBeGreaterThan(-1);
-    expect(ok).toBeLessThan(calm);
-  });
-
-  test("вкладка доставок проверяет признак во всех трёх действиях", () => {
-    const tab = readFileSync(join(root, "app", "(tabs)", "deliveries.tsx"), "utf8");
-    const checks = tab.split("if (!result.queued)").length - 1;
-    // Взял в доставку, доставлено, не доставлено.
-    expect(checks).toBe(3);
-  });
+  // «Не легло на телефон» у курьера — deliver-money.test.tsx: экран не закрывается, сказано прямо.
 });

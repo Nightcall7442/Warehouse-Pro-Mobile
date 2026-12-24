@@ -9,7 +9,6 @@ import { join } from "path";
  */
 const root = join(__dirname, "..", "..");
 const LAYOUT = readFileSync(join(root, "app", "(tabs)", "_layout.tsx"), "utf8");
-const DELIVERIES = readFileSync(join(root, "app", "(tabs)", "deliveries.tsx"), "utf8");
 // Правило видимости вкладок живёт отдельным модулем — спрашиваем у него, а не
 // у текста экрана.
 import { isTabVisible } from "../lib/tabs";
@@ -71,52 +70,4 @@ describe("у доставщика есть панель, а не один пун
   });
 });
 
-describe("отмеченная без сети доставка не пропадает", () => {
-  test("для отложенных отметок есть свой раздел", () => {
-    // Заказ, отмеченный без сети, выпадал из «ожидают» и «в пути» (сервер о
-    // нём ещё не знает), а в «доставлены» попасть не мог. Карточка исчезала,
-    // и понять, записалось ли хоть что-то, было нельзя.
-    if (!/queued:\s*all\.filter\(\(d: Delivery\) => queuedOrderIds\.has\(d\.id\)\)/.test(DELIVERIES)) {
-      throw new Error("список отложенных отметок пропал");
-    }
-    if (!DELIVERIES.includes("ЖДУТ ОТПРАВКИ")) {
-      throw new Error("раздел с отложенными отметками больше не рисуется");
-    }
-  });
-
-  test("человеку сказано, что отметка записана и уйдёт позже", () => {
-    if (!/Записано на телефоне/.test(DELIVERIES)) {
-      throw new Error("объяснение исчезло: карточка есть, а что с ней — непонятно");
-    }
-  });
-
-  test("повторно отметить ту же доставку нельзя", () => {
-    // Оставить карточку с рабочими кнопками — значит разрешить вторую отметку
-    // по той же доставке до того, как уйдёт первая.
-    for (const list of ["assigned", "inTransit"]) {
-      const at = DELIVERIES.indexOf(list + ": all.filter(");
-      if (at < 0) throw new Error("список «" + list + "» пропал");
-      const line = DELIVERIES.slice(at, DELIVERIES.indexOf(String.fromCharCode(10), at));
-      if (!line.includes("!queuedOrderIds.has(d.id)")) {
-        throw new Error("«" + list + "» больше не исключает отложенные — доставку можно отметить дважды");
-      }
-    }
-  });
-});
-
-describe("без сети — не одно действие на заказ", () => {
-  test("отложенный «выехал» показывает заказ «В ПУТИ» с кнопками, а не в «ждут отправки»", () => {
-    // Раньше любая отложенная отметка убирала заказ в «ЖДУТ ОТПРАВКИ» без
-    // кнопок: «выехал» без связи — и «доставлен» ждал сети. Очередь уходит
-    // по порядку, поэтому «выехал» — середина, а не конец.
-    if (!/queuedOrderIds = useMemo\([\s\S]*?type !== "markOutForDelivery"/.test(DELIVERIES)) {
-      throw new Error("«ждут отправки» снова считает «выехал» концом работы");
-    }
-    if (!/inTransit: all\.filter\(\(d: Delivery\) => \(d\.deliveryStatus === "out_for_delivery" \|\| locallyOut\.has\(d\.id\)\)/.test(DELIVERIES)) {
-      throw new Error("заказ с отложенным «выехал» не попадает в «В ПУТИ»");
-    }
-    if (!/assigned: all\.filter\([^\n]*!locallyOut\.has\(d\.id\)/.test(DELIVERIES)) {
-      throw new Error("заказ с отложенным «выехал» остаётся и в «ожидают» — двойная карточка");
-    }
-  });
-});
+// Отметки без связи, «в пути» и «ждут отправки» — courier-route.test.tsx: на самом экране.

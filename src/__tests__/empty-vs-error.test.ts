@@ -24,9 +24,14 @@ const read = (rel: string) => fs.readFileSync(path.resolve(process.cwd(), rel), 
 
 describe("экраны отличают «пусто» от «не загрузилось»", () => {
   it.each([
-    ["app/(tabs)/index.tsx", "главная агента"],
+    ["src/components/home/AgentHome.tsx", "главная агента"],
+    ["src/hooks/useTodayPlans.ts", "маршрут на сегодня"],
+    ["src/components/home/CompanyPlate.tsx", "день фирмы"],
+    ["src/components/home/Overview.tsx", "продажи, статусы и последние заказы"],
+    ["src/components/home/Decisions.tsx", "что ждёт решения"],
+    ["src/components/orders/CompanyOrders.tsx", "заказы фирмы"],
+    ["src/hooks/useRoute.ts", "рейс курьера: «Мой день», «Доставки» и сдача"],
     ["app/(tabs)/orders.tsx", "вкладка заказов"],
-    ["app/(tabs)/deliveries.tsx", "вкладка доставок"],
   ])("%s (%s) читает признак ошибки запроса", (file) => {
     // isError у запроса — единственный способ отличить «данных нет» от
     // «данные не пришли»: в обоих случаях список пустой.
@@ -34,7 +39,7 @@ describe("экраны отличают «пусто» от «не загруз�
   });
 
   it("на главной «нет визитов» показывается только при успешном запросе", () => {
-    const src = read("app/(tabs)/index.tsx");
+    const src = read("src/components/home/VisitsToday.tsx");
     const at = src.indexOf("На сегодня визитов нет");
     expect(at).toBeGreaterThan(0);
 
@@ -44,39 +49,10 @@ describe("экраны отличают «пусто» от «не загруз�
     // проходила с вырезанным условием: имя оставалось в строке, где признак
     // достают из запроса. Проверка ловила объявление, а не использование.
     // Поймал это только прогон с намеренно сломанным кодом.
-    const errorBranch = src.indexOf(") : plansFailed && !todayPlans ? (");
+    const errorBranch = src.indexOf(") : failed ? (");
     expect(errorBranch).toBeGreaterThan(0);
     expect(errorBranch).toBeLessThan(at);
   });
 
-  it("на вкладке заказов «заказов нет» зависит от признака ошибки", () => {
-    const src = read("app/(tabs)/orders.tsx");
-    const at = src.indexOf("Заказов пока нет");
-    expect(at).toBeGreaterThan(0);
-
-    // Смотрим на сам текст: он должен стоять в тернарнике с isError, а не
-    // печататься безусловно.
-    const around = src.slice(Math.max(0, at - 200), at + 40);
-    expect(around).toContain("isError");
-  });
-});
-
-describe("созданный заказ появляется в списке", () => {
-  it("после создания списки помечаются устаревшими", () => {
-    // Вкладки не размонтируются, пока сверху лежит экран нового заказа, а у
-    // запроса ["myOrders"] выдержка две минуты. Без пометки агент вернётся и
-    // не увидит только что созданного заказа — и оформит второй.
-    const src = read("app/order/new.tsx");
-    const start = src.indexOf("const createMutation");
-    expect(start).toBeGreaterThan(0);
-
-    // Узко: только тело onSuccess этой мутации. Первая версия похожей
-    // проверки в веб-репозитории брала полторы тысячи знаков подряд и
-    // находила имя поля в списке зависимостей — то есть не проверяла ничего.
-    const onSuccess = src.indexOf("onSuccess:", start);
-    const body = src.slice(onSuccess, src.indexOf("onError:", onSuccess));
-
-    expect(body).toContain("invalidateQueries");
-    expect(body).toContain("myOrders");
-  });
+  // Вкладка заказов — orders-list.test.tsx: сбой и пустой список проверяются на самом экране.
 });

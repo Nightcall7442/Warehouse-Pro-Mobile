@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 // ──────────────────────────────────────────────────────────────────────────────
 // Warehouse Pro — язык оформления v8 (выбор владельца 24.09.2026: «C и D»)
 //
@@ -110,6 +112,11 @@ export const DarkColors = {
     dangerDim: "rgba(255,122,122,0.14)",
     info: "#7cb8e6",
     infoDim: "rgba(124,184,230,0.14)",
+    // Слово состояния поверх бледной заливки того же цвета (плашка «Посещён»).
+    successInk: "#3ddc97",
+    warningInk: "#f0b545",
+    dangerInk: "#ff8f8f",
+    infoInk: "#8cc3ec",
   },
   tab: {
     active: "#dcb748",
@@ -204,6 +211,12 @@ export const LightColors = {
     dangerDim: "rgba(229,72,77,0.11)",
     info: "#3b82c4",
     infoDim: "rgba(59,130,196,0.12)",
+    // На белом яркий цвет состояния словом не читается (зелёный — 2,6:1), поэтому
+    // слово набрано тёмным того же тона, а яркий остаётся заливке и значку.
+    successInk: "#14683f",
+    warningInk: "#7d5200",
+    dangerInk: "#b3252a",
+    infoInk: "#22608f",
   },
   tab: {
     active: "#0e4f49",
@@ -428,13 +441,15 @@ export const DarkShadowColor = "#000000";
 type Shadow = { offsetX: number; offsetY: number; blurRadius: number; color: string; inset?: boolean };
 type Surface = { boxShadow: Shadow[]; borderWidth?: number; borderColor?: string };
 
-const drop = (y: number, blur: number, a: number): Surface => ({
+const line = (color: string): Surface => ({ boxShadow: [], borderWidth: 1, borderColor: color });
+/** Тени на Android рисуются с девятой версии. На старых белая карточка сливалась с холстом — там её обводит линия. */
+const NO_SHADOWS = Platform.OS === "android" && Number(Platform.Version) < 28;
+const drop = (y: number, blur: number, a: number): Surface => NO_SHADOWS ? line("#dfe6e4") : ({
   boxShadow: [
     { offsetX: 0, offsetY: y, blurRadius: blur, color: `rgba(14,79,73,${a})` },
     { offsetX: 0, offsetY: 1, blurRadius: 2, color: "rgba(14,79,73,0.05)" },
   ],
 });
-const line = (color: string): Surface => ({ boxShadow: [], borderWidth: 1, borderColor: color });
 
 const SOFT = {
   light: {
@@ -476,20 +491,6 @@ export const soft = (isDark: boolean) => (isDark ? SOFT.dark : SOFT.light);
  */
 export const raisedFaces = (isDark: boolean): readonly [string, string] =>
   isDark ? ["#221f1c", "#221f1c"] : ["#ffffff", "#ffffff"];
-
-// ── Order Status Gradients ──────────────────────────────────────────────────
-// Categorical palette for order-pipeline statuses (needs more distinct hues than
-// the accent/status scale provides — e.g. purple for "shipped"). Theme-agnostic
-// (same in light/dark) to match the web app's order status badges.
-export const OrderStatusGradients: Record<string, readonly [string, string]> = {
-  new: ["#3b82c4", "#3b82c4"],
-  processing: ["#e0a01a", "#e0a01a"],
-  shipped: ["#5b6d8a", "#5b6d8a"],
-  pending: ["#c9713a", "#c9713a"],
-  delivered: ["#2bb673", "#2bb673"],
-  cancelled: ["#e5484d", "#e5484d"],
-  returned: ["#b3261e", "#b3261e"],
-};
 
 // ── KPI Colors ────────────────────────────────────────────────────────────────
 export const KpiColors = {
@@ -560,7 +561,6 @@ export let Gradients: ReturnType<typeof buildGradients> = buildGradients(DarkCol
 // ── Safe bottom padding for Android navigation bar ────────────────────────────
 // On Android, insets.bottom can be 0 with 3-button nav, but the nav bar still
 // takes ~48px. This helper ensures buttons are always above the nav bar.
-import { Platform } from "react-native";
 /**
  * Отступ снизу для содержимого ВНУТРИ модального окна.
  *

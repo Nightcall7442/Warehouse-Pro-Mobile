@@ -39,9 +39,7 @@ jest.mock("../api", () => ({
   getMe: jest.fn(), login: jest.fn(), logout: jest.fn(),
 }));
 jest.mock("../backgroundLocation", () => ({
-  startBackgroundTracking: jest.fn(async () => ({ success: true })),
   stopBackgroundTracking: jest.fn(async () => {}),
-  isBackgroundTrackingActive: jest.fn(async () => false),
   bufferLocation: jest.fn(async () => {}),
   flushPendingLocations: jest.fn(async () => {}),
 }));
@@ -181,22 +179,11 @@ describe("очередь визитов видна", () => {
     expect(useVisitQueue.getState().actions).toEqual([]);
   });
 
-  it("оба экрана планов и баннер читают очередь", () => {
-    for (const f of ["src/components/plans/AgentPlansView.tsx", "app/(tabs)/plan.tsx"]) {
-      const src = readFileSync(f, "utf8");
-      expect(src).toContain("useQueuedPlans(serverPlans)");
-      expect(src).toContain("<QueueNote action={queued.get(plan.id)!}");
-    }
-    expect(readFileSync("src/components/OfflineBanner.tsx", "utf8")).toContain("useVisitQueue(s => s.actions.filter(a => !a.synced && a.retryable !== false && isOwnedBy(a, userId)).length)");
-  });
-});
-
-describe("проход синхронизации", () => {
-  it("повторяется, если связь вернулась во время прохода; запускается при возврате из фона", () => {
-    const layout = readFileSync("app/_layout.tsx", "utf8");
-    expect(layout).toContain("if (syncing.current) { rerun.current = true; return; }");
-    expect(layout).toContain("if (rerun.current) { rerun.current = false; runSyncRef.current(); }");
-    expect(layout).toContain('if (s === "active") runSync();');
+  it("маршрут на главной и на «Плане» читает очередь", () => {
+    // Очередь наложена в одном месте, и оба экрана берут маршрут оттуда.
+    expect(readFileSync("src/hooks/useTodayPlans.ts", "utf8")).toContain("useQueuedPlans(known)");
+    for (const f of ["src/components/home/AgentHome.tsx", "app/(tabs)/plan.tsx"]) expect(readFileSync(f, "utf8")).toContain("useTodayPlans(");
+    expect(readFileSync("src/components/plans/VisitCell.tsx", "utf8")).toContain("<QueueNote action={action} />");
   });
 });
 
@@ -210,19 +197,12 @@ describe("заряд", () => {
     expect(await batteryPercent()).toBeUndefined();
   });
 
-  it("все три места читают заряд через одну дверь", () => {
-    for (const f of ["src/backgroundLocation.ts", "src/lib/visit-ping.ts", "app/(tabs)/gps.tsx"]) {
+  it("оба места читают заряд через одну дверь", () => {
+    // Вторая — и для кнопки на экране «GPS», и для отметки визита.
+    for (const f of ["src/backgroundLocation.ts", "src/lib/point-now.ts"]) {
       const src = readFileSync(f, "utf8");
       expect(src).toContain("batteryPercent()");
       expect(src).not.toContain("getBatteryLevelAsync");
     }
-  });
-});
-
-describe("экран GPS не трогает задачу до восстановления флага", () => {
-  it("stop и запись флага — только после чтения с диска", () => {
-    const src = readFileSync("app/(tabs)/gps.tsx", "utf8");
-    expect(src).toContain("if (hydrated.current) stopBackgroundTracking();");
-    expect(src).toContain("if (hydrated.current) AsyncStorage.setItem(AUTO_TRACK_KEY, String(autoTrack));");
   });
 });

@@ -8,7 +8,7 @@
  * шли по 11 000, а заказ создавался по 9 000. Агент называл магазину одну
  * сумму, накладная печаталась на другую.
  *
- * Проверки поведенческие: настоящий экран заказа, настоящее окно правки и
+ * Проверки поведенческие: настоящий экран заказа, настоящая правка и
  * настоящие помощники денег. Каждая падает, если цена снова берётся при
  * одной штуке, не пересчитывается от количества или не переставляется при
  * смене магазина. Само правило выбора ступени — price-tiers.test.ts.
@@ -44,13 +44,12 @@ jest.mock("../api", () => ({
   updateOrderItems: jest.fn(),
 }));
 jest.mock("../backgroundLocation", () => ({
-  startBackgroundTracking: jest.fn(async () => ({ success: true })),
   stopBackgroundTracking: jest.fn(async () => {}),
-  isBackgroundTrackingActive: jest.fn(async () => false),
 }));
 jest.mock("expo-router", () => ({
   useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),
   useLocalSearchParams: () => mockRouteParams,
+  useFocusEffect: jest.fn(),
 }));
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(),
@@ -58,7 +57,6 @@ jest.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" },
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-camera", () => ({
   CameraView: "CameraView",
@@ -66,34 +64,9 @@ jest.mock("expo-camera", () => ({
 }));
 // Карточка заказа плавно проявляется; нативной части анимаций в jest нет, и
 // модуль падает на импорте. Здесь проверяется окно правки, не анимация.
-jest.mock("react-native-reanimated", () => {
-  const { View } = require("react-native");
-  return {
-    __esModule: true,
-    default: { View },
-    useSharedValue: (value: unknown) => ({ value }),
-    useAnimatedStyle: () => ({}),
-    withTiming: (v: unknown) => v,
-    withRepeat: (v: unknown) => v,
-  };
-});
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock("../store/theme", () => {
-  const colors = {
-    bg: { primary: "#fff", secondary: "#f7f7f7", card: "#fff", elevated: "#f0f0f0", input: "#e0e0e0" },
-    text: { primary: "#000", secondary: "#666", tertiary: "#888", muted: "#999" },
-    border: { default: "#ddd", subtle: "#eee" },
-    brand: { primary: "#3b6fe0", primaryDim: "#e8edf8", primaryLight: "#5b8cf0", ink: "#fff" },
-    accent: { primary: "#3b6fe0", success: "#34c473", warning: "#d4973a", danger: "#d45050", info: "#3b6fe0" },
-    status: {
-      success: "#34c473", warning: "#d4973a", danger: "#d45050", info: "#3b6fe0",
-      successDim: "#e8f8f0", warningDim: "#fdf0e0", dangerDim: "#fde8e8", infoDim: "#e8edf8",
-    },
-  };
-  return { useThemeColors: () => colors, useThemeStore: () => ({ isDark: false }) };
-});
 jest.mock("../store/recentShops", () => ({
   getRecentShopIds: jest.fn(async () => []),
   addRecentShop: jest.fn(async () => {}),
@@ -104,18 +77,17 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import NewOrderScreen from "../../app/order/new";
 import OrderDetailScreen from "../../app/order/[id]";
-import { OrderEditModal } from "../components/order/OrderEditModal";
 import { linePrice, lineTotal, orderTotals } from "../lib/order-money";
 import { bumpLine, cartSummary } from "../lib/cart";
 import { useOfflineStore } from "../store/offline";
 import { useCartStore } from "../store/cart";
 import { useAuthStore } from "../store/auth";
-import type { ThemeColors } from "../theme";
+import { flat, typeAmount } from "../__mocks__/screen-doubles";
 
 const apiMock = require("../api");
 
-// Параметры маршрута у каждого теста свои: «fromCart» или «productId»,
-// оставшийся от соседа, открыл бы экран не с той дороги.
+// Параметры маршрута у каждого теста свои: «fromCart», оставшийся от соседа,
+// открыл бы экран не с той дороги.
 beforeEach(() => {
   for (const k of Object.keys(mockRouteParams)) delete mockRouteParams[k];
   useCartStore.setState({ carts: {} });
@@ -157,20 +129,21 @@ const CATALOGS: Record<number, any[]> = {
 async function openWizardAtTen() {
   apiMock.getAvailableShops.mockResolvedValue(SHOPS);
   apiMock.getProducts.mockImplementation(async (_search?: string, shopId?: number) => CATALOGS[shopId ?? 0]);
-  // Заказ со сканера: цена в параметрах — карточки, 12 000.
-  Object.assign(mockRouteParams, { productId: "7", productName: "Сахар 1 кг", productPrice: "12000.00" });
+  // Корзина каталога и сканера: цена в ней — карточки, 12 000.
+  Object.assign(mockRouteParams, { fromCart: "1" });
+  useCartStore.setState({ carts: { 1: bumpLine([], sugar("12000.00", null), 1) } });
 
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={client}><NewOrderScreen /></QueryClientProvider>);
 
   fireEvent.click(await screen.findByText("Магазин у дороги"));
-  // Цена магазина, а не карточки из параметров сканера.
-  await screen.findByText(/^11 000 сум/);
+  // Цена магазина, а не карточки из корзины.
+  await screen.findByText("11 000 сум за кг");
 
-  fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "10" } });
+  await typeAmount(7, "10");
   // Десять — ступень «от 10»: и цена единицы, и сумма строки.
-  expect(screen.getByText(/^9 000 сум/)).toBeTruthy();
-  expect(screen.getByText("90 000")).toBeTruthy();
+  expect(screen.getByText("9 000 сум за кг")).toBeTruthy();
+  expect(flat(screen.getByTestId("line-total-7"))).toBe("90000сум");
 }
 
 describe("новый заказ показывает и отправляет цену ступени", () => {
@@ -183,8 +156,7 @@ describe("новый заказ показывает и отправляет ц�
     apiMock.createOrder.mockResolvedValue({ id: 1 });
     await openWizardAtTen();
 
-    fireEvent.click(screen.getByText("Продолжить →"));
-    expect(await screen.findByText("90 000 сум")).toBeTruthy();
+    expect(flat(screen.getByTestId("order-total"))).toBe("90000сум");
 
     fireEvent.click(screen.getByText("Подтвердить заказ"));
     await waitFor(() => expect(apiMock.createOrder).toHaveBeenCalled());
@@ -197,8 +169,7 @@ describe("новый заказ показывает и отправляет ц�
     apiMock.createOrder.mockRejectedValue(new Error("Network Error"));
     await openWizardAtTen();
 
-    fireEvent.click(screen.getByText("Продолжить →"));
-    fireEvent.click(await screen.findByText("Подтвердить заказ"));
+    fireEvent.click(screen.getByText("Подтвердить заказ"));
 
     await waitFor(() => expect(useOfflineStore.getState().orders).toHaveLength(1));
     const queued = useOfflineStore.getState().orders[0] as any;
@@ -211,76 +182,60 @@ describe("новый заказ показывает и отправляет ц�
   it("смена магазина переставляет цены уже набранных строк", async () => {
     await openWizardAtTen();
 
-    // Назад на выбор магазина — кнопка со стрелкой в шапке.
-    fireEvent.click(document.querySelector('feather[name="arrow-left"]') as Element);
+    // «Сменить» — снова выбор магазина, а за ним сразу проверка: товары набраны.
+    fireEvent.click(screen.getByTestId("order-shop-change"));
+    expect(screen.queryByTestId("order-check")).toBeNull();
     fireEvent.click(await screen.findByText("Лавка у рынка"));
 
     // У второй лавки ступень «от 10» — 8 000: строка не везёт цены первой.
-    expect(await screen.findByText("80 000")).toBeTruthy();
-    expect(screen.queryByText("90 000")).toBeNull();
+    await waitFor(() => expect(flat(screen.getByTestId("line-total-7"))).toBe("80000сум"));
+    expect(flat(screen.getByTestId("order-total"))).toBe("80000сум");
   }, 15_000);
 });
 
-// ── Окно правки заказа ──────────────────────────────────────────────────────
-const colors = {
-  bg: { secondary: "#fff", card: "#f7f7f7", input: "#eee", elevated: "#e0e0e0" },
-  text: { primary: "#000", secondary: "#444", tertiary: "#666", muted: "#999" },
-  border: { default: "#ddd", subtle: "#eee", full: "#ccc" },
-  accent: { primary: "#3b6fe0" },
-  brand: { ink: "#ffffff" },
-  status: { danger: "#d45050" },
-} as unknown as ThemeColors;
-
-describe("правка заказа: добавленная строка — по ступени", () => {
-  it("сумма в окне — ступень при набранном количестве; цену на сервер окно не шлёт", () => {
-    const onSaveItems = jest.fn();
-    render(
-      <OrderEditModal
-        visible notes="" discount="" saving={false}
-        items={[{ id: 1, productId: 70, productName: "Молоко", quantity: 3, unitPrice: 12000, unit: "kg" }]}
-        onNotesChange={jest.fn()} onDiscountChange={jest.fn()}
-        onSaveItems={onSaveItems} onSave={jest.fn()} onClose={jest.fn()}
-        onNeedCatalog={jest.fn()}
-        catalog={[{ id: 7, name: "Сахар 1 кг", unitPrice: "11000.00", unit: "kg", tiers: TIERS }]}
-        colors={colors}
-      />,
-    );
-    fireEvent.click(screen.getByText("Добавить товар"));
-    fireEvent.click(screen.getByText("Сахар 1 кг"));
-    fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "10" } });
-
-    expect(screen.getByText(/Сумма: 90 000 сум/)).toBeTruthy();
-    fireEvent.click(screen.getByText("Сохранить состав"));
-    // Ни 11 000, ни 9 000: поля цены в окне нет, и присланное офис записал бы
-    // как ручную цену без прайс-листа. Цену строке ставит сервер сам.
-    expect(onSaveItems).toHaveBeenCalledWith([{ productId: 7, quantity: 10 }]);
-  });
-});
-
-// ── Карточка заказа: каталог для окна правки ────────────────────────────────
-describe("правка заказа: каталог — магазина и прайс-листа заказа", () => {
-  it("окно просит каталог по магазину И прайс-листу заказа, под своим ключом", async () => {
-    // Сервер новую строку оценивает по {магазин, прайс-лист заказа}; есть у
-    // заказа свой список — только он. Каталог по одному магазину показал бы
-    // цены другого списка.
+// ── Правка заказа ───────────────────────────────────────────────────────────
+describe("правка заказа", () => {
+  const MILK = { id: 11, productId: 70, productName: "Молоко", quantity: "3.00", unitPrice: "12000.00", subtotal: "36000.00", unit: "kg" };
+  const openEdit = async () => {
     Object.assign(mockRouteParams, { id: "1" });
     apiMock.getOrderById.mockResolvedValue({
       id: 1, orderNumber: "A-1", status: "new", createdAt: "2026-09-27T08:00:00.000Z",
       total: "36000.00", subtotal: "36000.00", discount: "0.00",
-      shop: { id: 5, name: "Магазин у дороги" }, priceListId: 3,
-      items: [{ id: 11, productId: 70, productName: "Молоко", quantity: "3.00", unitPrice: "12000.00", subtotal: "36000.00", unit: "kg" }],
+      shop: { id: 5, name: "Магазин у дороги" }, priceListId: 3, items: [MILK],
     });
     apiMock.getProducts.mockReset();
     apiMock.getProducts.mockResolvedValue([sugar("11000.00", TIERS)]);
-
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={client}><OrderDetailScreen /></QueryClientProvider>);
-
     fireEvent.click(await screen.findByText("Изменить"));
-    fireEvent.click(screen.getByText("Добавить товар"));
+    fireEvent.click(screen.getByTestId("order-add-goods"));
+    await screen.findByText("Сахар 1 кг");
+    return client;
+  };
 
-    await waitFor(() => expect(apiMock.getProducts).toHaveBeenCalledWith(undefined, 5, 3));
-    await waitFor(() => expect(client.getQueryData(["catalog", "orderEdit", 5, 3])).toHaveLength(1));
+  it("каталог — магазина И прайс-листа заказа, под своим ключом", async () => {
+    // Сервер новую строку оценивает по {магазин, прайс-лист заказа}; есть у
+    // заказа свой список — только он. Каталог по одному магазину показал бы
+    // цены другого списка.
+    const client = await openEdit();
+    expect(apiMock.getProducts).toHaveBeenCalledWith(undefined, 5, 3);
+    expect(client.getQueryData(["catalog", "orderEdit", 5, 3])).toHaveLength(1);
+  }, 15_000);
+
+  it("добавленная строка — по ступени при набранном количестве; цену на сервер не шлём", async () => {
+    apiMock.updateOrderItems.mockResolvedValue({ success: true });
+    await openEdit();
+    fireEvent.click(screen.getByTestId("add-7"));
+    await typeAmount(7, "10", "list");
+    fireEvent.click(screen.getByTestId("picker-done"));
+    expect(flat(screen.getByTestId("edit-total-7"))).toBe("90000сум");
+    expect(flat(screen.getByTestId("edit-line-7"))).toContain("9000сумзакг");
+    // 36 000 молока и 90 000 сахара.
+    expect(flat(screen.getByTestId("order-edit-total"))).toBe("Было36000сум126000сум");
+    fireEvent.click(screen.getByTestId("order-edit-save"));
+    // Ни 11 000, ни 9 000: поля цены в правке нет, и присланное офис записал бы
+    // как ручную цену без прайс-листа. Цену строке ставит сервер сам.
+    await waitFor(() => expect(apiMock.updateOrderItems).toHaveBeenCalledWith(1, [{ productId: 7, quantity: 10 }]));
   }, 15_000);
 });
 

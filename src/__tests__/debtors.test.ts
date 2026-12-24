@@ -15,7 +15,7 @@
 import { describe, it, expect } from "@jest/globals";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BUCKETS, bucketOf, sortDebtors, debtorTotals, cappedBuckets } from "../lib/debtors";
+import { BUCKETS, bucketOf, sortDebtors, debtorTotals, cappedBuckets, type DebtPart } from "../lib/debtors";
 import type { ShopAging, ReceivablesAging } from "../api";
 
 /** В Jest у expect один довод — причину пишем сами. */
@@ -66,20 +66,20 @@ describe("порядок списка", () => {
       Главная проверка файла. Долг в 300 тысяч, висящий полгода, важнее девяти
       миллионов трёхдневных: первый почти не собирается, второй закроется сам.
     */
-    const rows = sortDebtors([big, old, manual], { search: "", bucket: null, byAmount: false });
-    expect(rows.map(r => r.shopId)).toEqual([3, 1, 2]);
+    const rows = sortDebtors([big, old, manual], { search: "", part: null, byAmount: false });
+    expect(rows.map(r => r.shop.shopId)).toEqual([3, 1, 2]);
   });
 
   it("по сумме — только когда попросили", () => {
-    const rows = sortDebtors([old, big, manual], { search: "", bucket: null, byAmount: true });
-    expect(rows.map(r => r.shopId)).toEqual([2, 3, 1]);
+    const rows = sortDebtors([old, big, manual], { search: "", part: null, byAmount: true });
+    expect(rows.map(r => r.shop.shopId)).toEqual([2, 3, 1]);
   });
 
   it("при равном возрасте вперёд идёт больший долг", () => {
     const a = shop({ shopId: 10, debt: 100, oldestDays: 40 });
     const b = shop({ shopId: 11, debt: 900, oldestDays: 40 });
-    const rows = sortDebtors([a, b], { search: "", bucket: null, byAmount: false });
-    expect(rows.map(r => r.shopId)).toEqual([11, 10]);
+    const rows = sortDebtors([a, b], { search: "", part: null, byAmount: false });
+    expect(rows.map(r => r.shop.shopId)).toEqual([11, 10]);
   });
 
   it("исходный список не переставляется на месте", () => {
@@ -87,7 +87,7 @@ describe("порядок списка", () => {
     // порядок — и никто бы не понял, откуда он взялся.
     const list = [big, old];
     const before = list.map(r => r.shopId);
-    sortDebtors(list, { search: "", bucket: null, byAmount: true });
+    sortDebtors(list, { search: "", part: null, byAmount: true });
     expect(list.map(r => r.shopId)).toEqual(before);
   });
 });
@@ -100,19 +100,25 @@ describe("отбор", () => {
 
   it("ищет и по магазину, и по агенту", () => {
     // Супервайзер спрашивает и «где Нодира», и «что у Отабека».
-    expect(sortDebtors(rows, { search: "нодира", bucket: null, byAmount: false }).map(r => r.shopId)).toEqual([1]);
-    expect(sortDebtors(rows, { search: "санжар", bucket: null, byAmount: false }).map(r => r.shopId)).toEqual([2]);
+    expect(sortDebtors(rows, { search: "нодира", part: null, byAmount: false }).map(r => r.shop.shopId)).toEqual([1]);
+    expect(sortDebtors(rows, { search: "санжар", part: null, byAmount: false }).map(r => r.shop.shopId)).toEqual([2]);
   });
 
-  it("корзина отбирает по возрасту", () => {
-    expect(sortDebtors(rows, { search: "", bucket: "d31_60", byAmount: false }).map(r => r.shopId)).toEqual([2]);
-    expect(sortDebtors(rows, { search: "", bucket: "d0_7", byAmount: false }).map(r => r.shopId)).toEqual([1]);
+  it("срок отбирает по деньгам этого возраста, а не по самому старому заказу", () => {
+    // Два миллиона, из них старше месяца — четыреста тысяч: магазин есть в обоих
+    // сроках, и в каждом — своей частью.
+    const mixed = shop({ shopId: 5, debt: 2_000_000, oldestDays: 45, buckets: { d0_7: 0, d8_30: 1_600_000, d31_60: 400_000, d60plus: 0 } });
+    const fresh = shop({ shopId: 6, debt: 300_000, oldestDays: 20, buckets: { d0_7: 100_000, d8_30: 200_000, d31_60: 0, d60plus: 0 } });
+    const pick = (part: DebtPart) => sortDebtors([mixed, fresh], { search: "", part, byAmount: false }).map(r => [r.shop.shopId, r.sum]);
+    expect(pick("d8_30")).toEqual([[5, 1_600_000], [6, 200_000]]);
+    expect(pick("d31_60")).toEqual([[5, 400_000]]);
+    expect(pick("d60plus")).toEqual([]);
   });
 
   it("магазин без агента из списка не пропадает", () => {
     // Он-то и опаснее: долг есть, спрашивать не с кого.
     const orphan = shop({ shopId: 3, shopName: "Ничей", agentName: null });
-    expect(sortDebtors([orphan], { search: "", bucket: null, byAmount: false })).toHaveLength(1);
+    expect(sortDebtors([orphan], { search: "", part: null, byAmount: false })).toHaveLength(1);
   });
 });
 
@@ -220,9 +226,17 @@ describe("часть не больше целого", () => {
   it("магазин, который ничего не должен, в списке должников не стоит", () => {
     // Сервер отдаёт его ради неоплаченных заказов, но долга за ним нет.
     const clear = shop({ shopId: 10, shopName: "Всё вернули", debt: 0, oldestDays: 180, buckets: { d0_7: 0, d8_30: 0, d31_60: 0, d60plus: 900 }, unattributed: -900 });
-    const rows = sortDebtors([clear, manual], { search: "", bucket: null, byAmount: false });
-    expect(rows.map(r => r.shopId)).toEqual([9]);
-    expect(sortDebtors([clear], { search: "", bucket: "d60plus", byAmount: false })).toEqual([]);
+    const rows = sortDebtors([clear, manual], { search: "", part: null, byAmount: false });
+    expect(rows.map(r => r.shop.shopId)).toEqual([9]);
+    expect(sortDebtors([clear], { search: "", part: "d60plus", byAmount: false })).toEqual([]);
+  });
+
+  it("список под плиткой складывается ровно в её сумму — и у долга без заказа тоже", () => {
+    const t = debtorTotals(data);
+    for (const part of [...BUCKETS.map(b => b.key), "none"] as const) {
+      const listed = sortDebtors(data.shops, { search: "", part, byAmount: true }).reduce((acc, r) => acc + r.sum, 0);
+      expect([part, listed]).toEqual([part, part === "none" ? t.unattributed : t.buckets[part]]);
+    }
   });
 
   it("без списка магазинов — то же правило по итогу", () => {
@@ -237,7 +251,7 @@ describe("часть не больше целого", () => {
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8").replace(/\r\n/g, "\n");
 const TABS = read("src/lib/tabs.ts");
 const SCREEN = read("app/(tabs)/debtors.tsx");
-const HOME = read("app/(tabs)/index.tsx");
+const HOME = read("src/components/home/MoneyRows.tsx");
 const LAYOUT = read("app/(tabs)/_layout.tsx");
 const API = read("src/api.ts");
 
@@ -248,7 +262,7 @@ describe("экран доступен", () => {
       must(!isTabVisible("debtors", role), `роль ${role} видит вкладку долгов — панель снова тесная`);
     }
     must(HOME.includes('router.push("/debtors")'), "с главной к долгам не дойти");
-    must(SCREEN.includes("router.back()") && SCREEN.includes('<Feather name="arrow-left"'), "с экрана долгов не вернуться");
+    must(SCREEN.includes("onBack={() => router.back()}"), "с экрана долгов не вернуться");
   });
 
   it("и её нет у тех, кому сервер откажет", () => {
@@ -290,42 +304,4 @@ describe("экран доступен", () => {
   });
 });
 
-describe("строка списка годится для работы, а не для чтения", () => {
-  it("в ней есть телефон и агент", () => {
-    // Долг закрывается звонком. Без номера супервайзер уходит искать его на
-    // другой экран, и половина звонков не случается.
-    expect(SCREEN).toContain("tel:${item.phone}");
-    expect(SCREEN).toContain("item.agentName");
-  });
-
-  it("возраст показан, и неизвестный не выдаётся за ноль", () => {
-    expect(SCREEN).toContain("item.oldestDays === null");
-    expect(SCREEN).toContain("без привязки к заказу");
-  });
-
-  it("кнопки не мельче пальца", () => {
-    /*
-      Правило приложения: цель касания 44 точки.
-
-      Проверяется, что НИ ОДНА высота не задана числом, а не «сколько раз
-      встречается нужное слово». Счёт молчал, когда одну кнопку ужали до 24:
-      остальные три слово сохранили, порог «не меньше трёх» сошёлся. Поймано
-      нарочной поломкой.
-    */
-    const calls = [...SCREEN.matchAll(/minHeight: Sizes\.touchTarget/g)];
-    must(calls.length >= 3, `цель касания задана лишь ${calls.length} раз — проверьте кнопки`);
-
-    /*
-      Ноль исключён намеренно: `minWidth: 0` — это не цель касания, а
-      разрешение тексту сжиматься внутри строки. Ловим ровно то, что ловим:
-      цель МЕНЬШЕ пальца.
-    */
-    const small = [...SCREEN.matchAll(/min(?:Height|Width): (\d+)/g)]
-      .map(m => Number(m[1]))
-      .filter(n => n > 0 && n < 44);
-    must(
-      small.length === 0,
-      `цель касания задана числом (${small.join(", ")}) вместо Sizes.touchTarget — палец не попадёт`,
-    );
-  });
-});
+// Телефон, агент, возраст и сбой в строке списка — debtors-screen.test.tsx.

@@ -1,6 +1,7 @@
 import axios from "axios";
 import Constants from "expo-constants";
 import { SecureStore } from "./storage";
+import { PUSH_ADDRESS_KEY } from "./lib/push-address";
 import { errorText } from "./lib/error-text";
 import { currentLang, tt } from "./i18n";
 
@@ -26,12 +27,33 @@ api.interceptors.request.use(async (config) => {
   // помечает это data.lang (см. lib/error-text.ts). Берётся в момент запроса:
   // язык переключают без перезапуска. Старый сервер заголовок не читает.
   config.headers["x-lang"] = currentLang();
+  let token: string | null;
   try {
-    const token = await SecureStore.getItemAsync("session_token");
-    if (token) config.headers["Authorization"] = `Bearer ${token}`;
-  } catch { /* token not found */ }
+    token = await SecureStore.getItemAsync("session_token");
+  } catch {
+    // Ключ не прочитался — у iPhone с погашенным экраном хранилище заперто. Без
+    // ключа сервер ответил бы «не вошёл», и человека выбрасывало из приложения,
+    // пока телефон лежал в кармане. Не отправляем: это как «нет связи».
+    throw Object.assign(new Error("Network Error"), { config });
+  }
+  if (token) config.headers["Authorization"] = `Bearer ${token}`;
   return config;
 });
+
+/**
+ * Отказано тому ключу, с которым человек сейчас вошёл?
+ *
+ * Запрос мог уйти со старым: пароль только что сменили, ключ продлили, человек
+ * вошёл заново. Ответ на него не про нынешний вход, а выбрасывало из программы.
+ */
+async function isCurrentKeyRefused(config: { headers?: Record<string, unknown> } | undefined): Promise<boolean> {
+  try {
+    const token = await SecureStore.getItemAsync("session_token");
+    return !token || config?.headers?.Authorization === `Bearer ${token}`;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Отказ, который человек вызвал сам, а не «сессия кончилась».
@@ -79,7 +101,7 @@ api.interceptors.response.use(
       (err as Error & { trpcMessage?: string; trpcData?: unknown }).trpcMessage = trpcMsg;
       (err as Error & { trpcMessage?: string; trpcData?: unknown }).trpcData = trpcData;
     }
-    if (status === 401 && !isSelfInflicted401(url)) {
+    if (status === 401 && !isSelfInflicted401(url) && (await isCurrentKeyRefused(err?.config))) {
       await SecureStore.deleteItemAsync("session_token").catch(() => {});
       // Фоновый GPS останавливается здесь же, а не только в logout():
       // см. endSessionLocally в store/auth.ts.
@@ -96,7 +118,8 @@ api.interceptors.response.use(
       // from this file, so a top-level import here would be circular.
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { useAuthStore, clearUserScopedCaches } = require("./store/auth");
-      useAuthStore.setState({ user: null, isAuthenticated: false });
+      const email = useAuthStore.getState().user?.email;
+      useAuthStore.setState({ user: null, isAuthenticated: false, ...(email ? { ended: { email } } : null) });
       // Сессия кончилась, а кэши предыдущего пользователя оставались на
       // диске: logout() здесь не вызывается, и его очистка не срабатывала.
       // Работа человека — очереди, буфер GPS, черновики — не трогается: она
@@ -118,6 +141,14 @@ function unwrap<T>(resData: unknown): T {
   if (Array.isArray(resData) && resData.length > 0) {
     resData = resData[0];
   }
+
+  /*
+    Говорил не наш сервер: страница входа в чужой Wi-Fi, заглушка шлюза. Она
+    приходит с кодом 200 и считалась ответом: вместо списка заказов — текст, а
+    заказ из очереди — принятым, и с телефона он стирался. Это «нет связи»:
+    запись подождёт и уйдёт сама.
+  */
+  if (typeof resData !== "object" || resData === null) throw new Error("Network Error");
 
   // Check for tRPC error envelope
   const envelope = resData as TrpcEnvelope | undefined;
@@ -156,9 +187,6 @@ function unwrap<T>(resData: unknown): T {
   }
 
   // Last fallback: the raw response is the payload
-  if (resData === undefined || resData === null) {
-    throw new Error("Unexpected API response: empty data");
-  }
   return resData as T;
 }
 
@@ -189,7 +217,7 @@ async function trpcMutation<T>(
     if (__DEV__) console.log(`[tRPC POST ${procedure}] status=${res.status}`, JSON.stringify(res.data)?.slice(0, 300));
     return unwrap<T>(res.data);
   } catch (err: unknown) {
-    const e = err as Error & { trpcMessage?: string; response?: unknown };
+    const e = err as Error & { trpcMessage?: string; trpcData?: unknown; response?: unknown };
     if (e.trpcMessage) {
       // Swap in the human-readable tRPC message, but mark that this came back
       // as a tRPC error envelope — meaning the server received the request and
@@ -203,10 +231,13 @@ async function trpcMutation<T>(
       // Русские слова сервера проходят без изменений.
       const wrapped = new Error(errorText(e)) as Error & {
         response?: unknown;
+        trpcData?: unknown;
         serverRejected?: boolean;
         forHumans?: boolean;
       };
       wrapped.response = e.response;
+      // По data.failure очередь отличает минутный сбой сервера от отказа.
+      wrapped.trpcData = e.trpcData;
       wrapped.serverRejected = true;
       wrapped.forHumans = true;
       throw wrapped;
@@ -244,6 +275,8 @@ export interface Shop {
   gpsLng?: string;
   territoryId?: number | null;
   territoryName?: string | null;
+  /** За кем закреплён. Называет только список магазинов. */
+  agentId?: number | null;
 }
 
 export interface CreateShopInput {
@@ -300,6 +333,14 @@ export interface Plan {
   shopAddress?: string;
   shopDebt?: string;
   shopCity?: string;
+  /*
+    Как доехать и позвонить. undefined — сервер старее этих полей: тогда их
+    берут из списка магазинов (hooks/useShopFacts); null — у магазина их нет.
+  */
+  shopPhone?: string | null;
+  shopGpsLat?: string | null;
+  shopGpsLng?: string | null;
+  shopPhotoUrl?: string | null;
   agentName?: string;
   agentId?: number;
   /**
@@ -333,7 +374,13 @@ export interface DashboardKpis {
   activeAgents: number;
   totalStock: number;
   customerDebt: number;
+  /** Доля прибыли за 90 дней, %. Показывать только директору. */
   grossMargin: number;
+  yesterdayOrders: number;
+  yesterdayRevenue: number;
+  deliveredToday: number;
+  /** Назначены или уже едут, но ещё не довезены. */
+  deliveryPending: number;
 }
 
 export interface TrendPoint {
@@ -358,9 +405,14 @@ export interface ActivityOrder {
 }
 
 export interface SmartAlert {
+  /** low_stock, pending_orders, high_debt, expired_stock… — у старого сервера пусто. */
+  type?: string;
   severity: "info" | "warning" | "danger";
   title: string;
   message: string;
+  /** Сколько товаров заканчивается и первые из них. Пусто у прежнего сервера: там по строке на товар. */
+  count?: number;
+  names?: string[];
 }
 
 export interface Product {
@@ -422,11 +474,23 @@ export interface CreateOrderInput {
     вещи, а подставленный срок был бы его обещанием, которого он не давал.
   */
   promisedDeliveryAt?: string;
+  /** Когда заказ набран на телефоне: ушедший утром вечерний заказ остаётся вечерним. */
+  recordedAt?: string;
+}
+
+/** Ответ на заказ. total сверяют с суммой, названной магазину; held — ждёт офиса, holdReason — почему. */
+export interface CreatedOrder {
+  id: number;
+  orderNumber?: string;
+  total?: number;
+  held?: boolean;
+  holdReason?: string | null;
 }
 
 export interface Order {
   id: number;
   orderNumber: string;
+  shopId?: number;
   shopName?: string;
   total: string;
   status: "new" | "processing" | "shipped" | "pending" | "delivered" | "cancelled" | "returned";
@@ -436,6 +500,9 @@ export interface Order {
 export interface OrderDetail extends Order {
   /** Уже заплачено по заказу (предоплата). Старый сервер поля не присылает. */
   paidTotal?: string;
+  /** На сколько магазин вернул товара по этому заказу. Нет поля — старый сервер: «осталось» по нему не посчитать. */
+  returnedTotal?: string;
+  paymentMethod?: string | null;
   /** Почему заказ ждёт офиса (status = pending): «скидка 12 % выше порога 10 %». Сервер отдаёт всегда. */
   holdReason?: string | null;
   items: Array<{
@@ -455,21 +522,30 @@ export interface OrderDetail extends Order {
     unit?: string;
     deliveredQuantity?: string | null;
     returnReason?: string | null;
+    photoUrl?: string | null;
   }>;
   notes?: string;
   /** Сумма скидки деньгами, строкой — как и total; процент считается на экране. */
   discount?: string;
   subtotal: string;
-  shop?: { id: number; name: string; address?: string; city?: string; phone?: string; debt?: string; ownerName?: string } | null;
+  shop?: { id: number; name: string; address?: string; city?: string; phone?: string; debt?: string; ownerName?: string; photoUrl?: string | null; gpsLat?: string | null; gpsLng?: string | null } | null;
   /** Прайс-лист заказа; есть — новую строку сервер оценивает только по нему. */
   priceListId?: number | null;
-  agent?: { id: number; name: string } | null;
+  agent?: { id: number; name: string; phone?: string | null } | null;
+  courier?: { id: number; name: string } | null;
   deliveryResult?: string | null;
   deliveryNotes?: string | null;
+  /** Магазин открыл накладную по ссылке и не согласился с доставкой. */
+  shopDisputedAt?: string | null;
+  shopDisputeNote?: string | null;
   /** Обещанный срок или null, если срок магазину не называли. */
   promisedDeliveryAt?: string | null;
   /** Когда довезли — чтобы отличить «вовремя» от «позже обещанного». */
   deliveredAt?: string | null;
+  /** Заказ набран без связи и дошёл позже — когда дошёл. Обычный заказ поля не несёт. */
+  receivedAt?: string | null;
+  /** Возили и не довезли: последнее первым. */
+  deliveryFailures?: Array<{ id: number; at: string; reason?: string | null; courierName?: string | null }>;
 }
 
 // ──────────────────────────────────────
@@ -538,7 +614,15 @@ export async function login(
 }
 
 export async function logout(): Promise<void> {
+  const token = await SecureStore.getItemAsync("session_token").catch(() => null);
+  const pushToken = await SecureStore.getItemAsync(PUSH_ADDRESS_KEY).catch(() => null);
   await SecureStore.deleteItemAsync("session_token").catch(() => {});
+  await SecureStore.deleteItemAsync(PUSH_ADDRESS_KEY).catch(() => {});
+  // Ключ гасится и на сервере, иначе он живёт ещё месяц — у того, кто его
+  // скопировал. С ним уходит адрес уведомлений: снимали его отдельной просьбой
+  // уже после выхода, без ключа, — и телефон продолжал показывать на экране
+  // блокировки заказы вышедшего. Ответа не ждём: выйти можно и без связи.
+  if (token) void axios.post(`${API_BASE}/api/logout`, pushToken ? { pushToken } : {}, { timeout: 5_000, headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
 }
 
 interface MeResponse extends Omit<User, "tenant"> {
@@ -569,10 +653,6 @@ export async function getMyShops(): Promise<Shop[]> {
 
 export async function getAvailableShops(): Promise<Shop[]> {
   return trpcQuery<Shop[]>("agent.availableShops");
-}
-
-export async function getAllShopsForSupervisor(): Promise<Shop[]> {
-  return trpcQuery<Shop[]>("agent.listAllShops");
 }
 
 /**
@@ -640,6 +720,29 @@ export async function saveLocation(
     batteryLevel,
     recordedAt,
     mocked: mocked === true ? true : undefined,
+  });
+}
+
+/**
+ * Накопленные точки — пачкой, до двухсот за раз.
+ *
+ * sentAt — который час на телефоне: по нему сервер видит сбитые часы и
+ * поправляет время точек. Раньше у телефона, спешащего на десять минут, день
+ * без связи ложился на карту одной секундой.
+ */
+export async function saveLocations(
+  points: readonly { lat: number; lng: number; accuracy?: number; batteryLevel?: number; recordedAt?: string; mocked?: boolean }[],
+): Promise<void> {
+  await trpcMutation("agent.saveLocations", {
+    points: points.map(p => ({
+      lat: String(p.lat),
+      lng: String(p.lng),
+      accuracy: p.accuracy !== undefined ? String(p.accuracy) : undefined,
+      batteryLevel: p.batteryLevel,
+      recordedAt: p.recordedAt,
+      mocked: p.mocked === true ? true : undefined,
+    })),
+    sentAt: new Date().toISOString(),
   });
 }
 
@@ -715,6 +818,13 @@ export interface AgentLocation {
   accuracy?: string;
   batteryLevel?: number;
   createdAt: string;
+  /**
+   * Когда человек был в этой точке. createdAt — когда её приняли: точки, что
+   * копились без связи, приходят пачкой и все выглядели бы «только что».
+   */
+  at?: string;
+  /** Система телефона пометила координаты подменёнными. */
+  mocked?: boolean;
 }
 
 export async function getAgentLocations(): Promise<AgentLocation[]> {
@@ -748,8 +858,30 @@ export async function createPlans(input: {
   shopIds: number[];
   planDate: string;
   notes?: string;
-}): Promise<{ created: number; skipped: number; notFound: number }> {
-  return trpcMutation<{ created: number; skipped: number; notFound: number }>("agent.createPlans", input);
+}): Promise<{ created: number; skipped: number; notFound: number; /** Магазин в архиве: визит туда не ставится. */ closed?: number }> {
+  return trpcMutation("agent.createPlans", input);
+}
+
+/** Другой день и/или другой сотрудник. Едут только запланированные с сегодняшнего дня; там уже стоит такой же — skipped. */
+export async function movePlans(input: { planIds: number[]; agentId?: number; planDate?: string }): Promise<{ moved: number; skipped: number }> {
+  return trpcMutation("agent.movePlans", input);
+}
+
+/** Снять назначенное по ошибке; отмеченные и прошедшие остаются (kept). */
+export async function removePlans(planIds: number[]): Promise<{ removed: number; kept: number }> {
+  return trpcMutation("agent.removePlans", { planIds });
+}
+
+/** Кому назначают визиты. Роль нет у прежнего сервера: там были одни агенты. */
+export interface Visitor { id: number; name: string; role?: string }
+
+export async function getVisitors(): Promise<Visitor[]> {
+  try {
+    return await trpcQuery<Visitor[]>("agent.listVisitors");
+  } catch (e) {
+    if ((e as { response?: { status?: number } }).response?.status !== 404) throw e;
+    return getAgentsList();
+  }
 }
 
 // ── Supervisor: list agents (for the "assign plan" picker) ──────────────────
@@ -766,8 +898,10 @@ export async function getAgentsList(): Promise<AgentSummary[]> {
 export interface ShopSummary {
   id: number;
   name: string;
-  city?: string;
-  district?: string;
+  city?: string | null;
+  district?: string | null;
+  address?: string | null;
+  territoryName?: string | null;
 }
 
 export async function getAllShops(): Promise<ShopSummary[]> {
@@ -803,8 +937,9 @@ export async function getDashboardActivity(): Promise<ActivityOrder[]> {
   return trpcQuery<ActivityOrder[]>("dashboard.activity");
 }
 
-export async function getSmartAlerts(): Promise<SmartAlert[]> {
-  return trpcQuery<SmartAlert[]>("notification.smartAlerts");
+/** Подсказки дня; без языка сервер отвечает по-русски и узбекскому экрану. */
+export async function getSmartAlerts(lang: "ru" | "uz" = "ru"): Promise<SmartAlert[]> {
+  return trpcQuery<SmartAlert[]>("notification.smartAlerts", { lang });
 }
 
 /* ── Уведомления ───────────────────────────────────────────────────────────
@@ -819,6 +954,8 @@ export interface AppNotification {
   type: NotificationType;
   title: string;
   message: string | null;
+  titleUz?: string | null;
+  messageUz?: string | null;
   isRead: boolean;
   /** Куда вело уведомление в вебе — на телефоне разбирается отдельно. */
   link: string | null;
@@ -912,12 +1049,22 @@ export interface MyDebt {
   shopPhone: string | null;
   shopAddress: string | null;
   total: string;
+  /** Все деньги, взятые по заказу, — и принятые кассой, и ещё нет. */
   paid: string;
+  /** Осталось попросить у магазина. */
   remaining: string;
+  /** Дальше — пусто у прежнего сервера. */
+  /** Вернули товара по этому заказу на сумму. */
+  returned?: string;
+  /** Должен по счёту офиса: взятые наличные гасят долг, когда их примет касса. */
+  owed?: string;
+  /** Взято наличными, касса ещё не приняла. */
+  inHand?: string;
 }
 
+/** withCash — и те заказы, где все деньги уже взяты и ждут кассы. */
 export async function getMyDebts(): Promise<MyDebt[]> {
-  return trpcQuery<MyDebt[]>("agent.myDebts");
+  return trpcQuery<MyDebt[]>("agent.myDebts", { withCash: true });
 }
 
 /* ── Долги магазинов целиком: для супервайзера ──────────────────────────────
@@ -992,10 +1139,6 @@ export async function getProducts(search?: string, shopId?: number, priceListId?
   return Array.isArray(res) ? res : (res as { data?: Product[] })?.data ?? [];
 }
 
-export async function getCategories(): Promise<string[]> {
-  return trpcQuery<string[]>("product.categories");
-}
-
 export interface Territory {
   id: number;
   name: string;
@@ -1028,12 +1171,8 @@ export async function getMyWorkZones(): Promise<Territory[]> {
  */
 const ORDER_CREATE_TIMEOUT_MS = 120_000;
 
-export async function createOrder(input: CreateOrderInput): Promise<{ id: number; orderNumber?: string; total?: number; held?: boolean; holdReason?: string | null }> {
-  // total нужен, чтобы сверить сумму, которую агент назвал владельцу, с той,
-  // что сервер посчитал по своим ценам на момент отправки.
-  // held — заказ ждёт подтверждения офиса, а не в работе; holdReason — почему
-  // (скидка выше порога, просроченный долг магазина), по-русски с сервера.
-  return trpcMutation<{ id: number; orderNumber?: string; total?: number; held?: boolean; holdReason?: string | null }>("order.create", input, { timeout: ORDER_CREATE_TIMEOUT_MS });
+export async function createOrder(input: CreateOrderInput): Promise<CreatedOrder> {
+  return trpcMutation<CreatedOrder>("order.create", input, { timeout: ORDER_CREATE_TIMEOUT_MS });
 }
 
 export async function getMyOrders(): Promise<Order[]> {
@@ -1145,20 +1284,22 @@ export async function getShop(id: number): Promise<Shop | null> {
   }
 }
 
-export async function getShopForSupervisor(id: number): Promise<Shop | null> {
-  try {
-    return await trpcQuery<Shop | null>("agent.getShopByIdSupervisor", { id });
-  } catch (e: unknown) {
-    if (e instanceof Error && e.message.includes("empty json payload")) return null;
-    throw e;
-  }
+/** Только изменённые поля. territoryId: null — вынуть из территории; фото грузится отдельно, uploadShopPhoto. */
+export interface ShopChange {
+  name?: string;
+  ownerName?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  district?: string;
+  notes?: string;
+  territoryId?: number | null;
+  gpsLat?: string;
+  gpsLng?: string;
 }
 
-export async function updateShop(id: number, data: Partial<CreateShopInput>): Promise<void> {
-  // photoUrl is uploaded separately via uploadShopPhoto
-  const { photoUrl, ...rest } = data;
-  void photoUrl;
-  await trpcMutation("agent.updateMyShop", { id, ...rest });
+export async function updateShop(id: number, data: ShopChange): Promise<void> {
+  await trpcMutation("agent.updateMyShop", { id, ...data });
 }
 
 export async function uploadShopPhoto(shopId: number, dataUrl: string): Promise<void> {
@@ -1222,8 +1363,10 @@ export async function updateProfile(input: UpdateProfileInput): Promise<void> {
   await trpcMutation("user.updateMe", input);
 }
 
+/** После смены пароля прежний ключ входа не действует — сервер сразу отдаёт новый. Раньше на этом выбрасывало из программы. */
 export async function changePassword(input: { currentPassword: string; newPassword: string }): Promise<void> {
-  await trpcMutation("user.changePassword", input);
+  const res = await trpcMutation<{ success: boolean; token?: string } | null>("user.changePassword", input);
+  if (res?.token) await SecureStore.setItemAsync("session_token", res.token);
 }
 
 export interface TenantBranding {
@@ -1286,10 +1429,29 @@ export interface Delivery {
   shopGpsLng: string | null;
   createdAt: string;
   deliveredAt: string | null;
+  /** Дальше — то, чего сервер прежней версии не присылает. */
+  shopPhone?: string | null;
+  subtotal?: string;
+  discount?: string | null;
+  /** Уже заплачено: взять осталось total − paidTotal. */
+  paidTotal?: string;
+  /** На сколько дней курьер вправе дать отсрочку этому магазину. */
+  graceDays?: number;
+  /** Как договорились платить, когда оформляли. */
+  paymentMethod?: string | null;
+  /** Когда обещали привезти. */
+  promisedDeliveryAt?: string | null;
+  /** Просьба к заказу: «заезд со двора», «позвонить за час». */
+  notes?: string | null;
+  totalWeightKg?: string | number;
+  shopId?: number | null;
+  shopPhotoUrl?: string | null;
+  /** Состав: без связи открыть заказ по одному нечем. */
+  items?: { id: number; productId: number; productName: string; unit: string | null; quantity: string; unitPrice: string; photoUrl?: string | null }[];
 }
 
 export async function listMyDeliveries(): Promise<Delivery[]> {
-  return trpcQuery<Delivery[]>("courier.listMyDeliveries");
+  return trpcQuery<Delivery[]>("courier.listMyDeliveries", { withItems: true });
 }
 
 export async function assignCourier(orderId: number, courierId: number): Promise<void> {
@@ -1315,8 +1477,8 @@ export async function markDelivered(orderId: number, cashAmount?: string, record
   await trpcMutation("courier.markDelivered", { orderId, cashAmount, recordedAt }, { timeout: DELIVERY_TIMEOUT_MS });
 }
 
-export async function markFailed(orderId: number, reason?: string): Promise<void> {
-  await trpcMutation("courier.markFailed", { orderId, reason }, { timeout: DELIVERY_TIMEOUT_MS });
+export async function markFailed(orderId: number, reason?: string, recordedAt?: string): Promise<void> {
+  await trpcMutation("courier.markFailed", { orderId, reason, recordedAt }, { timeout: DELIVERY_TIMEOUT_MS });
 }
 
 export interface CompleteDeliveryInput {
@@ -1370,6 +1532,8 @@ export interface SubmitReportInput {
     promoNote?: string;
   }>;
   competitorNotes?: string;
+  /** Когда отчёт составлен: ушедший вечером утренний визит остаётся утренним. */
+  recordedAt?: string;
 }
 
 export async function submitVisitReport(input: SubmitReportInput): Promise<{ success: boolean; reportId: number }> {
@@ -1392,10 +1556,6 @@ export async function registerPushToken(pushToken: string): Promise<{ success: b
   return trpcMutation<{ success: boolean }>("user.registerPushToken", { pushToken });
 }
 
-export async function removePushToken(): Promise<{ success: boolean }> {
-  return trpcMutation<{ success: boolean }>("user.removePushToken", undefined);
-}
-
 // ── Sales targets ─────────────────────────────────────────────────────────────
 export interface SalesTarget {
   id: number;
@@ -1414,14 +1574,25 @@ export async function getSalesTargets(filters?: { periodType?: "daily" | "weekly
   return trpcQuery<SalesTarget[]>("salesTarget.list", filters);
 }
 
-export async function getSalesTargetSummary(): Promise<Array<{
+/** Норма человека на месяц и сколько из неё сделано. */
+export interface NormRow {
   userId: number;
   userName: string | null;
   targetAmount: string;
   actualAmount: string;
   revenueCompletion: number;
-}>> {
-  return trpcQuery("salesTarget.summary");
+  /** С какого числа действует: не поставили новую — работает прошлая. */
+  since?: string;
+  /** null — такой нормы нет. */
+  orderCountTarget?: number | null;
+  visitTarget?: string | null;
+  actualOrderCount?: number;
+  actualVisitPct?: string;
+}
+
+/** month — «2026-12»; без него — этот. */
+export async function getSalesTargetSummary(month?: string): Promise<NormRow[]> {
+  return trpcQuery("salesTarget.summary", month ? { month } : undefined);
 }
 
 // ── Commissions ───────────────────────────────────────────────────────────────
@@ -1455,6 +1626,10 @@ export interface MyQuota {
   /** Days in the plan's month, and how many of them have passed. */
   daysTotal: number;
   daysElapsed: number;
+  /** С какого числа действует: норма тянется с прошлого месяца, пока не поставят новую. Пусто у прежнего сервера. */
+  since?: string;
+  /** Рабочие дни месяца: в выходной норму не догоняют. Пусто у прежнего сервера. */
+  workDays?: { total: number; passed: number; left: number };
 }
 
 export async function getMyQuota(month?: string): Promise<MyQuota | null> {
@@ -1467,8 +1642,9 @@ export interface CreateSalesTargetInput {
   periodStart: string;
   periodEnd: string;
   targetAmount: number;
-  orderCountTarget?: number;
-  visitTarget?: number;
+  /** Нет — не трогать; null — снять. */
+  orderCountTarget?: number | null;
+  visitTarget?: number | null;
   notes?: string;
 }
 
@@ -1498,6 +1674,8 @@ export interface AgentKpiData {
   debtCollectionRate: number;
   targetRevenue: number;
   targetProgress: number;
+  /** Не продаёт (мерчандайзер): балл — только по визитам. */
+  visitsOnly?: boolean;
   salary?: { base: number; commission: number; total: number };
 }
 
@@ -1548,13 +1726,20 @@ export interface MySalary {
     base: number;
     commission: number;
     fraudDeduction: number;
+    /** Недостача в кассе и машине: вычтена из итога, со знаком минус. */
+    cashShortage?: number;
     delivery: number;
     allowance: number;
   };
+  /** Недостача, которой зарплаты не хватило: ещё не удержана. */
+  cashShortageLeft?: number;
+  /** Месяц, с которого человек работает («ГГГГ-ММ»): дальше листать нечего. Нет — старый сервер, прошлые месяцы он не отдаёт. */
+  firstMonth?: string;
 }
 
-export async function getMySalary(period: "week" | "month" | "quarter" = "month"): Promise<MySalary> {
-  return trpcQuery<MySalary>("kpi.salary", { period });
+/** back — сколько периодов назад: первого числа платят за прошлый месяц. */
+export async function getMySalary(period: "week" | "month" | "quarter" = "month", back = 0): Promise<MySalary> {
+  return trpcQuery<MySalary>("kpi.salary", { period, offset: back });
 }
 
 /** Одна выдача денег на руки. */
@@ -1578,8 +1763,8 @@ export interface MyPayout {
   inPeriod?: boolean;
 }
 
-export async function getMyPayouts(period: "week" | "month" | "quarter" = "month"): Promise<MyPayout[]> {
-  return trpcQuery<MyPayout[]>("kpi.myPayouts", { period });
+export async function getMyPayouts(period: "week" | "month" | "quarter" = "month", back = 0): Promise<MyPayout[]> {
+  return trpcQuery<MyPayout[]>("kpi.myPayouts", { period, offset: back });
 }
 
 export async function confirmPayout(id: number): Promise<{ success: boolean }> {
@@ -1600,6 +1785,8 @@ export interface Return {
   notes?: string;
   totalAmount: string;
   createdAt: string;
+  /** Кто завёл: агент с телефона или оператор с сайта. */
+  createdByName?: string | null;
 }
 
 export interface ReturnItem {
@@ -1614,8 +1801,13 @@ export interface ReturnItem {
   condition?: string;
 }
 
-export async function getReturns(filters?: { status?: Return["status"]; shopId?: number }): Promise<{ data: Return[]; total: number }> {
+export async function getReturns(filters?: { status?: Return["status"]; shopId?: number; page?: number; pageSize?: number }): Promise<{ data: Return[]; total: number }> {
   return trpcQuery("returns.list", filters);
+}
+
+/** Решение офиса: одобрить или отклонить; одобренный — провести на склад или списать. */
+export async function setReturnStatus(id: number, status: "approved" | "rejected" | "completed", disposition?: "restock" | "write_off"): Promise<{ success: boolean }> {
+  return trpcMutation<{ success: boolean }>("returns.updateStatus", { id, status, disposition });
 }
 
 export async function getReturnById(id: number): Promise<(Return & { items: ReturnItem[] }) | null> {
@@ -1706,14 +1898,19 @@ export async function getOptimizedRoute(currentLat: number, currentLng: number, 
 
 // ── Partial Payment ──────────────────────────────────────────────────────────
 
+/** Чем отдали деньги. */
+export type PayWay = "cash" | "card" | "transfer";
+
 export interface RecordPartialPaymentInput {
   orderId: number;
   paidAmount: string;
-  method: "cash" | "card" | "transfer";
+  method: PayWay;
   debtDueDate?: string;
   notes?: string;
-  /** Ключ повтора: делать один раз при открытии окна, слать тот же при каждой попытке (uuidv4 из store/offline). */
+  /** Ключ повтора: один на оплату, тот же при каждой попытке. */
   idempotencyKey?: string;
+  /** Когда деньги взяли: оплата, ждавшая связи, остаётся своим днём. */
+  recordedAt?: string;
 }
 
 export async function recordPartialPayment(input: RecordPartialPaymentInput): Promise<{ success: boolean }> {
@@ -1813,8 +2010,10 @@ export interface VanDayLine {
   loaded: number; sold: number; onHand: number;
   /** Сколько можно продать: остаток без просроченного. */
   sellable: number;
+  /* Прежний сервер этого не присылает — список без фото, поиск только по названию. */
+  photoUrl?: string | null; code?: string | null; barcode?: string | null; category?: string | null;
 }
-export interface VanDaySale { id: number; orderNumber: string; shopName: string; total: number; paymentMethod: string | null; cash: number; credit: number; closed: boolean }
+export interface VanDaySale { id: number; orderNumber: string; shopName: string; total: number; paymentMethod: string | null; deliveredAt?: string | null; cash: number; credit: number; closed: boolean }
 export interface VanDay {
   since: string | null;
   lines: VanDayLine[];
@@ -1822,7 +2021,11 @@ export interface VanDay {
   /** cash — наличные на руках по этой машине: столько сдавать вечером. */
   totals: { count: number; total: number; cash: number; nonCash: number; credit: number };
 }
-export interface VanShop { id: number; name: string; ownerName: string | null; address: string | null; debt: string | null; creditLimit: string | null }
+export interface VanShop {
+  id: number; name: string; ownerName: string | null; address: string | null; debt: string | null; creditLimit: string | null;
+  /* Прежний сервер этого не присылает. */
+  photoUrl?: string | null; gpsLat?: string | null; gpsLng?: string | null;
+}
 export interface VanItem { productId: number; quantity: number }
 
 export async function getVanStatus(): Promise<VanStatus> {
@@ -1837,15 +2040,267 @@ export async function getVanDay(vanId: number): Promise<VanDay> {
 export async function getVanDebts(): Promise<{ people: Array<{ userId: number; balance: number }> }> {
   return trpcQuery("van.debts");
 }
-export async function getVanShops(search?: string): Promise<VanShop[]> {
-  return trpcQuery("van.shops", search ? { search } : undefined);
+/** near — где стоит машина: ближайшие первыми. Прежний сервер места не поймёт и ответит по алфавиту. */
+export async function getVanShops(search?: string, near?: { lat: number; lng: number }): Promise<VanShop[]> {
+  return trpcQuery("van.shops", search || near ? { search, near } : undefined);
 }
 export async function getVanQuote(input: { vanId: number; shopId: number; items: VanItem[] }): Promise<{ total: number; lines: Array<{ productId: number; price: number }> }> {
   return trpcQuery("van.quote", input);
 }
-export async function vanSale(input: {
+export interface VanSaleInput {
   vanId: number; shopId: number; items: VanItem[]; paymentMethod: "cash" | "card" | "transfer" | "debt";
   paidAmount: number; expectedTotal: number; idempotencyKey: string;
-}): Promise<{ id: number; orderNumber: string; total: number; idempotent: boolean }> {
+  /** Когда продали: без связи продажа доходит позже. */
+  recordedAt?: string;
+}
+export interface VanSaleDone { id: number; orderNumber: string; total: number; idempotent: boolean }
+export async function vanSale(input: VanSaleInput): Promise<VanSaleDone> {
   return trpcMutation("van.sale", input, { timeout: 30_000 });
+}
+
+/* ══ Офис: заказы всей фирмы ══════════════════════════════════════════════
+   Директор и оператор видят все заказы (order.list), агент — свои
+   (order.myOrders). Решение по удержанному заказу — смена статуса: «новый» —
+   подтвердили, «отменён» — отказали.
+   ────────────────────────────────────────────────────────────────────────── */
+export type OrderStatusName = "new" | "processing" | "shipped" | "pending" | "delivered" | "cancelled" | "returned";
+
+export interface CompanyOrder {
+  id: number;
+  orderNumber: string;
+  status: OrderStatusName;
+  total: string;
+  createdAt: string;
+  shopId: number;
+  shopName: string | null;
+  agentName: string | null;
+  courierName: string | null;
+  paymentMethod: string | null;
+  deliveryStatus: string | null;
+  /** Почему заказ ждёт офиса; старый сервер в списке её не присылает — причина есть в самом заказе. */
+  holdReason?: string | null;
+}
+
+export async function getCompanyOrders(input: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: OrderStatusName;
+  /** Доставлены, а деньги офис ещё не принял. */
+  awaitingMoney?: boolean;
+  agentIds?: number[];
+  /** Заказы одного магазина — в его карточке. */
+  shopId?: number;
+  dateFrom?: string;
+  dateTo?: string;
+}): Promise<{ data: CompanyOrder[]; total: number }> {
+  return trpcQuery<{ data: CompanyOrder[]; total: number }>("order.list", input);
+}
+
+export interface OrderCounts {
+  newCount: number;
+  processingCount: number;
+  shippedCount: number;
+  pendingCount: number;
+  /** Доставлены и ждут расчёта. */
+  awaitingMoneyCount: number;
+}
+
+export async function getOrderCounts(): Promise<OrderCounts> {
+  return trpcQuery<OrderCounts>("order.stats");
+}
+
+export async function setOrderStatus(id: number, status: OrderStatusName): Promise<{ success: boolean }> {
+  return trpcMutation<{ success: boolean }>("order.updateStatus", { id, status });
+}
+
+/* ══ Директор: план, команда, деньги ═══════════════════════════════════════ */
+
+export type ForecastTone = "green" | "yellow" | "red" | "early" | "none";
+
+/** Продано с начала месяца, план и чем месяц кончится при нынешнем темпе. */
+export interface ForecastLine {
+  fact: number;
+  plan: number | null;
+  forecast: number;
+  forecastPct: number | null;
+  needPerDay: number | null;
+  tone: ForecastTone;
+}
+
+export interface PlanForecast {
+  month: string;
+  days: { total: number; passed: number; left: number };
+  /** Первые рабочие дни месяца: судить рано. */
+  early: boolean;
+  company: ForecastLine;
+  agents: Array<ForecastLine & { userId: number; name: string }>;
+}
+
+export async function getPlanForecast(): Promise<PlanForecast> {
+  return trpcQuery<PlanForecast>("salesTarget.forecast");
+}
+
+export type KpiPeriod = "week" | "month" | "quarter";
+
+export interface TeamAgent {
+  agentId: number;
+  agentName: string;
+  orderCount: number;
+  revenue: number;
+  totalPlans: number;
+  visitedPlans: number;
+  kpiScore: number;
+  kpiGrade: "A" | "B" | "C" | "D" | "F";
+}
+
+export async function getTeamAgents(period: KpiPeriod): Promise<TeamAgent[]> {
+  return trpcQuery<TeamAgent[]>("kpi.agentList", { period });
+}
+
+export interface TeamCourier {
+  courierId: number;
+  courierName: string;
+  delivered: number;
+  failed: number;
+  returned: number;
+  deliveredAmount: number;
+  cashCollected: number;
+  successRate: number;
+}
+
+export async function getTeamCouriers(period: KpiPeriod): Promise<TeamCourier[]> {
+  return trpcQuery<TeamCourier[]>("kpi.courierList", { period });
+}
+
+/** Заказы дня по агентам: сколько оформил и на сколько. */
+export interface AgentDay {
+  agentId: number;
+  agentName: string | null;
+  orderCount: number;
+  totalValue: string;
+}
+
+export async function getAgentDays(day: string): Promise<AgentDay[]> {
+  return trpcQuery<AgentDay[]>("order.agentSummary", { dateFrom: day, dateTo: day });
+}
+
+export interface Employee {
+  id: number;
+  name: string;
+  phone: string | null;
+  avatar: string | null;
+  role: string;
+  status: string;
+  lastSignInAt: string | null;
+}
+
+export async function getEmployees(): Promise<{ data: Employee[]; total: number }> {
+  return trpcQuery<{ data: Employee[]; total: number }>("user.list", { page: 1, pageSize: 1000 });
+}
+
+export async function getAgentDetail(agentId: number, period: KpiPeriod): Promise<AgentKpiData> {
+  return trpcQuery<AgentKpiData>("kpi.agentDetail", { agentId, period });
+}
+
+/** Работа одного курьера за срок. */
+export async function getCourierDetail(courierId: number, period: KpiPeriod): Promise<{ stats: CourierStats }> {
+  return trpcQuery<{ stats: CourierStats }>("kpi.courierDetail", { courierId, period });
+}
+
+export async function getSalaryOf(agentId: number, period: KpiPeriod): Promise<MySalary> {
+  return trpcQuery<MySalary>("kpi.salaryOf", { agentId, period });
+}
+
+/** Итог периода: выручка, себестоимость, расходы, прибыль. Только директору. */
+export interface PnlPeriod {
+  revenue: number;
+  discount: number;
+  orderCount: number;
+  cogs: number;
+  grossProfit: number;
+  grossMarginPct: number;
+  /** Траты на приходы: доставка, растаможка. */
+  purchaseExpenses: number;
+  /** Выданные зарплаты и авансы — по дню выдачи. */
+  payrollExpenses: number;
+  operatingExpenses: number;
+  netProfit: number;
+  netMarginPct: number;
+}
+
+/** День, неделя или месяц ряда: «ГГГГ-ММ-ДД» с первого по последний день. */
+export interface PnlPoint { start: string; end: string; revenue: number; netProfit: number; operatingExpenses: number }
+
+export interface Pnl {
+  current: PnlPeriod;
+  /** Пусто — за прошлый срок данных нет, сравнивать не с чем. */
+  previous: PnlPeriod | null;
+  deltas: { revenue: number | null; grossProfit: number | null; operatingExpenses: number | null; netProfit: number | null };
+  series: { granularity: "day" | "week" | "month"; points: PnlPoint[] };
+  /** С каким сроком сравнили: столько же дней сразу перед этим. */
+  prevPeriod: { from: string; to: string } | null;
+}
+
+export async function getPnl(from: string, to: string): Promise<Pnl> {
+  return trpcQuery<Pnl>("analytics.pnl", { from, to });
+}
+
+/** Начислено каждому за месяц. */
+export interface SalaryRow {
+  agentId: number;
+  agentName: string;
+  role: string;
+  totalSalary: number;
+}
+
+/** offset — сколько месяцев назад: 0 — этот. */
+export async function getSalaryReport(offset: number, period: KpiPeriod = "month"): Promise<SalaryRow[]> {
+  return trpcQuery<SalaryRow[]>("kpi.salaryReport", { period, offset });
+}
+
+/** Выдано на руки: аванс или выплата. */
+export interface TeamPayout {
+  id: number;
+  userId: number;
+  userName: string;
+  kind: "payout" | "advance";
+  amount: string;
+  paidAt: string;
+  note: string | null;
+  confirmedAt: string | null;
+}
+
+export async function getTeamPayouts(offset: number, period: KpiPeriod = "month"): Promise<TeamPayout[]> {
+  return trpcQuery<TeamPayout[]>("kpi.payouts", { period, offset });
+}
+
+export async function getControlStatus(): Promise<{ enabled: boolean; planAllows: boolean }> {
+  return trpcQuery<{ enabled: boolean; planAllows: boolean }>("control.status");
+}
+
+/** Деньги в поле: у кого на руках и сколько заказов ждут расчёта. */
+export interface FieldMoney {
+  onHands: Array<{ userId: number; name: string; amount: number; orders: number; hours: number }>;
+  awaiting: { count: number; total: number; oldestAt: string | null };
+}
+
+export async function getFieldMoney(): Promise<FieldMoney> {
+  return trpcQuery<FieldMoney>("control.money");
+}
+
+export async function getStockValue(): Promise<{ totalCostValue: string; totalRetailValue: string; totalUnits: string }> {
+  return trpcQuery<{ totalCostValue: string; totalRetailValue: string; totalUnits: string }>("warehouse.valuation");
+}
+
+/** Что не успеет продаться до срока и что уже просрочено. */
+export interface ExpirySummary {
+  riskCount: number;
+  riskSale: number;
+  expiredCount: number;
+  expiredSale: number;
+}
+
+export async function getExpirySummary(): Promise<ExpirySummary> {
+  return trpcQuery<ExpirySummary>("warehouseReports.expiringSummary", { withinDays: 30 });
 }

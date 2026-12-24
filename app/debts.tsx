@@ -1,206 +1,108 @@
-import { useCallback, useMemo, useState } from "react";
-import { View, Text, FlatList, RefreshControl, ActivityIndicator, Pressable, Linking } from "react-native";
-import { useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useThemeColors } from "../src/store/theme";
-import { Typography, Spacing, Radii, Sizes } from "../src/theme";
-import { Card, EmptyState, SearchInput } from "../src/components/ui";
-import { getMyDebts, type MyDebt } from "../src/api";
-import { formatMoney } from "../src/store/branding";
-import { errorText } from "../src/lib/error-text";
-import { useT, useLang, type Lang } from "../src/i18n";
-
 /**
- * Долги по моим заказам.
+ * «Мои долги»: к кому из своих магазинов ехать за деньгами.
  *
- * ── Зачем экран ─────────────────────────────────────────────────────────────
- *
- * Долг магазина агент видел только в карточке самого магазина — по одному, и
- * лишь если помнил, к кому зайти. Ручка, отвечающая на «кому идти собирать»
- * целиком (`agent.myDebts`), была написана и не вызывалась ниоткуда.
- *
- * Вопрос этот задают каждый день: агент планирует объезд, и деньги собирают
- * заодно с заказами. Без списка он либо обходит всех подряд, либо не собирает
- * вовсе.
- *
- * ── Почему по заказам, а не по магазинам ────────────────────────────────────
- *
- * Магазин может быть должен по трём заказам сразу, и разговор в точке идёт не
- * про «вы должны два миллиона», а про конкретную накладную: «за эту оплатили,
- * за ту нет». Сумма по магазину показана сверху группы — она нужна, чтобы
- * назвать её первой, — а платят по строкам.
- *
- * Порядок — от самых старых: чем дольше долг висит, тем хуже он собирается,
- * и вчерашняя отгрузка подождёт.
+ * По магазинам, от самых старых: в точке говорят о магазине целиком, а чем
+ * дольше долг висит, тем хуже он собирается. Платят по накладным — они под
+ * магазином, и приём денег тут же.
  */
+import React, { useCallback, useMemo, useRef, useState } from "react";
+import { View, type FlatList } from "react-native";
+import Animated from "react-native-reanimated";
+import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CollectWindow } from "../src/components/debts/CollectWindow";
+import { DebtShopCard } from "../src/components/debts/DebtShopCard";
+import { DebtsHead } from "../src/components/debts/DebtsHead";
+import { QueuedPayments } from "../src/components/debts/QueuedPayments";
+import { EmptyNote } from "../src/components/kit/EmptyNote";
+import { Group, GroupedCell, Row, RowsSkeleton, SectionHead } from "../src/components/kit/Group";
+import { SearchField } from "../src/components/kit/SearchField";
+import { ShopAvatar } from "../src/components/kit/ShopAvatar";
+import { SCREEN_END } from "../src/components/kit/sizes";
+import { TopBar } from "../src/components/kit/TopBar";
+import { StaleNote } from "../src/components/StaleNote";
+import { useMyDebts } from "../src/hooks/useMyDebts";
+import { usePullQueries } from "../src/hooks/usePullRefresh";
+import { useRefreshOnFocus } from "../src/hooks/useRefreshOnFocus";
+import { useScrollBar } from "../src/hooks/useScrollBar";
+import { useScrollTopOnChange } from "../src/hooks/useScrollTopOnChange";
+import { useT } from "../src/i18n";
+import { errorText } from "../src/lib/error-text";
+import { debtTotals, findDebts, type ShopDebt } from "../src/lib/my-debts";
+import { formatMoney } from "../src/store/branding";
+import { useThemeColors } from "../src/store/theme";
+import { Spacing } from "../src/theme";
+
+const KEYS = [["myDebts"]];
+
+type Item = { type: "shop"; key: string; shop: ShopDebt } | { type: "head"; key: string; count: number } | { type: "taken"; key: string; shop: ShopDebt; first: boolean; last: boolean };
+
 export default function DebtsScreen() {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const t = useT();
-  const lang = useLang();
+  const listRef = useRef<FlatList<Item>>(null);
+  const { y, onScroll } = useScrollBar();
   const [search, setSearch] = useState("");
-  const [refreshing, setRefreshing] = useState(false);
-  /*
-    «Сейчас» берётся один раз при первой отрисовке, а не на каждой.
+  const [collect, setCollect] = useState<{ key: number; shop: ShopDebt } | null>(null);
+  const [collecting, setCollecting] = useState(false);
+  const opening = useRef(0);
+  const { query, shops, staleAt } = useMyDebts();
+  const { control } = usePullQueries(KEYS);
+  useRefreshOnFocus(KEYS);
+  useScrollTopOnChange(listRef, [search]);
 
-    Date.now() прямо в разметке делает отрисовку неповторяемой: один и тот же
-    набор данных даёт разный результат, и React справедливо на это ругается.
-    Для возраста долга, который меряется днями, момент открытия экрана — ровно
-    та точность, что нужна.
-  */
-  const [now] = useState(() => Date.now());
+  const found = useMemo(() => (shops ? findDebts(shops, search) : []), [shops, search]);
+  const totals = useMemo(() => debtTotals(found), [found]);
+  const items = useMemo((): Item[] => {
+    const owe = found.filter(s => s.remaining > 0), taken = found.filter(s => s.remaining <= 0);
+    return [
+      ...owe.map((shop): Item => ({ type: "shop", key: `s-${shop.shopId}`, shop })),
+      ...(taken.length > 0 ? [{ type: "head", key: "taken", count: taken.length } as const] : []),
+      ...taken.map((shop, i): Item => ({ type: "taken", key: `t-${shop.shopId}`, shop, first: i === 0, last: i === taken.length - 1 })),
+    ];
+  }, [found]);
 
-  const q = useQuery({ queryKey: ["myDebts"], queryFn: getMyDebts, retry: false });
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try { await q.refetch(); } finally { setRefreshing(false); }
-  }, [q]);
-
-  const rows = useMemo(() => {
-    const all = q.data ?? [];
-    const needle = search.trim().toLowerCase();
-    if (!needle) return all;
-    return all.filter(
-      (d) => d.shopName.toLowerCase().includes(needle) || d.orderNumber.toLowerCase().includes(needle),
+  const open = useCallback((shop: ShopDebt) => { setCollect({ key: ++opening.current, shop }); setCollecting(true); }, []);
+  const renderItem = useCallback(({ item }: { item: Item }) => {
+    if (item.type === "shop") return <View style={{ paddingBottom: Spacing.md }}><DebtShopCard shop={item.shop} onCollect={open} /></View>;
+    if (item.type === "head") return <SectionHead title={t("Деньги уже взяты", "Pul olib bo'lingan")} count={String(item.count)} style={{ marginTop: Spacing.sm }} />;
+    return (
+      <GroupedCell first={item.first} last={item.last}>
+        <Row lead={<ShopAvatar id={item.shop.shopId} name={item.shop.name} />} title={item.shop.name} titleLines={2} subtitle={t("ждёт кассы", "kassani kutmoqda")} value={formatMoney(item.shop.inHand)}
+          onPress={() => router.push(`/shop/${item.shop.shopId}`)} />
+      </GroupedCell>
     );
-  }, [q.data, search]);
-
-  const total = rows.reduce((s, d) => s + Number(d.remaining ?? 0), 0);
-  /*
-    Магазинов, а не строк: «14 заказов» ничего не говорит об объезде, а «шесть
-    точек» — это шесть остановок за день.
-  */
-  const shops = new Set(rows.map((d) => d.shopId)).size;
+  }, [open, router, t]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
-      <View style={{
-        paddingTop: insets.top + 8, paddingBottom: 12, paddingHorizontal: Spacing.lg,
-        backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderColor: colors.border.default,
-        flexDirection: "row", alignItems: "center", gap: Spacing.md,
-      }}>
-        <Pressable
-          onPress={() => router.back()}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={t("Назад", "Orqaga")}
-          style={{ width: 36, height: 36, borderRadius: Radii.lg, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg.card }}
-        >
-          <Feather name="arrow-left" size={18} color={colors.text.primary} />
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: 22, color: colors.text.primary }}>{t("Мои долги", "Mening qarzlarim")}</Text>
-          <Text style={{ fontFamily: Typography.fontRegular, fontSize: 13, color: colors.text.secondary, marginTop: 2 }}>
-            {q.isLoading ? t("Считаем…", "Hisoblanmoqda…") : t(`${formatMoney(total)} · ${shops} точек`, `${formatMoney(total)} · ${shops} ta do'kon`)}
-          </Text>
-        </View>
-      </View>
-
-      <FlatList
-        data={rows}
-        keyExtractor={(d) => String(d.orderId)}
-        contentContainerStyle={{ padding: Spacing.lg, paddingBottom: insets.bottom + Spacing.xxl, gap: Spacing.sm }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand.primary} />}
+      <TopBar title={t("Мои долги", "Mening qarzlarim")} y={y} onBack={() => router.back()}>
+        <SearchField testID="debts-search" value={search} onChange={setSearch} placeholder={t("Магазин или номер заказа", "Do'kon yoki buyurtma raqami")} />
+      </TopBar>
+      <Animated.FlatList
+        ref={listRef} data={items} keyExtractor={item => item.key} renderItem={renderItem}
+        onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false} initialNumToRender={8}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: insets.bottom + SCREEN_END }}
         ListHeaderComponent={
-          (q.data?.length ?? 0) > 0 ? (
-            <View style={{ marginBottom: Spacing.sm }}>
-              <SearchInput value={search} onChangeText={setSearch} placeholder={t("Магазин или номер заказа", "Do'kon yoki buyurtma raqami")} />
-            </View>
-          ) : null
+          <View style={{ paddingTop: Spacing.xs, paddingBottom: Spacing.lg, gap: Spacing.lg }}>
+            {staleAt ? <StaleNote at={staleAt} /> : null}
+            <QueuedPayments title={t("Не отправлено", "Yuborilmagan")} />
+            {!shops ? (
+              query.isError
+                ? <Group><EmptyNote compact icon="wifi-off" tone="amber" title={t("Не удалось загрузить долги", "Qarzlar yuklanmadi")} text={errorText(query.error)} action={t("Повторить", "Qayta urinish")} onAction={() => { void query.refetch(); }} /></Group>
+                : <RowsSkeleton count={6} lead={44} />
+            ) : found.length === 0 ? (
+              search.trim()
+                ? <EmptyNote icon="search" title={t("Ничего не нашлось", "Hech narsa topilmadi")} text={t("Попробуйте другое название или номер.", "Boshqa nom yoki raqam bilan urinib ko'ring.")} />
+                : <EmptyNote icon="check-circle" tone="green" title={t("Долгов нет", "Qarz yo'q")} text={t("По вашим заказам всё оплачено.", "Buyurtmalaringiz bo'yicha hammasi to'langan.")} />
+            ) : <DebtsHead totals={totals} />}
+          </View>
         }
-        ListEmptyComponent={
-          q.isLoading ? (
-            <ActivityIndicator color={colors.brand.primary} style={{ marginTop: Spacing.xxl }} />
-          ) : q.isError ? (
-            <EmptyState icon="alert-circle" title={t("Не удалось загрузить", "Yuklab bo'lmadi")} description={errorText(q.error)} />
-          ) : search.trim() ? (
-            <EmptyState icon="search" title={t("Ничего не нашлось", "Hech narsa topilmadi")} description={t("Попробуйте другое название", "Boshqa nom bilan urinib ko'ring")} />
-          ) : (
-            <EmptyState icon="check-circle" title={t("Долгов нет", "Qarz yo'q")} description={t("По вашим заказам всё оплачено", "Buyurtmalaringiz bo'yicha hammasi to'langan")} />
-          )
-        }
-        renderItem={({ item }) => <DebtRow debt={item} now={now} lang={lang} colors={colors} onOpen={() => router.push(`/order/${item.orderId}`)} />}
       />
+      {collect ? <CollectWindow key={collect.key} visible={collecting} shop={collect.shop} onClose={() => setCollecting(false)} /> : null}
     </View>
-  );
-}
-
-function DebtRow({ debt, now, lang, colors, onOpen }: {
-  debt: MyDebt;
-  /** «Сейчас» приходит сверху: см. разбор в DebtsScreen. */
-  now: number;
-  lang: Lang;
-  colors: ReturnType<typeof useThemeColors>;
-  onOpen: () => void;
-}) {
-  const t = useT();
-  const remaining = Number(debt.remaining ?? 0);
-  const paid = Number(debt.paid ?? 0);
-  const total = Number(debt.total ?? 0);
-  const day = debt.createdAt ? new Date(debt.createdAt).toLocaleDateString(lang === "uz" ? "uz-Latn-UZ" : "ru-RU") : "";
-  /*
-    Сколько дней висит. Возраст долга — единственное, что отличает «вчера
-    отгрузили» от «забыли полгода назад», а по сумме они выглядят одинаково.
-  */
-  const days = debt.createdAt
-    ? Math.max(0, Math.floor((now - new Date(debt.createdAt).getTime()) / 86_400_000))
-    : 0;
-
-  return (
-    <Card onPress={onOpen}>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: Spacing.md }}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.base, color: colors.text.primary }}>
-            {debt.shopName}
-          </Text>
-          <Text style={{ fontFamily: Typography.fontMono, fontSize: Typography.size.xs, color: colors.text.tertiary, marginTop: 2 }}>
-            {debt.orderNumber} · {day}
-            {/* Неразрывные пробелы: возраст переносится целиком, а не «179 / дн.» (кадр лендинга 25.09.2026). */}
-            {days > 0 ? t(` ·\u00a0${days}\u00a0дн.`, ` ·\u00a0${days}\u00a0kun`) : ""}
-          </Text>
-          {debt.shopAddress ? (
-            <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary, marginTop: 2 }} numberOfLines={1}>
-              {debt.shopAddress}
-            </Text>
-          ) : null}
-        </View>
-        <View style={{ alignItems: "flex-end" }}>
-          <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.md, color: colors.status.danger }}>
-            {formatMoney(remaining)}
-          </Text>
-          {/*
-            Частично оплаченное отличается от неоплаченного: «внесли половину»
-            — это другой разговор в точке, чем «не платили вовсе».
-          */}
-          {paid > 0 ? (
-            <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary, marginTop: 2 }}>
-              {t(`из ${formatMoney(total)}`, `${formatMoney(total)} dan`)}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-
-      {debt.shopPhone ? (
-        <Pressable
-          onPress={() => Linking.openURL(`tel:${debt.shopPhone}`)}
-          accessibilityRole="button"
-          accessibilityLabel={t(`Позвонить в ${debt.shopName}`, `${debt.shopName} ga qo'ng'iroq`)}
-          style={{
-            flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
-            minHeight: Sizes.touchTarget, borderRadius: Radii.lg, marginTop: Spacing.md,
-            backgroundColor: colors.bg.elevated,
-          }}
-        >
-          <Feather name="phone" size={14} color={colors.text.secondary} />
-          <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.sm, color: colors.text.secondary }}>
-            {debt.shopPhone}
-          </Text>
-        </Pressable>
-      ) : null}
-    </Card>
   );
 }

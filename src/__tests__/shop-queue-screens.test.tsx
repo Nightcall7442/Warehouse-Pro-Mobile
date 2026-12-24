@@ -23,12 +23,12 @@ jest.mock("../api", () => ({
   getMyOrders: jest.fn(async () => []),
 }));
 jest.mock("../backgroundLocation", () => ({
+  keepTracking: jest.fn(async () => undefined),
   flushPendingLocations: jest.fn(async () => {}),
-  startBackgroundTracking: jest.fn(async () => ({ success: true })),
   stopBackgroundTracking: jest.fn(async () => {}),
-  isBackgroundTrackingActive: jest.fn(async () => false),
 }));
 jest.mock("expo-router", () => ({
+  usePathname: () => "/",
   // Геттер: фабрика заглушки выполняется раньше, чем объявлен mockRouter.
   get router() { return mockRouter; },
   useRouter: () => mockRouter,
@@ -54,7 +54,6 @@ jest.mock("expo-file-system/legacy", () => ({
   copyAsync: jest.fn(async () => {}),
   deleteAsync: jest.fn(async () => {}),
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-camera", () => ({
   CameraView: "CameraView",
@@ -72,14 +71,13 @@ jest.mock("../store/theme", () => {
       successDim: "#e8f8f0", warningDim: "#fdf0e0", dangerDim: "#fde8e8", infoDim: "#e8edf8",
     },
   };
-  return { useThemeColors: () => colors, useThemeStore: () => ({ isDark: false }) };
+  return { useThemeColors: () => colors, useThemeStore: (pick = (s: object): unknown => s) => pick({ isDark: false }) };
 });
 // Корневая раскладка (AutoSync) тянет шрифты, заставку и слежение за сетью.
 jest.mock("@react-native-community/netinfo", () => ({ __esModule: true, default: { addEventListener: jest.fn(() => () => {}) } }));
 jest.mock("expo-splash-screen", () => ({ preventAutoHideAsync: jest.fn(async () => {}), hideAsync: jest.fn(async () => {}) }));
 jest.mock("@expo-google-fonts/manrope", () => ({ useFonts: () => [true] }));
 jest.mock("@expo-google-fonts/jetbrains-mono", () => ({ JetBrainsMono_400Regular: 0 }));
-jest.mock("react-native-gesture-handler", () => ({ GestureHandlerRootView: ({ children }: { children: unknown }) => children }));
 // Оболочка раскладки вокруг AutoSync — здесь не проверяется, а тянет нативное.
 jest.mock("../components/LockScreen", () => ({ LockScreen: () => null }));
 jest.mock("../hooks/usePushNotifications", () => ({ usePushNotifications: () => {} }));
@@ -92,7 +90,8 @@ jest.mock("../store/recentShops", () => ({
 
 import React from "react";
 import { readFileSync } from "fs";
-import { AutoSync, queryClient } from "../../app/_layout";
+import { queryClient } from "../../app/_layout";
+import { AutoSync } from "../components/AutoSync";
 import { OfflineBanner } from "../components/OfflineBanner";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
@@ -105,6 +104,7 @@ import { PendingShops } from "../components/PendingShops";
 import { useShopQueue, type PendingShop } from "../store/shop-queue";
 import { useOfflineStore } from "../store/offline";
 import { useAuthStore } from "../store/auth";
+import { useCartStore } from "../store/cart";
 import { useToastStore } from "../store/toast";
 
 const apiMock = require("../api");
@@ -128,6 +128,7 @@ beforeEach(async () => {
   useOfflineStore.setState({ orders: [], deliveryActions: [], shopIds: [], loaded: true, syncingOrders: false, syncingActions: false });
   useAuthStore.setState({ user: { id: 10, name: "Агент", role: "agent" } as never });
   useToastStore.setState({ toast: null });
+  useCartStore.setState({ carts: {} });
 });
 
 describe("заказ на магазин, заведённый без связи", () => {
@@ -135,8 +136,9 @@ describe("заказ на магазин, заведённый без связи
     useShopQueue.setState({ shops: [pending()] });
     apiMock.getAvailableShops.mockRejectedValue(new Error("Network Error"));
     apiMock.getProducts.mockResolvedValue([{ id: 7, name: "Сахар 1 кг", code: "S1", unitPrice: "12000.00", available: "100.000", unit: "kg" }]);
-    // Заказ со сканера: строка уже есть, остаётся выбрать магазин.
-    Object.assign(mockRouteParams, { productId: "7", productName: "Сахар 1 кг", productPrice: "12000.00" });
+    // Из корзины: строка уже есть, остаётся выбрать магазин.
+    Object.assign(mockRouteParams, { fromCart: "1" });
+    useCartStore.setState({ carts: { 10: [{ productId: 7, name: "Сахар 1 кг", unitPrice: 12000, quantity: "1", discount: "0", available: null, unit: "kg" }] } });
 
     mount(<NewOrderScreen />);
     expect(await screen.findByText("Новый · ждёт отправки")).toBeTruthy();
@@ -145,7 +147,6 @@ describe("заказ на магазин, заведённый без связи
     await waitFor(() => expect(apiMock.getProducts).toHaveBeenCalled());
     expect(apiMock.getProducts.mock.calls.every((c: any[]) => c[1] === undefined)).toBe(true);
 
-    fireEvent.click(await screen.findByText("Продолжить →"));
     fireEvent.click(await screen.findByText("Подтвердить заказ"));
 
     await waitFor(() => expect(useOfflineStore.getState().orders).toHaveLength(1));
@@ -214,17 +215,41 @@ describe("снимок нового магазина без связи", () => {
     expect(shop.input.photoUrl).toBeUndefined();
   });
 
-  it("загрузился при «Создать», а магазин нет — в очереди ссылка, файл второй раз не нужен", async () => {
+  it("загрузился при «Создать», а магазин нет — в очереди его ссылка, второй раз снимок не едет", async () => {
     await shootOffline();
     apiMock.uploadFile.mockResolvedValueOnce("https://s3/shops/9.jpg");
     apiMock.createShop.mockRejectedValueOnce(new Error("Network Error"));
     fireEvent.click(screen.getByText("Создать магазин"));
 
+    await waitFor(() => expect(useShopQueue.getState().shops[0]?.status_).toBe("failed"));
+    expect(useShopQueue.getState().shops[0].input.photoUrl).toBe("https://s3/shops/9.jpg");
+    apiMock.uploadFile.mockClear();
+    apiMock.createShop.mockResolvedValueOnce({ id: 700 });
+    await act(async () => { await useShopQueue.getState().sync({ now: true }); });
+    expect(apiMock.createShop).toHaveBeenLastCalledWith(expect.objectContaining({ photoUrl: "https://s3/shops/9.jpg" }));
+    expect(apiMock.uploadFile).not.toHaveBeenCalled();
+  });
+
+  it("снимок ещё едет, а «Создать» уже нажали — магазин его дожидается, и второй раз он не едет", async () => {
+    let arrive: (url: string) => void = () => {};
+    jest.spyOn(Alert, "alert").mockImplementationOnce((_t, _m, buttons) => { buttons?.[0]?.onPress?.(); });
+    picker.launchCameraAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///cache/ImagePicker/slow.jpg" }] });
+    apiMock.uploadFile.mockImplementationOnce(() => new Promise(r => { arrive = r; }));
+    apiMock.createShop.mockResolvedValueOnce({ id: 701 });
+    mount(<NewShopScreen />);
+    fireEvent.change(screen.getByPlaceholderText("Продукты 24"), { target: { value: "Лавка у моста" } });
+    fireEvent.click(screen.getByText("Добавить фото"));
+    await screen.findByTestId("photo-loading");
+
+    fireEvent.click(screen.getByText("Создать магазин"));
     await waitFor(() => expect(useShopQueue.getState().shops).toHaveLength(1));
-    const [shop] = useShopQueue.getState().shops;
-    expect(shop.input.photoUrl).toBe("https://s3/shops/9.jpg");
-    expect(shop.photoUri).toBeUndefined();
-    expect(fs.copyAsync).not.toHaveBeenCalled();
+    expect(apiMock.createShop).not.toHaveBeenCalled();
+    await act(async () => { arrive("https://s3/shops/10.jpg"); });
+
+    await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+    expect(apiMock.createShop).toHaveBeenCalledWith(expect.objectContaining({ photoUrl: "https://s3/shops/10.jpg" }));
+    expect(apiMock.uploadFile).toHaveBeenCalledTimes(1);
+    expect(useToastStore.getState().toast?.message).toBe("Магазин создан");
   });
 });
 
@@ -261,6 +286,9 @@ describe("вкладка «Заказы»: заказ на новый магаз
   const queued = (id: string, shopId: number) => ({ id, shopName: "Новая точка", createdAt: new Date().toISOString(), synced: false, ownerId: 10, status: "pending" as const,
     input: { shopId, items: [{ productId: 7, quantity: 1, unitPrice: 12000 }], idempotencyKey: "1b7a1c2e-3d4f-4a5b-8c6d-7e8f9a0b1c2d" } });
 
+  // Вкладка при открытии отправляет всё накопленное — здесь связи нет.
+  beforeEach(() => { apiMock.createShop.mockRejectedValue(new Error("Network Error")); });
+
   it("ждёт магазин — так и сказано; магазин отвергнут — сказано, и заказ можно убрать", async () => {
     useShopQueue.setState({ shops: [pending(), pending({ localId: LOCAL - 1, status_: "failed", retryable: false, error: "Территория не найдена" })] });
     useOfflineStore.setState({ orders: [queued("o1", LOCAL), queued("o2", LOCAL - 1)] });
@@ -271,9 +299,11 @@ describe("вкладка «Заказы»: заказ на новый магаз
     expect(await screen.findByText("Ждёт отправки нового магазина")).toBeTruthy();
     expect(screen.getByText("Новый магазин не принят — заказ не уйдёт")).toBeTruthy();
     // Выход — только у того, что сам не уйдёт.
-    expect(screen.getAllByText("Удалить из очереди")).toHaveLength(1);
+    expect(screen.getAllByLabelText("Удалить из очереди")).toHaveLength(1);
+    // Можно и не удалять: выбрать заказу другой магазин.
+    expect(screen.getAllByText("Исправить")).toHaveLength(1);
 
-    fireEvent.click(screen.getByText("Удалить из очереди"));
+    fireEvent.click(screen.getByLabelText("Удалить из очереди"));
     await waitFor(() => expect(useOfflineStore.getState().orders.map(o => o.id)).toEqual(["o1"]));
     expect(apiMock.createOrder).not.toHaveBeenCalled();
     alert.mockRestore();
@@ -281,6 +311,7 @@ describe("вкладка «Заказы»: заказ на новый магаз
 
   it("очередь магазинов ещё не прочитана (холодный старт) — заказ ждёт, удалить его не предлагают", async () => {
     // Магазин лежит на диске, но память ещё пуста: пустой список не значит «пропал».
+    await AsyncStorage.setItem("pending_shops", JSON.stringify([pending()]));
     useShopQueue.setState({ shops: [], loaded: false });
     useOfflineStore.setState({ orders: [queued("o1", LOCAL)] });
     mount(<OrdersScreen />);
@@ -364,7 +395,7 @@ describe("плашка считает только свою работу", () =>
 */
 describe("вкладка «Магазины»: 403 при истёкшей подписке", () => {
   it("причина на карточке, магазин ждёт и уйдёт сам — но «Убрать» есть: 403 бывает и навсегда", async () => {
-    useShopQueue.setState({ shops: [pending({ status_: "failed", retryable: true, error: "Подписка истекла" })] });
+    useShopQueue.setState({ shops: [pending({ status_: "failed", retryable: true, failure: "denied", error: "Подписка истекла" })] });
     useOfflineStore.setState({ orders: [{ id: "o1", shopName: "Новая точка", createdAt: new Date().toISOString(), synced: false, ownerId: 10,
       input: { shopId: LOCAL, items: [{ productId: 7, quantity: 1, unitPrice: 12000 }], idempotencyKey: "1b7a1c2e-3d4f-4a5b-8c6d-7e8f9a0b1c2d" } }] });
     // «Убрать» в окне подтверждения нажато сразу.

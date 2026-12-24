@@ -1,296 +1,140 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import { View, Text, FlatList, RefreshControl, ActivityIndicator, Pressable, ScrollView, Linking } from "react-native";
-import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
-import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
-
-import { Redirect, useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useThemeColors, useThemeStore } from "../../src/store/theme";
-import { Typography, Spacing, Radii, Sizes, soft } from "../../src/theme";
-import { Card, EmptyState, SearchInput } from "../../src/components/ui";
-import { getReceivablesAging, type ShopAging, type AgeBucket } from "../../src/api";
-import { formatMoney } from "../../src/store/branding";
-import { errorText } from "../../src/lib/error-text";
-import { BUCKETS, bucketOf, sortDebtors, debtorTotals } from "../../src/lib/debtors";
-import { useT, useLang } from "../../src/i18n";
-import { useAuthStore } from "../../src/store/auth";
-import { canSeeDebtors } from "../../src/lib/tabs";
-import { plural } from "../../src/lib/plural";
-
 /**
- * Задолженности магазинов — экран супервайзера.
+ * «Долги магазинов» — к кому ехать сегодня.
  *
- * ── На какой вопрос отвечает ────────────────────────────────────────────────
- *
- * Не «сколько нам должны» — это одно число, и оно есть на главной. А «К КОМУ
- * ЕХАТЬ СЕГОДНЯ». Поэтому сверху не итог, а разбивка по возрасту: миллион
- * недельного долга и миллион полугодового — это две разные ситуации, и
- * решение принимается именно из различия.
- *
- * ── Почему список по умолчанию от самых старых ──────────────────────────────
- *
- * Чем дольше долг висит, тем хуже он собирается. Отсортируй по сумме — сверху
- * окажется крупный магазин, который платит исправно и просто много берёт, а
- * полугодовой долг маленькой точки уедет вниз и не будет виден никогда.
- * Сортировка по сумме есть, но вторым нажатием.
- *
- * ── Почему в строке телефон и агент ─────────────────────────────────────────
- *
- * Долг закрывается звонком. Список без номера — это список для чтения: увидел
- * «47 дней», и пошёл искать телефон в другом экране. Агент — чтобы знать, с
- * кого спрашивать: магазин числится за ним, и ехать туда ему.
+ * Сверху не только итог, но и возраст: миллион недельного долга и миллион
+ * полугодового — разные решения. Список — от самых старых: чем дольше долг
+ * висит, тем хуже он собирается. Телефон и агент стоят в строке: долг
+ * закрывают звонком, и надо знать, с кого спрашивать.
  */
+import React, { useCallback, useMemo, useRef, useState } from "react";
+import { Text, View, type FlatList } from "react-native";
+import Animated from "react-native-reanimated";
+import { Redirect, useRouter } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
+import { getReceivablesAging } from "../../src/api";
+import { AgeBar } from "../../src/components/debts/AgeBar";
+import { useDebtAge } from "../../src/components/debts/debt-words";
+import { usePlateText } from "../../src/components/home/plate-text";
+import { Plate } from "../../src/components/home/Plate";
+import { EmptyNote } from "../../src/components/kit/EmptyNote";
+import { Group, GroupedCell, Row, RowsSkeleton } from "../../src/components/kit/Group";
+import { MiniButton } from "../../src/components/kit/MiniButton";
+import { Money } from "../../src/components/kit/Money";
+import { SearchField } from "../../src/components/kit/SearchField";
+import { Segmented } from "../../src/components/kit/Segmented";
+import { SCREEN_END } from "../../src/components/kit/sizes";
+import { TopBar } from "../../src/components/kit/TopBar";
+import { StaleNote } from "../../src/components/StaleNote";
+import { usePullQueries } from "../../src/hooks/usePullRefresh";
+import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
+import { useScrollBar } from "../../src/hooks/useScrollBar";
+import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
+import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
+import { useT } from "../../src/i18n";
+import { debtorTotals, sortDebtors, type Debtor, type DebtPart } from "../../src/lib/debtors";
+import { errorText } from "../../src/lib/error-text";
+import { callPhone } from "../../src/lib/outside";
+import { plural } from "../../src/lib/plural";
+import { canSeeDebtors } from "../../src/lib/tabs";
+import { dots } from "../../src/lib/text";
+import { useAuthStore } from "../../src/store/auth";
+import { formatMoney } from "../../src/store/branding";
+import { useThemeColors } from "../../src/store/theme";
+import { Spacing, Typography } from "../../src/theme";
+
+const KEYS = [["receivablesAging"]];
+
 export default function DebtorsScreen() {
-  const router = useRouter();
-  const { isDark } = useThemeStore();
-  const insets = useSafeAreaInsets();
-  const colors = useThemeColors();
+  const role = useAuthStore(s => s.user?.role);
+  // Сессия ещё читается — решать рано; кому сервер откажет — на главную, до запроса.
+  if (!role) return null;
+  return canSeeDebtors(role) ? <Debtors /> : <Redirect href="/" />;
+}
+
+function Debtors() {
   const t = useT();
-  const lang = useLang();
-
+  const router = useRouter();
+  const colors = useThemeColors();
+  const listRef = useRef<FlatList<Debtor>>(null);
+  const { y, onScroll } = useScrollBar();
   const [search, setSearch] = useState("");
-  const [bucket, setBucket] = useState<AgeBucket | null>(null);
-  const [byAmount, setByAmount] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const listRef = useRef<FlatList>(null);
+  const [part, setPart] = useState<DebtPart | null>(null);
+  const [order, setOrder] = useState<"age" | "sum">("age");
   useScrollTopOnFocus(listRef);
-  useScrollTopOnChange(listRef, [search, bucket, byAmount]);
+  useScrollTopOnChange(listRef, [search, part, order]);
+  useRefreshOnFocus(KEYS);
+  const { control } = usePullQueries(KEYS);
 
-  /*
-    Экран — только тем, кому сервер отдаст ответ. Остальных (агент, курьер,
-    мерчендайзер) уводим на главную ДО запроса: иначе они видели бы отказ
-    сервера вместо экрана, которым всё равно не могут пользоваться.
-  */
-  const user = useAuthStore(s => s.user);
-  const allowed = canSeeDebtors(user?.role);
+  const { data, isError, error, dataUpdatedAt, refetch } = useQuery({ queryKey: ["receivablesAging"], queryFn: getReceivablesAging, retry: false });
+  const totals = useMemo(() => debtorTotals(data), [data]);
+  const rows = useMemo(() => sortDebtors(data?.shops ?? [], { search, part, byAmount: order === "sum" }), [data, search, part, order]);
 
-  const q = useQuery({ queryKey: ["receivablesAging"], queryFn: getReceivablesAging, retry: false, enabled: allowed });
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try { await q.refetch(); } finally { setRefreshing(false); }
-  }, [q]);
-
-  const rows = useMemo(
-    () => sortDebtors(q.data?.shops ?? [], { search, bucket, byAmount }),
-    [q.data, search, bucket, byAmount],
-  );
-
-  const totals = useMemo(() => debtorTotals(q.data), [q.data]);
-
-  const bucketColor = (b: AgeBucket): string => ({
-    d0_7:    colors.status.success,
-    d8_30:   colors.status.warning,
-    d31_60:  colors.status.danger,
-    d60plus: colors.status.danger,
-  })[b];
-
-  const renderRow = ({ item }: { item: ShopAging }) => {
-    const b = bucketOf(item.oldestDays);
-    return (
-      <Card style={{ marginBottom: Spacing.sm }}>
-        <View style={{ flexDirection: "row", alignItems: "flex-start", gap: Spacing.md }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text
-              numberOfLines={1}
-              style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.text.primary }}
-            >
-              {item.shopName}
-            </Text>
-            <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary, marginTop: 2 }}>
-              {item.agentName ?? t("агент не назначен", "agent biriktirilmagan")}
-            </Text>
-
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 }}>
-              {item.oldestDays === null ? (
-                /*
-                  Возраст неизвестен — это не ноль дней. Так выглядит долг,
-                  начисленный руками, без заказа: состарить его нечем, и
-                  писать «0 дней» значило бы показать его самым свежим.
-                */
-                <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary }}>
-                  {t("без привязки к заказу", "buyurtmaga bog'lanmagan")}
-                </Text>
-              ) : (
-                <>
-                  <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: bucketColor(b) }} />
-                  <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.xs, color: bucketColor(b) }}>
-                    {t(`висит ${item.oldestDays} ${plural(item.oldestDays, "день", "дня", "дней")}`, `${item.oldestDays} kundan beri turibdi`)}
-                  </Text>
-                </>
-              )}
-            </View>
-          </View>
-
-          <View style={{ alignItems: "flex-end", gap: 8 }}>
-            <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.base, color: colors.text.primary }}>
-              {formatMoney(item.debt)}
-            </Text>
-            {item.phone ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t(`Позвонить: ${item.shopName}`, `Qo'ng'iroq: ${item.shopName}`)}
-                onPress={() => Linking.openURL(`tel:${item.phone}`)}
-                style={{
-                  minHeight: Sizes.touchTarget, minWidth: Sizes.touchTarget,
-                  alignItems: "center", justifyContent: "center",
-                  borderRadius: Radii.lg, backgroundColor: colors.brand.primaryDim,
-                  paddingHorizontal: Spacing.md,
-                }}
-              >
-                <Feather name="phone" size={16} color={colors.brand.primary} />
-              </Pressable>
-            ) : (
-              <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary }}>
-                {t("нет телефона", "telefon yo'q")}
-              </Text>
-            )}
-          </View>
-        </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t(`Открыть магазин: ${item.shopName}`, `Do'konni ochish: ${item.shopName}`)}
-          onPress={() => router.push(`/shop/${item.shopId}`)}
-          style={{ minHeight: Sizes.touchTarget, justifyContent: "center", marginTop: 4 }}
-        >
-          <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.brand.primary }}>
-            {t("Открыть магазин →", "Do'konni ochish →")}
-          </Text>
-        </Pressable>
-      </Card>
-    );
-  };
-
-  // Сессия ещё читается — решать рано; роль без доступа — на главную.
-  if (!user) return null;
-  if (!allowed) return <Redirect href="/" />;
+  const renderItem = useCallback(({ item, index }: { item: Debtor; index: number }) => (
+    <GroupedCell first={index === 0} last={index === rows.length - 1}><DebtorRow debtor={item} onPress={() => router.push(`/shop/${item.shop.shopId}`)} /></GroupedCell>
+  ), [router, rows.length]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg.primary, paddingTop: insets.top + Spacing.md }}>
-      <View style={{ paddingHorizontal: Spacing.base }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md }}>
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("Назад", "Orqaga")}
-            style={{ width: 36, height: 36, borderRadius: Radii.lg, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg.card, ...soft(isDark).raisedSm }}>
-            <Feather name="arrow-left" size={18} color={colors.text.primary} />
-          </Pressable>
-          <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xxl, color: colors.text.primary }}>
-            {t("Долги магазинов", "Do'konlar qarzi")}
-          </Text>
-        </View>
-
-        {/* ── Итог и возраст ────────────────────────────────────────────── */}
-        <Card style={{ marginTop: Spacing.md }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-            <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.xl, color: colors.text.primary }}>
-              {formatMoney(totals.totalDebt)}
-            </Text>
-            <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.tertiary }}>
-              {t(`${totals.debtorCount} магазинов`, `${totals.debtorCount} ta do'kon`)}
-            </Text>
+    <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
+      <TopBar title={t("Долги магазинов", "Do'konlar qarzi")} y={y} onBack={() => router.back()}>
+        <SearchField testID="debtors-search" value={search} onChange={setSearch} placeholder={t("Магазин или агент", "Do'kon yoki agent")} />
+      </TopBar>
+      <Animated.FlatList
+        ref={listRef} data={rows} keyExtractor={r => String(r.shop.shopId)} renderItem={renderItem}
+        onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false} initialNumToRender={14}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: SCREEN_END }}
+        ListHeaderComponent={
+          <View style={{ paddingTop: Spacing.xs, paddingBottom: Spacing.md, gap: Spacing.md }}>
+            {isError && data ? <StaleNote at={dataUpdatedAt} /> : null}
+            {!data ? (
+              isError
+                ? <Group><EmptyNote compact icon="wifi-off" tone="amber" title={t("Не удалось загрузить долги", "Qarzlar yuklanmadi")} text={errorText(error)} action={t("Повторить", "Qayta urinish")} onAction={() => { void refetch(); }} /></Group>
+                : <RowsSkeleton count={7} lead={0} />
+            ) : totals.totalDebt <= 0 ? (
+              <EmptyNote icon="check-circle" tone="green" title={t("Долгов нет", "Qarz yo'q")} text={t("Ни за одним магазином долга не числится.", "Hech bir do'konda qarz yo'q.")} />
+            ) : (
+              <>
+                <Total total={totals.totalDebt} shops={totals.debtorCount} overdue={totals.overdue} />
+                <AgeBar totals={totals} value={part} onChange={setPart} />
+                <Segmented value={order} onChange={setOrder} label={t("Порядок", "Tartib")} testID="debtors-order" items={[{ key: "age", label: t("Сначала старые", "Avval eskilari") }, { key: "sum", label: t("Сначала крупные", "Avval kattalari") }]} />
+                {rows.length === 0 ? <EmptyNote compact icon="search" title={t("Ничего не нашлось", "Hech narsa topilmadi")} text={t("Измените поиск или срок.", "Qidiruv yoki muddatni o'zgartiring.")} /> : null}
+              </>
+            )}
           </View>
-
-          {totals.overdue > 0 && (
-            <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.status.danger, marginTop: 4 }}>
-              {t("старше месяца", "bir oydan eski")}: {formatMoney(totals.overdue)}
-            </Text>
-          )}
-
-          {/*
-            Не привязанное к заказу показывается отдельной строкой, а не
-            прячется в сумме. Корзины плюс оно дают ровно долг магазинов;
-            отчёт, части которого не сходятся с итогом, хуже отсутствующего.
-            И само по себе это признак ручных правок, за которыми стоит
-            присмотреть.
-          */}
-          {totals.unattributed > 0 && (
-            <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary, marginTop: 4 }}>
-              {t("без привязки к заказу", "buyurtmaga bog'lanmagan")}: {formatMoney(totals.unattributed)}
-            </Text>
-          )}
-        </Card>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ flexGrow: 0, flexShrink: 0 }}
-          contentContainerStyle={{ gap: Spacing.sm, paddingVertical: Spacing.md }}
-        >
-          {BUCKETS.map(b => {
-            const active = bucket === b.key;
-            const sum = totals.buckets[b.key] ?? 0;
-            const label = lang === "uz" ? b.uz : b.ru;
-            return (
-              <Pressable
-                key={b.key}
-                accessibilityRole="button"
-                accessibilityLabel={t(`Возраст долга: ${label}`, `Qarz muddati: ${label}`)}
-                onPress={() => setBucket(active ? null : b.key)}
-                style={{
-                  minHeight: Sizes.touchTarget, justifyContent: "center",
-                  paddingHorizontal: Spacing.md, borderRadius: Radii.lg,
-                  backgroundColor: active ? colors.brand.primary : colors.bg.elevated,
-                }}
-              >
-                <Text style={{
-                  fontFamily: active ? Typography.fontSemibold : Typography.fontRegular,
-                  fontSize: Typography.size.xs,
-                  color: active ? colors.brand.ink : colors.text.secondary,
-                }}>
-                  {label}
-                </Text>
-                <Text style={{
-                  fontFamily: Typography.fontMedium, fontSize: Typography.size.xs,
-                  color: active ? colors.brand.ink : colors.text.primary,
-                }}>
-                  {formatMoney(sum)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-
-        <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm, marginBottom: Spacing.sm }}>
-          <View style={{ flex: 1 }}>
-            <SearchInput value={search} onChangeText={setSearch} placeholder={t("Магазин или агент", "Do'kon yoki agent")} />
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={byAmount ? t("Сортировать по возрасту", "Muddat bo'yicha saralash") : t("Сортировать по сумме", "Summa bo'yicha saralash")}
-            onPress={() => setByAmount(v => !v)}
-            style={{
-              minHeight: Sizes.touchTarget, minWidth: Sizes.touchTarget,
-              alignItems: "center", justifyContent: "center",
-              borderRadius: Radii.lg, backgroundColor: colors.bg.elevated, paddingHorizontal: Spacing.md,
-            }}
-          >
-            <Feather name={byAmount ? "dollar-sign" : "clock"} size={16} color={colors.text.secondary} />
-          </Pressable>
-        </View>
-      </View>
-
-      {q.isLoading ? (
-        <ActivityIndicator color={colors.brand.primary} style={{ marginTop: Spacing.xl }} />
-      ) : q.isError ? (
-        <EmptyState icon="alert-circle" title={t("Не загрузилось", "Yuklanmadi")} description={errorText(q.error)} />
-      ) : rows.length === 0 ? (
-        <EmptyState
-          icon="check-circle"
-          title={q.data?.shops.length ? t("Ничего не найдено", "Hech narsa topilmadi") : t("Долгов нет", "Qarz yo'q")}
-          description={q.data?.shops.length ? t("Измените поиск или срок", "Qidiruv yoki muddatni o'zgartiring") : t("Ни за одним магазином долга не числится", "Hech bir do'konda qarz yo'q")}
-        />
-      ) : (
-        <FlatList
-          ref={listRef}
-          data={rows}
-          keyExtractor={(r) => String(r.shopId)}
-          renderItem={renderRow}
-          contentContainerStyle={{ paddingHorizontal: Spacing.base, paddingBottom: insets.bottom + 100 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand.primary} />}
-        />
-      )}
+        }
+      />
     </View>
   );
 }
+
+function Total({ total, shops, overdue }: { total: number; shops: number; overdue: number }) {
+  const t = useT();
+  const colors = useThemeColors();
+  const { small } = usePlateText();
+  return (
+    <Plate>
+      <Text style={small}>{t("Должны магазины", "Do'konlar qarzi")}</Text>
+      <Money value={total} size={33} color={colors.hero.ink} unitColor={colors.hero.inkSoft} />
+      <Text style={small}>{dots(t(`${shops} ${plural(shops, "магазин", "магазина", "магазинов")}`, `${shops} ta do'kon`), overdue > 0 && t(`старше месяца ${formatMoney(overdue)}`, `bir oydan eski ${formatMoney(overdue)}`))}</Text>
+    </Plate>
+  );
+}
+
+const DebtorRow = React.memo(function DebtorRow({ debtor: { shop, sum }, onPress }: { debtor: Debtor; onPress: () => void }) {
+  const t = useT();
+  const colors = useThemeColors();
+  const age = useDebtAge();
+  const { phone, oldestDays: days } = shop;
+  return (
+    <Row
+      testID={`debtor-${shop.shopId}`} title={shop.shopName} titleLines={2} subtitle={shop.agentName ?? t("агент не назначен", "agent biriktirilmagan")} value={formatMoney(sum)}
+      // Возраст неизвестен — это не ноль дней: такой долг начислен руками, без заказа.
+      side={<Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.sm, lineHeight: 18, color: days === null ? colors.text.tertiary : age.color(days) }}>{days === null ? t("без заказа", "buyurtmasiz") : t(`висит ${age.words(days)}`, `${age.words(days)}dan beri`)}</Text>}
+      note={sum < shop.debt ? { text: t(`всего должен ${formatMoney(shop.debt)}`, `jami qarzi ${formatMoney(shop.debt)}`), color: colors.text.tertiary, wide: true } : undefined}
+      action={phone
+        ? <MiniButton tone="quiet" height={44} icon="phone" accessibilityLabel={t(`Позвонить: ${shop.shopName}`, `Qo'ng'iroq: ${shop.shopName}`)} onPress={() => callPhone(phone)} />
+        : <MiniButton tone="quiet" height={44} icon="phone-off" disabled style={{ opacity: 0.4 }} accessibilityLabel={t("Телефона нет", "Telefon yo'q")} onPress={() => {}} />}
+      actionWidth={44} onPress={onPress}
+    />
+  );
+});

@@ -100,4 +100,11 @@ describe("словарь состояний — один на приложени
     expect(DELIVERY_STATUSES.delivered).toBe("Доставлен");
     expect(PAYMENT_METHODS.transfer).toBe("Перечисление");
   });
+
+  it("способ оплаты нигде не назван своим словом: «Перевод» возвращался с каждым новым экраном", () => {
+    const own = [...walk(join(ROOT, "app")), ...walk(join(ROOT, "src"))]
+      .filter(f => /"(Перевод|Переводом|Наличными|Картой)"/.test(readFileSync(f, "utf8")))
+      .map(f => relative(ROOT, f));
+    expect(own).toEqual([]);
+  });
 });

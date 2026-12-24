@@ -8,8 +8,8 @@ import { join } from "path";
  *   · ручка order.myCash позвана из api.ts; ручек cash.* нет;
  *   · экрана cash и ссылки на него нет; tare.* тоже нет (ван-селлинг
  *     вернулся 22.12.2026 — его стережёт van-screens.test.tsx);
- *   · на главной у агента и курьера — карточка «на руках», и она молчит,
- *     когда сдавать нечего.
+ *   · строку «на руках» на главной агента и курьера стережёт
+ *     home-by-role.test.tsx: там видно сам экран.
  */
 const root = join(__dirname, "..", "..");
 const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8").replace(/\r\n/g, "\n");
@@ -17,9 +17,7 @@ const strip = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*
 
 const API = strip(read("src", "api.ts"));
 const LAYOUT = read("app", "_layout.tsx");
-const HOME = strip(read("app", "(tabs)", "index.tsx"));
 const PROFILE = strip(read("app", "(tabs)", "profile.tsx"));
-const CARD = strip(read("src", "components", "CashCard.tsx"));
 
 describe("наличные на руках", () => {
   it("ручка — order.myCash; кассы и тары в api.ts нет", () => {
@@ -31,10 +29,5 @@ describe("наличные на руках", () => {
     expect(existsSync(join(root, "app", "cash.tsx"))).toBe(false);
     expect(LAYOUT).not.toContain('name="cash"');
     expect(PROFILE).not.toContain('router.push("/cash")');
-  });
-  it("карточка на главной у агента и курьера; молчит без наличных", () => {
-    expect((HOME.match(/<CashCard /g) ?? []).length).toBe(2);
-    expect(CARD).toContain("if (!m || m.amount <= 0) return null;");
-    expect(CARD).toContain('queryFn: getMyCash');
   });
 });

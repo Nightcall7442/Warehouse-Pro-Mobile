@@ -86,8 +86,9 @@ Background location (UIBackgroundModes: location): used only for the
 employee's working-day route and store-visit confirmation. It is off by
 default, enabled by the employee on the GPS tab after an in-app disclosure
 (what is recorded, how often, who sees it, how to turn it off), and can be
-turned off with one tap. Nothing is recorded while the tracking is off or
-the employee is stationary.
+turned off with one tap. On iPhone nothing is recorded while the employee is
+stationary. With tracking off, a single point is recorded only when the
+employee marks a store visit or taps "Share location".
 ```
 
 * Contact: телефон и email того, кто ответит ревьюеру в течение суток.
@@ -307,7 +308,8 @@ supervisor can see the working route and confirm store visits. It is disabled
 by default. The user enables it manually on the "GPS" tab; before the system
 permission dialog appears, the app shows an in-app disclosure describing what
 is collected, how often, who can see it, and how to turn it off. Declining
-changes nothing else in the app.
+changes nothing else in the app: without tracking, a single point is recorded
+only when the employee marks a store visit or taps "Share location".
 
 Privacy policy: https://www.warehouse-pro.uz/privacy
 ```

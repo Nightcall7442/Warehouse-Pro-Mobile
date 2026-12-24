@@ -66,26 +66,7 @@ describe("разбор ошибки: что считать сбоем доста
   });
 });
 
-describe("точки входа пользуются общим разбором", () => {
-  for (const file of ["app/order/new.tsx", "app/order/deliver.tsx", "app/(tabs)/deliveries.tsx"]) {
-    it(`${file} не хранит свою копию проверки`, () => {
-      const src = read(file);
-      // Ищется именно ВЫЗОВ проверки, а не упоминание строки: в этих файлах
-      // она осталась в комментариях как объяснение прежней ошибки.
-      expect(src).not.toMatch(/includes\("status 5"\)/);
-      expect(src).toContain("isRetryableError");
-    });
-  }
-
-  it("действия курьера имеют запасной путь, а не только предполётную проверку", () => {
-    const src = read("app/(tabs)/deliveries.tsx");
-    // Предполётная проверка сети не спасает: Android считает подключением и
-    // EDGE, и Wi-Fi с окном входа. Нужен перехват вокруг самого вызова.
-    const queueCalls = src.match(/addDeliveryAction\(/g) ?? [];
-    // Три действия × (предполётная ветка + перехват при сбое) = шесть.
-    expect(queueCalls.length).toBeGreaterThanOrEqual(6);
-  });
-});
+// Экраны ошибок сами не разбирают: заказ, визит и доставку ведёт одна очередь (send-lane.test).
 
 describe("записи очереди помечены автором", () => {
   const src = read("src/store/offline.ts");
@@ -134,15 +115,7 @@ describe("записи очереди помечены автором", () => {
 });
 
 describe("сбой загрузки не выглядит как пустой день", () => {
-  it("экран доставок отличает ошибку от отсутствия заказов", () => {
-    const src = read("app/(tabs)/deliveries.tsx");
-    // Без ветки ошибки список выходил пустым, и экран честно рисовал
-    // «Ожидают 0 / В пути 0». Курьер делал единственный разумный вывод —
-    // что маршрут не назначили — и уезжал.
-    expect(src).toContain("isError");
-    expect(src).toContain("Не удалось загрузить доставки");
-  });
-
+  // Доставки — courier-route и route-stays-offline: на самом экране.
   it("экран плана отличает ошибку от отсутствия визитов", () => {
     const src = read("app/(tabs)/plan.tsx");
     expect(src).toContain("plansError");
@@ -150,11 +123,10 @@ describe("сбой загрузки не выглядит как пустой д
   });
 
   it("несохранённая отметка визита показывается агенту", () => {
-    const src = read("app/(tabs)/plan.tsx");
-    const mutation = src.slice(src.indexOf("const updateMutation"));
     // Молчание здесь стоило агенту KPI: посещаемость весит 30%, а отметки
-    // просто не доходили.
-    expect(mutation.slice(0, 900)).toContain("onError");
+    // просто не доходили. Поведение — в plan-screen.test.
+    expect(read("app/(tabs)/plan.tsx")).toContain("useVisitMark()");
+    expect(read("src/hooks/useVisitMark.ts")).toContain("Отметка не сохранена: ${why}");
   });
 });
 
@@ -197,9 +169,7 @@ describe("длинные списки виртуализированы", () => {
     const src = read("app/(tabs)/shops.tsx");
     // Шестьсот карточек разом — это ещё и шестьсот параллельных запросов за
     // фотографиями по сотовой сети, ради шести видимых.
-    expect(src).not.toMatch(/\{filtered\.map\(/);
-    expect(src).not.toMatch(/\{selectedShops\.map\(/);
-    expect(src).toContain("data={filtered}");
-    expect(src).toContain("data={selectedShops}");
+    expect(src).toMatch(/<Animated\.FlatList\s+ref=\{listRef\} data=\{rows\}/);
+    expect(src).not.toMatch(/\{(rows|all|shops)\.map\(/);
   });
 });

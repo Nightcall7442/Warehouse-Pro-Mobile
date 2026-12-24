@@ -138,7 +138,7 @@ export function DonutChart({ segments, size = 140, strokeWidth = 20, centerLabel
             </Text>
           )}
           {centerSublabel && (
-            <Text style={{ fontFamily: Typography.fontMedium, fontSize: size * 0.08, color: colors.text.tertiary, marginTop: 2 }}>
+            <Text style={{ fontFamily: Typography.fontMedium, fontSize: Math.max(11.5, size * 0.08), color: colors.text.tertiary }}>
               {centerSublabel}
             </Text>
           )}
@@ -178,7 +178,7 @@ export function NeumorphicProgressBar({ value, height = 8, color, style }: {
   value: number; height?: number; color?: string; style?: object;
 }) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const barColor = color ?? colors.brand.primary;
   const pct = Math.min(Math.max(value, 0), 100);
 

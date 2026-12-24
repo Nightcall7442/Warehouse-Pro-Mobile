@@ -39,7 +39,6 @@ jest.mock("../api", () => {
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(),
@@ -57,6 +56,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "../store/auth";
 import { useLangStore } from "../i18n";
 import { canSeeSalesDashboard } from "../lib/tabs";
+
+import { officeAnswers } from "../__mocks__/office-answers";
 
 const api = require("../api");
 const SALES = ["getDashboardTrends", "getDashboardStatusBreakdown", "getDashboardActivity"] as const;
@@ -76,6 +77,7 @@ beforeEach(() => {
   useLangStore.setState({ lang: "ru" });
   for (const fn of SALES) api[fn].mockClear();
   api.getSmartAlerts.mockClear();
+  officeAnswers(api);
 });
 
 describe("сводка продаж на главной — по роли", () => {

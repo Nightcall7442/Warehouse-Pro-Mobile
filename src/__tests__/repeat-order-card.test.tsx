@@ -49,13 +49,12 @@ jest.mock("../api", () => ({
   getOrderComments: jest.fn(async () => []),
 }));
 jest.mock("../backgroundLocation", () => ({
-  startBackgroundTracking: jest.fn(async () => ({ success: true })),
   stopBackgroundTracking: jest.fn(async () => {}),
-  isBackgroundTrackingActive: jest.fn(async () => false),
 }));
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockRouteParams,
+  useFocusEffect: jest.fn(),
 }));
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(),
@@ -64,41 +63,15 @@ jest.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" },
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-camera", () => ({
   CameraView: "CameraView",
   useCameraPermissions: () => [{ granted: true }, jest.fn(async () => ({ granted: true }))],
 }));
 // Карточка проявляется анимацией; нативной части в jest нет.
-jest.mock("react-native-reanimated", () => {
-  const { View } = require("react-native");
-  return {
-    __esModule: true,
-    default: { View },
-    useSharedValue: (value: unknown) => ({ value }),
-    useAnimatedStyle: () => ({}),
-    withTiming: (v: unknown) => v,
-    withRepeat: (v: unknown) => v,
-  };
-});
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock("../store/theme", () => {
-  const colors = {
-    bg: { primary: "#fff", secondary: "#f7f7f7", card: "#fff", elevated: "#f0f0f0", input: "#e0e0e0" },
-    text: { primary: "#000", secondary: "#666", tertiary: "#888", muted: "#999" },
-    border: { default: "#ddd", subtle: "#eee" },
-    brand: { primary: "#3b6fe0", primaryDim: "#e8edf8", primaryLight: "#5b8cf0", ink: "#fff" },
-    accent: { primary: "#3b6fe0", success: "#34c473", warning: "#d4973a", danger: "#d45050", info: "#3b6fe0" },
-    status: {
-      success: "#34c473", warning: "#d4973a", danger: "#d45050", info: "#3b6fe0",
-      successDim: "#e8f8f0", warningDim: "#fdf0e0", dangerDim: "#fde8e8", infoDim: "#e8edf8",
-    },
-  };
-  return { useThemeColors: () => colors, useThemeStore: () => ({ isDark: false }) };
-});
 jest.mock("../store/recentShops", () => ({
   getRecentShopIds: jest.fn(async () => []),
   addRecentShop: jest.fn(async () => {}),
@@ -166,7 +139,7 @@ describe("карточка заказа: «Повторить заказ»", () 
     apiMock.createOrder.mockResolvedValue({ id: 2 });
     const card = renderCard();
 
-    fireEvent.click(await screen.findByText("Повторить заказ"));
+    fireEvent.click(await screen.findByLabelText("Повторить заказ"));
     await waitFor(() => expect(mockRouter.push).toHaveBeenCalledTimes(1));
     expect(apiMock.getRepeatDraft).toHaveBeenCalledWith({ orderId: 1 });
     const { pathname, params } = mockRouter.push.mock.calls[0][0];
@@ -180,18 +153,17 @@ describe("карточка заказа: «Повторить заказ»", () 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={client}><NewOrderScreen /></QueryClientProvider>);
 
-    // Сразу шаг состава, окно выбора не лезет поверх набранного.
-    expect(await screen.findByDisplayValue("12")).toBeTruthy();
-    expect(screen.getByDisplayValue("3")).toBeTruthy();
-    expect(screen.queryByTestId("picker-summary")).toBeNull();
+    // Сразу проверка: и магазин, и товары уже известны.
+    expect((await screen.findByTestId("line-7")).textContent).toBe("12");
+    expect(screen.getByTestId("line-9").textContent).toBe("3");
+    expect(screen.queryByTestId("order-goods")).toBeNull();
     expect(screen.getByTestId("repeat-notice").textContent).toMatch(/Повтор заказа #A-1/);
     expect(screen.getByTestId("repeat-skipped").textContent).toMatch(/Лимонад снятый/);
     // Цена сахара — ступенью каталога магазина при 12 (а не карточкой за штуку).
     await waitFor(() => expect(apiMock.getProducts).toHaveBeenCalledWith(undefined, 5));
     expect(await screen.findByText(/^9 000 сум/)).toBeTruthy();
 
-    fireEvent.click(screen.getByText("Продолжить →"));
-    fireEvent.click(await screen.findByText("Подтвердить заказ"));
+    fireEvent.click(screen.getByText("Подтвердить заказ"));
     await waitFor(() => expect(apiMock.createOrder).toHaveBeenCalled());
     expect(apiMock.createOrder.mock.calls[0][0].shopId).toBe(5);
     expect(apiMock.createOrder.mock.calls[0][0].items).toEqual([
@@ -206,11 +178,11 @@ describe("карточка заказа: «Повторить заказ»", () 
     }));
     renderCard();
 
-    fireEvent.click(await screen.findByText("Повторить заказ"));
+    fireEvent.click(await screen.findByLabelText("Повторить заказ"));
     await waitFor(() => expect(useToastStore.getState().toast?.message).toBe("Заказ оформил другой сотрудник"));
     expect(mockRouter.push).not.toHaveBeenCalled();
     // Кнопка снова доступна: повторное нажатие спрашивает ещё раз.
-    fireEvent.click(screen.getByText("Повторить заказ"));
+    fireEvent.click(screen.getByLabelText("Повторить заказ"));
     await waitFor(() => expect(apiMock.getRepeatDraft).toHaveBeenCalledTimes(2));
   }, 15_000);
 
@@ -218,9 +190,9 @@ describe("карточка заказа: «Повторить заказ»", () 
     useAuthStore.setState({ user: { id: 3, name: "Курьер", role: "courier" } as never });
     renderCard();
 
-    expect(await screen.findByText(/Заказ #A-1/)).toBeTruthy();
+    expect(await screen.findByText("Сахар 1 кг")).toBeTruthy();
     await act(async () => { await new Promise(r => setTimeout(r, 20)); });
-    expect(screen.queryByText("Повторить заказ")).toBeNull();
+    expect(screen.queryByLabelText("Повторить заказ")).toBeNull();
   }, 15_000);
 });
 

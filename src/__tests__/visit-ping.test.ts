@@ -24,48 +24,51 @@ import { sendVisitPing } from "../lib/visit-ping";
 const mockGetForegroundPermissionsAsync = jest.fn();
 const mockRequestForegroundPermissionsAsync = jest.fn();
 const mockGetCurrentPositionAsync = jest.fn();
+const mockGetLastKnownPositionAsync = jest.fn();
+const mockHasServicesEnabledAsync = jest.fn();
 const mockGetBatteryLevelAsync = jest.fn();
-const mockSaveLocation = jest.fn();
+const mockSend = jest.fn();
 
 jest.mock("expo-location", () => ({
   getForegroundPermissionsAsync: (...a: unknown[]) => mockGetForegroundPermissionsAsync(...a),
   requestForegroundPermissionsAsync: (...a: unknown[]) => mockRequestForegroundPermissionsAsync(...a),
   getCurrentPositionAsync: (...a: unknown[]) => mockGetCurrentPositionAsync(...a),
-  Accuracy: { Balanced: 3 },
+  getLastKnownPositionAsync: (...a: unknown[]) => mockGetLastKnownPositionAsync(...a),
+  hasServicesEnabledAsync: (...a: unknown[]) => mockHasServicesEnabledAsync(...a),
+  Accuracy: { Balanced: 3, High: 4 },
 }));
 jest.mock("expo-battery", () => ({
   getBatteryLevelAsync: (...a: unknown[]) => mockGetBatteryLevelAsync(...a),
 }));
-jest.mock("../api", () => ({
-  saveLocation: (...a: unknown[]) => mockSaveLocation(...a),
-}));
-const mockBufferLocation = jest.fn();
-jest.mock("../backgroundLocation", () => ({
-  bufferLocation: (...a: unknown[]) => mockBufferLocation(...a),
-}));
+// Что с точкой дальше — на диск и в сеть — проверяет gps-buffer.test.
+jest.mock("../lib/track-points", () => ({ sendPoints: (...a: unknown[]) => mockSend(...a) }));
 
+const TAKEN = Date.parse("2026-12-24T06:30:00.000Z");
 const position = {
   coords: { latitude: 41.31, longitude: 69.24, accuracy: 12 },
+  timestamp: TAKEN,
 };
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockGetForegroundPermissionsAsync.mockResolvedValue({ status: "granted" });
   mockGetCurrentPositionAsync.mockResolvedValue(position);
+  mockGetLastKnownPositionAsync.mockResolvedValue(null);
+  mockHasServicesEnabledAsync.mockResolvedValue(true);
   mockGetBatteryLevelAsync.mockResolvedValue(0.73);
-  mockSaveLocation.mockResolvedValue(undefined);
+  mockSend.mockResolvedValue({ state: "sent" });
 });
 
 describe("подменённые координаты", () => {
   it("признак mocked от системы доходит до сервера", async () => {
     mockGetCurrentPositionAsync.mockResolvedValue({ ...position, mocked: true });
     await sendVisitPing();
-    expect(mockSaveLocation.mock.calls[0][5]).toBe(true);
+    expect(mockSend.mock.calls[0][0].mocked).toBe(true);
   });
 
   it("без признака — false, а не undefined-как-повезёт", async () => {
     await sendVisitPing();
-    expect(mockSaveLocation.mock.calls[0][5]).toBe(false);
+    expect(mockSend.mock.calls[0][0].mocked).toBe(false);
   });
 });
 
@@ -73,17 +76,34 @@ describe("точка при отметке визита", () => {
   it("уходит с координатами, точностью и зарядом", async () => {
     await sendVisitPing();
 
-    expect(mockSaveLocation).toHaveBeenCalledTimes(1);
-    const [lat, lng, accuracy, battery, recordedAt] = mockSaveLocation.mock.calls[0];
-    expect(lat).toBe(41.31);
-    expect(lng).toBe(69.24);
-    expect(accuracy).toBe(12);
-    // Заряд — процентами: телефон, севший посреди смены, перестанет слать
-    // точки, и увидеть это надо до того, как агент пропал.
-    expect(battery).toBe(73);
-    // Время съёмки: точка, пролежавшая без связи, должна встать на карту туда,
-    // где агент был, а не туда, где телефон дозвонился.
-    expect(typeof recordedAt).toBe("string");
+    expect(mockSend).toHaveBeenCalledTimes(1);
+    expect(mockSend.mock.calls[0][0]).toMatchObject({
+      lat: 41.31, lng: 69.24, accuracy: 12,
+      // Заряд — процентами: телефон, севший посреди смены, перестанет слать
+      // точки, и увидеть это надо до того, как агент пропал.
+      batteryLevel: 73,
+      // Время съёмки: точка, пролежавшая без связи, должна встать на карту туда,
+      // где агент был, а не туда, где телефон дозвонился.
+      recordedAt: "2026-12-24T06:30:00.000Z",
+    });
+  });
+
+  it("под крышей спутников нет — берётся недавнее место, с его собственным временем", async () => {
+    /*
+      Визит отмечают ВНУТРИ магазина. Точки не было, и проверять «был у
+      магазина» оказывалось не по чему — у того, кто честно зашёл.
+    */
+    mockGetCurrentPositionAsync.mockRejectedValue(new Error("unavailable"));
+    mockGetLastKnownPositionAsync.mockResolvedValue({ ...position, timestamp: TAKEN - 90_000 });
+    await sendVisitPing();
+    expect(mockSend.mock.calls[0][0]).toMatchObject({ lat: 41.31, recordedAt: "2026-12-24T06:28:30.000Z" });
+    // Давнее или грубое место — уже другой магазин: такое система не вернёт.
+    expect(mockGetLastKnownPositionAsync).toHaveBeenCalledWith({ maxAge: 180_000, requiredAccuracy: 200 });
+  });
+
+  it("включить геолокацию поверх отмеченного визита не предлагает", async () => {
+    await sendVisitPing();
+    expect(mockGetCurrentPositionAsync.mock.calls[0][0].mayShowUserSettingsDialog).toBe(false);
   });
 
   it("без разрешения молчит и НЕ спрашивает его", async () => {
@@ -98,7 +118,7 @@ describe("точка при отметке визита", () => {
 
     expect(mockRequestForegroundPermissionsAsync).not.toHaveBeenCalled();
     expect(mockGetCurrentPositionAsync).not.toHaveBeenCalled();
-    expect(mockSaveLocation).not.toHaveBeenCalled();
+    expect(mockSend).not.toHaveBeenCalled();
   });
 
   it("отказ определения не выходит наружу", async () => {
@@ -107,31 +127,13 @@ describe("точка при отметке визита", () => {
     mockGetCurrentPositionAsync.mockRejectedValue(new Error("GPS unavailable"));
 
     await expect(sendVisitPing()).resolves.toBeUndefined();
-    expect(mockSaveLocation).not.toHaveBeenCalled();
+    expect(mockSend).not.toHaveBeenCalled();
   });
 
   it("отказ отправки не выходит наружу", async () => {
-    mockSaveLocation.mockRejectedValue(new Error("Network Error"));
+    mockSend.mockRejectedValue(new Error("SQLITE_FULL"));
 
     await expect(sendVisitPing()).resolves.toBeUndefined();
-  });
-
-  it("нет связи — снятая точка ложится в буфер с временем съёмки", async () => {
-    // Визит из очереди или обрыв сразу после отметки: раньше точка терялась,
-    // хотя рядом лежал буфер фонового сбора. Уйдёт с первой связью — туда, где
-    // агент БЫЛ.
-    mockSaveLocation.mockRejectedValue(new Error("Network Error"));
-    await sendVisitPing();
-    expect(mockBufferLocation).toHaveBeenCalledTimes(1);
-    const [point] = mockBufferLocation.mock.calls[0];
-    expect(point).toMatchObject({ lat: 41.31, lng: 69.24, accuracy: 12, batteryLevel: 73 });
-    expect(typeof point.recordedAt).toBe("string");
-  });
-
-  it("сервер отверг точку по существу — в буфер не кладётся", async () => {
-    mockSaveLocation.mockRejectedValue({ response: { status: 400 } });
-    await sendVisitPing();
-    expect(mockBufferLocation).not.toHaveBeenCalled();
   });
 
   it("недоступный заряд не отменяет точку", async () => {
@@ -141,8 +143,8 @@ describe("точка при отметке визита", () => {
 
     await sendVisitPing();
 
-    expect(mockSaveLocation).toHaveBeenCalledTimes(1);
-    expect(mockSaveLocation.mock.calls[0][3]).toBeUndefined();
+    expect(mockSend).toHaveBeenCalledTimes(1);
+    expect(mockSend.mock.calls[0][0].batteryLevel).toBeUndefined();
   });
 
   it("не ждёт координат дольше десяти секунд", async () => {
@@ -158,7 +160,7 @@ describe("точка при отметке визита", () => {
     jest.advanceTimersByTime(10_000);
 
     await expect(done).resolves.toBeUndefined();
-    expect(mockSaveLocation).not.toHaveBeenCalled();
+    expect(mockSend).not.toHaveBeenCalled();
     jest.useRealTimers();
   });
 });

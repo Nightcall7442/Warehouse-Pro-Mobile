@@ -50,10 +50,10 @@ describe("ровные кнопки и шапки — как в вебе", () =>
       expect(src.includes("<LinearGradient colors={Gradients.primary}")).toBe(false);
     }
   });
-  it("шапка «Показателей» ровная: цвета bg.secondary, чернила обычные", () => {
+  it("шапка «Норм» ровная: общая полоса, без градиента", () => {
     const src = readFileSync(join(root, "app", "(tabs)", "targets.tsx"), "utf8");
-    expect(src).toContain("backgroundColor: colors.bg.secondary, ...soft(isDark).raisedSm");
-    expect(src).toContain("const headerInk = colors.text.primary;");
+    expect(src).toContain('<TopBar title={t("Нормы", "Normalar")}');
     expect(src).not.toContain("<LinearGradient");
+    expect(readFileSync(join(root, "src", "components", "kit", "TopBar.tsx"), "utf8")).not.toContain("<LinearGradient");
   });
 });

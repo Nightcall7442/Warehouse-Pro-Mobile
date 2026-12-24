@@ -1,5 +1,6 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
-import { bumpLine, cartSummary, type CartLine } from "../lib/cart";
+import { bumpLine, cartSummary, putLine, type CartLine } from "../lib/cart";
 import { useAuthStore } from "./auth";
 
 /*
@@ -13,7 +14,10 @@ import { useAuthStore } from "./auth";
   строки, а внизу каталога — «В заказе: 3 товара · 120 000 → Оформить», и
   это обычный экран нового заказа с готовыми строками.
 
-  Живёт в памяти: черновик самого заказа хранит уже экран заказа.
+  Лежит и на диске: телефон с малой памятью закрывает приложение, стоит
+  ответить на звонок, и корзина на двадцать позиций пропадала целиком. Через
+  полдня её уже не поднимают: вчерашние товары попали бы в заказ другому
+  магазину.
 
   Корзина — у каждого своя (по номеру человека). Память процесса переживает
   смену входа: на сменном телефоне Б после входа видел на каталоге «В заказе:
@@ -27,6 +31,8 @@ interface CartState {
   /** Строки по номеру человека; читать их может только он (myCartLines). */
   carts: Record<number, CartLine[]>;
   add: (p: { id: number; name: string; unitPrice: string; available?: string | null; unit?: string }, delta?: number) => void;
+  /** Набрали число: ровно столько, а ноль — убрать. */
+  put: (p: { id: number; name: string; unitPrice: string; available?: string | null; unit?: string }, amount: number) => void;
   /** Опустошить корзину этого человека; по умолчанию — вошедшего. */
   clear: (ownerId?: number) => void;
 }
@@ -40,6 +46,11 @@ export const useCartStore = create<CartState>((set) => ({
     if (ownerId == null) return;
     set(s => ({ carts: { ...s.carts, [ownerId]: bumpLine(s.carts[ownerId] ?? NONE, p, delta) } }));
   },
+  put: (p, amount) => {
+    const ownerId = useAuthStore.getState().user?.id;
+    if (ownerId == null) return;
+    set(s => ({ carts: { ...s.carts, [ownerId]: putLine(s.carts[ownerId] ?? NONE, p, amount) } }));
+  },
   clear: (ownerId = useAuthStore.getState().user?.id) => {
     if (ownerId == null) return;
     set(s => {
@@ -49,6 +60,33 @@ export const useCartStore = create<CartState>((set) => ({
     });
   },
 }));
+
+/** Дольше рабочего дня корзина на диске не живёт. */
+const KEPT_MS = 12 * 60 * 60 * 1000;
+const slot = (ownerId: number | string) => `cart:${ownerId}`;
+
+useCartStore.subscribe((now, before) => {
+  for (const id of new Set([...Object.keys(now.carts), ...Object.keys(before.carts)])) {
+    const lines = now.carts[Number(id)];
+    if (lines === before.carts[Number(id)]) continue;
+    // Не записалась — не беда: в памяти она та же, пропадёт только страховка.
+    void (lines?.length ? AsyncStorage.setItem(slot(id), JSON.stringify({ lines, savedAt: Date.now() })) : AsyncStorage.removeItem(slot(id))).catch(() => {});
+  }
+});
+
+/** Поднять корзину человека после запуска. Набранное с тех пор главнее того, что на диске. */
+export async function restoreCart(ownerId: number): Promise<void> {
+  if (useCartStore.getState().carts[ownerId]) return;
+  let lines: CartLine[] = [];
+  try {
+    const kept = JSON.parse((await AsyncStorage.getItem(slot(ownerId))) ?? "null") as { lines: CartLine[]; savedAt: number } | null;
+    if (!kept) return;
+    if (!(Date.now() - kept.savedAt <= KEPT_MS)) { await AsyncStorage.removeItem(slot(ownerId)); return; }
+    lines = kept.lines.filter(l => l.productId > 0 && Number(l.quantity) > 0);
+  } catch { return; }
+  if (lines.length === 0) return;
+  useCartStore.setState(s => (s.carts[ownerId] ? s : { carts: { ...s.carts, [ownerId]: lines } }));
+}
 
 /** Строки корзины вошедшего — для экрана заказа. Чужая корзина для него пуста. */
 export function myCartLines(): CartLine[] {

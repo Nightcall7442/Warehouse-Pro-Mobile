@@ -1,156 +1,116 @@
-import { useState } from "react";
-import { View, Text, TextInput, ActivityIndicator, Pressable } from "react-native";
-import { Feather } from "@expo/vector-icons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useThemeColors } from "../../store/theme";
-import { Typography, Spacing, Radii, Sizes } from "../../theme";
-import { Card } from "../ui";
-import { getOrderComments, addOrderComment, type OrderComment } from "../../api";
-import { errorText } from "../../lib/error-text";
-import { notify } from "../../store/toast";
-import * as Haptics from "expo-haptics";
-import { useT, useLang } from "../../i18n";
-
 /**
  * Переписка по заказу.
  *
- * ── Зачем ───────────────────────────────────────────────────────────────────
+ * Обе ручки (order.listComments, order.addComment) открыты агенту и не
+ * вызывались из приложения ниоткуда: переписка велась в вебе, а агент, которого
+ * она касается, её не видел и ответить не мог. Сюда пишут то, что не помещается
+ * в поля заказа: «магазин просит заменить позицию», «чек у меня».
  *
- * Обе ручки (`order.listComments`, `order.addComment`) открыты агенту и не
- * вызывались из приложения ниоткуда: переписка велась в вебе, а агент,
- * которого она касается, её не видел и ответить не мог.
- *
- * Спрашивают здесь ровно то, что не помещается в поля заказа: «магазин просит
- * заменить позицию», «приеду после обеда», «оплатили наличными, чек у меня».
- * Без этого такие вещи уходят в личные сообщения и пропадают вместе с ними.
- *
- * ── Почему ответы показаны, а отвечать нечем ────────────────────────────────
- *
- * Сервер хранит дерево: у комментария может быть родитель. Ветку читать надо —
- * иначе ответ выглядит новым сообщением ни о чём. А вот отвечать ИМЕННО в
- * ветку на телефоне незачем: переписка по одному заказу — это несколько строк,
- * и вложенность там лишняя. Появится длинная — станет видно, и тогда это будет
- * решение, а не догадка.
+ * Ветки сервера показаны с отступом — иначе ответ выглядит новым сообщением ни
+ * о чём, — а отвечать именно в ветку на телефоне незачем: по одному заказу это
+ * несколько строк.
  */
-export function OrderComments({ orderId }: { orderId: number }) {
+import React, { useState } from "react";
+import { ActivityIndicator, Text, TextInput, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { addOrderComment, getOrderComments, type OrderComment } from "../../api";
+import { useLeaveGuard } from "../../hooks/useLeaveGuard";
+import { useLang, useT } from "../../i18n";
+import { whenAt } from "../../lib/dates";
+import { errorText } from "../../lib/error-text";
+import { haptic } from "../../lib/haptics";
+import { notify } from "../../store/toast";
+import { useThemeColors } from "../../store/theme";
+import { Radii, Sizes, Spacing, Typography } from "../../theme";
+import { PressableScale } from "../Animated";
+import { PersonFace } from "../director/PersonFace";
+import { Group, SectionHead } from "../kit/Group";
+import { MiniButton } from "../kit/MiniButton";
+import { useWell } from "../kit/tone";
+
+/** Столько принимает сервер. Обрезать молча нельзя: человек потерял бы хвост и не узнал об этом. */
+const LONGEST = 2000;
+
+const flatten = (nodes: readonly OrderComment[], depth = 0): { c: OrderComment; depth: number }[] =>
+  nodes.flatMap(c => [{ c, depth }, ...flatten(c.replies ?? [], depth + 1)]);
+
+export function OrderComments({ orderId, onWrite }: {
+  orderId: number;
+  /** Начали и закончили писать: страница подвигает поле над клавиатурой. */
+  onWrite?: (writing: boolean) => void;
+}) {
   const colors = useThemeColors();
+  const well = useWell();
   const t = useT();
   const lang = useLang();
   const qc = useQueryClient();
   const [draft, setDraft] = useState("");
-
-  const q = useQuery({
-    queryKey: ["orderComments", orderId],
-    queryFn: () => getOrderComments(orderId),
-    retry: false,
+  const text = draft.trim();
+  // Набранное и не отправленное пропадало от одного нажатия «назад».
+  useLeaveGuard(text.length > 0, {
+    title: t("Сообщение не отправлено", "Xabar yuborilmagan"),
+    text: t("Если уйти, набранное пропадёт.", "Chiqsangiz, yozilgani yo'qoladi."),
   });
 
+  const q = useQuery({ queryKey: ["orderComments", orderId], queryFn: () => getOrderComments(orderId), retry: false });
   const add = useMutation({
     mutationFn: (content: string) => addOrderComment(orderId, content),
     onSuccess: () => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      haptic("success");
       setDraft("");
-      qc.invalidateQueries({ queryKey: ["orderComments", orderId] });
+      void qc.invalidateQueries({ queryKey: ["orderComments", orderId] });
     },
-    onError: (e) => notify.error(errorText(e)),
+    onError: e => { haptic("error"); notify.error(errorText(e)); },
   });
-
-  /*
-    Дерево разворачивается в плоский список с отступом.
-
-    Сервер отдаёт корни с вложенными `replies`, и рисовать их рекурсией на
-    телефоне незачем: глубина здесь один-два уровня, а рекурсивный компонент
-    ради этого пришлось бы объяснять каждому, кто сюда заглянет.
-  */
-  const flat: Array<{ c: OrderComment; depth: number }> = [];
-  const walk = (nodes: OrderComment[], depth: number) => {
-    for (const c of nodes) {
-      flat.push({ c, depth });
-      if (c.replies?.length) walk(c.replies, depth + 1);
-    }
-  };
-  walk(q.data ?? [], 0);
-
-  const canSend = draft.trim().length > 0 && !add.isPending;
+  const said = flatten(q.data ?? []);
+  const small = { fontFamily: Typography.fontRegular, fontSize: Typography.size.base, lineHeight: 20, color: colors.text.secondary } as const;
 
   return (
-    <Card style={{ marginTop: Spacing.md }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: Spacing.md }}>
-        <Feather name="message-square" size={15} color={colors.text.tertiary} />
-        <Text style={{
-          fontFamily: Typography.fontMedium, fontSize: Typography.size.xs,
-          letterSpacing: 1.5, textTransform: "uppercase", color: colors.text.muted,
-        }}>
-          {t("Переписка", "Yozishmalar")}
-        </Text>
-      </View>
-
-      {q.isLoading ? (
-        <ActivityIndicator color={colors.brand.primary} />
-      ) : q.isError ? (
-        <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.tertiary }}>
-          {errorText(q.error)}
-        </Text>
-      ) : flat.length === 0 ? (
-        <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.tertiary }}>
-          {t("Пока ничего не писали", "Hali hech narsa yozilmagan")}
-        </Text>
-      ) : (
-        <View style={{ gap: Spacing.md }}>
-          {flat.map(({ c, depth }) => (
-            <View key={c.id} style={{ paddingLeft: depth * Spacing.lg }}>
-              <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}>
-                <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.sm, color: colors.text.primary }}>
-                  {c.userName ?? t("Сотрудник", "Xodim")}
-                </Text>
-                <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary }}>
-                  {c.createdAt ? new Date(c.createdAt).toLocaleString(lang === "uz" ? "uz-Latn-UZ" : "ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}
-                </Text>
+    <View>
+      <SectionHead title={t("Переписка", "Yozishmalar")} count={said.length ? String(said.length) : undefined} />
+      <Group testID="order-comments">
+        {said.map(({ c, depth }) => {
+          const name = c.userName ?? t("Сотрудник", "Xodim");
+          return (
+            <View key={c.id} style={{ flexDirection: "row", gap: Spacing.md, paddingRight: Spacing.lg, paddingLeft: Spacing.lg + Math.min(depth, 2) * Spacing.xl, paddingVertical: Spacing.md }}>
+              <PersonFace id={c.userId} name={name} photo={c.userAvatar} size={36} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={{ flexDirection: "row", alignItems: "baseline", gap: Spacing.sm }}>
+                  <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, lineHeight: 20, color: colors.text.primary }}>{name}</Text>
+                  <Text numberOfLines={1} style={{ flexShrink: 0, fontFamily: Typography.fontRegular, fontSize: 12.5, lineHeight: 17, color: colors.text.tertiary, fontVariant: ["tabular-nums"] }}>{whenAt(c.createdAt, lang)}</Text>
+                </View>
+                <Text selectable style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary }}>{c.content}</Text>
               </View>
-              <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.secondary, marginTop: 2 }}>
-                {c.content}
-              </Text>
             </View>
-          ))}
+          );
+        })}
+        {said.length ? null : q.isError ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md }}>
+            <Text style={[small, { flex: 1 }]}>{errorText(q.error)}</Text>
+            <MiniButton label={t("Повторить", "Qayta urinish")} busy={q.isFetching} onPress={() => { void q.refetch(); }} />
+          </View>
+        ) : (
+          <View style={{ paddingHorizontal: Spacing.lg, paddingVertical: Spacing.base, alignItems: "flex-start" }}>
+            {q.isLoading ? <ActivityIndicator size="small" color={colors.accent.primary} /> : <Text style={small}>{t("Пока ничего не писали", "Hali hech narsa yozilmagan")}</Text>}
+          </View>
+        )}
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: Spacing.sm, padding: Spacing.md }}>
+          <TextInput
+            testID="order-comment" value={draft} onChangeText={setDraft} multiline maxLength={LONGEST} maxFontSizeMultiplier={1.3}
+            onFocus={() => onWrite?.(true)} onBlur={() => onWrite?.(false)}
+            placeholder={t("Написать по заказу…", "Buyurtma bo'yicha yozish…")} placeholderTextColor={colors.text.tertiary} selectionColor={colors.accent.primary}
+            style={{
+              flex: 1, minHeight: Sizes.touchTarget, maxHeight: 120, paddingHorizontal: Spacing.base, paddingVertical: 11, borderRadius: Radii.xl, borderCurve: "continuous",
+              backgroundColor: well, fontFamily: Typography.fontRegular, fontSize: 16, lineHeight: 21, color: colors.text.primary,
+            }}
+          />
+          <PressableScale testID="order-comment-send" onPress={() => add.mutate(text)} disabled={!text || add.isPending} haptic="light" accessibilityLabel={t("Отправить сообщение", "Xabar yuborish")}
+            style={{ width: Sizes.touchTarget, height: Sizes.touchTarget, borderRadius: Radii.full, alignItems: "center", justifyContent: "center", backgroundColor: text ? colors.brand.primary : well }}>
+            {add.isPending ? <ActivityIndicator size="small" color={colors.brand.ink} /> : <Feather name="send" size={18} color={text ? colors.brand.ink : colors.text.tertiary} />}
+          </PressableScale>
         </View>
-      )}
-
-      {/* ── Написать ─────────────────────────────────────────────────── */}
-      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: Spacing.sm, marginTop: Spacing.lg }}>
-        <TextInput
-          value={draft}
-          onChangeText={setDraft}
-          placeholder={t("Написать по заказу…", "Buyurtma bo'yicha yozish…")}
-          placeholderTextColor={colors.text.tertiary}
-          multiline
-          /*
-            Столько же, сколько принимает сервер. Обрезать молча нельзя: человек
-            дописал бы длинное сообщение и потерял хвост, не узнав об этом.
-          */
-          maxLength={2000}
-          style={{
-            flex: 1, minHeight: Sizes.touchTarget, maxHeight: 120,
-            paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm,
-            borderRadius: Radii.lg, backgroundColor: colors.bg.elevated,
-            fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.primary,
-          }}
-        />
-        <Pressable
-          onPress={() => add.mutate(draft.trim())}
-          disabled={!canSend}
-          accessibilityRole="button"
-          accessibilityLabel={t("Отправить сообщение", "Xabar yuborish")}
-          style={{
-            width: Sizes.touchTarget, height: Sizes.touchTarget, borderRadius: Radii.lg,
-            alignItems: "center", justifyContent: "center",
-            backgroundColor: colors.brand.primary, opacity: canSend ? 1 : 0.4,
-          }}
-        >
-          {add.isPending
-            ? <ActivityIndicator size="small" color={colors.brand.ink} />
-            : <Feather name="send" size={16} color={colors.brand.ink} />}
-        </Pressable>
-      </View>
-    </Card>
+      </Group>
+    </View>
   );
 }

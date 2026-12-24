@@ -1,10 +1,13 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import { useAuthStore } from "../../store/auth";
 import { useOfflineStore } from "../../store/offline";
 import type { NoOrderChoice, Plan } from "../../api";
 import { visitHasOrder } from "../../lib/no-order-gate";
 import { NoOrderReasonSheet } from "./NoOrderReasonSheet";
+
+type Visit = Pick<Plan, "hasOrder" | "shopId" | "shopName">;
+type Proceed = (choice?: NoOrderChoice) => void;
 
 /**
  * Ворота закрытия визита: заказ есть — пропускают сразу, нет — спрашивают
@@ -14,33 +17,37 @@ import { NoOrderReasonSheet } from "./NoOrderReasonSheet";
  * Очередь заказов читается в момент нажатия, а не подпиской: шторка решается
  * один раз, на касание «Готово».
  */
-export function useNoOrderGate(): {
-  ask: (plan: Pick<Plan, "hasOrder" | "shopId" | "shopName">, proceed: (choice?: NoOrderChoice) => void) => void;
-  sheet: ReactNode;
-} {
+export function useNoOrderGate(): { ask: (plan: Visit, proceed: Proceed) => void; sheet: ReactNode } {
   const router = useRouter();
-  const [pending, setPending] = useState<{ plan: Pick<Plan, "shopId" | "shopName">; proceed: (choice?: NoOrderChoice) => void } | null>(null);
+  const count = useRef(0);
+  // Закрытая шторка ещё едет вниз, поэтому «о ком спрашиваем» живёт дольше, чем «открыта».
+  const [asked, setAsked] = useState<{ id: number; plan: Visit; proceed: Proceed } | null>(null);
+  const [open, setOpen] = useState(false);
 
-  const ask = (plan: Pick<Plan, "hasOrder" | "shopId" | "shopName">, proceed: (choice?: NoOrderChoice) => void) => {
+  const ask = useCallback((plan: Visit, proceed: Proceed) => {
     const { user } = useAuthStore.getState();
     // Мерчандайзера не касается — как в вебе: его визит закрывается отчётом о полке.
     if (user?.role === "merchandiser" || visitHasOrder(plan, useOfflineStore.getState().orders, user?.id)) {
       proceed();
       return;
     }
-    setPending({ plan, proceed });
-  };
+    count.current += 1;
+    setAsked({ id: count.current, plan, proceed });
+    setOpen(true);
+  }, []);
 
-  const shopId = pending?.plan.shopId;
-  const sheet = pending ? (
+  const shopId = asked?.plan.shopId;
+  const sheet = asked ? (
     <NoOrderReasonSheet
-      shopName={pending.plan.shopName}
-      onCancel={() => setPending(null)}
+      key={asked.id}
+      visible={open}
+      shopName={asked.plan.shopName}
+      onCancel={() => setOpen(false)}
       onOrder={shopId ? () => {
-        setPending(null);
-        router.push({ pathname: "/order/new", params: { shopId: String(shopId), shopName: pending.plan.shopName ?? "" } });
+        setOpen(false);
+        router.push({ pathname: "/order/new", params: { shopId: String(shopId), shopName: asked.plan.shopName ?? "" } });
       } : undefined}
-      onConfirm={choice => { const go = pending.proceed; setPending(null); go(choice); }}
+      onConfirm={choice => { setOpen(false); asked.proceed(choice); }}
     />
   ) : null;
 

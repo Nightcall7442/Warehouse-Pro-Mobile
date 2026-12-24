@@ -1,5 +1,5 @@
 /**
- * Главная: объявления платформы и карточка «Трекинг».
+ * Главная: объявления платформы и карточка «Слежение».
  *
  * ── Объявления (веб #154) ───────────────────────────────────────────────────
  *
@@ -12,7 +12,7 @@
  *     уйдёт снова, когда сервер опять пришлёт это объявление;
  *   · без связи — ни карточки, ни ошибки.
  *
- * ── «Трекинг» у оператора ──────────────────────────────────────────────────
+ * ── «Слежение» у оператора ──────────────────────────────────────────────────
  *
  * Карточка открывала карту, которую сервер оператору не отдаёт
  * (agent.getLocations — supervisorQuery: ceo и супервайзер). Теперь она по
@@ -50,7 +50,6 @@ jest.mock("../api", () => {
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(),
@@ -69,6 +68,8 @@ import { useAuthStore } from "../store/auth";
 import { useLangStore } from "../i18n";
 import { Announcements } from "../components/Announcements";
 import { localizedAnnouncement } from "../lib/announcement-text";
+
+import { officeAnswers } from "../__mocks__/office-answers";
 
 const api = require("../api");
 
@@ -97,6 +98,7 @@ beforeEach(() => {
   api.getActiveAnnouncements.mockResolvedValue([UPDATE, DEBT]);
   api.dismissAnnouncement.mockResolvedValue({ ok: true });
   api.getAgentLocations.mockResolvedValue([]);
+  officeAnswers(api);
   useLangStore.setState({ lang: "ru" });
 });
 
@@ -182,20 +184,20 @@ describe("объявления платформы", () => {
   });
 });
 
-describe("карточка «Трекинг» и экран карты", () => {
+describe("карточка «Слежение» и экран карты", () => {
   it("оператор карточки не видит — сервер карту ему не отдаёт", async () => {
     asRole("operator");
     const Home = require("../../app/(tabs)/index").default;
     withClient(<Home />);
-    expect(await screen.findByText("ПЛАНЫ")).toBeTruthy();
-    expect(screen.queryByText("Трекинг")).toBeNull();
+    expect(await screen.findByText("Возвраты")).toBeTruthy();
+    expect(screen.queryByText("Слежение")).toBeNull();
   });
 
   it.each(["supervisor", "ceo"])("%s видит", async (role) => {
     asRole(role);
     const Home = require("../../app/(tabs)/index").default;
     withClient(<Home />);
-    expect(await screen.findByText("Трекинг")).toBeTruthy();
+    expect(await screen.findByText("Слежение")).toBeTruthy();
   });
 
   it("прямой адрес карты: оператор уходит на главную, запрос не уходит", async () => {

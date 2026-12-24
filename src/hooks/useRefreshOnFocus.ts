@@ -2,6 +2,9 @@ import { useCallback, useRef } from "react";
 import { useFocusEffect } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 
+/** Прочитанное только что перечитывать незачем: по вкладкам ходят туда-сюда, а интернет у человека в поле мобильный. */
+const JUST_NOW = 10_000;
+
 /**
  * Обновить данные экрана, когда на вкладку вернулись.
  *
@@ -36,7 +39,7 @@ import { useQueryClient } from "@tanstack/react-query";
  * При первом открытии вкладки запрос уже уходит сам. Без пропуска экран
  * дёргал бы сервер дважды подряд на каждом первом заходе.
  */
-export function useRefreshOnFocus(keys: readonly (readonly unknown[])[]): void {
+export function useRefreshOnFocus(keys: readonly (readonly unknown[])[], olderThan = JUST_NOW): void {
   const queryClient = useQueryClient();
   const firstFocus = useRef(true);
 
@@ -47,7 +50,7 @@ export function useRefreshOnFocus(keys: readonly (readonly unknown[])[]): void {
         return;
       }
       for (const queryKey of keys) {
-        queryClient.invalidateQueries({ queryKey: queryKey as unknown[] });
+        queryClient.invalidateQueries({ queryKey: queryKey as unknown[], predicate: q => q.state.data === undefined || Date.now() - q.state.dataUpdatedAt > olderThan });
       }
       // keys приходят литералом из экрана и не меняются между отрисовками;
       // сравнивать их по ссылке значило бы обновлять данные на каждый рендер.

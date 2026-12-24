@@ -1,12 +1,18 @@
-// Warehouse Pro — Push notifications registration and handling
+/** Толчки на телефон: завести канал и адрес, открыть нажатое, перечитать то, о чём пришло. */
 import { useEffect, useRef } from "react";
+import { AppState, Platform } from "react-native";
 import * as Notifications from "expo-notifications";
-import { Platform } from "react-native";
-import { router } from "expo-router";
-import { registerPushToken, removePushToken } from "../api";
+import { useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { registerPushToken } from "../api";
+import { plansPlace } from "../lib/notices";
+import { openPlace } from "../lib/open-place";
+import { PUSH_ADDRESS_KEY } from "../lib/push-address";
+import { SecureStore } from "../storage";
 import { useAuthStore } from "../store/auth";
 import { useBrandingStore } from "../store/branding";
-import { SecureStore } from "../storage";
+
+/** Канал Android, в который пишет и сервер (push-service.ts), и утреннее напоминание. */
+export const CHANNEL = "default";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -18,49 +24,71 @@ Notifications.setNotificationHandler({
   }),
 });
 
-async function getExpoPushToken(): Promise<string | null> {
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
+/**
+ * Канал — раньше вопроса о разрешении.
+ *
+ * Android 13+ не покажет сам вопрос «Разрешить уведомления?», пока у приложения
+ * нет ни одного канала. Канал заводился последним, после удачной регистрации
+ * адреса, а она без ключей Google не удаётся никогда: вопроса не было, и молчало
+ * даже утреннее напоминание, которому сервер не нужен.
+ */
+async function openChannel(): Promise<void> {
+  if (Platform.OS !== "android") return;
+  await Notifications.setNotificationChannelAsync(CHANNEL, {
+    // Имя видно в настройках уведомлений телефона — ещё одно место, где
+    // организации со своей маркой показывали имя поставщика.
+    name: useBrandingStore.getState().branding.companyName,
+    importance: Notifications.AndroidImportance.HIGH,
+    vibrationPattern: [0, 250, 250, 250],
+    lightColor: "#3b6fe0",
+  }).catch(() => {});
+}
 
-  if (existingStatus !== "granted") {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
-  }
-
-  if (finalStatus !== "granted") {
-    if (__DEV__) console.warn("[Push] Push notification permission not granted");
-    return null;
-  }
-
-  const tokenData = await Notifications.getExpoPushTokenAsync();
-  return tokenData.data;
+/** Разрешено ли. Спрашивает только при первом заходе: переспрашивать на каждое возвращение незачем. */
+async function allowed(ask: boolean): Promise<boolean> {
+  const { status } = await Notifications.getPermissionsAsync();
+  if (status === "granted" || !ask) return status === "granted";
+  return (await Notifications.requestPermissionsAsync()).status === "granted";
 }
 
 /**
  * Куда ведёт нажатое уведомление.
  *
- * Знали четыре вида, а сервер шлёт и другие: «delivery» (назначен курьеру),
- * «order» (новый заказ офису), «order.status_changed» и «salary.paid». Их
- * нажатие просто открывало приложение. Незнакомый вид — в список уведомлений:
- * сервер может научиться новому раньше, чем обновится телефон.
+ * Незнакомый вид — в список уведомлений: сервер может научиться новому раньше,
+ * чем обновится телефон.
  */
-export function openNotification(data: Record<string, unknown> | null | undefined) {
+export function openNotification(data: Record<string, unknown> | null | undefined): void {
   const orderId = Number(data?.orderId);
+  const role = useAuthStore.getState().user?.role;
   switch (data?.type) {
     case "delivery":
     case "order.assigned":
-      return router.push("/(tabs)/deliveries");
+      return openPlace("/(tabs)/deliveries");
     case "salary.paid":
-      return router.push("/salary");
+      return openPlace("/salary");
+    // Вам назначили, перенесли или сняли визит; утреннее «План на сегодня».
+    case "plan":
+    case "visit_reminder":
+      return openPlace(plansPlace(role) ?? "/notifications");
     case "order":
     case "order.created":
     case "order.delivered":
     case "order.failed":
     case "order.status_changed":
-      return orderId > 0 ? router.push(`/order/${orderId}`) : router.push("/(tabs)/orders");
+      return openPlace(orderId > 0 ? `/order/${orderId}` : "/(tabs)/orders");
     default:
-      return router.push("/notifications");
+      return openPlace("/notifications");
   }
+}
+
+/** Что устарело, раз пришло такое: открытый экран перечитает это сам. */
+function touchedBy(type: unknown): readonly QueryKey[] {
+  const always: QueryKey[] = [["notifications"], ["notificationCounts"]];
+  if (type === "delivery") return [...always, ["myDeliveries"]];
+  if (type === "plan") return [...always, ["plans"], ["supervisorPlans"]];
+  if (type === "salary.paid") return [...always, ["mySalary"], ["myPayouts"]];
+  if (typeof type === "string" && type.startsWith("order")) return [...always, ["myOrders"], ["companyOrders"], ["orderCounts"], ["order"]];
+  return always;
 }
 
 const OPENED_KEY = "push_last_opened";
@@ -77,43 +105,46 @@ function openOnce(response: Notifications.NotificationResponse) {
 
 export function usePushNotifications() {
   const isAuthenticated = useAuthStore(s => s.isAuthenticated);
-  const tokenRef = useRef<string | null>(null);
+  const qc = useQueryClient();
+  /** Адрес, который сервер уже знает, и спрашивали ли разрешение в этот запуск. */
+  const known = useRef<string | null>(null);
+  const asked = useRef(false);
 
   useEffect(() => {
     if (!isAuthenticated) return;
-
     let cancelled = false;
+    let busy = false;
 
+    /** Телефон был без связи или уведомления ему разрешили только что — вернулись в приложение, и он пробует снова. */
     async function register() {
+      if (busy || known.current) return;
+      busy = true;
       try {
-        const token = await getExpoPushToken();
-        if (cancelled || !token) return;
-
-        tokenRef.current = token;
-        await registerPushToken(token);
-
-        // Android needs a notification channel
-        if (Platform.OS === "android") {
-          await Notifications.setNotificationChannelAsync("default", {
-            // Имя канала сотрудник видит в настройках уведомлений Android —
-            // ещё одно место, где организации со своей маркой показывали имя
-            // поставщика. Канал заводится заново при каждом запуске, поэтому
-            // имя подтягивается из бренда, сохранённого на устройстве.
-            name: useBrandingStore.getState().branding.companyName,
-            importance: Notifications.AndroidImportance.HIGH,
-            vibrationPattern: [0, 250, 250, 250],
-            lightColor: "#3b6fe0",
-          });
-        }
+        await openChannel();
+        const ask = !asked.current;
+        asked.current = true;
+        if (!(await allowed(ask)) || cancelled) return;
+        const { data: address } = await Notifications.getExpoPushTokenAsync();
+        if (cancelled) return;
+        await registerPushToken(address);
+        known.current = address;
+        await SecureStore.setItemAsync(PUSH_ADDRESS_KEY, address);
       } catch (e) {
         if (__DEV__) console.warn("[Push] Failed to register:", e);
+      } finally {
+        busy = false;
       }
     }
 
-    register();
+    void register();
+    const back = AppState.addEventListener("change", state => { if (state === "active") void register(); });
 
-    // Listen for notification taps (foreground + background)
-    const responseSubscription = Notifications.addNotificationResponseReceivedListener(openOnce);
+    // Нажали на уведомление — открыто приложение или свёрнуто.
+    const tapped = Notifications.addNotificationResponseReceivedListener(openOnce);
+    // Пришло, пока приложение открыто: число на колоколе и сам список уже другие.
+    const arrived = Notifications.addNotificationReceivedListener(n => {
+      for (const queryKey of touchedBy(n.request.content.data?.type)) void qc.invalidateQueries({ queryKey });
+    });
 
     /*
       Уведомление уводит с главной только если приложение открыли ИМ.
@@ -158,31 +189,12 @@ export function usePushNotifications() {
 
     return () => {
       cancelled = true;
-      responseSubscription.remove();
+      // Следующий вошедший на этом телефоне регистрирует его на себя; прежнего
+      // снимает выход (logout в api.ts), пока его ключ ещё действует.
+      known.current = null;
+      back.remove();
+      tapped.remove();
+      arrived.remove();
     };
-  }, [isAuthenticated]);
-
-  // Cleanup on logout.
-  //
-  // This runs after the store has already flipped to signed-out, which means
-  // apiLogout() has usually invalidated the session and this call is rejected.
-  // It's a best-effort belt: the authoritative cleanup is server-side, where
-  // registerPushToken takes the token away from whoever held it last, so a
-  // handed-over phone can't keep notifying the previous agent even when this
-  // request never lands.
-  useEffect(() => {
-    if (isAuthenticated || !tokenRef.current) return;
-
-    async function unregister() {
-      try {
-        await removePushToken();
-      } catch (e) {
-        if (__DEV__) console.warn("[Push] Failed to unregister:", e);
-      } finally {
-        tokenRef.current = null;
-      }
-    }
-
-    unregister();
-  }, [isAuthenticated]);
+  }, [isAuthenticated, qc]);
 }

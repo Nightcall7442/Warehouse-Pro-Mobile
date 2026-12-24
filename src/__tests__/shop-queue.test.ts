@@ -22,9 +22,7 @@ jest.mock("../api", () => ({
 }));
 jest.mock("../lib/prepare-photo", () => ({ preparePhoto: jest.fn(async (uri: string) => ({ dataUrl: `data:${uri}` })) }));
 jest.mock("../backgroundLocation", () => ({
-  startBackgroundTracking: jest.fn(async () => ({ success: true })),
   stopBackgroundTracking: jest.fn(async () => {}),
-  isBackgroundTrackingActive: jest.fn(async () => false),
 }));
 jest.mock("expo-file-system/legacy", () => ({
   documentDirectory: "file:///doc/",
@@ -48,9 +46,10 @@ const network = () => new Error("Network Error");
 const refused = (message: string) => Object.assign(new Error(message), { trpcMessage: message, serverRejected: true });
 
 function order(shopId: number, id = "o1"): OfflineOrder {
+  // Ключ у каждого заказа свой: по нему очередь узнаёт повтор одного и того же.
   return {
     id, shopName: "Новая точка", createdAt: new Date().toISOString(), synced: false,
-    input: { shopId, items: [{ productId: 7, quantity: 2, unitPrice: 12000 }], idempotencyKey: "1b7a1c2e-3d4f-4a5b-8c6d-7e8f9a0b1c2d" },
+    input: { shopId, items: [{ productId: 7, quantity: 2, unitPrice: 12000 }], idempotencyKey: `${id}-1b7a1c2e-3d4f-4a5b-8c6d-7e8f9a0b1c2d` },
   };
 }
 
@@ -117,7 +116,8 @@ describe("магазин без связи и заказ на него", () => {
     const shop = await queueShop();
     apiMock.createShop.mockResolvedValue({ id: 502 });
     await useShopQueue.getState().sync();
-    useOfflineStore.setState({ shopIds: [] });
+    // Перезапуск: память пуста, пара «временный → настоящий» читается с диска.
+    useOfflineStore.setState({ shopIds: [], loaded: false });
     await useOfflineStore.getState().load();
     expect(resolveShopId(shop.localId)).toBe(502);
     await useOfflineStore.getState().addOrder(order(shop.localId));
@@ -285,9 +285,13 @@ describe("магазин без связи и заказ на него", () => {
     expect(orderShopWait(first.localId, useShopQueue.getState().shops, true)).toBe("waiting");
     expect(pendingNow().map(p => p.name)).toEqual(["Первая"]);
 
-    // Подписку продлили — следующий автопроход берёт его сам, без «Повторить».
+    // Подряд сервер не дёргаем: следующая попытка через пару минут.
+    expect(await useShopQueue.getState().sync()).toEqual({ synced: 0, failed: 0 });
+    // Подписку продлили — тогда проход берёт его сам, без «Повторить».
     apiMock.createShop.mockResolvedValueOnce({ id: 508 });
+    const later = jest.spyOn(Date, "now").mockReturnValue(Date.now() + 3 * 60_000);
     expect(await useShopQueue.getState().sync()).toEqual({ synced: 1, failed: 0 });
+    later.mockRestore();
     expect(apiMock.createShop.mock.calls.map((c: [{ name: string }]) => c[0].name)).toEqual(["Первая", "Вторая", "Первая"]);
     expect(useShopQueue.getState().shops).toEqual([]);
     expect(useOfflineStore.getState().orders[0].input.shopId).toBe(508);

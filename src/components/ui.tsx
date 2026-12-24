@@ -4,13 +4,13 @@
 import React from "react";
 import { View, Text, TouchableOpacity, TouchableOpacityProps, ActivityIndicator, TextInput, ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { Typography, Spacing, Radii, Shadows, Gradients, DarkShadowColor, soft } from "../theme";
 import { readableInk } from "../lib/contrast";
 import { ShimmerSkeleton } from "./Animated";
 import { useThemeColors, useThemeStore } from "../store/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import * as Haptics from "expo-haptics";
+import { haptic as buzz } from "../lib/haptics";
 import { formatMoney } from "../store/branding";
 import { useT } from "../i18n";
 
@@ -27,7 +27,7 @@ interface CardProps {
 
 export function Card({ children, style, onPress, variant = "default", haptic = true }: CardProps) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
 
   const cardStyle: ViewStyle = {
     backgroundColor: variant === "accent" ? colors.brand.primaryDim : colors.bg.card,
@@ -73,7 +73,7 @@ export function Card({ children, style, onPress, variant = "default", haptic = t
   if (onPress) {
     return (
       <TouchableOpacity activeOpacity={0.85} onPress={() => {
-        if (haptic) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        if (haptic) buzz("light");
         onPress();
       }}>
         {content}
@@ -113,13 +113,13 @@ export function Button({
   style, disabled, onPress: _onPress, ...props
 }: ButtonProps) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const isDisabled = disabled || loading;
   const pad = SIZE_PAD[size];
   const shadowColor = isDark ? DarkShadowColor : Shadows.xs.shadowColor;
 
   const handlePress = (e: import("react-native").GestureResponderEvent) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    buzz("medium");
     _onPress?.(e);
   };
 
@@ -252,7 +252,7 @@ interface SearchInputProps {
 export function SearchInput({ value, onChangeText, placeholder, autoFocus }: SearchInputProps) {
   const colors = useThemeColors();
   const t = useT();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const shadowColor = isDark ? DarkShadowColor : Shadows.inner.shadowColor;
   return (
     <View style={{
@@ -295,30 +295,6 @@ export function SearchInput({ value, onChangeText, placeholder, autoFocus }: Sea
   );
 }
 
-// ── Info Row ──────────────────────────────────────────────────────────────────
-// Строка «значок · подпись · значение» из карточки магазина. Карточка товара
-// собрана из таких же строк, поэтому она живёт здесь, а не в app/shop/[id].
-export function InfoRow({ icon, label, value, onPress, mono }: {
-  icon: keyof typeof Feather.glyphMap; label: string; value: string; onPress?: () => void;
-  /** Артикул и штрих-код — моноширинным: одинаковые знаки читаются как код, а не как слово. */
-  mono?: boolean;
-}) {
-  const colors = useThemeColors();
-  const content = (
-    <View style={{ flexDirection: "row", alignItems: "center", paddingVertical: 14, paddingHorizontal: 16, gap: 12 }}>
-      <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: colors.accent.primary + "22", alignItems: "center", justifyContent: "center" }}>
-        <Feather name={icon} size={16} color={colors.accent.primary} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary, marginBottom: 2 }}>{label}</Text>
-        <Text style={{ fontFamily: mono ? Typography.fontMono : Typography.fontMedium, fontSize: Typography.size.base, color: onPress ? colors.accent.primary : colors.text.primary }}>{value}</Text>
-      </View>
-      {onPress && <Feather name="chevron-right" size={16} color={colors.accent.primary} />}
-    </View>
-  );
-  return onPress ? <TouchableOpacity onPress={onPress} activeOpacity={0.7}>{content}</TouchableOpacity> : content;
-}
-
 // ── Divider ───────────────────────────────────────────────────────────────────
 export function Divider() {
   const colors = useThemeColors();
@@ -331,7 +307,7 @@ export function ScreenHeader({ title, subtitle, right, style }: {
 }) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const shadowColor = isDark ? DarkShadowColor : Shadows.xs.shadowColor;
   return (
     <View style={[{

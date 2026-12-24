@@ -41,17 +41,17 @@ describe("каталог читается", () => {
         if (!/flexGrow:\s*0/.test(m[0])) bad.push(`${relative(ROOT, f)}: ${m[0].slice(0, 90)}`);
       }
     }
-    expect(seen).toBeGreaterThanOrEqual(6);
+    // Ленты вообще нашлись. Их всё меньше: ряды отбора собраны в FilterChips.
+    expect(seen).toBeGreaterThan(3);
     expect(bad).toEqual([]);
   });
 
   it("плашка наличия на фото — непрозрачная, надпись основными чернилами", () => {
-    const src = read(join(ROOT, "app", "(tabs)", "catalog.tsx"));
-    // Комментарий над плашкой сам называет successDim — сверяется только код.
-    const badge = src.slice(src.indexOf("{/* Stock badge"), src.indexOf("{/* В корзину")).replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+    const src = read(join(ROOT, "src", "components", "goods", "GoodTile.tsx"));
+    const badge = src.slice(src.indexOf("{w.state ? ("), src.indexOf("{w.state}</Text>"));
     expect(badge.length).toBeGreaterThan(100);
     expect(badge).toContain("backgroundColor: colors.bg.card");
     expect(badge).not.toMatch(/successDim|dangerDim/);
-    expect(badge).toMatch(/<Text style=\{\{ color: colors\.text\.primary/);
+    expect(badge).toMatch(/<Text [^>]*color: colors\.text\.primary/);
   });
 });

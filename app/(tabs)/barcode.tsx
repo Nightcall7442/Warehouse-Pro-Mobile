@@ -1,188 +1,125 @@
-// Warehouse Pro — Barcode Scanner v2 (cold palette, Card, PressableScale)
-import { useCallback, useState } from "react";
-import { View, Text, StyleSheet, Alert, ActivityIndicator, useWindowDimensions } from "react-native";
-import { CameraView, useCameraPermissions } from "expo-camera";
-import { useRouter, useFocusEffect } from "expo-router";
-import { Feather } from "@expo/vector-icons";
-import { useThemeColors } from "../../src/store/theme";
-import { Typography, Radii, safeBottomPadding } from "../../src/theme";
-import { findByBarcode } from "../../src/api";
+/**
+ * Сканер.
+ *
+ * Читает товары один за другим: найденный ложится карточкой внизу, оттуда — в
+ * заказ, а камера уже смотрит на следующий. Раньше экран находил один товар и
+ * замирал до перезапуска, а каждое «Заказать» начинало отдельный заказ.
+ */
+import React, { useCallback, useState } from "react";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import { CameraView } from "expo-camera";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Card } from "../../src/components/ui";
-import { PressableScale } from "../../src/components/Animated";
-import * as Haptics from "expo-haptics";
-import { formatMoney } from "../../src/store/branding";
-import { unitShort } from "../../src/lib/units";
-import { readableInk } from "../../src/lib/contrast";
-import { useT, useLang } from "../../src/i18n";
+import { FadeInItem, PressableScale } from "../../src/components/Animated";
+import { EmptyNote } from "../../src/components/kit/EmptyNote";
+import { TopBar } from "../../src/components/kit/TopBar";
+import { CartBar } from "../../src/components/order/CartBar";
+import { ScanResult } from "../../src/components/scan/ScanResult";
+import { ScanWindow } from "../../src/components/scan/ScanWindow";
+import { useCameraAccess } from "../../src/hooks/useCameraAccess";
+import { useCatalog } from "../../src/hooks/useCatalog";
+import { useScanGate } from "../../src/hooks/useScanGate";
+import { useScannedProduct } from "../../src/hooks/useScannedProduct";
+import { useT } from "../../src/i18n";
+import { PRODUCT_CODES } from "../../src/lib/barcode";
+import { useCartSummary } from "../../src/store/cart";
+import { useThemeColors } from "../../src/store/theme";
+import { Radii, Spacing, Typography, safeBottomPadding } from "../../src/theme";
 
-export default function BarcodeScannerScreen() {
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
-  const router = useRouter();
-  const colors = useThemeColors();
+function RoundButton({ icon, label, onPress, on }: { icon: keyof typeof Feather.glyphMap; label: string; onPress: () => void; on?: boolean }) {
+  return (
+    <PressableScale onPress={onPress} haptic="light" accessibilityLabel={label} accessibilityState={on === undefined ? undefined : { selected: on }}
+      style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ffffff" : "rgba(0,0,0,0.45)" }}>
+      <Feather name={icon} size={20} color={on ? "rgba(0,0,0,0.9)" : "#ffffff"} />
+    </PressableScale>
+  );
+}
+
+export default function ScannerScreen() {
+  const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const router = useRouter();
   const t = useT();
-  const lang = useLang();
-  const [permission, requestPermission] = useCameraPermissions();
-  const [scanned, setScanned] = useState(false);
-  const [foundProduct, setFoundProduct] = useState<{ id: number; code: string; name: string; unitPrice: string; unit: string; available: string | null } | null>(null);
-  const [searching, setSearching] = useState(false);
-
-  // Чернила на кнопках, залитых цветом арендатора. Белый литерал поверх такой
-  // заливки — ошибка: у светлого бренда «Заказать этот товар» пропадала совсем,
-  // а это единственная кнопка, ради которой сюда приходят. Надписи поверх
-  // камеры остаются белыми — там фон затемнение, а не бренд.
-  const actionInk = readableInk(colors.accent.primary);
+  const { products } = useCatalog();
+  const { scanned, look, clear } = useScannedProduct(products);
+  const onRead = useScanGate(look);
+  const camera = useCameraAccess();
+  const cart = useCartSummary();
+  const [torch, setTorch] = useState(false);
+  const [broken, setBroken] = useState(false);
 
   /*
-    Камера живёт только пока экран открыт.
-
-    Сканер — вкладка, а вкладки expo-router не размонтируются: после
-    router.back() предпросмотр оставался включённым до перезапуска приложения.
-    Пока агент работает в других разделах, камера продолжает потреблять
-    батарею — а телефон нужен ему до вечера.
+    Камера живёт только пока экран открыт. Сканер — вкладка, а вкладки не
+    размонтируются: предпросмотр ел бы батарею до вечера, пока агент работает в
+    других разделах.
   */
-  const [focused, setFocused] = useState(false);
+  const [open, setOpen] = useState(false);
   useFocusEffect(useCallback(() => {
-    setFocused(true);
-    return () => setFocused(false);
+    setOpen(true);
+    return () => { setOpen(false); setTorch(false); };
   }, []));
 
-  const handleBarCodeScanned = async ({ data }: { data: string }) => {
-    if (scanned) return;
-    setScanned(true);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setSearching(true);
-    try {
-      const product = await findByBarcode(data);
-      if (product) {
-        setFoundProduct(product);
-      } else {
-        Alert.alert(t("Товар не найден", "Mahsulot topilmadi"), t(`Штрих-код: ${data}`, `Shtrix-kod: ${data}`), [{ text: "OK", onPress: () => setScanned(false) }]);
-      }
-    } catch {
-      Alert.alert(t("Ошибка", "Xatolik"), t("Не удалось найти товар", "Mahsulotni topib bo'lmadi"));
-      setScanned(false);
-    } finally {
-      setSearching(false);
-    }
-  };
+  const title = t("Сканер", "Skaner");
+  const close = () => { clear(); router.back(); };
+  const search = () => { clear(); router.navigate("/(tabs)/catalog"); };
 
-  const addToCart = () => {
-    if (!foundProduct) return;
-    router.push({ pathname: "/order/new", params: { productId: String(foundProduct.id), productName: foundProduct.name, productPrice: foundProduct.unitPrice } });
-  };
-
-  if (!permission) return <View style={{ flex: 1, backgroundColor: colors.bg.primary }} />;
-
-  if (!permission.granted) {
+  if (camera.state !== "open" || broken) {
+    const blocked = camera.state === "blocked";
     return (
-      <View style={{ flex: 1, backgroundColor: colors.bg.primary, justifyContent: "center", alignItems: "center", padding: 20 }}>
-        <Feather name="camera" size={48} color={colors.text.muted} />
-        <Text style={{ fontSize: Typography.size.lg, color: colors.text.primary, marginTop: 16, fontFamily: Typography.fontMedium }}>{t("Нет доступа к камере", "Kameraga ruxsat yo'q")}</Text>
-        <PressableScale onPress={requestPermission} haptic="medium">
-          <View style={{ marginTop: 16, paddingVertical: 12, paddingHorizontal: 24, borderRadius: Radii.md, backgroundColor: colors.accent.primary }}>
-            <Text style={{ color: actionInk, fontFamily: Typography.fontSemibold }}>{t("Разрешить", "Ruxsat berish")}</Text>
-          </View>
-        </PressableScale>
+      <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
+        <TopBar title={title} onBack={close} />
+        {camera.state === "unknown" ? null : (
+          <>
+            <EmptyNote
+              icon="camera-off" title={broken ? t("Камера не запустилась", "Kamera ishga tushmadi") : t("Нет доступа к камере", "Kameraga ruxsat yo'q")}
+              text={broken ? t("Бывает, что её занимает другая программа.", "Uni boshqa dastur band qilgan bo'lishi mumkin.")
+                : blocked ? t("Телефон больше не спрашивает разрешения — включите камеру в настройках программы.", "Telefon endi ruxsat so'ramaydi — kamerani dastur sozlamalarida yoqing.")
+                : t("Без неё штрих-код не прочитать.", "Usiz shtrix-kodni o'qib bo'lmaydi.")}
+              action={broken ? t("Повторить", "Qayta urinish") : blocked ? t("Открыть настройки", "Sozlamalarni ochish") : t("Разрешить", "Ruxsat berish")}
+              onAction={broken ? () => setBroken(false) : camera.allow}
+            />
+            <PressableScale onPress={search} style={{ alignSelf: "center", minHeight: 44, paddingHorizontal: Spacing.lg, justifyContent: "center", marginTop: -Spacing.xxl }}>
+              <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, color: colors.text.secondary }}>{t("Искать по названию", "Nomi bo'yicha qidirish")}</Text>
+            </PressableScale>
+          </>
+        )}
       </View>
     );
   }
 
+  const corners = scanned?.kind === "found" ? colors.status.success : scanned && scanned.kind !== "looking" ? colors.status.danger : "#ffffff";
+  const windowTop = insets.top + 64 + Math.round(height * 0.07);
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
-      {focused && (
-        <CameraView
-          style={StyleSheet.absoluteFill}
-          onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
-          barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e", "code128", "code39"] }}
-        />
+      {open && <CameraView style={StyleSheet.absoluteFill} enableTorch={torch} onBarcodeScanned={onRead} onMountError={() => setBroken(true)} barcodeScannerSettings={PRODUCT_CODES} />}
+      <ScanWindow top={windowTop} color={corners} />
+
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: insets.top + Spacing.sm, paddingHorizontal: Spacing.lg }}>
+        <RoundButton icon="arrow-left" label={t("Назад", "Orqaga")} onPress={close} />
+        <Text accessibilityRole="header" style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.lg, color: "#ffffff" }}>{title}</Text>
+        <RoundButton icon="zap" label={t("Фонарик", "Chiroq")} on={torch} onPress={() => setTorch(v => !v)} />
+      </View>
+
+      {scanned ? null : (
+        <Text style={{ position: "absolute", left: Spacing.xl, right: Spacing.xl, top: windowTop - 34, textAlign: "center", fontFamily: Typography.fontMedium, fontSize: Typography.size.base, color: "#ffffff" }}>
+          {t("Наведите камеру на штрих-код", "Kamerani shtrix-kodga qarating")}
+        </Text>
       )}
 
-      {/* Overlay */}
-      <View style={[StyleSheet.absoluteFill, { justifyContent: "space-between" }]}>
-        {/* Top bar */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 12 }}>
-          <PressableScale onPress={() => router.back()} haptic="light">
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.bg.overlay, alignItems: "center", justifyContent: "center" }}>
-              <Feather name="arrow-left" size={20} color="#fff" />
-            </View>
-          </PressableScale>
-          <Text style={{ color: "#fff", fontSize: Typography.size.lg, fontFamily: Typography.fontSemibold }}>{t("Сканировать", "Skanerlash")}</Text>
-          <View style={{ width: 40 }} />
+      {/* Нижняя панель. Отступ снизу — по системной полосе телефона: числом он прятал кнопку под жестами и тремя кнопками Android. */}
+      {scanned || cart.count > 0 ? (
+        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, gap: Spacing.md, paddingTop: Spacing.lg, paddingHorizontal: Spacing.lg, paddingBottom: safeBottomPadding(insets.bottom, Spacing.lg), borderTopLeftRadius: Radii.xxl, borderTopRightRadius: Radii.xxl, borderCurve: "continuous", backgroundColor: colors.bg.primary }}>
+          {scanned ? (
+            <FadeInItem key={`${scanned.kind}-${scanned.code}`}>
+              <ScanResult scanned={scanned} products={products} onRetry={() => { void look(scanned.code); }} onSearch={search} />
+            </FadeInItem>
+          ) : null}
+          <CartBar />
         </View>
-
-        {/* Scan area */}
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <View style={{ width: SCREEN_WIDTH * 0.7, height: SCREEN_WIDTH * 0.7, borderWidth: 2, borderColor: "rgba(255,255,255,0.6)", borderRadius: Radii.xl }}>
-            {/* Corner markers */}
-            <View style={{ position: "absolute", top: -2, left: -2, width: 30, height: 30, borderColor: "#fff", borderWidth: 3, borderRightWidth: 0, borderBottomWidth: 0, borderTopLeftRadius: Radii.xl }} />
-            <View style={{ position: "absolute", top: -2, right: -2, width: 30, height: 30, borderColor: "#fff", borderWidth: 3, borderLeftWidth: 0, borderBottomWidth: 0, borderTopRightRadius: Radii.xl }} />
-            <View style={{ position: "absolute", bottom: -2, left: -2, width: 30, height: 30, borderColor: "#fff", borderWidth: 3, borderRightWidth: 0, borderTopWidth: 0, borderBottomLeftRadius: Radii.xl }} />
-            <View style={{ position: "absolute", bottom: -2, right: -2, width: 30, height: 30, borderColor: "#fff", borderWidth: 3, borderLeftWidth: 0, borderTopWidth: 0, borderBottomRightRadius: Radii.xl }} />
-            {/* Scan line */}
-            {!scanned && <View style={{ width: "80%", height: 2, backgroundColor: colors.accent.primary, borderRadius: 1, position: "absolute", top: "50%", alignSelf: "center" }} />}
-          </View>
-          <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: Typography.size.base, marginTop: 20 }}>
-            {scanned ? t("Обработка...", "Qayta ishlanmoqda...") : t("Наведите камеру на штрих-код", "Kamerani shtrix-kodga qarating")}
-          </Text>
-        </View>
-
-        {/* Нижняя панель.
-            Стояло paddingBottom: 32 числом. На Android с полосой жестов или
-            тремя кнопками системная панель занимает у нижнего края 24–48
-            точек, а поверх экрана ещё висит плавающий таб-бар приложения — он
-            абсолютный и места в разметке не занимает. Кнопка «Заказать этот
-            товар» лежала под ними и не нажималась. */}
-        <View style={{ padding: 20, paddingBottom: safeBottomPadding(insets.bottom, 20) }}>
-          {searching ? (
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, paddingVertical: 20, borderRadius: Radii.lg, backgroundColor: colors.bg.overlay }}>
-              {/* Было кольцо из View с borderTopColor, но вращения ему никто не
-                  задавал: агент видел застывшее колечко и надпись «Поиск
-                  товара...» — экран выглядел зависшим, и он начинал тыкать в
-                  камеру повторно. */}
-              <ActivityIndicator size="small" color="#fff" />
-              <Text style={{ color: "#fff", fontSize: Typography.size.md }}>{t("Поиск товара...", "Mahsulot qidirilmoqda...")}</Text>
-            </View>
-          ) : foundProduct ? (
-            /* Единица берётся из общего справочника. Раньше она выбиралась
-               двоичной проверкой: «pcs» — «шт», всё остальное — «кг». Литры,
-               метры, ящики, упаковки и блоки (пять кодов из семи) получали
-               чужую подпись: агент наводил камеру на ящик, читал «1 200 сум/кг»
-               и «Остаток: 40 кг» — и называл магазину цену за килограмм там,
-               где она за ящик. */
-            <View style={{ gap: 10 }}>
-              <Card style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 16 }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: Typography.size.base, fontFamily: Typography.fontSemibold, color: colors.text.primary }} numberOfLines={1}>{foundProduct.name}</Text>
-                  <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontMedium, color: colors.accent.primary, marginTop: 2 }}>{formatMoney(foundProduct.unitPrice)}/{unitShort(foundProduct.unit, lang)}</Text>
-                  {foundProduct.available && (
-                    <Text style={{ fontSize: Typography.size.xs, color: colors.text.muted, marginTop: 2 }}>{t("Остаток", "Qoldiq")}: {Number(foundProduct.available).toFixed(0)} {unitShort(foundProduct.unit, lang)}</Text>
-                  )}
-                </View>
-                <PressableScale onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); addToCart(); }} haptic="medium">
-                  <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: colors.accent.primary, alignItems: "center", justifyContent: "center" }}>
-                    <Feather name="plus" size={20} color={actionInk} />
-                  </View>
-                </PressableScale>
-              </Card>
-              <PressableScale onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); addToCart(); }} haptic="medium">
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingVertical: 14, borderRadius: Radii.lg, backgroundColor: colors.accent.primary }}>
-                  <Feather name="shopping-cart" size={18} color={actionInk} />
-                  <Text style={{ color: actionInk, fontSize: Typography.size.md, fontFamily: Typography.fontSemibold }}>{t("Заказать этот товар", "Shu mahsulotni buyurtma qilish")}</Text>
-                </View>
-              </PressableScale>
-            </View>
-          ) : (
-            <PressableScale onPress={() => { Haptics.selectionAsync(); setScanned(false); }} haptic="light">
-              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 14, borderRadius: Radii.lg, backgroundColor: colors.bg.overlay }}>
-                <Feather name="refresh-cw" size={18} color="#fff" />
-                <Text style={{ color: "#fff", fontSize: Typography.size.md, fontFamily: Typography.fontMedium }}>{t("Сканировать снова", "Qayta skanerlash")}</Text>
-              </View>
-            </PressableScale>
-          )}
-        </View>
-      </View>
+      ) : null}
     </View>
   );
 }

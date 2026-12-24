@@ -3,7 +3,7 @@
     "name": "Warehouse Pro",
     "slug": "warehouse-pro-agent",
     "owner": "wwy666",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -31,7 +31,10 @@
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.CAMERA"
       ],
-      "backgroundColor": "#0f5e57"
+      "backgroundColor": "#1c1a17",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -66,18 +69,56 @@
           "faceIDPermission": "Вход в приложение по Face ID"
         }
       ],
-      "expo-notifications",
-      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#c9a227",
+          "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              "node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf",
+              "node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf",
+              "node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.ttf",
+              "node_modules/@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf",
+              "node_modules/@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf",
+              "node_modules/@expo-google-fonts/jetbrains-mono/400Regular/JetBrainsMono_400Regular.ttf"
+            ]
+          }
+        }
+      ],
       [
         "expo-splash-screen",
         {
           "image": "./assets/splash.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#0f5e57"
+          "backgroundColor": "#0f5e57",
+          "dark": {
+            "image": "./assets/splash.png",
+            "backgroundColor": "#1c1a17"
+          }
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "./plugins/with-real-phones",
+        {
+          "light": {
+            "background": "#f1f4f3",
+            "accent": "#0e4f49"
+          },
+          "dark": {
+            "background": "#1c1a17",
+            "accent": "#dcb748"
+          }
+        }
+      ]
     ],
     "extra": {
       "eas": {
@@ -85,6 +126,9 @@
       },
       "router": {}
     },
-    "primaryColor": "#0e4f49"
+    "primaryColor": "#0e4f49",
+    "experiments": {
+      "reactCompiler": true
+    }
   }
 }

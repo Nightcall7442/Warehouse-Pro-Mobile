@@ -11,29 +11,16 @@ import { readFileSync } from "node:fs";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-describe("экран сдачи", () => {
-  it("сумму разбирает parseAmount, не Number; клавиатура с десятичным знаком", () => {
-    const src = read("app/order/deliver.tsx");
-    expect(src).not.toMatch(/Number\(paidAmount/);
-    expect(src.match(/parseAmount\(paidAmount\)/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(src).toContain('keyboardType="decimal-pad"');
-    expect(read("src/lib/delivery-validation.ts")).toContain("parseAmount(form.paidAmount)");
-  });
-});
-
-describe("главная курьера", () => {
-  it("довезённое за день — из KPI за «сегодня», не из списка не довезённого", () => {
-    const src = read("app/(tabs)/index.tsx");
-    expect(src).toContain('getCourierKpi("today")');
-    expect(src).toContain("const delivered = todayKpi?.delivered ?? 0;");
-    expect(src).not.toContain('d.deliveryStatus === "delivered"');
-  });
-});
+// Сумма на экране сдачи и в карточке доставки — deliver-money, courier-route, route.
+// «Доставлено» на главной курьера — home-by-role.test.tsx: проверяется сам экран.
 
 describe("зарплата", () => {
-  it("«Выдано / Остаток» — только за месяц; иначе подсказка", () => {
+  it("начислено и выдано — всегда за один и тот же месяц", () => {
+    // «Квартал минус выдачи за месяц» — число, которого никто не должен. Недели
+    // и квартала на экране нет, оба запроса несут один и тот же месяц.
     const src = read("app/salary.tsx");
-    expect(src).toContain('{period === "month" ? (');
-    expect(src).toContain("Выдано и остаток считаются по месяцу");
+    expect(src).not.toMatch(/"week"|"quarter"/);
+    expect(src).toContain('getMySalary("month", back)');
+    expect(src).toContain('getMyPayouts("month", back)');
   });
 });

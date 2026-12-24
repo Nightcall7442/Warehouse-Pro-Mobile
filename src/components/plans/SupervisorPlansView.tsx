@@ -1,313 +1,187 @@
-import { useState, useMemo, useCallback } from "react";
-import { View, Text, FlatList, SectionList, RefreshControl, TextInput, KeyboardAvoidingView, Platform, ScrollView, Modal } from "react-native";
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
-import { useFocusEffect, useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+/**
+ * «Планы» — визиты команды на день. Открывают супервайзер и директор.
+ *
+ * Было: одна лента визитов с заголовком-именем — сколько прошёл каждый, не
+ * видно; нажатие на визит ничего не делало; назначенное по ошибке с телефона
+ * не убрать; о ком нет ни одного визита, экран молчал. Теперь строка — человек
+ * с ходом дня, внутри его визиты, внизу — кому ещё не назначено.
+ */
+import React, { useCallback, useMemo, useRef, useState } from "react";
+import { Text, View } from "react-native";
+import Animated from "react-native-reanimated";
+import { useQuery } from "@tanstack/react-query";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getPlans, getAgentsList, createSalesTarget, Plan } from "../../api";
-import { useThemeColors, useThemeStore } from "../../store/theme";
-import { Typography, Spacing, Radii, Gradients, BOTTOM_TAB_HEIGHT, soft } from "../../theme";
-import { ScreenHeader, EmptyState } from "../ui";
-import { ErrorState } from "../QueryState";
-import { NeumorphicProgressBar } from "../Charts";
-import { FadeInItem, PressableScale, ShimmerSkeleton } from "../Animated";
-import { fmtDate } from "./PlanHelpers";
-import { PlanRow } from "./PlanRow";
-import { DateNav } from "./DateNav";
-import { CreatePlanModal } from "./CreatePlanModal";
-import { BottomSheet, SelectRow } from "./PlanHelpers";
-import { notify } from "../../store/toast";
+import { getPlans } from "../../api";
+import { useHardwareBack } from "../../hooks/useHardwareBack";
+import { usePullQueries } from "../../hooks/usePullRefresh";
+import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
+import { useScreenFocused } from "../../hooks/useScreenFocused";
+import { useScrollBar } from "../../hooks/useScrollBar";
+import { useScrollTopOnChange } from "../../hooks/useScrollTopOnChange";
+import { useScrollTopOnFocus } from "../../hooks/useScrollTopOnFocus";
+import { useToday } from "../../hooks/useToday";
+import { useVisitChanges } from "../../hooks/useVisitChanges";
+import { useVisitors } from "../../hooks/useVisitors";
+import { useLang, useT } from "../../i18n";
+import { dayMonth, dayName } from "../../lib/dates";
 import { errorText } from "../../lib/error-text";
-import { LinearGradient } from "expo-linear-gradient";
-import { useCurrencySymbol } from "../../store/branding";
-import { useT, useLang } from "../../i18n";
+import { canChange, dayDate, freeOfDay, peopleOfDay, teamRows, type TeamRow } from "../../lib/team-plans";
+import { useThemeColors } from "../../store/theme";
+import { Spacing, Typography, safeBottomPadding } from "../../theme";
+import { FadeInItem } from "../Animated";
+import { StaleNote } from "../StaleNote";
+import { EmptyNote } from "../kit/EmptyNote";
+import { Group, RowsSkeleton, SectionHead } from "../kit/Group";
+import { MiniButton } from "../kit/MiniButton";
+import { ProgressLine } from "../kit/ProgressLine";
+import { SCREEN_END } from "../kit/sizes";
+import { OnBackdrop } from "../kit/tone";
+import { BarButton, TopBar } from "../kit/TopBar";
+import { CreatePlanModal } from "./CreatePlanModal";
+import { FreeCell, PersonCell, TeamVisitCell, type TeamHandlers } from "./TeamCells";
+import { VisitWindow, type VisitJob } from "./VisitWindow";
+import { WeekStrip } from "./WeekStrip";
 
-export function SupervisorPlansView() {
-  const insets = useSafeAreaInsets();
+const KEYS = [["supervisorPlans"], ["visitors"]];
+type Person = { id: number; name: string };
+
+export function SupervisorPlansView({ over }: { /** Открыт поверх другого экрана, а не вкладкой: нужна стрелка назад. */ over?: boolean }) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
-  const qc = useQueryClient();
-  const [date, setDate] = useState(new Date());
-  const [filterAgentId, setFilterAgentId] = useState<number | null>(null);
-  const [showCreate, setShowCreate] = useState(false);
-  const [showCreateTarget, setShowCreateTarget] = useState(false);
-  const [showAgentPicker, setShowAgentPicker] = useState(false);
   const t = useT();
+  const lang = useLang();
+  const today = useToday();
+  // Пусто — сегодня: открытый с вечера экран утром сам встаёт на новый день.
+  const [other, setOther] = useState<string | null>(null);
+  const day = other ?? today;
+  // Со страницы сотрудника планы открываются сразу его.
+  const asked = Number(useLocalSearchParams<{ agent?: string }>().agent) || null;
+  const [only, setOnly] = useState<number | null>(asked);
+  // Раскрыт или свёрнут руками; не трогали — раскрыт, только если человек на экране один.
+  const [opened, setOpened] = useState<ReadonlyMap<number, boolean>>(new Map());
+  const [picked, setPicked] = useState<ReadonlySet<number> | null>(null);
+  const [job, setJob] = useState<VisitJob | null>(null);
+  const [jobOpen, setJobOpen] = useState(false);
+  const [assign, setAssign] = useState<{ key: number; person: Person | null } | null>(null);
+  const [assignOpen, setAssignOpen] = useState(false);
+  const opening = useRef(0);
 
-  const dateStr = fmtDate(date);
-  const isToday = dateStr === fmtDate(new Date());
-
-  const { data: agents, isLoading: agentsLoading, isError: agentsError } = useQuery({ queryKey: ["agentsList"], queryFn: getAgentsList });
-  const selectedAgent = agents?.find(a => a.id === filterAgentId);
-
-  /*
-    Опрос раз в минуту — ТОЛЬКО на открытом экране.
-
-    Стоял без этого условия, и вкладки expo-router не размонтируются: экран
-    планов, однажды открытый, продолжал ходить на сервер раз в минуту, пока
-    приложение вообще запущено. У супервайзера, свернувшего приложение утром,
-    это несколько сотен запросов за день — то есть радио телефона будится
-    ровно столько же раз, и всё ради данных, на которые никто не смотрит.
-
-    Соседний экран агента так и сделан; здесь условия просто не было.
-  */
-  const [screenFocused, setScreenFocused] = useState(true);
-  useFocusEffect(
-    useCallback(() => {
-      setScreenFocused(true);
-      return () => setScreenFocused(false);
-    }, []),
-  );
-
-  const { data: plans, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ["supervisorPlans", dateStr, filterAgentId],
-    queryFn: () => getPlans(filterAgentId ?? undefined, dateStr),
-    refetchInterval: screenFocused ? 60_000 : false,
-    // Вернулись на экран — данные помечаются устаревшими сразу, не дожидаясь
-    // ближайшего тика опроса.
-    refetchOnMount: "always",
+  const listRef = useRef<Animated.FlatList<TeamRow>>(null);
+  const { y, onScroll } = useScrollBar();
+  useScrollTopOnFocus(listRef);
+  useScrollTopOnChange(listRef, [day, only]);
+  useRefreshOnFocus(KEYS);
+  const { control } = usePullQueries(KEYS);
+  // Опрос — только на открытом экране: вкладки не размонтируются, и забытый с
+  // утра экран будил бы телефон раз в минуту весь день.
+  const watching = useScreenFocused();
+  const { data: plans, isError, error, dataUpdatedAt, refetch } = useQuery({
+    queryKey: ["supervisorPlans", day, null], queryFn: () => getPlans(undefined, day), refetchInterval: watching ? 60_000 : false,
   });
+  const { data: visitors } = useVisitors();
 
-  // Свой признак «тянут вручную»: запрос повторяется сам раз в минуту, и на
-  // isFetching кружок обновления выскакивал бы каждую минуту без касания. На
-  // isLoading, как было, он гас мгновенно — обновление выглядело сломанным.
-  const [refreshing, setRefreshing] = useState(false);
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    try { await refetch(); } finally { setRefreshing(false); }
-  };
+  const everyone = useMemo(() => peopleOfDay(plans ?? [], id => t(`Сотрудник ${id}`, `Xodim ${id}`)), [plans, t]);
+  const people = useMemo(() => (only ? everyone.filter(p => p.id === only) : everyone), [everyone, only]);
+  const free = useMemo(() => freeOfDay(everyone, visitors ?? []).filter(v => !only || v.id === only), [everyone, visitors, only]);
+  const alone = people.length === 1;
+  const open = useMemo(() => new Set(people.filter(p => opened.get(p.id) ?? alone).map(p => p.id)), [people, opened, alone]);
+  const rows = useMemo(() => teamRows(people, free, open), [people, free, open]);
+  const load = useMemo(() => (plans ? new Map(everyone.map(p => [p.id, p.total])) : undefined), [plans, everyone]);
+  const total = people.reduce((n, p) => n + p.total, 0), done = people.reduce((n, p) => n + p.done, 0);
+  const changeable = (plans ?? []).some(p => canChange(p, day, today));
+  // Пока выбирали, визит могли закрыть — он выпадает из выбора сам.
+  const chosen = useMemo(() => (picked ? (plans ?? []).filter(p => picked.has(p.id) && canChange(p, day, today)) : []), [picked, plans, day, today]);
 
-  const groupedPlans = useMemo(() => {
-    if (filterAgentId || !plans || plans.length === 0) return null;
-    const groups: Record<string, Plan[]> = {};
-    for (const plan of plans) {
-      const key = plan.agentName ?? t(`Агент #${plan.agentId}`, `Agent #${plan.agentId}`);
-      if (!groups[key]) groups[key] = [];
-      groups[key].push(plan);
-    }
-    return Object.entries(groups).map(([agentName, items]) => ({ title: agentName, data: items }));
-  }, [plans, filterAgentId, t]);
+  const stop = useCallback(() => setPicked(null), []);
+  useHardwareBack(picked !== null, stop);
+  const go = (next: string) => { setOther(next === today ? null : next); stop(); };
+  const changes = useVisitChanges(() => { stop(); setJobOpen(false); });
 
-  const visited = (plans ?? []).filter(p => p.status === "visited").length;
-  const total = plans?.length ?? 0;
-  const pct = total > 0 ? Math.round((visited / total) * 100) : 0;
+  const on = useMemo<TeamHandlers>(() => ({
+    toggle: id => setOpened(before => new Map(before).set(id, !(before.get(id) ?? alone))),
+    open: plan => { setJob({ key: ++opening.current, plans: [plan], step: "visit" }); setJobOpen(true); },
+    pick: ids => setPicked(before => {
+      const next = new Set(before);
+      const all = ids.length > 0 && ids.every(id => next.has(id));
+      for (const id of ids) if (all) next.delete(id); else next.add(id);
+      return next;
+    }),
+    assign: person => { setAssign({ key: ++opening.current, person }); setAssignOpen(true); },
+  }), [alone]);
+  const change = (step: "day" | "person") => { setJob({ key: ++opening.current, plans: chosen, step }); setJobOpen(true); };
+
+  const renderItem = useCallback(({ item }: { item: TeamRow }) => {
+    if (item.type === "person") return <PersonCell row={item} day={day} today={today} picked={picked} on={on} />;
+    if (item.type === "visit") return <TeamVisitCell row={item} day={day} today={today} picked={picked} on={on} />;
+    if (item.type === "head") return <SectionHead title={t("Без визитов", "Tashrifsiz")} count={String(item.count)} style={{ marginTop: Spacing.lg }} />;
+    return <FreeCell person={item.person} first={item.first} last={item.last} past={day < today} onAssign={on.assign} />;
+  }, [day, today, picked, on, t]);
+
+  const shownName = only ? everyone.find(p => p.id === only)?.name ?? visitors?.find(v => v.id === only)?.name : null;
+  const when = day === today ? t("Сегодня", "Bugun") : dayName(dayDate(day), lang).replace(/^./, c => c.toUpperCase());
+  const none = chosen.length === 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
-      <ScreenHeader
-        title={t("Планы", "Rejalar")}
-        right={
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            {/* Нормы и визиты: экран норм ушёл из панели вкладок — дверь сюда. */}
-            <PressableScale onPress={() => router.push("/(tabs)/targets")} haptic="light">
-              <View style={{ backgroundColor: colors.bg.elevated, borderRadius: Radii.full, width: 36, height: 36, alignItems: "center", justifyContent: "center", ...soft(isDark).raisedSm }}>
-                <Feather name="trending-up" size={18} color={colors.text.primary} />
+      {picked ? (
+        <TopBar title={t(`Выбрано: ${chosen.length}`, `Tanlandi: ${chosen.length}`)} y={y} onBack={stop}><WeekStrip day={day} today={today} onChange={go} /></TopBar>
+      ) : (
+        <TopBar title={t("Планы", "Rejalar")} y={y} onBack={over ? () => router.back() : undefined} right={<>
+          {/* Экран норм ушёл из панели вкладок — дверь сюда. */}
+          <BarButton icon="target" label={t("Нормы", "Normalar")} onPress={() => router.push("/team/norms")} />
+          {changeable ? <BarButton icon="check-square" label={t("Выбрать визиты", "Tashriflarni tanlash")} onPress={() => setPicked(new Set())} testID="plans-select" /> : null}
+          <BarButton icon="plus" label={t("Назначить визиты", "Tashrif belgilash")} active onPress={() => { setAssign({ key: ++opening.current, person: only && shownName ? { id: only, name: shownName } : null }); setAssignOpen(true); }} testID="plans-assign" />
+        </>}><WeekStrip day={day} today={today} onChange={go} /></TopBar>
+      )}
+
+      <Animated.FlatList
+        ref={listRef} data={plans ? rows : []} keyExtractor={row => row.key} renderItem={renderItem} extraData={picked}
+        onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false} initialNumToRender={16}
+        contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: SCREEN_END + (over ? insets.bottom : 0) }}
+        ListHeaderComponent={
+          <View style={{ paddingTop: Spacing.xs, paddingBottom: Spacing.md, gap: Spacing.md }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm, minHeight: 36, paddingHorizontal: Spacing.xs }}>
+              <Text numberOfLines={1} style={{ flex: 1, fontFamily: Typography.fontBold, fontSize: Typography.size.lg, color: colors.text.primary }}>{when}, {dayMonth(dayDate(day), lang)}</Text>
+              {day === today ? null : <MiniButton height={36} icon="corner-up-left" label={t("Сегодня", "Bugun")} onPress={() => go(today)} testID="plans-today" />}
+            </View>
+            {total > 0 && day <= today ? (
+              <View style={{ gap: 7, paddingHorizontal: Spacing.xs }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                  <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.base, color: colors.text.secondary, fontVariant: ["tabular-nums"] }}>{t(`Пройдено ${done} из ${total}`, `${total} tadan ${done} tasi bajarildi`)}</Text>
+                  <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.base, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{Math.round((done / total) * 100)}%</Text>
+                </View>
+                <OnBackdrop value><ProgressLine part={done / total} /></OnBackdrop>
               </View>
-            </PressableScale>
-            <PressableScale onPress={() => setShowCreateTarget(true)} haptic="light">
-              <View style={{ backgroundColor: colors.accent.warning, borderRadius: Radii.full, width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
-                <Feather name="target" size={18} color="#fff" />
-              </View>
-            </PressableScale>
-            <PressableScale onPress={() => setShowCreate(true)} haptic="light">
-              <View style={{ backgroundColor: colors.accent.primary, borderRadius: Radii.full, width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
-                <Feather name="plus" size={20} color={colors.brand.ink} />
-              </View>
-            </PressableScale>
+            ) : null}
+            {only && shownName ? <View style={{ flexDirection: "row" }}><OnBackdrop value><MiniButton height={36} tone="quiet" icon="users" label={t("Показать всю команду", "Butun jamoani ko'rsatish")} onPress={() => setOnly(null)} testID="plans-everyone" /></OnBackdrop></View> : null}
+            {isError && plans ? <StaleNote at={dataUpdatedAt} /> : null}
+            {!plans ? (
+              isError
+                ? <Group><EmptyNote compact icon="wifi-off" tone="amber" title={t("Не удалось загрузить планы", "Rejalar yuklanmadi")} text={errorText(error)} action={t("Повторить", "Qayta urinish")} onAction={() => { void refetch(); }} /></Group>
+                : <RowsSkeleton count={6} lead={44} />
+            ) : people.length === 0 ? (
+              <Group><EmptyNote compact icon="calendar" title={day < today ? t("В этот день визитов не было", "Bu kuni tashrif bo'lmagan") : t("Визиты ещё не назначены", "Tashriflar hali belgilanmagan")}
+                text={visitors?.length === 0 ? t("Агентов пока нет — добавьте сотрудника на сайте.", "Hali agent yo'q — xodimni saytda qo'shing.") : undefined} /></Group>
+            ) : null}
           </View>
         }
       />
 
-      <View style={{ paddingHorizontal: Spacing.base, paddingTop: Spacing.md, gap: Spacing.sm }}>
-        <DateNav date={date} isToday={isToday} colors={colors}
-          onPrev={() => setDate(d => new Date(d.getTime() - 86_400_000))}
-          onNext={() => setDate(d => new Date(d.getTime() + 86_400_000))} />
+      {picked ? (
+        <FadeInItem style={{ flexDirection: "row", gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: over ? safeBottomPadding(insets.bottom, Spacing.md) : Spacing.md, backgroundColor: colors.bg.card, borderTopWidth: 1, borderTopColor: colors.border.default }}>
+          <MiniButton grow height={48} icon="calendar" label={t("Перенести", "Ko'chirish")} disabled={none} onPress={() => change("day")} testID="picked-move" />
+          <MiniButton grow height={48} icon="user" label={t("Передать", "Berish")} disabled={none} onPress={() => change("person")} testID="picked-give" />
+          <MiniButton height={48} tone="danger" icon="trash-2" accessibilityLabel={t("Снять визиты", "Tashriflarni olib tashlash")} disabled={none} busy={changes.removing} onPress={() => changes.askRemove(chosen)} style={{ width: 54 }} testID="picked-remove" />
+        </FadeInItem>
+      ) : null}
 
-        <PressableScale onPress={() => setShowAgentPicker(true)} haptic="selection">
-          <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm, backgroundColor: colors.bg.card, borderRadius: Radii.md, ...(filterAgentId ? soft(isDark).raisedSm : soft(isDark).inset), padding: 10 }}>
-            <Feather name="user" size={15} color={filterAgentId ? colors.accent.primary : colors.text.muted} />
-            <Text style={{ flex: 1, fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: filterAgentId ? colors.text.primary : colors.text.muted }}>{selectedAgent?.name ?? t("Все агенты", "Barcha agentlar")}</Text>
-            <Feather name="chevron-down" size={16} color={colors.text.muted} />
-          </View>
-        </PressableScale>
-
-        {total > 0 && (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>
-            <Text style={{ fontFamily: Typography.fontMono, fontSize: Typography.size.sm, color: colors.text.secondary }}>{visited}/{total}</Text>
-            <NeumorphicProgressBar value={pct} height={6} color={pct === 100 ? colors.accent.success : pct >= 60 ? colors.accent.warning : colors.brand.primary} style={{ flex: 1 }} />
-            <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: colors.text.primary }}>{pct}%</Text>
-          </View>
-        )}
-      </View>
-
-      {isLoading ? (
-        <View style={{ paddingTop: Spacing.lg, paddingHorizontal: Spacing.base, gap: Spacing.md }}>
-          {[1, 2, 3, 4].map(i => <ShimmerSkeleton key={i} height={110} radius={Radii.xxl} />)}
-        </View>
-      ) : !filterAgentId && groupedPlans ? (
-        <SectionList sections={groupedPlans} keyExtractor={item => String(item.id)}
-          contentContainerStyle={{ paddingHorizontal: Spacing.base, paddingTop: Spacing.lg, paddingBottom: insets.bottom + 100 }}
-          stickySectionHeadersEnabled ItemSeparatorComponent={() => <View style={{ height: Spacing.sm }} />}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent.primary} />}
-          renderSectionHeader={({ section }) => (
-            <View style={{ backgroundColor: colors.bg.primary, paddingVertical: Spacing.sm }}>
-              <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.sm, color: colors.accent.primary, textTransform: "uppercase", letterSpacing: 0.5 }}>{section.title} · {section.data.length}</Text>
-            </View>
-          )}
-          renderItem={({ item: plan, index }) => (
-            <FadeInItem delay={index * 30}><PlanRow plan={plan} showCity colors={colors} isDark={isDark} /></FadeInItem>
-          )}
-          ListEmptyComponent={<EmptyState icon="calendar" title={t("На этот день планов нет", "Bu kun uchun reja yo'q")} />}
-        />
-      ) : (
-        <FlatList data={plans ?? []} keyExtractor={p => String(p.id)}
-          contentContainerStyle={{ paddingHorizontal: Spacing.base, paddingTop: Spacing.lg, paddingBottom: insets.bottom + 100 }}
-          ItemSeparatorComponent={() => <View style={{ height: Spacing.sm }} />}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent.primary} />}
-          ListEmptyComponent={
-            // «Нажмите "+", чтобы назначить маршрут» при отказе связи — совет
-            // делать заново то, что уже сделано: планы на день есть, просто не
-            // доехали. Отказ должен называться отказом.
-            isError ? (
-              <ErrorState
-                what={t("планы", "rejalarni")}
-                error={error}
-                description={t("Это сбой связи, а не пустой день. Проверьте подключение и попробуйте снова.", "Bu aloqa xatosi, bo'sh kun emas. Ulanishni tekshirib, qayta urinib ko'ring.")}
-                onRetry={() => { void refetch(); }}
-                retrying={refreshing}
-              />
-            ) : (
-              <EmptyState icon="calendar" title={t("На этот день планов нет", "Bu kun uchun reja yo'q")} description={t("Нажмите «+», чтобы назначить маршрут", "Yo'nalish berish uchun «+» bosing")} />
-            )
-          }
-          renderItem={({ item: plan, index }) => (
-            <FadeInItem delay={index * 30}><PlanRow plan={plan} showAgent={!filterAgentId} showCity colors={colors} isDark={isDark} /></FadeInItem>
-          )}
-        />
-      )}
-
-      <BottomSheet visible={showAgentPicker} onClose={() => setShowAgentPicker(false)} title={t("Выберите агента", "Agent tanlang")} colors={colors}>
-        <FlatList data={agents ?? []} keyExtractor={a => String(a.id)}
-          contentContainerStyle={{ paddingHorizontal: Spacing.base, paddingBottom: insets.bottom + Spacing.lg }}
-          ListHeaderComponent={<SelectRow label={t("Все агенты", "Barcha agentlar")} icon="users" selected={!filterAgentId} colors={colors} isDark={isDark} onPress={() => { setFilterAgentId(null); setShowAgentPicker(false); }} />}
-          ListEmptyComponent={
-            // «Нет агентов» — утверждение о штате. При отказе список тоже
-            // пуст, и супервайзер решал бы, что агентов ему не завели.
-            agentsError ? <EmptyState icon="alert-circle" title={t("Не удалось загрузить агентов", "Agentlarni yuklab bo'lmadi")} description={t("Закройте список и откройте снова.", "Ro'yxatni yopib, qayta oching.")} />
-            : !agentsLoading ? <EmptyState icon="user" title={t("Нет агентов", "Agentlar yo'q")} />
-            : null
-          }
-          renderItem={({ item: agent }) => (
-            <SelectRow label={agent.name} icon="user" selected={filterAgentId === agent.id} colors={colors} isDark={isDark} onPress={() => { setFilterAgentId(agent.id); setShowAgentPicker(false); }} />
-          )}
-        />
-      </BottomSheet>
-
-      <CreatePlanModal visible={showCreate} date={dateStr} onClose={() => setShowCreate(false)}
-        onCreated={(agentId?: number) => { setShowCreate(false); if (agentId) { setFilterAgentId(agentId); setTimeout(() => qc.invalidateQueries({ queryKey: ["supervisorPlans"] }), 100); } }} />
-
-      <CreateTargetModal visible={showCreateTarget} agents={agents ?? []} onClose={() => setShowCreateTarget(false)}
-        onCreated={() => { setShowCreateTarget(false); qc.invalidateQueries({ queryKey: ["salesTargetSummary"] }); }} />
+      {job ? <VisitWindow key={`v${job.key}`} job={job} visible={jobOpen} day={day} today={today} load={load} changes={changes} onClose={() => setJobOpen(false)} /> : null}
+      {assign ? (
+        <CreatePlanModal key={`a${assign.key}`} visible={assignOpen} day={day} today={today} person={assign.person} onClose={() => setAssignOpen(false)}
+          onCreated={(at, id) => { go(at); if (only !== id) setOnly(null); setOpened(before => new Map(before).set(id, true)); }} />
+      ) : null}
     </View>
-  );
-}
-
-// ── Create Monthly Target Modal ─────────────────────────────────────────────
-function CreateTargetModal({ visible, agents, onClose, onCreated }: {
-  visible: boolean; agents: Array<{ id: number; name: string }>; onClose: () => void; onCreated: () => void;
-}) {
-  const colors = useThemeColors();
-  const { isDark } = useThemeStore();
-  const currencySymbol = useCurrencySymbol();
-  const insets = useSafeAreaInsets();
-  const [agentId, setAgentId] = useState<number | null>(null);
-  const [targetAmount, setTargetAmount] = useState("");
-  const [visitTarget, setVisitTarget] = useState("");
-  const [showAgentPicker, setShowAgentPicker] = useState(false);
-  const t = useT();
-  const lang = useLang();
-
-  const selectedAgent = agents.find(a => a.id === agentId);
-  const now = new Date();
-  const periodStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
-  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const periodEnd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${lastDay}`;
-
-  const mutation = useMutation({
-    mutationFn: () => createSalesTarget({ userId: agentId!, periodType: "monthly", periodStart, periodEnd, targetAmount: Number(targetAmount.replace(/\s/g, "")), visitTarget: visitTarget ? Number(visitTarget) : undefined }),
-    onSuccess: () => { notify.success(t("Норма создана", "Norma yaratildi")); onCreated(); setAgentId(null); setTargetAmount(""); setVisitTarget(""); },
-    // e.message — это текст axios: супервайзер, у которого в кабинете моргнул
-    // интернет, читал «Network Error» вместо «нет связи». Слова самого сервера
-    // errorText пропускает как есть — они русские и по делу.
-    onError: (e: Error) => notify.error(errorText(e)),
-  });
-
-  if (!visible) return null;
-
-  return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: colors.border.subtle }}>
-            <Text style={{ fontFamily: Typography.fontBold, fontSize: 20, color: colors.text.primary }}>{t("Месячная норма", "Oylik norma")}</Text>
-            <PressableScale onPress={onClose} haptic="light">
-              <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.bg.elevated, alignItems: "center", justifyContent: "center" }}><Feather name="x" size={16} color={colors.text.muted} /></View>
-            </PressableScale>
-          </View>
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
-            <Text style={{ fontFamily: Typography.fontSemibold, fontSize: 13, color: colors.text.secondary, marginBottom: 8 }}>{t("Агент", "Agent")}</Text>
-            <PressableScale onPress={() => setShowAgentPicker(true)} haptic="light">
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.bg.input, borderRadius: 12, ...(agentId ? soft(isDark).raisedSm : soft(isDark).inset), padding: 14, marginBottom: 20 }}>
-                {selectedAgent ? <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.brand.primaryDim, alignItems: "center", justifyContent: "center" }}><Text style={{ fontFamily: Typography.fontBold, fontSize: 14, color: colors.brand.primary }}>{selectedAgent.name.charAt(0)}</Text></View> : <Feather name="user" size={18} color={colors.text.muted} />}
-                <Text style={{ flex: 1, fontFamily: Typography.fontMedium, fontSize: 15, color: agentId ? colors.text.primary : colors.text.muted }}>{selectedAgent?.name ?? t("Выберите агента", "Agent tanlang")}</Text>
-                <Feather name="chevron-down" size={18} color={colors.text.muted} />
-              </View>
-            </PressableScale>
-            <Text style={{ fontFamily: Typography.fontSemibold, fontSize: 13, color: colors.text.secondary, marginBottom: 8 }}>{t("Норма выручки", "Tushum normasi")} ({currencySymbol})</Text>
-            <TextInput style={{ backgroundColor: colors.bg.input, borderRadius: 12, ...soft(isDark).inset, padding: 14, fontFamily: Typography.fontMedium, fontSize: 18, color: colors.text.primary, marginBottom: 20 }}
-              placeholder="5 000 000" placeholderTextColor={colors.text.muted} value={targetAmount} onChangeText={setTargetAmount} keyboardType="numeric" returnKeyType="done" />
-            <Text style={{ fontFamily: Typography.fontSemibold, fontSize: 13, color: colors.text.secondary, marginBottom: 8 }}>{t("Норма визитов", "Tashrif normasi")} (%)</Text>
-            <TextInput style={{ backgroundColor: colors.bg.input, borderRadius: 12, ...soft(isDark).inset, padding: 14, fontFamily: Typography.fontMedium, fontSize: 18, color: colors.text.primary, marginBottom: 24 }}
-              placeholder="80" placeholderTextColor={colors.text.muted} value={visitTarget} onChangeText={setVisitTarget} keyboardType="numeric" returnKeyType="done" />
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 24, padding: 12, backgroundColor: colors.bg.elevated, borderRadius: 12 }}>
-              <Feather name="calendar" size={16} color={colors.text.muted} />
-              <Text style={{ fontFamily: Typography.fontRegular, fontSize: 13, color: colors.text.tertiary }}>{new Date(periodStart).toLocaleDateString(lang === "uz" ? "uz-Latn-UZ" : "ru-RU", { day: "numeric", month: "short" })} — {new Date(periodEnd).toLocaleDateString(lang === "uz" ? "uz-Latn-UZ" : "ru-RU", { day: "numeric", month: "short" })}</Text>
-            </View>
-            <PressableScale onPress={() => { if (!agentId) { notify.error(t("Выберите агента", "Agent tanlang")); return; } if (!targetAmount) { notify.error(t("Введите норму", "Normani kiriting")); return; } mutation.mutate(); }} disabled={mutation.isPending} haptic="medium">
-              <LinearGradient colors={Gradients.primary} style={{ borderRadius: 12, paddingVertical: 16, alignItems: "center", opacity: mutation.isPending ? 0.7 : 1 }}>
-                <Text style={{ fontFamily: Typography.fontBold, fontSize: 16, color: colors.brand.ink }}>{mutation.isPending ? t("Создание...", "Yaratilmoqda...") : t("Создать норму", "Norma yaratish")}</Text>
-              </LinearGradient>
-            </PressableScale>
-          </ScrollView>
-          <Modal visible={showAgentPicker} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAgentPicker(false)}>
-            <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
-              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: colors.border.subtle }}>
-                <Text style={{ fontFamily: Typography.fontBold, fontSize: 20, color: colors.text.primary }}>{t("Выберите агента", "Agent tanlang")}</Text>
-                <PressableScale onPress={() => setShowAgentPicker(false)} haptic="light">
-                  <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.bg.elevated, alignItems: "center", justifyContent: "center" }}><Feather name="x" size={16} color={colors.text.muted} /></View>
-                </PressableScale>
-              </View>
-              <FlatList data={agents} keyExtractor={a => String(a.id)} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: insets.bottom + BOTTOM_TAB_HEIGHT }}
-                ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: colors.border.subtle }} />}
-                renderItem={({ item: agent }) => (
-                  <PressableScale onPress={() => { setAgentId(agent.id); setShowAgentPicker(false); }} haptic="light">
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 }}>
-                      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: agentId === agent.id ? colors.accent.primary : colors.brand.primaryDim, alignItems: "center", justifyContent: "center" }}>
-                        {/* Кружок выбранного агента залит фирменным цветом —
-                            буква берёт чернила по его яркости. */}
-                        <Text style={{ fontFamily: Typography.fontBold, fontSize: 16, color: agentId === agent.id ? colors.brand.ink : colors.brand.primary }}>{agent.name.charAt(0)}</Text>
-                      </View>
-                      <Text style={{ flex: 1, fontFamily: Typography.fontMedium, fontSize: 15, color: colors.text.primary }}>{agent.name}</Text>
-                      {agentId === agent.id && <Feather name="check" size={20} color={colors.accent.primary} />}
-                    </View>
-                  </PressableScale>
-                )}
-              />
-            </View>
-          </Modal>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
   );
 }

@@ -4,7 +4,7 @@
  * было только закрыв окно, — двадцать позиций означали двадцать открытий.
  */
 import { readFileSync } from "fs";
-import { bumpLine, findScanned, cartSummary, type CartLine } from "../lib/cart";
+import { bumpLine, findScanned, cartSummary, stepDown, stepUp, type CartLine } from "../lib/cart";
 
 const p = { id: 7, name: "Печенье", unitPrice: "12000", available: "50", unit: "pcs", code: "A-1", barcode: "4870001234567" };
 
@@ -38,6 +38,26 @@ describe("findScanned", () => {
     expect(findScanned(catalog, "4870001234567")?.id).toBe(7);
     expect(findScanned(catalog, " b-2 ")?.id).toBe(8);
     expect(findScanned(catalog, "0000")).toBeUndefined();
+    // Пустое чтение — не «первый товар без штрих-кода».
+    expect(findScanned(catalog, "  ")).toBeUndefined();
+  });
+
+  it("ноль впереди: iPhone его отбрасывает, Excel теряет — товар тот же", () => {
+    const upc = { id: 9, name: "Кола", unitPrice: "1", code: "K", barcode: "0012000001291" };
+    const eight = { id: 10, name: "Жвачка", unitPrice: "1", code: "G", barcode: "1234565" };
+    expect(findScanned([upc, eight], "012000001291")?.id).toBe(9);
+    expect(findScanned([{ ...upc, barcode: "12000001291" }], "0012000001291")?.id).toBe(9);
+    expect(findScanned([upc, eight], "01234565")?.id).toBe(10);
+  });
+
+  it("короткие складские коды нулями различаются", () => {
+    const list = [{ id: 1, name: "a", code: "001" }, { id: 2, name: "b", code: "01" }, { id: 3, name: "c", barcode: "0099" }];
+    expect(findScanned(list, "01")?.id).toBe(2);
+    expect(findScanned(list, "99")).toBeUndefined();
+  });
+
+  it("штрих-код важнее своего кода: совпасть могут цифры разных товаров", () => {
+    expect(findScanned([{ id: 1, name: "a", code: "4870001234567" }, { id: 2, name: "b", barcode: "4870001234567" }], "4870001234567")?.id).toBe(2);
   });
 });
 
@@ -52,27 +72,12 @@ describe("cartSummary", () => {
   });
 });
 
-describe("экран выбора товара", () => {
-  const src = readFileSync("app/order/new.tsx", "utf-8");
-  it("степпер у добавленного, итог с «Готово», камера рядом с поиском", () => {
-    expect(src).toContain("testID={`stepper-plus-${p.id}`}");
-    expect(src).toContain("testID={`stepper-minus-${p.id}`}");
-    expect(src).toContain('testID="picker-summary"');
-    expect(src).toContain('testID="picker-done"');
-    expect(src).toContain('testID="picker-scan"');
-    expect(src).toContain("onBarcodeScanned={onScanned}");
-    // повтор одного кода в кадре — через паузу, а не десять раз подряд
-    expect(src).toContain("now - lastScan.current.at < 1500");
-  });
-});
+// Набор на шаге товаров, итог с «Далее», камера, «−» и «+» у строки заказа — new-order-steps.test.tsx.
 
 describe("цели касания", () => {
-  it("на шаге состава у количества есть «−» и «+»", () => {
-    const src = readFileSync("app/order/new.tsx", "utf-8");
-    expect(src).toContain("testID={`line-minus-${line.productId}`}");
-    expect(src).toContain("testID={`line-plus-${line.productId}`}");
-    // минус не уводит ниже единицы — убрать строку есть крестик
-    expect(src).toContain("Math.max(1, Math.ceil(Number(line.quantity || 0)) - 1)");
+  it("«−» не уводит ниже единицы — убрать строку есть крестик; вес в полкило от «−» не растёт", () => {
+    expect(["3", "2.5", "1", "0.5", ""].map(stepDown)).toEqual(["2", "2", "1", "0.5", ""]);
+    expect(["3", "2.5", "0.5", ""].map(stepUp)).toEqual(["4", "3", "1", "1"]);
   });
 
   it("ни одной кнопки меньше 40 точек без hitSlop", () => {

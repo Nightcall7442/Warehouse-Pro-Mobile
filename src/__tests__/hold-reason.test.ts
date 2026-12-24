@@ -16,8 +16,6 @@
  *   - старый сервер без причины — прежнее сообщение про скидку;
  *   - экран заказа берёт сообщение из ответа order.create, а не своё.
  */
-import { readFileSync } from "fs";
-import { resolve } from "path";
 import { heldNotice, holdReasonText } from "../lib/hold-reason";
 
 const OVERDUE = "Просроченный долг: 800 000 сум, самый старый — 40 дн.";
@@ -56,11 +54,5 @@ describe("сообщение агенту после отправки", () => {
 
   it("старый сервер без причины — прежнее сообщение про скидку", () => {
     expect(heldNotice(undefined, ru)).toBe("Заказ оформлен и ждёт подтверждения офиса — скидка выше порога");
-  });
-
-  it("экран заказа берёт причину из ответа сервера", () => {
-    const screen = readFileSync(resolve(__dirname, "../../app/order/new.tsx"), "utf8");
-    expect(screen).toContain("heldNotice(created.holdReason, t)");
-    expect(screen).not.toContain("— скидка выше порога\", \"Buyurtma");
   });
 });

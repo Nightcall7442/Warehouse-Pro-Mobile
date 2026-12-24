@@ -27,6 +27,28 @@ export function holdReasonText(reason: string | null | undefined, lang: string):
   return reason.split("; ").map(p => onePart(p, lang)).join("; ");
 }
 
+/**
+ * Коротко, по причине в строке, — для списка, где решают.
+ *
+ * Полная фраза вместе с суммой долга в карточку не влезала и обрывалась на
+ * многоточии, а решают как раз по ней.
+ */
+export function holdReasonShort(reason: string | null | undefined, lang: string): string {
+  if (!reason) return "";
+  const t = (ru: string, uz: string) => (lang === "uz" ? uz : ru);
+  return reason.split("; ").map(part => {
+    const o = OVERDUE.exec(part);
+    if (o) {
+      // Пробелы неразрывные: «31» и «дн.» на разных строках читаются не сразу.
+      const sum = o[1].replace(/ /g, "\u00a0");
+      return t(`Просрочен долг ${sum}, ${o[2]}\u00a0дн.`, `Muddati o'tgan qarz ${sum}, ${o[2]}\u00a0kun`);
+    }
+    const d = DISCOUNT.exec(part);
+    if (d) return t(`Скидка ${d[1]}% при пороге ${d[2]}%`, `Chegirma ${d[1]}%, chegara ${d[2]}%`);
+    return part;
+  }).join("\n");
+}
+
 /** Сообщение агенту после отправки удержанного заказа; t — перевод экрана. */
 export function heldNotice(reason: string | null | undefined, t: (ru: string, uz: string) => string): string {
   // Старый сервер причину не присылал, а держал заказ только за скидку.

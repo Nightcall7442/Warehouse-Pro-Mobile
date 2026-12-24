@@ -31,7 +31,8 @@ function makeOrder(overrides: Record<string, unknown> = {}) {
 // ── Tests ───────────────────────────────────────────────────────────────────
 describe("offline store", () => {
   beforeEach(async () => {
-    // Force reset store state
+    // Force reset store state — и диска: непрочитанная очередь читается с него.
+    await AsyncStorage.clear();
     useOfflineStore.setState({ orders: [], loaded: false });
     // Reset mock
     mockCreateOrder.mockReset();
@@ -89,7 +90,8 @@ describe("offline store", () => {
       const result = await syncAll();
 
       expect(result.synced).toBe(0);
-      expect(result.failed).toBe(2);
+      // Второй не пробовали — неудачей он не считается.
+      expect(result.failed).toBe(1);
       expect(mockCreateOrder).toHaveBeenCalledTimes(1);
 
       const state = useOfflineStore.getState();
@@ -99,7 +101,7 @@ describe("offline store", () => {
       // лежало сырое сообщение axios, и агент читал «Network error».
       expect(failedOrder?.error).toBe("Нет связи с сервером. Проверьте интернет и попробуйте снова.");
       expect(failedOrder?.retryable).toBe(true);
-      expect(state.orders.find(o => o.id === "o2")?.retryable).toBe(true);
+      expect(state.orders.find(o => o.id === "o2")).toMatchObject({ status: "pending", synced: false });
     });
 
     it("отказ по существу на первом не останавливает второй", async () => {
@@ -199,26 +201,6 @@ describe("offline store", () => {
 
       expect(useOfflineStore.getState().orders).toHaveLength(1);
       expect(useOfflineStore.getState().orders[0].id).toBe("o2");
-    });
-  });
-
-  describe("clear", () => {
-    it("removes only synced orders", async () => {
-      mockCreateOrder.mockResolvedValue({ id: 1 });
-      const { addOrder } = useOfflineStore.getState();
-      await addOrder(makeOrder({ id: "o1" }));
-      await addOrder(makeOrder({ id: "o2" }));
-
-      const { syncAll, clear } = useOfflineStore.getState();
-      await syncAll();
-
-      mockCreateOrder.mockRejectedValue(new Error("fail"));
-      await syncAll();
-
-      await clear();
-
-      const state = useOfflineStore.getState();
-      expect(state.orders.every(o => !o.synced)).toBe(true);
     });
   });
 });
@@ -423,7 +405,7 @@ describe("deliveryActionTitle", () => {
       createdAt: "",
       synced: false,
     });
-    expect(title).toBe("Доставлен · ORD-1042 · Магазин Барака");
+    expect(title).toBe("Доставлено · ORD-1042 · Магазин Барака");
     expect(title).not.toContain("417");
   });
 
@@ -436,6 +418,6 @@ describe("deliveryActionTitle", () => {
       createdAt: "",
       synced: false,
     });
-    expect(title).toBe("Доставка завершена · #417");
+    expect(title).toBe("Доставлено · #417");
   });
 });

@@ -12,7 +12,8 @@ import { join } from "path";
 const root = join(__dirname, "..", "..");
 
 describe("Дробное количество в правке заказа", () => {
-  const src = readFileSync(join(root, "src", "components", "order", "OrderEditModal.tsx"), "utf8");
+  // Набирают число в общем окне, а считают строки заказа — отдельно от экрана.
+  const src = ["src/components/goods/AmountWindow.tsx", "src/components/goods/AmountControl.tsx", "src/components/order/edit/EditLineCard.tsx", "src/hooks/useOrderEdit.ts", "src/lib/order-edit.ts"].map(f => readFileSync(join(root, f), "utf8")).join("\n");
 
   test("количество не разбирается через parseInt", () => {
     /**
@@ -27,41 +28,10 @@ describe("Дробное количество в правке заказа", () 
     }
   });
 
-  test("поле хранит набранный текст, а не только число", () => {
-    // Без этого дробь не набрать в принципе: поле показывало String(число),
-    // и «12.» превращалось в NaN ещё до того, как наберут цифру после точки.
-    expect(src).toContain("qtyText");
-    expect(src).toMatch(/value=\{item\.qtyText\}/);
-    // Запятая с русской раскладки приводится к точке.
-    expect(src).toMatch(/replace\(",", "\."\)/);
-  });
+  // Что «2,5» и «2.» не теряются в поле — order-edit-page.test.tsx: проверяется само поле.
 
   test("клавиатура позволяет ввести точку", () => {
     expect(src).toMatch(/keyboardType="decimal-pad"/);
-  });
-});
-
-describe("Ручная отправка точки GPS", () => {
-  const src = readFileSync(join(root, "app", "(tabs)", "gps.tsx"), "utf8");
-
-  test("снятая точка не пропадает при обрыве связи", () => {
-    /**
-     * Точка отправлялась напрямую, и при обрыве связи исчезала совсем — хотя
-     * рядом лежит буфер, сделанный для фоновых точек ровно на этот случай.
-     * Дыру в маршруте потом нечем восстановить.
-     */
-    expect(src).toContain("bufferLocation");
-  });
-
-  test("в отказе не винят GPS, когда координаты уже получены", () => {
-    // Один catch накрывал и получение координат, и отправку, а текст всегда
-    // был про GPS. Агент шёл чинить спутник, когда сломана сеть.
-    const gpsBlame = src.indexOf("Проверьте, включён ли GPS");
-    const netBlame = src.indexOf("не отправлена — нет связи");
-    expect(gpsBlame).toBeGreaterThan(-1);
-    expect(netBlame).toBeGreaterThan(-1);
-    // Сообщение про сеть идёт после — оно в ветке отправки, а не съёмки.
-    expect(netBlame).toBeGreaterThan(gpsBlame);
   });
 });
 

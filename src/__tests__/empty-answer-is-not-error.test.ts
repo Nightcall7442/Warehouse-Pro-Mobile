@@ -57,6 +57,15 @@ describe("Ответ «ничего не найдено»", () => {
     await expect(findByBarcode("4600000000000")).resolves.toEqual(product);
   });
 
+  it("страница чужого Wi-Fi с кодом 200 — это «нет связи», а не ответ", async () => {
+    mockGet.mockResolvedValue({ status: 200, data: "<html><body>Войдите в сеть</body></html>" });
+    const { findByBarcode } = require("../api");
+    const { failureOf } = require("../lib/send-error");
+    const e = await findByBarcode("4600000000000").catch((err: unknown) => err);
+    // Запись очереди подождёт связи, а не сочтётся принятой и не сотрётся.
+    expect(failureOf(e)).toBe("offline");
+  });
+
   it("настоящая ошибка сервера по-прежнему поднимается", async () => {
     // Отличать пустой ответ от ошибки — весь смысл правки: проглотить ошибку
     // было бы такой же ложью, только в другую сторону.

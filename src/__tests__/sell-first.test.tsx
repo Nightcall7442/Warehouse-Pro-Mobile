@@ -18,8 +18,8 @@
  *   · копия каталога без связи несёт уценку, а для магазина без своих цен
  *     срезает цену карточки потолком — как сервер;
  *   · вкладка «Каталог»: бирка, первыми, фишка «Продать первым · N»,
- *     зачёркнутая прежняя цена; без связи — из cached_products;
- *   · окно «Товары» нового заказа: то же в строке и фишка;
+ *     зачёркнутая прежняя цена; без связи — из отложенной копии;
+ *   · шаг «Товары» нового заказа: то же и фишка;
  *   · экран товара: прежняя цена и «продать первым до …».
  *
  * Нарочные поломки (перечислены в PR): убрать sellFirstOnTop из каталога —
@@ -43,15 +43,12 @@ jest.mock("expo-router", () => ({
 jest.mock("../api", () => ({
   API_BASE: "https://test.local",
   getProducts: jest.fn(),
-  getCategories: jest.fn(async () => []),
   createOrder: jest.fn(),
   getAvailableShops: jest.fn(async () => []),
   getRepeatDraft: jest.fn(async () => null),
 }));
 jest.mock("../backgroundLocation", () => ({
-  startBackgroundTracking: jest.fn(async () => ({ success: true })),
   stopBackgroundTracking: jest.fn(async () => {}),
-  isBackgroundTrackingActive: jest.fn(async () => false),
 }));
 jest.mock("../store/recentShops", () => ({
   getRecentShopIds: jest.fn(async () => []),
@@ -64,7 +61,6 @@ jest.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" },
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-camera", () => ({
   CameraView: "CameraView",
@@ -222,10 +218,10 @@ describe("вкладка «Каталог»", () => {
   });
 
   it("без связи — из копии на диске, с уценкой", async () => {
-    await AsyncStorage.setItem("cached_products", JSON.stringify([BREAD, MILK]));
+    await saveOfflineCopy("products", 1, [BREAD, MILK], "shop0");
     api.getProducts.mockRejectedValue(new Error("Network Error"));
     withClient(<Catalog />);
-    expect(await screen.findByText("Офлайн данные")).toBeTruthy();
+    expect(await screen.findByTestId("stale-note")).toBeTruthy();
     expect(screen.getByTestId("catalog-sell-first-1")).toBeTruthy();
     expect(order()).toEqual(["Молоко 1 л", "Батон"]);
   });
@@ -240,7 +236,7 @@ describe("вкладка «Каталог»", () => {
   });
 });
 
-describe("окно «Товары» нового заказа", () => {
+describe("шаг «Товары» нового заказа", () => {
   async function openPicker() {
     Object.assign(mockRouteParams, { shopId: "5", shopName: "Магазин у дороги" });
     api.getProducts.mockResolvedValue([BREAD, KEFIR, MILK]);
@@ -249,14 +245,16 @@ describe("окно «Товары» нового заказа", () => {
     await screen.findByTestId("picker-thumb-1");
   }
 
-  it("уценённые первыми, в строке — «продать первым» и прежняя цена зачёркнута", async () => {
+  it("уценённые первыми, у них — «продать первым» и прежняя цена зачёркнута", async () => {
     await openPicker();
     const thumbs = [...document.querySelectorAll("[data-testid^='picker-thumb-']")].map(e => e.getAttribute("data-testid"));
-    expect(thumbs).toEqual(["picker-thumb-1", "picker-thumb-3", "picker-thumb-2"]);
-    expect(screen.getByTestId("picker-sell-first-1").textContent).toBe("Продать первым · уценка до 31.12");
+    // Остальные — как прислал сервер, по названию.
+    expect(thumbs).toEqual(["picker-thumb-1", "picker-thumb-2", "picker-thumb-3"]);
+    expect(screen.getByTestId("picker-sell-first-1").textContent).toBe("Продать первым");
+    expect(screen.getByTestId("picker-markdown-1").textContent).toContain("до 31.12");
     expect(screen.queryByTestId("picker-sell-first-3")).toBeNull();
     const was = screen.getByTestId("picker-was-1");
-    expect(was.textContent?.replace(/\s/g, "")).toBe("12000");
+    expect(was.textContent?.replace(/\s/g, "")).toBe("12000сум");
     expect(struck(was)).toContain("line-through");
     expect(screen.queryByTestId("picker-was-2")).toBeNull();
   });
@@ -289,7 +287,7 @@ describe("экран товара", () => {
     api.getProducts.mockResolvedValue([MILK, BREAD]);
     const Product = require("../../app/product/[id]").default;
     withClient(<Product />);
-    await screen.findByText("Батон");
+    await screen.findAllByText("Батон");
     expect(screen.queryByTestId("product-was")).toBeNull();
     expect(screen.queryByTestId("product-sell-first")).toBeNull();
   });

@@ -1,348 +1,210 @@
-// Warehouse Pro — экран входа, язык оформления v7
-//
-// ── Почему он переписан ──────────────────────────────────────────────────────
-//
-// Это единственный экран, до которого язык не дошёл вовсе. Цвета он из темы
-// брал, а всё остальное делал по-своему: карточка отделялась от холста рамкой
-// в один пиксель, скругления стояли числами, поля ввода были обведёнными
-// коробками. В этом языке поверхность отделяется ОБЪЁМОМ — парой теней, — а
-// поле ввода утоплено в холст жёлобом. Человек открывал приложение, видел одно
-// оформление, входил и попадал в другое.
-//
-// Изменено только оформление. Ни одна кнопка, ни один обработчик, ни одна
-// надпись и ни одно условие показа не тронуты.
-import { useState, useEffect, useRef } from "react";
-import { errorText } from "../../src/lib/error-text";
-import { View, Text, TextInput, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { Feather } from "@expo/vector-icons";
-import { useAuthStore } from "../../src/store/auth";
-import { TenantChoiceRequired, TotpCodeRequired } from "../../src/api";
-import { useThemeColors, useThemeStore } from "../../src/store/theme";
-import { Typography, Radii, Spacing, soft } from "../../src/theme";
-import { useBrandingStore } from "../../src/store/branding";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PressableScale } from "../../src/components/Animated";
-import { SecureImage } from "../../src/components/SecureImage";
-import { useBiometricAuth } from "../../src/hooks/useBiometricAuth";
+/**
+ * Вход: почта с паролем, а дальше — только если сервер спросит — организация и код.
+ *
+ * Каждый вопрос — своя страница. Раньше всё стояло в одной карточке: код и
+ * список организаций вставали между паролем и кнопкой, и кнопка уезжала под
+ * клавиатуру.
+ */
+import React, { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Platform, ScrollView, Text, View, type TextInput } from "react-native";
+import Animated from "react-native-reanimated";
 import Constants from "expo-constants";
+import { StatusBar } from "expo-status-bar";
+import Feather from "@expo/vector-icons/Feather";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TenantChoiceRequired, TotpCodeRequired } from "../../src/api";
+import { PressableScale } from "../../src/components/Animated";
+import { Group, Row } from "../../src/components/kit/Group";
+import { InputField } from "../../src/components/kit/InputField";
+import { MiniButton } from "../../src/components/kit/MiniButton";
+import { ShopAvatar } from "../../src/components/kit/ShopAvatar";
+import { KeyboardSpace } from "../../src/components/KeyboardSpace";
+import { LoginHead } from "../../src/components/login/LoginHead";
+import { useBiometricAuth } from "../../src/hooks/useBiometricAuth";
+import { useHardwareBack } from "../../src/hooks/useHardwareBack";
+import { useStepMotion } from "../../src/hooks/useStepMotion";
 import { useT } from "../../src/i18n";
+import { luminance } from "../../src/lib/contrast";
+import { errorText } from "../../src/lib/error-text";
+import { sessionKey } from "../../src/lib/session";
+import { useAuthStore } from "../../src/store/auth";
+import { useBrandingStore } from "../../src/store/branding";
+import { useThemeColors, useThemeStore } from "../../src/store/theme";
+import { Radii, Spacing, Typography, soft } from "../../src/theme";
+
+type Step = "start" | "org" | "code";
+/** Ниже этого поля, отказ и кнопка под полной шапкой уже не помещаются. */
+const TIGHT = 520;
 
 export default function LoginScreen() {
-  const colors = useThemeColors();
-  const { isDark } = useThemeStore();
   const t = useT();
-  const branding = useBrandingStore(s => s.branding);
+  const colors = useThemeColors();
+  const isDark = useThemeStore(s => s.isDark);
   const insets = useSafeAreaInsets();
-  const [email, setEmail] = useState("");
+  const company = useBrandingStore(s => s.branding.companyName);
+  const { login, loginWithBiometric, ended } = useAuthStore();
+  const [{ at: step, dir }, setStep] = useState<{ at: Step; dir: -1 | 0 | 1 }>({ at: "start", dir: 0 });
+  const motion = useStepMotion(dir);
+  /** Высота без клавиатуры и с ней: по ней шапка и ужимается. */
+  const [height, setHeight] = useState(TIGHT);
+  const tight = height < TIGHT;
+
+  const [email, setEmail] = useState(() => useAuthStore.getState().ended?.email ?? "");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [biometricLoading, setBiometricLoading] = useState(false);
-  /*
-    Один адрес может быть заведён в нескольких организациях. Сервер в таком
-    случае не выбирает за человека — данные в этих организациях разные — а
-    отвечает 409 и называет их.
-
-    Механизм был собран целиком и не подключён: api.ts бросает
-    TenantChoiceRequired, store принимает tenantId, сервер его ждёт — а ловить
-    ошибку было некому. Человек, заведённый в двух организациях, видел на
-    экране текст отказа и войти с телефона НЕ МОГ ВООБЩЕ. В вебе выбор есть.
-  */
-  const [orgChoice, setOrgChoice] = useState<{ message: string; organizations: Array<{ tenantId: number; name: string }> } | null>(null);
-  // Второй фактор: сервер попросил код — показываем поле и шлём тот же вход с кодом.
-  const [needCode, setNeedCode] = useState(false);
   const [code, setCode] = useState("");
-  const { login, loginWithBiometric } = useAuthStore();
-  const { capabilities, biometricEnabled, loginWithBiometric: biometricAuth } = useBiometricAuth();
+  const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+  const codeRef = useRef<TextInput>(null);
+  const [error, setError] = useState("");
+  /** Нажали «Войти», а поле пустое: об этом говорит само поле. */
+  const [tried, setTried] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   /*
-    Цвета экрана входа — из темы, а не свои.
-
-    Шапка (heroBg) — плашка hero: бирюза знака в светлой теме, тёмная
-    карточка в тёмной; надписи на ней — чернила hero. Кнопка «Войти» —
-    главное действие (brand.cta), как «Новый заказ» на главной.
+    Один адрес может быть заведён в нескольких организациях. Сервер не выбирает
+    за человека — данные в них разные, — а отвечает 409 и называет их.
   */
-  const C = {
-    bg: colors.bg.primary,
-    card: colors.bg.card,
-    heroBg: [colors.hero.bg, colors.hero.bg] as const,
-    accent: colors.brand.primary,
-    accentLight: colors.brand.primaryLight,
-    text: colors.text.primary,
-    textSec: colors.text.secondary,
-    textMuted: colors.text.tertiary,
-    inputBg: colors.bg.input,
-    danger: colors.status.danger,
-    dangerBg: colors.status.dangerDim,
-  };
+  const [orgChoice, setOrgChoice] = useState<{ organizations: Array<{ tenantId: number; name: string }> } | null>(null);
+  /** Выбранная организация: сервер попросил ещё и код — без неё он спрашивал бы организацию снова. */
+  const [orgId, setOrgId] = useState<number | undefined>();
+  /** Куда сейчас входят: кружок крутится на нажатой строке, а не на всех. */
+  const [trying, setTrying] = useState<number | undefined>();
 
-  const handleLogin = async (tenantId?: number) => {
-    if (!email.trim() || !password) { setError(t("Введите email и пароль", "Email va parolni kiriting")); return; }
-    setError(""); setLoading(true);
+  const go = (at: Step, way: -1 | 1) => { setError(""); setTried(false); setStep({ at, dir: way }); };
+  const back = () => {
+    if (loading) return;
+    setCode(""); setOrgId(undefined);
+    if (step === "code" && orgChoice) { go("org", -1); return; }
+    setOrgChoice(null);
+    go("start", -1);
+  };
+  useHardwareBack(step !== "start", back);
+
+  const handleLogin = async (tenantId = orgId) => {
+    setTried(true);
+    if (!email.trim()) { emailRef.current?.focus(); return; }
+    if (!password) { passwordRef.current?.focus(); return; }
+    if (step === "code" && !code) { codeRef.current?.focus(); return; }
+    setError(""); setTrying(tenantId); setLoading(true);
     try {
-      await login(email.trim().toLowerCase(), password, tenantId, code.trim() || undefined);
-    }
-    catch (e: unknown) {
+      await login(email.trim().toLowerCase(), password, tenantId, code || undefined);
+    } catch (e: unknown) {
       // Не отказ, а вопрос: в какой из организаций входим.
-      if (e instanceof TenantChoiceRequired) {
-        setOrgChoice({ message: e.message, organizations: e.organizations });
-        return;
-      }
-      if (e instanceof TotpCodeRequired) {
-        setNeedCode(true);
-        return;
-      }
-      // Здесь наружу выходил текст axios: «Network Error», «timeout of
-      // 15000ms exceeded». Агент, у которого пропала связь, читал об этом
-      // по-английски на экране входа. Разбор отказа — в lib/error-text.
+      if (e instanceof TenantChoiceRequired) { setOrgChoice({ organizations: e.organizations }); go("org", 1); return; }
+      if (e instanceof TotpCodeRequired) { setOrgId(tenantId); go("code", 1); return; }
       setError(errorText(e));
     } finally { setLoading(false); }
   };
 
+  /** Отпечаток открывает прежний вход. После выхода его нет — и предлагать нечего. */
+  const [hasKey, setHasKey] = useState(false);
+  useEffect(() => { void sessionKey().then(key => setHasKey(!!key)); }, []);
+  const { capabilities, biometricEnabled, loginWithBiometric: biometricAuth } = useBiometricAuth();
+  const [biometricLoading, setBiometricLoading] = useState(false);
   const handleBiometricLogin = async () => {
     setBiometricLoading(true); setError("");
     try {
-      const biometricOk = await biometricAuth();
-      if (!biometricOk) { setError(t("Биометрия не удалась", "Biometriya o'tmadi")); return; }
-      const ok = await loginWithBiometric();
-      if (!ok) setError(t("Сессия истекла", "Sessiya muddati tugadi"));
-    }
-    catch { setError(t("Ошибка биометрии", "Biometriya xatosi")); }
+      if (!(await biometricAuth())) { setError(t("Биометрия не удалась", "Biometriya o'tmadi")); return; }
+      if (await loginWithBiometric()) return;
+      setHasKey(false);
+      setError(t("Вход закончился — введите пароль", "Kirish muddati tugadi — parolni kiriting"));
+    } catch (e: unknown) { setError(errorText(e)); }
     finally { setBiometricLoading(false); }
   };
 
-  // Предложить вход по биометрии при открытии экрана. Эффект здесь нужен
-  // по-настоящему: он поднимает системное окно Face ID, а не считает значение
-  // для отрисовки.
-  //
-  // Что было не так. Список зависимостей был пуст, а правило подавлено.
-  // useBiometricAuth читает hasHardware/isEnrolled асинхронно, поэтому на
-  // монтировании в условие приходили нули — и окно не появлялось никогда.
-  // Теперь эффект ждёт, пока возможности устройства прочитаны, а ref не даёт
-  // спросить дважды.
-  //
-  // Запуск отложен на следующий тик, и вот зачем: системное окно нельзя
-  // поднимать в том же кадре, в котором экран только монтируется, а снятие
-  // таймера в уборке гасит запрос, если экран успел закрыться раньше — иначе
-  // Face ID всплывал уже поверх следующего экрана.
-  const biometricOffered = useRef(false);
+  /*
+    Предложить палец сразу, один раз. Ждём, пока возможности телефона
+    прочитаны, и пропускаем кадр: системное окно нельзя поднимать, пока экран
+    только строится. Уборка снимает запрос, если экран успел закрыться, —
+    иначе окно всплывало поверх следующего.
+  */
+  const byFinger = hasKey && capabilities.hasHardware && capabilities.isEnrolled && biometricEnabled;
+  const offered = useRef(false);
   useEffect(() => {
-    if (biometricOffered.current) return;
-    if (!capabilities.hasHardware || !capabilities.isEnrolled || !biometricEnabled) return;
-    biometricOffered.current = true;
+    if (offered.current || !byFinger) return;
+    offered.current = true;
     const timer = setTimeout(() => { void handleBiometricLogin(); }, 0);
     return () => clearTimeout(timer);
-  }, [capabilities.hasHardware, capabilities.isEnrolled, biometricEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [byFinger]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const [title, note] = {
+    start: [t("Добро пожаловать", "Xush kelibsiz"), t("Войдите, чтобы начать рабочий день", "Ish kunini boshlash uchun kiring")],
+    org: [t("Куда входим?", "Qayerga kiramiz?"), t("Эта почта есть в нескольких организациях", "Bu email bir nechta tashkilotda bor")],
+    code: [t("Код из приложения", "Ilovadagi kod"), t("Шесть цифр из приложения-аутентификатора на вашем телефоне", "Telefoningizdagi autentifikator ilovasidagi olti raqam")],
+  }[step];
+  const enter = <MiniButton testID="login-submit" tone="solid" height={54} label={t("Войти", "Kirish")} busy={loading} onPress={() => handleLogin()} />;
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-
-          {/* ── Dark hero header (matching web left panel) ──────────────────── */}
-          <LinearGradient colors={C.heroBg} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-            style={{ paddingTop: insets.top + Spacing.xxl, paddingBottom: Spacing["3xl"], paddingHorizontal: Spacing["2xl"] }}>
-            {/* Световое пятно в углу шапки — чтобы плоскость не выглядела заливкой. */}
-            <View style={{ position: "absolute", top: 0, right: 0, width: 200, height: 200, opacity: 0.05 }}>
-              <View style={{ flex: 1, backgroundColor: "#fff", borderRadius: Radii.full }} />
-            </View>
-
-            {/* Знак организации.
-
-                До входа арендатор неизвестен — сервер не знает, чей это
-                телефон, пока нет токена. Поэтому здесь показывается только то,
-                что осталось на устройстве с прошлого входа; на новом телефоне
-                (и после выхода, который бренд стирает) остаётся знак системы.
-
-                Логотип лежит на светлой плашке: шапка тёмная в обеих темах, а
-                логотип арендатора может быть тёмным — на тёмном он пропал бы. */}
-            <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md, marginBottom: Spacing.xxl }}>
-              {branding.logoUrl ? (
-                <View style={{ width: 40, height: 40, borderRadius: Radii.md, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-                  <SecureImage uri={branding.logoUrl} style={{ width: 34, height: 34 }} resizeMode="contain" />
-                </View>
-              ) : (
-                <View style={{ width: 40, height: 40, borderRadius: Radii.md, backgroundColor: "rgba(255,255,255,0.22)", alignItems: "center", justifyContent: "center" }}>
-                  <Feather name="home" size={20} color={colors.hero.ink} />
-                </View>
-              )}
-              <Text style={{ fontFamily: Typography.fontBold, fontSize: 18, color: colors.hero.ink, letterSpacing: -0.3 }}>{branding.companyName}</Text>
-            </View>
-
-            {/* Hero text */}
-            <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: 32, color: colors.hero.ink, lineHeight: 38, letterSpacing: -1 }}>
-              {t("Управляйте\nбизнесом\nиз кармана", "Biznesni\ncho'ntakdan\nboshqaring")}
-            </Text>
-            <Text style={{ fontFamily: Typography.fontRegular, fontSize: 14, color: colors.hero.inkSoft, marginTop: Spacing.lg, lineHeight: 22 }}>
-              {t("Заказы, склад, агенты и аналитика — всё в одном приложении", "Buyurtmalar, ombor, agentlar va tahlil — hammasi bitta ilovada")}
-            </Text>
-          </LinearGradient>
-
-          {/* ── Карточка входа ─────────────────────────────────────────────────
-              Рамки нет: поверхность отделяется от холста парой теней — светлый
-              блик сверху-слева, серая тень снизу-справа. Так устроены все
-              карточки приложения (см. Card в components/ui). */}
-          <View style={{ flex: 1, paddingHorizontal: Spacing.xl, marginTop: -Spacing.xl }}>
-            <View style={{
-              backgroundColor: C.card, borderRadius: Radii["2xl"],
-              padding: Spacing["2xl"], paddingTop: Spacing.xxl,
-              ...soft(isDark).raisedLg,
-            }}>
-              {/* Header */}
-              <View style={{ marginBottom: Spacing.xxl }}>
-                <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: 26, color: C.text, letterSpacing: -0.6 }}>{t("Добро пожаловать", "Xush kelibsiz")}</Text>
-                <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.base, color: C.textSec, marginTop: Spacing.xs + 2 }}>{t("Войдите, чтобы начать рабочий день", "Ish kunini boshlash uchun kiring")}</Text>
-              </View>
-
-              {/* Error.
-                  Заливка вместо рамки: в этом языке цвет несёт смысл сам, а
-                  обводка вокруг цветной плашки читается как вторая граница. */}
-              {error ? (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm + 2, padding: Spacing.md, borderRadius: Radii.md, backgroundColor: C.dangerBg, marginBottom: Spacing.xl }}>
-                  <Feather name="alert-circle" size={16} color={C.danger} />
-                  <Text style={{ flex: 1, color: C.danger, fontSize: Typography.size.sm, fontFamily: Typography.fontMedium }}>{error}</Text>
-                </View>
-              ) : null}
-
-              {/* Email.
-                  Поле — вдавленный жёлоб, а не обведённая коробка: тот же
-                  приём, что у поиска (SearchInput) и у сегмент-контрола. */}
-              <View style={{ marginBottom: Spacing.lg + 2 }}>
-                <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: C.text, marginBottom: Spacing.sm }}>Email</Text>
-                <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.inputBg, borderRadius: Radii.lg, ...soft(isDark).inset }}>
-                  <Feather name="mail" size={16} color={C.textMuted} style={{ marginLeft: Spacing.base }} />
-                  <TextInput
-                    style={{ flex: 1, padding: Spacing.base, fontSize: Typography.size.base, fontFamily: Typography.fontRegular, color: C.text }}
-                    placeholder="you@company.com" placeholderTextColor={C.textMuted}
-                    value={email} onChangeText={v => { setEmail(v); setOrgChoice(null); }} autoCapitalize="none"
-                    keyboardType="email-address" autoComplete="email" editable={!loading}
-                  />
-                </View>
-              </View>
-
-              {/* Password */}
-              <View style={{ marginBottom: Spacing.lg + 2 }}>
-                <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: C.text, marginBottom: Spacing.sm }}>{t("Пароль", "Parol")}</Text>
-                <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.inputBg, borderRadius: Radii.lg, ...soft(isDark).inset }}>
-                  <Feather name="lock" size={16} color={C.textMuted} style={{ marginLeft: Spacing.base }} />
-                  <TextInput
-                    style={{ flex: 1, padding: Spacing.base, paddingRight: 44, fontSize: Typography.size.base, fontFamily: Typography.fontRegular, color: C.text }}
-                    placeholder="••••••••" placeholderTextColor={C.textMuted}
-                    value={password} onChangeText={v => { setPassword(v); setOrgChoice(null); }} secureTextEntry={!showPassword}
-                    autoComplete="password" editable={!loading} onSubmitEditing={() => handleLogin()}
-                  />
-                  <TouchableOpacity style={{ position: "absolute", right: Spacing.md }} onPress={() => setShowPassword(v => !v)} activeOpacity={0.7} hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}>
-                    <Feather name={showPassword ? "eye-off" : "eye"} size={16} color={C.textMuted} />
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              {needCode ? (
-                <View style={{ marginBottom: Spacing.lg + 2 }}>
-                  <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: C.text, marginBottom: Spacing.sm }}>{t("Код из приложения", "Ilovadagi kod")}</Text>
-                  <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.inputBg, borderRadius: Radii.lg, ...soft(isDark).inset }}>
-                    <Feather name="shield" size={16} color={C.textMuted} style={{ marginLeft: Spacing.base }} />
-                    <TextInput
-                      testID="login-totp"
-                      style={{ flex: 1, padding: Spacing.base, fontSize: Typography.size.base, fontFamily: Typography.fontRegular, color: C.text }}
-                      placeholder="123 456" placeholderTextColor={C.textMuted}
-                      value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="one-time-code"
-                      autoFocus editable={!loading} onSubmitEditing={() => handleLogin()}
-                    />
-                  </View>
-                </View>
-              ) : null}
-
-              {/* Выбор организации.
-                  Строки приподняты на цвете холста, как второстепенные
-                  действия рядом с коралловым главным: это не отказ, а вопрос,
-                  и выглядеть тревожно он не должен. */}
-              {orgChoice ? (
-                <View style={{ marginBottom: Spacing.lg + 2, padding: Spacing.md, borderRadius: Radii.lg, backgroundColor: C.inputBg, ...soft(isDark).insetSm }}>
-                  <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: C.text, marginBottom: Spacing.sm + 2 }}>
-                    {orgChoice.message}
-                  </Text>
-                  {orgChoice.organizations.map(org => (
-                    <PressableScale key={org.tenantId} onPress={() => handleLogin(org.tenantId)} disabled={loading} haptic="light">
-                      <View style={{
-                        flexDirection: "row", alignItems: "center", gap: Spacing.sm + 2,
-                        paddingVertical: Spacing.md, paddingHorizontal: Spacing.base,
-                        borderRadius: Radii.md, backgroundColor: C.card, marginTop: Spacing.sm,
-                        ...soft(isDark).raisedSm,
-                      }}>
-                        <Feather name="briefcase" size={15} color={C.accent} />
-                        <Text style={{ flex: 1, fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: C.text }}>
-                          {org.name}
-                        </Text>
-                        <Feather name="chevron-right" size={15} color={C.textMuted} />
-                      </View>
-                    </PressableScale>
-                  ))}
-                </View>
-              ) : null}
-
-              {/* Главная кнопка — главное действие (brand.cta), как «Новый заказ». */}
-              <PressableScale onPress={() => handleLogin()} disabled={loading} haptic="medium">
-                <LinearGradient
-                  colors={[colors.brand.cta, colors.brand.cta]}
-                  start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-                  style={{
-                    borderRadius: Radii.lg, paddingVertical: Spacing.base,
-                    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: Spacing.sm,
-                    ...soft(isDark).raisedSm,
-                    opacity: loading ? 0.7 : 1,
-                  }}>
-                  {/* Крутящийся кружок системы, а не значок «loader».
-                      Значок неподвижен: во время входа он просто стоял на
-                      кнопке, и это читалось как «зависло», а не «идёт». */}
-                  {loading && <ActivityIndicator size="small" color={colors.brand.ctaInk} />}
-                  <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.brand.ctaInk }}>
-                    {loading ? t("Вход...", "Kirilmoqda...") : t("Войти", "Kirish")}
-                  </Text>
-                </LinearGradient>
-              </PressableScale>
-
-              {/* Biometric.
-                  Приподнятая поверхность цвета холста — второстепенное
-                  действие рядом с коралловым главным. Лунка под значком
-                  вдавлена, как у строк профиля. */}
-              {capabilities.hasHardware && capabilities.isEnrolled && biometricEnabled && (
-                <PressableScale onPress={handleBiometricLogin} disabled={biometricLoading} haptic="medium">
-                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: Spacing.sm + 2, marginTop: Spacing.lg, paddingVertical: Spacing.base, borderRadius: Radii.lg, backgroundColor: C.card, ...soft(isDark).raisedSm }}>
-                    <View style={{ width: 32, height: 32, borderRadius: Radii.sm, backgroundColor: C.inputBg, alignItems: "center", justifyContent: "center", ...soft(isDark).insetSm }}>
-                      <Feather name={Platform.OS === "ios" ? "smartphone" : "key"} size={16} color={C.accent} />
-                    </View>
-                    <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: C.text }}>
-                      {biometricLoading ? t("Проверка...", "Tekshirilmoqda...") : Platform.OS === "ios" ? t("Войти с Face ID", "Face ID bilan kirish") : t("Войти с отпечатком", "Barmoq izi bilan kirish")}
+    <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
+      {/* Часы и заряд стоят на плашке: в светлой теме она тёмная, а цвет организации может быть любым. */}
+      <StatusBar style={luminance(colors.hero.ink) > 0.5 ? "light" : "dark"} />
+      <KeyboardSpace>
+        <ScrollView onLayout={e => setHeight(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never">
+          <LoginHead title={title} note={note} tight={tight} onBack={step === "start" ? undefined : back} busy={loading} />
+          <Animated.View key={step} testID={`login-${step}`} style={[{ gap: tight ? Spacing.md : Spacing.lg, paddingHorizontal: Spacing.xl, paddingTop: tight ? Spacing.md : Spacing.xl }, motion]}>
+            {step === "start" ? (
+              <>
+                {/* Вход закончил сервер, а не человек: сказать, что работа цела, — иначе её вводят заново. */}
+                {ended && !error ? (
+                  <Said testID="login-ended" text={t("Вход закончился — введите пароль ещё раз. Всё, что не успело отправиться, сохранено и уйдёт само.", "Kirish muddati tugadi — parolni qayta kiriting. Yuborilmagan hamma narsa saqlangan va o'zi ketadi.")} />
+                ) : null}
+                <InputField testID="login-email" label="Email" words value={email} onChange={v => { setEmail(v); setOrgChoice(null); setOrgId(undefined); setError(""); }} inputRef={emailRef} placeholder="you@company.com"
+                  autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!loading} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()}
+                  error={tried && !email.trim() ? t("Введите email", "Emailni kiriting") : null} />
+                <InputField testID="login-password" label={t("Пароль", "Parol")} secret words value={password} onChange={v => { setPassword(v); setOrgChoice(null); setOrgId(undefined); setError(""); }} inputRef={passwordRef} placeholder="••••••••"
+                  autoCapitalize="none" autoCorrect={false} autoComplete="current-password" editable={!loading} returnKeyType="go" onSubmitEditing={() => handleLogin()}
+                  error={tried && !password ? t("Введите пароль", "Parolni kiriting") : null} />
+                {error ? <Said refused text={error} /> : null}
+                {enter}
+                {byFinger ? (
+                  <PressableScale testID="login-finger" onPress={() => { void handleBiometricLogin(); }} disabled={biometricLoading || loading} haptic="light"
+                    style={{ minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: Spacing.sm, paddingHorizontal: Spacing.base, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: colors.bg.card, ...soft(isDark).raisedSm }}>
+                    {biometricLoading ? <ActivityIndicator size="small" color={colors.accent.primary} /> : <Ionicons name={Platform.OS === "ios" ? "scan-outline" : "finger-print"} size={20} color={colors.accent.primary} />}
+                    <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.text.primary }}>
+                      {Platform.OS === "ios" ? t("Войти с Face ID", "Face ID bilan kirish") : t("Войти с отпечатком", "Barmoq izi bilan kirish")}
                     </Text>
-                  </View>
-                </PressableScale>
-              )}
-
-              {/* Hint */}
-              <View style={{ flexDirection: "row", alignItems: "flex-start", gap: Spacing.sm, marginTop: Spacing.xl, paddingHorizontal: Spacing.xs }}>
-                <Feather name="info" size={13} color={C.textMuted} style={{ marginTop: 2 }} />
-                <Text style={{ flex: 1, fontSize: Typography.size.xs + 1, fontFamily: Typography.fontRegular, color: C.textMuted, lineHeight: 18 }}>{t("Используйте данные от веб-версии", "Veb-versiyadagi login va parolni ishlating")} {branding.companyName}</Text>
-              </View>
-            </View>
-
-            {/* Footer */}
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: Spacing.sm, marginTop: Spacing.xxl - 4, paddingBottom: insets.bottom + Spacing.xl }}>
-              {/* Год берётся из часов, а не вписан: «© 2025» на экране входа
-                  в 2026-м выглядит как брошенное приложение. */}
-              <Text style={{ fontSize: Typography.size.xs + 1, fontFamily: Typography.fontRegular, color: C.textMuted }}>© {new Date().getFullYear()} {branding.companyName}</Text>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.xs }}>
-                {/* Зелёный берётся из темы: вписанный числом он не менялся бы
-                    вместе с ней и в тёмной выглядел бы ядовитым. */}
-                <View style={{ width: 6, height: 6, borderRadius: Radii.full, backgroundColor: colors.status.success }} />
-                <Text style={{ fontSize: Typography.size.xs + 1, fontFamily: Typography.fontRegular, color: C.textMuted }}>v{Constants.expoConfig?.version ?? "?"}</Text>
-              </View>
-            </View>
-          </View>
+                  </PressableScale>
+                ) : null}
+                <Text style={{ textAlign: "center", fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary }}>{t("Email и пароль — те же, что на сайте", "Email va parol — saytdagi bilan bir xil")}</Text>
+              </>
+            ) : step === "org" && orgChoice ? (
+              <>
+                {error ? <Said refused text={error} /> : null}
+                <Group>
+                  {orgChoice.organizations.map(org => (
+                    <Row key={org.tenantId} testID={`login-org-${org.tenantId}`} lead={<ShopAvatar id={org.tenantId} name={org.name} />} title={org.name} titleLines={2}
+                      side={loading && trying === org.tenantId ? <ActivityIndicator size="small" color={colors.accent.primary} /> : undefined} chevron={!(loading && trying === org.tenantId)}
+                      onPress={() => { if (!loading) void handleLogin(org.tenantId); }} />
+                  ))}
+                </Group>
+              </>
+            ) : (
+              <>
+                <InputField testID="login-totp" label={t("Код подтверждения", "Tasdiqlash kodi")} value={code} onChange={v => { setCode(v.replace(/\D/g, "").slice(0, 6)); setError(""); }} inputRef={codeRef} placeholder="123 456"
+                  keyboardType="number-pad" autoComplete="one-time-code" autoFocus editable={!loading} returnKeyType="go" onSubmitEditing={() => handleLogin()}
+                  error={error || (tried && !code ? t("Введите код", "Kodni kiriting") : null)} hint={t("Код меняется каждые полминуты", "Kod har yarim daqiqada almashadi")} />
+                {enter}
+              </>
+            )}
+          </Animated.View>
+          <Text style={{ paddingTop: Spacing.xl, paddingBottom: insets.bottom + Spacing.lg, paddingHorizontal: Spacing.xl, textAlign: "center", fontFamily: Typography.fontRegular, fontSize: 12, lineHeight: 17, color: colors.text.tertiary }}>
+            {"© " + new Date().getFullYear() + " " + company + " · " + t("версия", "versiya") + " " + (Constants.expoConfig?.version ?? "—")}
+          </Text>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardSpace>
+    </View>
+  );
+}
+
+/** Слова над кнопкой: отказ сервера или то, что вход закончился. */
+function Said({ text, refused, testID }: { text: string; refused?: boolean; testID?: string }) {
+  const colors = useThemeColors();
+  const [bg, ink] = refused ? [colors.status.dangerDim, colors.status.dangerInk] : [colors.brand.primaryDim, colors.text.primary];
+  return (
+    <View accessibilityRole={refused ? "alert" : undefined} accessibilityLiveRegion={refused ? "assertive" : "none"} style={{ flexDirection: "row", gap: Spacing.sm, padding: Spacing.md, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: bg }}>
+      <Feather name={refused ? "alert-circle" : "shield"} size={17} color={refused ? ink : colors.accent.primary} style={{ marginTop: 1 }} />
+      <Text testID={testID} style={{ flex: 1, fontFamily: Typography.fontMedium, fontSize: Typography.size.base, lineHeight: 20, color: ink }}>{text}</Text>
     </View>
   );
 }

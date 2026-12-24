@@ -58,6 +58,29 @@ export function parseAmount(value: string | number | null | undefined): number {
   return num;
 }
 
+/** Чем разделяют тысячи: пробел, неразрывный, узкий, апостроф. */
+const GAPS = /[\s\u00a0\u202f\u2009']/g;
+
+/**
+ * Сумма денег, как её набирают: «5 000 000», «5.000.000», «50.000», «5000,50».
+ *
+ * Точка или запятая перед тремя цифрами — разряды, а не дробь: сум с тремя
+ * знаками после запятой не бывает. parseAmount читал «1.500.000» как ноль, и
+ * заказ закрывался «без денег», а «150.000» — как сто пятьдесят. Количеству это
+ * правило не годится: 2.500 кг бывают.
+ *
+ * null — поле пустое, NaN — в нём не число.
+ */
+export function parseSum(raw: string | null | undefined): number | null {
+  const s = String(raw ?? "").replace(GAPS, "");
+  if (s === "") return null;
+  const n = Number(s.replace(/[.,](?=\d{3}(?:\D|$))/g, "").replace(",", "."));
+  return n >= 0 ? n : NaN;
+}
+
+/** Сумма для сервера: он берёт не больше двух знаков после точки. */
+export const sumText = (n: number): string => (Number.isInteger(n) ? String(n) : n.toFixed(2));
+
 /**
  * Количество из поля ввода, зажатое остатком.
  *
