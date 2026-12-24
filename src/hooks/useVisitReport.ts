@@ -87,13 +87,24 @@ export function useVisitReport({ planId, shopId, shopName }: { planId: number; s
     setDraft(d => ({ ...d, photos: [...d.photos, ...photos] }));
     upload(photos);
   };
-  const shoot = async () => {
+  /*
+    Одно окно за раз. Второе нажатие, пока камера открывается, телефон
+    возвращает «отменой», и запись о том, к какому визиту снимают, стёрлась бы:
+    выгрузи Android приложение под камерой — снимок пропал бы.
+  */
+  const picking = useRef(false);
+  const once = async (pick: () => Promise<void>) => {
+    if (picking.current) return;
+    picking.current = true;
+    try { await pick(); } finally { picking.current = false; }
+  };
+  const shoot = () => once(async () => {
     if (userId != null) await rememberShot({ planId, ownerId: userId, report: true });
     const uri = await takePhoto();
     if (uri) await add([uri]);
     await forgetShot();
-  };
-  const choose = async () => add(await choosePhotos({ limit: PHOTOS_MAX - draft.photos.length }));
+  });
+  const choose = () => once(async () => add(await choosePhotos({ limit: PHOTOS_MAX - draft.photos.length })));
   const removePhoto = (photo: ReportPhoto) => {
     setDraft(d => ({ ...d, photos: d.photos.filter(p => p !== photo) }));
     if (!photo.uri) return;

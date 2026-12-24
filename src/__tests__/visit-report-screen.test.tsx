@@ -79,13 +79,12 @@ const hasNot = (goods: string) => fireEvent.click(screen.getByLabelText(`Нет:
 const photos = () => screen.queryAllByTestId("report-photo");
 async function shoot() {
   const before = photos().length;
-  fireEvent.click(screen.getByTestId("report-add-photo"));
-  await choose("Камера");
+  fireEvent.click(screen.getByText("Снять фото"));
   await waitFor(() => expect(photos()).toHaveLength(before + 1));
   return `file:///cache/shelf${shot}.jpg`;
 }
 async function finish(answerText = "Отправить") {
-  fireEvent.click(screen.getByText("Завершить визит"));
+  fireEvent.click(screen.getByText("Отправить отчёт"));
   await choose(answerText);
   await settle();
 }
@@ -106,8 +105,8 @@ describe("чек-лист", () => {
     expect(screen.getByText(/проверено 2\/3/)).toBeTruthy();
 
     await shoot();
-    fireEvent.click(screen.getByText("Завершить визит"));
-    expect(alert.mock.calls.at(-1)?.slice(0, 2)).toEqual(["Завершить визит?", "1 фото · есть 1 · нет 1 · не проверено 1"]);
+    fireEvent.click(screen.getByText("Отправить отчёт"));
+    expect(alert.mock.calls.at(-1)?.slice(0, 2)).toEqual(["Отправить отчёт?", "1 фото · есть 1 · нет 1 · не проверено 1"]);
     await choose("Отправить");
     await settle();
     expect(sentReport()).toMatchObject({ planId: 31, shopId: 5, recordedAt: expect.any(String) });
@@ -120,20 +119,65 @@ describe("чек-лист", () => {
     expect(sendVisitPing).toHaveBeenCalledTimes(1);
   });
 
-  it("без фото — отдельный вопрос с дорогой к камере", async () => {
+  it("без фото — сказано над кнопкой, а на нажатие отдельный вопрос с дорогой к камере", async () => {
     await open();
-    fireEvent.click(screen.getByText("Завершить визит"));
+    expect(screen.getByTestId("visit-no-photo").textContent).toBe("Без фото визит не будет подтверждён");
+    fireEvent.click(screen.getByText("Отправить отчёт"));
     expect(alert.mock.calls.at(-1)?.slice(0, 2)).toEqual(["Без фото визит не будет подтверждён", "0 фото · есть 0 · нет 0 · не проверено 3"]);
     expect(apiMock.submitVisitReport).not.toHaveBeenCalled();
-    await choose("Сделать фото");
+    await choose("Снять фото");
     await waitFor(() => expect(photos()).toHaveLength(1));
+    expect(screen.queryByTestId("visit-no-photo")).toBeNull();
   });
 
-  it("каталог не загрузился и копии нет — «не удалось», а не пустой чек-лист с «Завершить»", async () => {
+  it("длинный чек-лист: товар находят по коду, а уходит всё отмеченное — и то, что поиск спрятал", async () => {
+    const many = [...GOODS, ...Array.from({ length: 7 }, (_, i) => ({ id: 20 + i, name: `Печенье №${i + 1}`, code: `PCH-${i + 1}`, basePrice: "5000.00" }))];
+    apiMock.getProducts.mockResolvedValue(many);
+    await open();
+    await shoot();
+    has("Сахар 1 кг");
+    const search = (value: string) => fireEvent.change(screen.getByTestId("visit-search"), { target: { value } });
+    search("pch-4");
+    expect(screen.queryByText("Сахар 1 кг")).toBeNull();
+    hasNot("Печенье №4");
+    // Счёт — по всему чек-листу, а не по найденному.
+    expect(screen.getByText(/проверено 2\/10/)).toBeTruthy();
+    search("нет такого");
+    expect(screen.getByText("Ничего не найдено")).toBeTruthy();
+    await finish();
+    expect(sentReport().checklist.map((c: { productId: number }) => c.productId)).toEqual([7, 23]);
+    expect(sentReport().photos).toHaveLength(1);
+  });
+
+  it("название не рвётся посреди слова: кнопки уступают длинному слову строку, а «1,5 л» — одним куском", async () => {
+    apiMock.getProducts.mockResolvedValue([...GOODS, { id: 10, name: "Вода негазированная", basePrice: "5000.00" }]);
+    await open();
+    const style = (name: string) => getComputedStyle(screen.getByText(name));
+    // Четырнадцать букв по 14 точек: уже 115 они не встанут. Место просит самое длинное слово, а не всё название.
+    expect(parseFloat(style("Вода негазированная").minWidth)).toBeGreaterThan(115);
+    expect(parseFloat(style("Вода 1,5 л").minWidth)).toBeLessThan(60);
+    expect(getComputedStyle(screen.getByText("Вода негазированная").parentElement!).flexWrap).toBe("wrap");
+    expect(screen.getByText("Вода 1,5 л").textContent).toBe("Вода 1,5\u00A0л");
+  });
+
+  it("короткий чек-лист — без поиска: он только занял бы место", async () => {
+    await open();
+    expect(screen.queryByTestId("visit-search")).toBeNull();
+  });
+
+  it("каталог не загрузился и копии нет — «не удалось» с «Повторить», а не пустой чек-лист с «Отправить»", async () => {
     apiMock.getProducts.mockRejectedValue(offline());
     showScreen(<VisitScreen />);
     expect(await screen.findByText(/Не удалось загрузить каталог/)).toBeTruthy();
-    expect(screen.queryByText("Завершить визит")).toBeNull();
+    expect(screen.queryByText("Отправить отчёт")).toBeNull();
+    expect(screen.queryByText("Снять фото")).toBeNull();
+    // Шапка на месте: уйти со страницы можно и без каталога.
+    fireEvent.click(screen.getByLabelText("Назад"));
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    apiMock.getProducts.mockResolvedValue(GOODS);
+    fireEvent.click(screen.getByText("Повторить"));
+    expect(await screen.findByText("Сахар 1 кг")).toBeTruthy();
+    expect(screen.getByText("Отправить отчёт")).toBeTruthy();
   });
 });
 
@@ -143,13 +187,15 @@ describe("снимки", () => {
     apiMock.uploadFile.mockImplementationOnce(() => new Promise(ok => { arrive = ok; }));
     await open();
     await shoot();
-    expect(photos()[0].querySelector("img")).not.toBeNull();
+    await waitFor(() => expect(photos()[0].querySelector("img")).not.toBeNull());
     expect(screen.getByTestId("photo-loading")).toBeTruthy();
     await act(async () => { arrive("https://s3/a.jpg"); });
     expect(screen.queryByTestId("photo-loading")).toBeNull();
 
     const cross = screen.getByLabelText("Убрать снимок 1");
     expect(getComputedStyle(cross).position).toBe("absolute");
+    // Нажимается весь угол, а не кружок в нём: пальцем в 28 точек не попасть.
+    expect([getComputedStyle(cross).width, getComputedStyle(cross).height]).toEqual(["44px", "44px"]);
     fireEvent.click(cross);
     expect(photos()).toHaveLength(0);
     has("Сахар 1 кг");
@@ -157,7 +203,54 @@ describe("снимки", () => {
     expect(sentReport().photos).toEqual([]);
   });
 
-  it("второй ещё едет, а «Завершить» уже нажали — отчёт дождётся его; каждый снимок уходит один раз", async () => {
+  it("«Снять фото» — сразу камера, «Из галереи» — сразу галерея: вопроса «откуда?» между ними нет", async () => {
+    picker.launchImageLibraryAsync.mockImplementation(async () => ({ canceled: false, assets: [{ uri: "file:///gallery/one.jpg" }] }));
+    await open();
+    await shoot();
+    expect(picker.launchCameraAsync).toHaveBeenCalledTimes(1);
+    expect(picker.launchImageLibraryAsync).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("report-pick-photo"));
+    await waitFor(() => expect(photos()).toHaveLength(2));
+    expect(picker.launchCameraAsync).toHaveBeenCalledTimes(1);
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it("второе нажатие, пока камера открывается, ничего не делает: запись, к какому визиту снимают, не стирается", async () => {
+    let done = (_result: unknown) => {};
+    picker.launchCameraAsync.mockImplementationOnce(() => new Promise(ok => { done = ok; }));
+    await open();
+    fireEvent.click(screen.getByTestId("report-add-photo"));
+    await settle(5);
+    fireEvent.click(screen.getByTestId("report-add-photo"));
+    fireEvent.click(screen.getByTestId("report-pick-photo"));
+    await settle(5);
+    expect(picker.launchCameraAsync).toHaveBeenCalledTimes(1);
+    expect(picker.launchImageLibraryAsync).not.toHaveBeenCalled();
+    await act(async () => { done({ canceled: false, assets: [{ uri: "file:///cache/first.jpg" }] }); });
+    await waitFor(() => expect(photos()).toHaveLength(1));
+    // Снимок сделан — кнопка снова слушается.
+    await shoot();
+    expect(photos()).toHaveLength(2);
+  });
+
+  it("нажали на снимок — он крупно; убрать можно и оттуда, даже если за это время он уехал на сервер", async () => {
+    let arrive = (_url: string) => {};
+    apiMock.uploadFile.mockImplementationOnce(() => new Promise(ok => { arrive = ok; }));
+    await open();
+    await shoot();
+    fireEvent.click(screen.getByLabelText("Открыть снимок 1"));
+    expect((await screen.findByTestId("report-photo-big")).querySelector("img")).not.toBeNull();
+    // Снимок доехал, пока его рассматривали: запись о нём в отчёте уже новая.
+    await act(async () => { arrive("https://s3/big.jpg"); });
+    fireEvent.click(screen.getByText("Убрать из отчёта"));
+    expect(photos()).toHaveLength(0);
+    await settle(400);
+    expect(screen.queryByTestId("report-photo-big")).toBeNull();
+    await finish("Отправить без фото");
+    expect(sentReport().photos).toEqual([]);
+  });
+
+  it("второй ещё едет, а «Отправить» уже нажали — отчёт дождётся его; каждый снимок уходит один раз", async () => {
     await open();
     await shoot();
     await settle();
@@ -176,7 +269,6 @@ describe("снимки", () => {
     prepare.mockRejectedValueOnce(new Error("file not found"));
     await open();
     fireEvent.click(screen.getByTestId("report-add-photo"));
-    await choose("Камера");
     await waitFor(() => expect(toast()).toBe("Снимок не открылся — сделайте ещё раз"));
     expect(photos()).toHaveLength(0);
   });
@@ -185,11 +277,11 @@ describe("снимки", () => {
     picker.launchImageLibraryAsync.mockImplementation(async () => ({ canceled: false, assets: Array.from({ length: 19 }, (_, i) => ({ uri: `file:///gallery/${i}.jpg` })) }));
     await open();
     await shoot();
-    fireEvent.click(screen.getByTestId("report-add-photo"));
-    await choose("Галерея");
+    fireEvent.click(screen.getByTestId("report-pick-photo"));
     await waitFor(() => expect(photos()).toHaveLength(20));
     expect(picker.launchImageLibraryAsync.mock.calls[0][0]).toMatchObject({ allowsMultipleSelection: true, selectionLimit: 19 });
     expect(screen.queryByTestId("report-add-photo")).toBeNull();
+    expect(screen.queryByTestId("report-pick-photo")).toBeNull();
     expect(screen.getByText("Больше 20 снимков в один отчёт не войдёт")).toBeTruthy();
   });
 });
