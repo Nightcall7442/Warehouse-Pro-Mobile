@@ -26,7 +26,6 @@ const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8").replace(
 
 const API = read("src", "api.ts");
 const PROFILE = read("app", "(tabs)", "profile.tsx");
-const DELIVERIES = read("app", "(tabs)", "deliveries.tsx");
 const LAYOUT = read("app", "_layout.tsx");
 const NOTIFICATIONS = read("app", "notifications.tsx");
 const DEBTS = read("app", "debts.tsx");
@@ -110,35 +109,7 @@ describe("показатели курьера", () => {
     must(API.includes('"kpi.courierKpi"'), "kpi.courierKpi не вызывается ниоткуда");
   });
 
-  test("итоги месяца стоят на его же вкладке доставок", () => {
-    must(DELIVERIES.includes("<MonthTotals />"), "итогов месяца на экране доставок нет");
-    must(DELIVERIES.includes("getCourierKpi(\"month\")"), "показатели не запрашиваются");
-  });
-
-  test("это не сегодняшние кольца — считается месяц", () => {
-    /*
-      Кольца выше отвечают «что осталось СЕГОДНЯ». «Сколько я отвёз за месяц» —
-      другой вопрос, и по сегодняшнему дню на него не ответить.
-    */
-    const at = DELIVERIES.indexOf("function MonthTotals");
-    const body = DELIVERIES.slice(at);
-    must(body.includes("Рабочих дней"), "рабочих дней не видно");
-    must(body.includes("cashCollected"), "привезённых денег не видно");
-  });
-
-  test("ноль назначенных не выдаётся за ноль процентов успеха", () => {
-    // Это «мерить нечего», а не «работал плохо».
-    const at = DELIVERIES.indexOf("function MonthTotals");
-    must(DELIVERIES.slice(at).includes("data.delivered + data.failed > 0"),
-      "при пустом месяце показывается 0% вместо прочерка");
-  });
-
-  test("отказ не роняет рабочий экран", () => {
-    const at = DELIVERIES.indexOf('queryKey: ["courierKpi", "month"]');
-    must(at > 0, "запрос показателей не найден");
-    must(DELIVERIES.slice(at, DELIVERIES.indexOf("});", at)).includes(".catch(() => null)"),
-      "отказ по показателям уронит экран доставок");
-  });
+  // Итоги месяца под рейсом, прочерк вместо нуля и сбой показателей — courier-route.test.tsx.
 });
 
 describe("долги агента", () => {
@@ -212,7 +183,6 @@ describe("переписка по заказу", () => {
 
 describe("визиты и доставки: дыры, найденные разбором удобства ролей 13.09", () => {
   const PLAN = read("app", "(tabs)", "plan.tsx");
-  const DELIVER = read("app", "order", "deliver.tsx");
 
   it("«Готово» у мерчандайзера открывает отчёт о визите, а не ставит галочку", () => {
     /*
@@ -224,24 +194,5 @@ describe("визиты и доставки: дыры, найденные раз�
     expect(PLAN).toMatch(/if \(isMerchandiser\) \{[\s\S]{0,420}router\.push/);
   });
 
-  it("отметка визита агента без связи ложится в очередь, а не в «повторите позже»", () => {
-    expect(PLAN).toContain("useVisitMark()");
-    const mark = read("src", "hooks", "useVisitMark.ts");
-    expect(mark).toContain("useVisitQueue(s => s.add)");
-    expect(mark).toContain("isRetryableError(e)");
-  });
-
-  it("отвергнутая сервером отметка курьера — с текстом и кнопками «Повторить» / «Убрать»", () => {
-    // Раньше она висела в «ЖДУТ ОТПРАВКИ» до конца дня без объяснения и
-    // без выхода: кнопки были только на вкладке «Заказы», скрытой у курьера.
-    expect(DELIVERIES).toContain("retryDeliveryAction(failed.id)");
-    expect(DELIVERIES).toContain("discardDeliveryAction(failed.id)");
-    expect(DELIVERIES).toContain('a.status === "failed"');
-  });
-
-  it("частичный возврат — вместе с деньгами; дата долга разбирается как пишут люди", () => {
-    expect(DELIVER).toContain('result === "partial_returned"');
-    expect(DELIVER).toMatch(/showPaymentFields = .*partial_returned/);
-    expect(DELIVER).toContain("parseDueDate(debtDueDate)");
-  });
+  // Отвергнутая отметка с «Повторить» / «Убрать» — courier-route; частичный возврат с деньгами и сроком — deliver-money.
 });

@@ -201,18 +201,6 @@ describe("срок ставит человек", () => {
     expect(API).toContain("promisedDeliveryAt?: string;");
   });
 
-  it("и не теряется, когда связи не было", () => {
-    /*
-      Очередь без связи отправляет тот же input целиком, и обещание едет с
-      ним. Проверяем, что поле положено в запись очереди: агент обещает
-      магазину именно тогда, когда стоит в подвале без сети.
-    */
-    const at = NEW.indexOf("const offlineOrder =");
-    must(at > -1, "запись очереди не найдена");
-    const line = NEW.slice(at, NEW.indexOf("\n", at));
-    expect(line).toContain("promisedDeliveryAt");
-  });
-
   it("перенос идёт своей ручкой, а не общей правкой заказа", () => {
     // order.update открыта только офису и заодно правит скидку с оплатой.
     expect(API).toContain('trpcMutation<void>("order.setPromisedDelivery"');

@@ -1,92 +1,50 @@
+/**
+ * Магазины, заведённые без связи.
+ *
+ * Новая точка ложится сюда с временным отрицательным id, сразу видна в списке и
+ * в выборе магазина для заказа, а уходит первой — и только потом её заказы, уже
+ * с настоящим id. Как уходит — в lib/send-lane.
+ */
 import { useMemo } from "react";
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as FileSystem from "expo-file-system/legacy";
 import { useAuthStore } from "./auth";
-import { errorText } from "../lib/error-text";
-import { isLocalShopId, isOwnedBy, isRetryableError, shouldAutoSync, useOfflineStore } from "./offline";
-import { createShop, uploadFile, type CreateShopInput, type Shop } from "../api";
-import { notify } from "./toast";
+import { isLocalShopId, useOfflineStore } from "./offline";
+import { createShop, type CreateShopInput, type Shop } from "../api";
 import { tt } from "../i18n";
+import { dropPhoto, keepPhoto } from "../lib/keep-photo";
+import { isHere } from "../lib/queue-owner";
+import { isRetryableError } from "../lib/send-error";
+import { createLane, OWNER_GONE, type Queued, type SendStatus, type Submitted } from "../lib/send-lane";
+import { sendPhoto } from "../lib/send-photo";
+import { notify } from "./toast";
 
-/*
-  Четвёртая очередь: магазин, заведённый без связи.
-
-  Агент у новой точки без сети получал «Нажмите «Создать» ещё раз» и не мог
-  ни сохранить анкету, ни оформить заказ на магазин, которого сервер не знает.
-  Теперь магазин ложится сюда с временным отрицательным id, сразу виден в
-  списке и в выборе магазина для заказа, а при связи уходит первым: с тем же
-  ключом попытки, что и нажатие «Создать» (повтор после потерянного ответа
-  сервер узнаёт и возвращает тот же магазин), — и только потом его заказы,
-  уже с настоящим id.
-
-  Снимок копируется в папку приложения: кэш камеры система чистит сама, а
-  магазин может ждать связи до вечера.
-*/
-
-export interface PendingShop {
+export interface PendingShop extends Queued {
   /** Временный id, отрицательный (isLocalShopId). */
   localId: number;
   /** Анкета с ключом попытки экрана — одним на все повторы. */
   input: CreateShopInput & { idempotencyKey: string };
-  /** Снимок в папке приложения; грузится при отправке. */
+  /** Файл снимка; грузится при отправке. */
   photoUri?: string;
-  createdAt: string;
-  ownerId?: number;
-  synced: boolean;
-  status_?: "pending" | "failed";
+  status_?: SendStatus;
   error?: string;
-  retryable?: boolean;
 }
+
+/** photoLost — снимок пропал или не принят: магазин создан без него. */
+export interface ShopSent { id: number; photoLost: boolean }
 
 const KEY = "pending_shops";
 
 async function read(): Promise<PendingShop[]> {
-  try { const raw = await AsyncStorage.getItem(KEY); return raw ? (JSON.parse(raw) as PendingShop[]) : []; }
-  catch { return []; }
+  try {
+    const raw = await AsyncStorage.getItem(KEY);
+    const shops = raw ? (JSON.parse(raw) as PendingShop[]) : [];
+    return shops.map(s => (s.status_ === "sending" || s.status_ === "syncing" ? { ...s, status_: "pending" as const } : s));
+  } catch { return []; }
 }
 async function write(list: PendingShop[]): Promise<boolean> {
-  // На диск — только неотправленное: ушедший магазин живёт на сервере.
-  try { await AsyncStorage.setItem(KEY, JSON.stringify(list.filter(s => !s.synced))); return true; }
+  try { await AsyncStorage.setItem(KEY, JSON.stringify(list)); return true; }
   catch { return false; }
-}
-
-/** Копия снимка в папку приложения. Не вышло — остаётся ссылка на кэш, как у визитов. */
-async function keepPhoto(uri: string): Promise<string> {
-  const dir = FileSystem.documentDirectory;
-  if (!dir) return uri;
-  const to = `${dir}shop-${Date.now()}.jpg`;
-  try { await FileSystem.copyAsync({ from: uri, to }); return to; }
-  catch { return uri; }
-}
-
-/** Удаляется только своя копия: чужой файл (кэш камеры) не наш. */
-function dropPhoto(uri?: string): void {
-  const dir = FileSystem.documentDirectory;
-  if (uri && dir && uri.startsWith(dir)) FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => {});
-}
-
-/**
- * Ссылка на фото магазина: уже загружено — она; есть файл — загрузить.
- *
- * Файл пропал или сервер отверг снимок — магазин уходит без фото: он нужен
- * для заказов, которые ждут его в очереди, а фото доснимут. Сетевой отказ —
- * наверх: проход остановится и повторит позже.
- */
-async function photoUrlOf(s: PendingShop): Promise<{ url?: string; lost?: boolean }> {
-  if (s.input.photoUrl || !s.photoUri) return { url: s.input.photoUrl };
-  try {
-    // require, а не импорт сверху: выбор магазина в заказе читает эту очередь,
-    // и экран заказа тянул бы за собой нативный модуль обработки снимков —
-    // в тестах экрана его нет, и они падали бы на импорте.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { preparePhoto } = require("../lib/prepare-photo") as typeof import("../lib/prepare-photo");
-    const { dataUrl } = await preparePhoto(s.photoUri);
-    return { url: await uploadFile(dataUrl, "shops") };
-  } catch (e) {
-    if (isRetryableError(e)) throw e;
-    return { lost: true };
-  }
 }
 
 interface ShopQueue {
@@ -95,146 +53,139 @@ interface ShopQueue {
   syncing: boolean;
   load: () => Promise<void>;
   /**
-   * Ставит магазин в очередь; возвращает, дошла ли запись до диска.
-   *
-   * Хозяин — обязательный и снимается экраном ДО запроса: в очередь магазин
-   * попадает из onError, а при 401 перехватчик (src/api.ts) к этому моменту
-   * уже обнулил вошедшего. Взятый здесь, из стора, хозяин был бы пустым, и
-   * магазин агента А видел бы и отправлял под собой следующий вошедший.
-   * Без хозяина — отказ: экран скажет «Магазин НЕ сохранён».
+   * Записать и сразу отправить. Хозяина снимает экран до запроса: ответ 401
+   * обнуляет вошедшего раньше, чем запись дойдёт до диска.
    */
+  submit: (input: PendingShop["input"], photoUri: string | undefined, ownerId: number | undefined, options?: { patience?: number; onSaved?: () => void }) => Promise<Submitted<ShopSent>>;
+  /** Только записать; возвращает, легла ли запись на диск. */
   add: (input: PendingShop["input"], photoUri: string | undefined, ownerId: number | undefined) => Promise<boolean>;
-  sync: () => Promise<{ synced: number; failed: number }>;
+  sync: (options?: { now?: boolean }) => Promise<{ synced: number; failed: number }>;
   /** Убрать магазин — вместе с заказами на него: без магазина они не уйдут никогда. */
   remove: (localId: number) => Promise<void>;
-  /** Отвергнутый сервером — снова в проход (причину могли исправить в офисе), следом его заказы. */
+  /** Отвергнутый сервером — ещё раз (причину могли исправить в офисе), следом его заказы. */
   retry: (localId: number) => Promise<void>;
 }
 
 export const useShopQueue = create<ShopQueue>((set, get) => {
-  const patch = (localId: number, p: Partial<PendingShop>) => {
-    const shops = get().shops.map(s => (s.localId === localId ? { ...s, ...p } : s));
-    set({ shops });
-    return write(shops);
-  };
+  const save = (shops: PendingShop[]) => { set({ shops }); return write(shops); };
+  const patch = (localId: number, p: Partial<PendingShop>) => save(get().shops.map(s => (s.localId === localId ? { ...s, ...p } : s)));
+
+  /**
+   * Ссылка на снимок. Пропал файл или сервер отверг снимок — магазин уходит без
+   * него: его ждут заказы, а фото доснимут. Нет связи — наверх, повторим.
+   */
+  async function photoUrlOf(s: PendingShop): Promise<{ url?: string; lost: boolean }> {
+    if (s.input.photoUrl || !s.photoUri) return { url: s.input.photoUrl, lost: false };
+    try {
+      const url = await sendPhoto(s.photoUri, "shops");
+      return url ? { url, lost: false } : { lost: true };
+    } catch (e) {
+      if (isRetryableError(e)) throw e;
+      return { lost: true };
+    }
+  }
+
+  const lane = createLane<PendingShop, ShopSent>({
+    name: "shops",
+    list: () => get().shops,
+    idOf: s => String(s.localId),
+    about: s => String(s.localId),
+    mark: async (id, { status: status_, ...rest }) => {
+      if (status_ !== "sending" && status_ !== "syncing") return patch(Number(id), { status_, ...rest });
+      set({ shops: get().shops.map(s => (s.localId === Number(id) ? { ...s, status_, ...rest } : s)) });
+      return true;
+    },
+    send: async (s, still) => {
+      const photo = await photoUrlOf(s);
+      // Загруженное запоминается сразу: сорвётся создание — снимок второй раз по
+      // слабой связи не поедет.
+      if (photo.url && photo.url !== s.input.photoUrl) await patch(s.localId, { input: { ...s.input, photoUrl: photo.url } });
+      if (!still()) throw OWNER_GONE;
+      const { id } = await createShop({ ...s.input, photoUrl: photo.url });
+      return { id, photoLost: photo.lost };
+    },
+    settle: async (s, { id, photoLost }, seen) => {
+      // Сначала заказы получают настоящий id, потом запись уходит: оборвись всё
+      // здесь — повтор с тем же ключом вернёт тот же магазин.
+      await useOfflineStore.getState().remapShopId(s.localId, id);
+      await lane.drop(String(s.localId));
+      if (photoLost && !seen) notify.warning(tt(`«${s.input.name}»: фото не сохранилось — магазин создан без фото`, `«${s.input.name}»: rasm saqlanmadi — do'kon rasmsiz yaratildi`));
+    },
+    drop: async (ids, back) => {
+      const gone = get().shops.filter(s => ids.includes(String(s.localId)));
+      const saved = await save(get().shops.filter(s => !ids.includes(String(s.localId))));
+      if (!back) gone.forEach(s => dropPhoto(s.photoUri));
+      return saved;
+    },
+    running: syncing => set({ syncing }),
+    refused: (s, why) => notify.error(tt(`«${s.input.name}»: магазин не принят. ${why}`, `«${s.input.name}»: do'kon qabul qilinmadi. ${why}`)),
+  });
+
+  async function put(input: PendingShop["input"], photoUri: string | undefined, ownerId: number | undefined, status_: SendStatus): Promise<{ id: string; saved: boolean } | null> {
+    if (ownerId == null) return null;
+    // Запись поверх непрочитанного диска стёрла бы магазины прошлого запуска.
+    if (!get().loaded) await get().load();
+    // Тот же ключ — та же попытка: заменяем, а не заводим вторую карточку.
+    const same = get().shops.find(s => s.input.idempotencyKey === input.idempotencyKey);
+    let localId = same?.localId ?? -Date.now();
+    while (!same && get().shops.some(s => s.localId === localId)) localId--;
+    const entry: PendingShop = {
+      localId, input, ownerId, synced: false, status_,
+      photoUri: photoUri && await keepPhoto(photoUri, "shop"),
+      createdAt: same?.createdAt ?? new Date().toISOString(),
+    };
+    if (same && same.photoUri !== entry.photoUri) dropPhoto(same.photoUri);
+    const saved = await save([...get().shops.filter(s => s.localId !== localId), entry]);
+    return { id: String(localId), saved };
+  }
+
+  /** Чтение с диска одно: второе, вернувшееся позже, стёрло бы из памяти новую запись. */
+  let reading: Promise<void> | null = null;
 
   return {
     shops: [],
     loaded: false,
     syncing: false,
 
-    load: async () => { set({ shops: await read(), loaded: true }); },
+    load: () => (get().loaded ? Promise.resolve() : (reading ??= read()
+      .then(shops => { set({ shops, loaded: true }); })
+      .finally(() => { reading = null; }))),
 
-    add: async (input, photoUri, ownerId) => {
-      if (ownerId == null) return false;
-      // Запись поверх непрочитанного диска стёрла бы магазины прошлого запуска.
-      if (!get().loaded) await get().load();
-      // Тот же ключ — та же попытка (не записалось, нажали «Создать» ещё раз):
-      // заменяем, а не заводим вторую карточку того же магазина.
-      const same = get().shops.find(s => s.input.idempotencyKey === input.idempotencyKey);
-      let localId = same?.localId ?? -Date.now();
-      while (!same && get().shops.some(s => s.localId === localId)) localId--;
-      const entry: PendingShop = {
-        localId, input,
-        photoUri: photoUri ? await keepPhoto(photoUri) : undefined,
-        createdAt: same?.createdAt ?? new Date().toISOString(),
-        ownerId,
-        synced: false, status_: "pending",
-      };
-      if (same && same.photoUri !== entry.photoUri) dropPhoto(same.photoUri);
-      const shops = [...get().shops.filter(s => s.localId !== localId), entry];
-      set({ shops });
-      return write(shops);
+    submit: async (input, photoUri, ownerId, { patience, onSaved } = {}) => {
+      const entry = await put(input, photoUri, ownerId, "sending");
+      if (!entry) return { result: "lost", why: "", error: null };
+      if (entry.saved) onSaved?.();
+      return lane.submit(entry.id, entry.saved, patience);
     },
+    add: async (input, photoUri, ownerId) => (await put(input, photoUri, ownerId, "pending"))?.saved ?? false,
 
-    sync: async () => {
-      // Проход может прийти раньше чтения с диска (холодный старт) — тогда
-      // заказы на новый магазин ждали бы следующего повода.
+    sync: async (options) => {
+      // Проход может прийти раньше чтения с диска (холодный старт) — тогда заказы
+      // на новый магазин ждали бы следующего повода.
       if (!get().loaded) await get().load();
-      if (get().syncing) return { synced: 0, failed: 0 };
-      set({ syncing: true });
-      try {
-        const userId = useAuthStore.getState().user?.id;
-        // Вошедший — перед каждым запросом, а не раз на проход: см. syncAll в
-        // store/offline. Снимок или создание висят на слабой связи, А выходит,
-        // входит Б — и остаток уходил бы токеном Б.
-        const still = () => useAuthStore.getState().user?.id === userId;
-        // Правило владельца то же, что у остальных очередей: чужое и ничьё не отправляем.
-        const pending = get().shops.filter(s => shouldAutoSync(s, userId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-        if (pending.length === 0) return { synced: 0, failed: 0 };
-
-        let synced = 0, failed = 0, networkDown = false;
-        const outcome = new Map<number, Partial<PendingShop>>();
-        for (const s of pending) {
-          if (networkDown || !still()) { outcome.set(s.localId, { status_: "pending" }); continue; }
-          try {
-            const photo = await photoUrlOf(s);
-            // Загруженное запоминается сразу: сорвётся создание — повтор не
-            // погонит снимок по слабой связи второй раз.
-            if (photo.url && photo.url !== s.input.photoUrl) await patch(s.localId, { input: { ...s.input, photoUrl: photo.url } });
-            if (!still()) { outcome.set(s.localId, { status_: "pending" }); continue; }
-            const res = await createShop({ ...s.input, photoUrl: photo.url });
-            // Сначала заказы получают настоящий id, потом запись уходит из
-            // очереди: оборвись всё здесь — повтор с тем же ключом вернёт
-            // тот же магазин, и переписывание повторится.
-            await useOfflineStore.getState().remapShopId(s.localId, res.id);
-            if (photo.lost) notify.warning(tt(`«${s.input.name}»: фото не сохранилось — магазин создан без фото`, `«${s.input.name}»: rasm saqlanmadi — do'kon rasmsiz yaratildi`));
-            synced++;
-            outcome.set(s.localId, { synced: true });
-          } catch (e) {
-            failed++;
-            // 403 остаётся повторяемым, как во всех очередях (isRetryableError):
-            // его же отдаёт сервер при истёкшей подписке. Отказом по существу
-            // он метил «отвергнутыми» все магазины агента за один проход,
-            // заказы на них получали «не уйдёт» с кнопкой «Удалить», а после
-            // продления автопроход их уже не брал. Но и проход 403 не
-            // останавливает, как останавливает «нет связи»: сервер ответил,
-            // и за этим магазином могут стоять те, которым он не откажет.
-            // Причина видна на карточке, магазин уйдёт следующим проходом.
-            const retryable = isRetryableError(e);
-            const forbidden = (e as { response?: { status?: number } })?.response?.status === 403;
-            outcome.set(s.localId, { status_: "failed", error: errorText(e), retryable });
-            if (retryable && !forbidden) networkDown = true;
-          }
-        }
-        // Сливаем с тем, что добавили, пока шёл проход; отправленное — вон.
-        const latest = get().shops.map(s => (outcome.has(s.localId) ? { ...s, ...outcome.get(s.localId) } : s));
-        const merged = latest.filter(s => !s.synced);
-        set({ shops: merged });
-        await write(merged);
-        latest.filter(s => s.synced).forEach(s => dropPhoto(s.photoUri));
-        return { synced, failed };
-      } finally {
-        set({ syncing: false });
-      }
+      return lane.pass(options);
     },
 
     remove: async (localId) => {
-      const gone = get().shops.find(s => s.localId === localId);
-      const shops = get().shops.filter(s => s.localId !== localId);
-      set({ shops });
-      await write(shops);
-      dropPhoto(gone?.photoUri);
+      await lane.drop(String(localId));
       const offline = useOfflineStore.getState();
       for (const o of offline.orders.filter(o => o.input.shopId === localId)) await offline.remove(o.id);
     },
 
     retry: async (localId) => {
-      await patch(localId, { retryable: undefined, status_: "pending", error: undefined });
-      const { synced } = await get().sync();
-      if (synced > 0) await useOfflineStore.getState().syncAll();
+      if (await lane.retry(String(localId))) await useOfflineStore.getState().syncAll({ now: true });
     },
   };
 });
 
 /**
  * Свои неотправленные магазины (телефон бывает общим — чужие не показываем).
- * Без хозяина — не свой ни для кого (isOwnedBy).
+ * Без хозяина — не свой ни для кого (isHere).
  */
 export function useMyPendingShops(): PendingShop[] {
   const shops = useShopQueue(s => s.shops);
   const userId = useAuthStore(s => s.user?.id);
-  return useMemo(() => shops.filter(s => !s.synced && isOwnedBy(s, userId)), [shops, userId]);
+  return useMemo(() => shops.filter(s => isHere(s, userId)), [shops, userId]);
 }
 
 /** Сервер отказал по существу — сам магазин не уйдёт. */

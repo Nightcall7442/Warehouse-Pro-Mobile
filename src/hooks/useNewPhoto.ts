@@ -1,52 +1,48 @@
 import { useCallback, useRef, useState } from "react";
-import { uploadFile } from "../api";
 import { errorText } from "../lib/error-text";
-import { preparePhoto } from "../lib/prepare-photo";
-import { isRetryableError } from "../store/offline";
+import { keepPhoto } from "../lib/keep-photo";
+import { isRetryableError } from "../lib/send-error";
+import { sendPhoto } from "../lib/send-photo";
 import { notify } from "../store/toast";
 import { useT } from "../i18n";
 
 /**
- * Снимок к тому, чего на сервере ещё нет.
+ * Снимок к магазину, которого на сервере ещё нет.
  *
- * Виден сразу, грузится следом, пока заполняют остальное. Раньше между
- * съёмкой и появлением картинки не было ничего: на слабой связи человек решал,
- * что не вышло, и сохранял магазин без фото. Сорвалась загрузка — снимок
- * остаётся файлом и уходит вместе с карточкой.
+ * Виден сразу, грузится следом, пока заполняют остальное. Раньше между съёмкой
+ * и появлением картинки не было ничего: на слабой связи человек решал, что не
+ * вышло, и сохранял магазин без фото. Сорвалась загрузка — снимок остаётся
+ * файлом и уходит вместе с карточкой.
  */
-export function useNewPhoto(kind: "shops") {
+export function useNewPhoto() {
   const t = useT();
   const [photo, setPhoto] = useState<{ uri: string; url?: string; loading: boolean } | null>(null);
-  const job = useRef<{ uri: string; url: Promise<string> } | null>(null);
+  /** О каком снимке речь: прежний мог доехать или сорваться уже после замены. */
+  const current = useRef<string | null>(null);
 
-  const load = useCallback((uri: string) => {
-    const url = (async () => uploadFile((await preparePhoto(uri)).dataUrl, kind))();
-    const mine = { uri, url };
-    job.current = mine;
+  const load = useCallback(async (picked: string) => {
+    const uri = await keepPhoto(picked, "shop");
+    current.current = uri;
     setPhoto({ uri, loading: true });
-    url.then(
-      link => { if (job.current === mine) setPhoto({ uri, url: link, loading: false }); },
-      (e: unknown) => {
-        if (job.current !== mine) return;
-        job.current = null;
-        if (isRetryableError(e)) {
-          setPhoto({ uri, loading: false });
-          notify.info(t("Нет связи — фото осталось на телефоне и уйдёт вместе с магазином", "Aloqa yo'q — rasm telefonda qoldi va do'kon bilan birga yuboriladi"));
-        } else {
-          setPhoto(null);
-          notify.error(errorText(e));
-        }
-      },
-    );
-    return url;
-  }, [kind, t]);
+    try {
+      const url = await sendPhoto(uri, "shops");
+      if (current.current !== uri) return;
+      if (url) { setPhoto({ uri, url, loading: false }); return; }
+      setPhoto(null);
+      notify.error(t("Снимок не открылся — сделайте ещё раз", "Rasm ochilmadi — qaytadan oling"));
+    } catch (e) {
+      if (current.current !== uri) return;
+      if (isRetryableError(e)) {
+        setPhoto({ uri, loading: false });
+        notify.info(t("Нет связи — фото осталось на телефоне и уйдёт вместе с магазином", "Aloqa yo'q — rasm telefonda qoldi va do'kon bilan birga yuboriladi"));
+      } else {
+        setPhoto(null);
+        notify.error(errorText(e));
+      }
+    }
+  }, [t]);
 
-  const clear = useCallback(() => { job.current = null; setPhoto(null); }, []);
-  /** Адрес на сервере: идущую загрузку дожидаемся, сорвавшуюся пробуем ещё раз. */
-  const link = useCallback(async (): Promise<string | undefined> => {
-    if (!photo) return undefined;
-    return photo.url ?? (job.current?.uri === photo.uri ? job.current.url : load(photo.uri));
-  }, [photo, load]);
+  const clear = useCallback(() => { current.current = null; setPhoto(null); }, []);
 
-  return { photo, load, clear, link };
+  return { photo, load, clear };
 }

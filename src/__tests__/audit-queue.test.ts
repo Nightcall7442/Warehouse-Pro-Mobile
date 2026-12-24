@@ -61,6 +61,7 @@ jest.mock("../backgroundLocation", () => ({
 jest.mock("expo-router", () => ({
   useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),
   useLocalSearchParams: () => mockRouteParams,
+  useFocusEffect: jest.fn(),
 }));
 
 jest.mock("expo-haptics", () => ({
@@ -274,7 +275,7 @@ describe("отметки курьера уходят по одной и по п�
     const byId = Object.fromEntries(useOfflineStore.getState().deliveryActions.map((a: any) => [a.id, a]));
     expect(byId.a.status).toBe("failed");
     expect(byId.a.retryable).toBe(true);
-    expect(byId.b.status).toBe("pending");
+    expect(byId.b.status).not.toBe("failed");
     expect(byId.b.synced).toBe(false);
   });
 

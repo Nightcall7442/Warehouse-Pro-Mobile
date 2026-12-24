@@ -17,9 +17,9 @@ import { clock } from "../../src/lib/dates";
 import { rowsByDay, inFilter, type DayRow, type OrderFilter } from "../../src/lib/order-days";
 import { orderStatusLabel } from "../../src/lib/order-status";
 import { orderTone } from "../../src/lib/order-tone";
+import { sendAll } from "../../src/lib/send-all";
 import { useAuthStore } from "../../src/store/auth";
 import { formatMoney } from "../../src/store/branding";
-import { useOfflineStore } from "../../src/store/offline";
 import { useThemeColors } from "../../src/store/theme";
 import { Spacing } from "../../src/theme";
 import { usePullRefresh } from "../../src/hooks/usePullRefresh";
@@ -68,14 +68,8 @@ function MyOrders() {
   useScrollTopOnFocus(listRef);
   useRefreshOnFocus([["myOrders"]]);
 
-  // Открыли вкладку, а в очереди что-то лежит — пробуем отправить сразу.
-  useEffect(() => {
-    const s = useOfflineStore.getState();
-    if (!s.orders.some(o => !o.synced)) return;
-    void s.syncAll().then(({ synced }: { synced: number }) => {
-      if (synced > 0) void queryClient.invalidateQueries({ queryKey: ["myOrders"] });
-    });
-  }, [queryClient]);
+  // Открыли вкладку — пробуем отправить своё сразу. Ушедшее список перечитает сам (AutoSync).
+  useEffect(() => { void sendAll(); }, []);
 
   // Потянули вниз: сначала уходит своё, потом перечитывается список — уже с ним.
   const { control } = usePullRefresh(async () => {

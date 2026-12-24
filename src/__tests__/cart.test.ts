@@ -4,7 +4,7 @@
  * было только закрыв окно, — двадцать позиций означали двадцать открытий.
  */
 import { readFileSync } from "fs";
-import { bumpLine, findScanned, cartSummary, type CartLine } from "../lib/cart";
+import { bumpLine, findScanned, cartSummary, stepDown, stepUp, type CartLine } from "../lib/cart";
 
 const p = { id: 7, name: "Печенье", unitPrice: "12000", available: "50", unit: "pcs", code: "A-1", barcode: "4870001234567" };
 
@@ -71,8 +71,11 @@ describe("цели касания", () => {
     const src = readFileSync("app/order/new.tsx", "utf-8");
     expect(src).toContain("testID={`line-minus-${line.productId}`}");
     expect(src).toContain("testID={`line-plus-${line.productId}`}");
-    // минус не уводит ниже единицы — убрать строку есть крестик
-    expect(src).toContain("Math.max(1, Math.ceil(Number(line.quantity || 0)) - 1)");
+  });
+
+  it("«−» не уводит ниже единицы — убрать строку есть крестик; вес в полкило от «−» не растёт", () => {
+    expect(["3", "2.5", "1", "0.5", ""].map(stepDown)).toEqual(["2", "2", "1", "0.5", ""]);
+    expect(["3", "2.5", "0.5", ""].map(stepUp)).toEqual(["4", "3", "1", "1"]);
   });
 
   it("ни одной кнопки меньше 40 точек без hitSlop", () => {

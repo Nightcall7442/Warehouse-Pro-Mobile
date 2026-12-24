@@ -6,7 +6,7 @@ import type { Shop } from "../api";
  * Длиннее сервер записать не может: телефон с двумя номерами и припиской давал
  * «внутреннюю ошибку», а магазин из очереди не уходил никогда.
  */
-export const SHOP_LIMITS = { name: 255, ownerName: 255, phone: 20, city: 100, district: 100, address: 500, notes: 2000 } as const;
+export const SHOP_LIMITS = { name: 255, ownerName: 255, phone: 20, city: 100, district: 100, address: 500, notes: 10_000 } as const;
 export type ShopText = keyof typeof SHOP_LIMITS;
 
 export interface ShopForm extends Record<ShopText, string> { territoryId: number | null }

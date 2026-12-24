@@ -1,13 +1,8 @@
 /**
- * Экраны поля: маршрут курьера, карта слежения, фотографии.
+ * Экраны поля: карта слежения, каталог, фотографии.
  *
  * Здесь закреплено то, чего не видно ни в типах, ни глазами на макете, но что
  * стоит человеку рабочего дня:
- *
- * — Перехват обрыва связи в доставках был написан, но не работал: `return`
- *   вместо `return await` выпускает обещание из try, и catch не срабатывает ни
- *   разу. Товар отдан, деньги в кармане, а действие не попало ни на сервер, ни
- *   в очередь. Типы на это молчат: код компилируется и выглядит правильным.
  *
  * — Карта слежения пересобирала свою страницу на каждый ответ опроса и
  *   грузилась заново каждые 15 секунд вместе с масштабом, который выставил
@@ -44,46 +39,11 @@ import { SecureImage } from "../components/SecureImage";
 
 const read = (relative: string) => fs.readFileSync(path.resolve(__dirname, relative), "utf8");
 
-describe("маршрут курьера", () => {
-  const src = read("../../app/(tabs)/deliveries.tsx");
-
-  it("перехват обрыва связи дожидается ответа, иначе очередь проходит мимо", () => {
-    for (const call of [
-      "return await markOutForDelivery(orderId)",
-      "return await markDelivered(orderId, cashAmount)",
-      "return await markFailed(orderId, reason)",
-    ]) {
-      // Без await обещание уходит из try наружу и catch ниже мёртв.
-      expect([call, src.includes(call)]).toEqual([call, true]);
-    }
-  });
-
-  it("гаснет только та карточка, по которой нажали", () => {
-    // Общее isPending мутации гасило кнопки сразу на всех точках маршрута.
-    // В мутацию теперь уходит весь заказ (очереди нужны его номер и магазин),
-    // поэтому сравнивается order.id, а не голая переменная.
-    expect(src).toContain("markDel.variables?.order.id === item.order.id");
-    expect(src).toContain("markFail.variables?.order.id === item.order.id");
-    expect(src).toContain("markOut.variables?.id === item.order.id");
-  });
-
-  it("первое касание после ввода суммы доходит до кнопки", () => {
-    expect(src).toContain('keyboardShouldPersistTaps="handled"');
-  });
-
-  it("маршрут строится списком, а не двумя .map внутри прокрутки", () => {
-    expect(src).toContain("<FlatList");
-    expect(src).not.toContain("<ScrollView");
-  });
-
-  it("текст ошибки — человеку, и пустым не бывает", () => {
-    expect(src).toContain("notify.error(failureText(e))");
-    // Пустое сообщение сервера всплывало пустой красной полосой, а непустое —
-    // английской строкой axios. Обе беды закрывает errorText: он всегда
-    // возвращает непустой русский текст, а слова сервера пропускает как есть.
-    expect(src).toContain("return errorText(e)");
-    expect(src).not.toContain("e.message.trim()");
-  });
+// Рейс курьера — courier-route.test.tsx: на самом экране.
+it("первое касание после ввода суммы доходит до кнопки, а не только убирает клавиатуру", () => {
+  for (const screen of ["(tabs)/deliveries.tsx", "order/deliver.tsx"]) {
+    expect([screen, read(`../../app/${screen}`).includes('keyboardShouldPersistTaps="handled"')]).toEqual([screen, true]);
+  }
 });
 
 describe("каталог", () => {

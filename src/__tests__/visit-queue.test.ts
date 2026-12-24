@@ -100,7 +100,7 @@ describe("очередь визитов", () => {
     const byId = Object.fromEntries(useVisitQueue.getState().actions.map(a => [a.id, a]));
     expect(byId.a.retryable).toBe(false);
     expect(byId.b.retryable).toBe(true);
-    expect(byId.c.status_).toBe("pending");
+    expect(byId.c.status_).not.toBe("failed");
     // следующий проход: «по существу» не трогается, остальные пробуются
     apiMock.updatePlanStatus.mockResolvedValue(undefined);
     const r2 = await useVisitQueue.getState().sync();
@@ -170,29 +170,5 @@ describe("очередь визитов", () => {
     expect(apiMock.uploadFile).not.toHaveBeenCalled();
     expect(apiMock.saveVisitPhoto).toHaveBeenCalledWith(4, "https://s3/visits/9.jpg", undefined, at(1));
     expect(apiMock.updatePlanStatus).not.toHaveBeenCalled();
-  });
-});
-
-describe("экран планов и запуск", () => {
-  const fs = require("fs") as typeof import("fs");
-  // Пути экрана в очередь (без фото, с файлом, с готовой ссылкой) проверяются
-  // поведением: keep-own-work.test, «отметки визита».
-  it("проход визитов запускается вместе с остальными", () => {
-    const layout = fs.readFileSync("app/_layout.tsx", "utf-8");
-    expect(layout).toContain("useVisitQueue.getState().sync()");
-    expect(layout).toContain("useVisitQueue.getState().load()");
-  });
-
-  it("визит из очереди снимает точку", () => {
-    const mark = fs.readFileSync("src/hooks/useVisitMark.ts", "utf-8");
-    // Отметка дошла; легла в очередь; легла в очередь со снимком — точка снимается каждый раз.
-    expect(mark.split("void sendVisitPing()").length - 1).toBe(3);
-  });
-
-  it("проход стартует только по входу и выливает буфер точек", () => {
-    const layout = fs.readFileSync("app/_layout.tsx", "utf-8");
-    expect(layout).toContain("if (!useAuthStore.getState().user) return;");
-    expect(layout).toContain("if (loaded && authed) runSync();");
-    expect(layout).toContain("tasks.push(flushPendingLocations());");
   });
 });

@@ -17,11 +17,11 @@ import { isOwnedBy, resolveShopId, type OfflineOrder } from "../store/offline";
   Заказ есть, если:
     • сервер так сказал (agent.getPlans → hasOrder: заказ этого агента этому
       магазину в день плана), или
-    • заказ этому магазину лежит в очереди телефона и ждёт связи — агент его
-      оформил, просто он ещё не дошёл. Спрашивать «почему без заказа» у того,
-      кто только что заказ оформил, — ровно то, за что приложение бросают.
+    • заказ этому магазину оформлен с этого телефона сегодня: ждёт связи или
+      ушёл, а план с сервера ещё не перечитан. Спрашивать «почему без заказа» у
+      того, кто только что заказ оформил, — ровно то, за что приложение бросают.
 
-  Из очереди считается только своё (сменный телефон: заказ агента А — не
+  Считается только своё (сменный телефон: заказ агента А — не
   заказ агента Б), не отвергнутое сервером (отказ по существу — заказа нет)
   и сегодняшнее: оба экрана с кнопкой «Готово» показывают планы на сегодня.
   День плана с сервера здесь не берётся: дата может прийти полночью ISO, и
@@ -36,16 +36,15 @@ function localDay(d: Date): string {
 
 export function visitHasOrder(
   plan: Pick<Plan, "hasOrder" | "shopId">,
-  queuedOrders: OfflineOrder[],
+  ownOrders: OfflineOrder[],
   userId: number | null | undefined,
   now: Date = new Date(),
 ): boolean {
   if (plan.hasOrder) return true;
   if (plan.shopId == null) return false;
   const today = localDay(now);
-  return queuedOrders.some(o =>
-    !o.synced
-    && o.retryable !== false
+  return ownOrders.some(o =>
+    o.retryable !== false
     && isOwnedBy(o, userId)
     && resolveShopId(o.input.shopId) === plan.shopId
     && localDay(new Date(o.createdAt)) === today,

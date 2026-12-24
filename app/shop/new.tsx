@@ -1,8 +1,7 @@
 // Warehouse Pro — New Shop v2 (cold palette, Card, Button, PressableScale)
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Image, Alert } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { notify } from "../../src/store/toast";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,103 +11,82 @@ import { Card, Button } from "../../src/components/ui";
 import { KeyboardSpace } from "../../src/components/KeyboardSpace";
 import { Field, ShopFields } from "../../src/components/shop/ShopFields";
 import { ShopPointField } from "../../src/components/shop/ShopPointField";
-import { createShop, type CreateShopInput } from "../../src/api";
+import type { CreateShopInput } from "../../src/api";
+import { useCloseScreen } from "../../src/hooks/useCloseScreen";
 import { useLeaveGuard } from "../../src/hooks/useLeaveGuard";
 import { useNewPhoto } from "../../src/hooks/useNewPhoto";
 import { useShopPoint } from "../../src/hooks/useShopPoint";
-import { uuidv4, isRetryableError } from "../../src/store/offline";
 import { useShopQueue } from "../../src/store/shop-queue";
 import { errorText } from "../../src/lib/error-text";
+import { haptic } from "../../src/lib/haptics";
 import { ownerOrThrow } from "../../src/lib/offline-guard";
 import { askPhoto } from "../../src/lib/pick-photo";
 import { EMPTY_SHOP, changedIn, type ShopForm } from "../../src/lib/shop-input";
-import { SHOP_FIGURES } from "../../src/lib/stale-keys";
+import { whyWaiting } from "../../src/lib/send-error";
+import { uuidv4 } from "../../src/lib/uuid";
 import { PressableScale, FadeInItem } from "../../src/components/Animated";
 import { useT } from "../../src/i18n";
+
+/** Сколько ждать ответа у прилавка. Дальше магазин уходит без человека, а заказ на него можно оформлять сразу. */
+const PATIENCE_MS = 8_000;
 
 export default function NewShopScreen() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const { isDark } = useThemeStore();
   const t = useT();
-  const qc = useQueryClient();
+  const close = useCloseScreen();
   const [form, setForm] = useState<ShopForm>(EMPTY_SHOP);
-  const { photo, load: loadPhoto, clear: clearPhoto, link: photoLink } = useNewPhoto("shops");
+  const { photo, load: loadPhoto, clear: clearPhoto } = useNewPhoto();
   const place = useShopPoint();
+  // Одна анкета — один магазин — один ключ: ответ потерялся, нажали «Создать»
+  // ещё раз — сервер узнает его по ключу и второго не заведёт.
+  const [idempotencyKey] = useState(uuidv4);
+  /** saved — лежит на телефоне и уходит: терять при уходе с экрана уже нечего. */
+  const [state, setState] = useState<"filling" | "sending" | "saved">("filling");
 
-  /**
-   * Метка попытки, одна на всё время заполнения формы.
-   *
-   * Генерируется при открытии экрана и НЕ меняется между нажатиями «Создать».
-   * В этом весь смысл: если первый запрос дошёл до сервера и магазин создался,
-   * а ответ потерялся, повтор придёт с тем же ключом — сервер узнает его и
-   * вернёт уже созданный магазин вместо второго. Ключ, сгенерированный на
-   * каждый запрос, не защищал бы ни от чего.
-   *
-   * useRef, а не useState: значение не влияет на отрисовку, а пересоздавать его
-   * при каждом рендере нельзя.
-   */
-  const idempotencyKeyRef = useRef(uuidv4());
   const filled = changedIn(EMPTY_SHOP, form);
   // Точка GPS тоже считается: её получают, стоя у витрины, и потерять её обиднее прочего.
-  const leaving = useLeaveGuard(Object.keys(filled).length > 0 || photo !== null || place.point !== null);
+  const leaving = useLeaveGuard(state !== "saved" && (Object.keys(filled).length > 0 || photo !== null || place.point !== null));
 
-  const shopInput = (photoUrl?: string): CreateShopInput & { idempotencyKey: string } => ({
-    ...filled, name: form.name.trim(), territoryId: form.territoryId ?? undefined, photoUrl,
-    gpsLat: place.point?.gpsLat, gpsLng: place.point?.gpsLng, idempotencyKey: idempotencyKeyRef.current,
-  });
-  // Адрес снимка, загруженного до сорвавшегося создания: в очередь уйдёт он, и
-  // файл не погонят по слабой связи второй раз.
-  const photoUrlRef = useRef<string | undefined>(undefined);
+  const create = async () => {
+    if (state !== "filling") return;
+    // Хозяин записи — до запроса: ответ 401 обнуляет вошедшего раньше, чем
+    // магазин ляжет в очередь.
+    let ownerId: number;
+    try { ownerId = ownerOrThrow(); }
+    catch (e) { notify.error(errorText(e)); return; }
 
-  const mutation = useMutation({
-    // Хозяин магазина — до запроса: ответ 401 обнулит вошедшего раньше, чем
-    // сработает onError, и магазин лёг бы в очередь ничьим (см. shop-queue add).
-    // Вошедшего нет уже сейчас — отказ здесь же: запрос не уходит, onError
-    // покажет «Сессия закончилась» (не сетевая ошибка — в очередь не ляжет).
-    onMutate: () => ownerOrThrow(),
-    mutationFn: async () => {
-      photoUrlRef.current = undefined;
-      photoUrlRef.current = await photoLink();
-      return createShop(shopInput(photoUrlRef.current));
-    },
-    onSuccess: (res) => {
-      // Следующий магазин — новая попытка, и ключ ему нужен свой. Без этого
-      // экран, открытый повторно без размонтирования, отправил бы второй
-      // магазин под ключом первого и получил бы в ответ первый.
-      idempotencyKeyRef.current = uuidv4();
-      for (const queryKey of SHOP_FIGURES) void qc.invalidateQueries({ queryKey });
-      leaving();
-      router.back();
-      // Повтор после оборванной связи — не ошибка и не второй магазин.
-      notify.success(res?.idempotent ? t("Магазин уже был создан", "Do'kon allaqachon yaratilgan") : t("Магазин создан", "Do'kon yaratildi"));
-    },
-    onError: async (e: Error, _vars, ownerId) => {
-      /*
-        Связи нет — магазин ложится в очередь (store/shop-queue) с тем же
-        ключом попытки: дошёл ли первый запрос, сервер узнает по ключу. Раньше
-        здесь было «Нажмите «Создать» ещё раз», а заказ на новую точку без
-        связи оформить было нельзя вовсе.
-      */
-      if (isRetryableError(e)) {
-        const input = shopInput(photoUrlRef.current);
-        const saved = await useShopQueue.getState().add(input, input.photoUrl ? undefined : photo?.uri, ownerId);
-        if (saved) {
-          leaving();
-          router.back();
-          notify.info(t("Нет связи — магазин сохранён на телефоне и уйдёт сам. Заказ на него можно оформить уже сейчас.", "Aloqa yo'q — do'kon telefonda saqlandi va o'zi yuboriladi. Unga buyurtmani hozir rasmiylashtirish mumkin."));
-          return;
-        }
-        // Не записалось на диск (нет места) — форма остаётся, и сказано это окном, а не тостом.
-        Alert.alert(
-          t("Магазин НЕ сохранён", "Do'kon SAQLANMADI"),
-          t("На телефоне нет места. Освободите место и нажмите «Создать» ещё раз — повтор не создаст второй магазин.", "Telefonda joy yo'q. Joy bo'shating va «Yaratish»ni yana bosing — ikkinchi do'kon yaratilmaydi."),
-        );
-        return;
+    setState("sending");
+    const input: CreateShopInput & { idempotencyKey: string } = {
+      ...filled, name: form.name.trim(), territoryId: form.territoryId ?? undefined, photoUrl: photo?.url,
+      gpsLat: place.point?.gpsLat, gpsLng: place.point?.gpsLng, idempotencyKey,
+    };
+    const outcome = await useShopQueue.getState().submit(input, photo?.uri, ownerId, { patience: PATIENCE_MS, onSaved: () => setState("saved") });
+
+    if (outcome.result === "sent" || outcome.result === "waiting") {
+      haptic("success");
+      if (outcome.result === "waiting") {
+        const why = whyWaiting(outcome.failure, outcome.why);
+        notify.info(t(`${why} — магазин сохранён на телефоне и уйдёт сам. Заказ на него можно оформить уже сейчас.`, `${why} — do'kon telefonda saqlandi va o'zi yuboriladi. Unga buyurtmani hozir rasmiylashtirish mumkin.`));
+      } else if (outcome.value.photoLost) {
+        notify.warning(t("Магазин создан, но фото не сохранилось — добавьте его в карточке магазина", "Do'kon yaratildi, lekin rasm saqlanmadi — uni do'kon kartasida qo'shing"));
+      } else {
+        notify.success(t("Магазин создан", "Do'kon yaratildi"));
       }
-      notify.error(errorText(e));
-    },
-  });
+      leaving();
+      close();
+      return;
+    }
+    // Анкета осталась на экране: исправить или повторить может только человек.
+    setState("filling");
+    haptic("error");
+    if (outcome.result === "refused") { notify.error(outcome.why); return; }
+    Alert.alert(
+      t("Магазин НЕ сохранён", "Do'kon SAQLANMADI"),
+      t("На телефоне нет места. Освободите место и нажмите «Создать» ещё раз — повтор не создаст второй магазин.", "Telefonda joy yo'q. Joy bo'shating va «Yaratish»ni yana bosing — ikkinchi do'kon yaratilmaydi."),
+    );
+  };
 
   return (
     <KeyboardSpace style={{ backgroundColor: colors.bg.primary }}>
@@ -133,7 +111,7 @@ export default function NewShopScreen() {
         keyboardShouldPersistTaps="handled">
         <FadeInItem delay={0}>
         {/* Photo */}
-        <PressableScale onPress={() => askPhoto(t("Фото магазина", "Do'kon rasmi"), uri => { loadPhoto(uri).catch(() => { /* сказано в useNewPhoto */ }); })} haptic="light">
+        <PressableScale onPress={() => askPhoto(t("Фото магазина", "Do'kon rasmi"), uri => { void loadPhoto(uri); })} haptic="light">
           <Card style={{ width: "100%", height: 160, overflow: "hidden", marginBottom: 20, ...(photo ? soft(isDark).raisedSm : soft(isDark).inset), borderStyle: "dashed", padding: 0 }}>
             {photo ? (
               <>
@@ -169,8 +147,8 @@ export default function NewShopScreen() {
         <Field label={t("Геолокация (опционально)", "Joylashuv (ixtiyoriy)")}><ShopPointField place={place} /></Field>
 
         {/* Submit */}
-        <Button variant="primary" size="lg" fullWidth loading={mutation.isPending} disabled={mutation.isPending || !form.name.trim()}
-          onPress={() => mutation.mutate()}>
+        <Button variant="primary" size="lg" fullWidth loading={state !== "filling"} disabled={state !== "filling" || !form.name.trim()}
+          onPress={() => { void create(); }}>
           {t("Создать магазин", "Do'kon yaratish")}
         </Button>
         </FadeInItem>

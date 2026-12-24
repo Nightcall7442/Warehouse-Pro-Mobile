@@ -35,6 +35,13 @@ export function bumpLine(lines: CartLine[], p: { id: number; name: string; unitP
   return lines.map((l, k) => (k === i ? { ...l, quantity: String(next) } : l));
 }
 
+/** «−» и «+» у количества: к ближайшему целому, но «−» никогда не прибавляет — 0,5 остаётся 0,5. */
+export function stepDown(quantity: string): string {
+  const q = Number(quantity) || 0;
+  return q <= 1 ? quantity : String(Math.max(1, Math.ceil(q) - 1));
+}
+export const stepUp = (quantity: string): string => String(Math.floor(Number(quantity) || 0) + 1);
+
 /** Скан → товар из каталога (по штрих-коду поставщика или коду), без регистра. */
 export function findScanned<T extends { code?: string; barcode?: string | null }>(products: T[], code: string): T | undefined {
   const norm = code.trim().toLowerCase();

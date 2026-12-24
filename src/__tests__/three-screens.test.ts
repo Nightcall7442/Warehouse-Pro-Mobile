@@ -36,8 +36,8 @@ describe("новый заказ", () => {
     const at = src.lastIndexOf("  return (");
     expect(at).toBeGreaterThan(0);
     const rootTag = src.slice(at, at + 700);
-    expect(rootTag).toContain("<KeyboardAvoidingView");
-    expect(src).toContain("</KeyboardAvoidingView>");
+    expect(rootTag).toContain("<KeyboardSpace");
+    expect(src).toContain("</KeyboardSpace>");
   });
 
   it("мелкие кнопки окна выбора товара расширены под палец", () => {

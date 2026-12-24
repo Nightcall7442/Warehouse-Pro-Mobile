@@ -726,8 +726,8 @@ describe("смена входа при открытом экране не пиш
     // Экран пережил смену входа (скрытый путь: сейчас AuthGate его размонтирует).
     act(() => { useAuthStore.setState({ user: B as never }); });
     await settle();
-    expect(await AsyncStorage.getItem(orderDraftSlot(B.id)!.key)).toBeNull();
-    expect((await loadUserDraft<typeof ORDER_DRAFT>(orderDraftSlot(A.id)))?.lines).toHaveLength(1);
+    expect((await AsyncStorage.getAllKeys()).filter(k => k.startsWith(`order_draft:${B.id}`))).toEqual([]);
+    expect((await loadUserDraft<typeof ORDER_DRAFT>(orderDraftSlot(A.id, 1)))?.lines).toHaveLength(1);
   }, 15_000);
 
   it("отчёт о визите", async () => {
@@ -736,6 +736,7 @@ describe("смена входа при открытом экране не пиш
     await signIn(A);
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><VisitScreen /></QueryClientProvider>);
     await screen.findByText("Сахар 1 кг");
+    fireEvent.click(screen.getByLabelText("Есть: Сахар 1 кг"));
     act(() => { useAuthStore.setState({ user: B as never }); });
     await settle();
     expect(await AsyncStorage.getItem(visitDraftSlot(B.id, "5")!.key)).toBeNull();
@@ -839,11 +840,11 @@ describe("смена входа посреди прохода: остаток А
     await backAsA();
     await useVisitQueue.getState().sync();
     expect(preparePhoto.mock.calls.filter((c: string[]) => c[0] === "file:///cache/visit5.jpg")).toHaveLength(1);
-    expect(sentBy("upload.file")).toEqual([A.id]);
-    // Визит 5 привязан к тому самому снимку под А. Заглушки снимков 6 и 7 истрачены
-    // первым проходом — они уходят без фото, проверка не о них.
+    // Под А — снимок 5 в первый проход и снимок 6 во второй; файла 7 на телефоне уже нет.
+    expect(sentBy("upload.file")).toEqual([A.id, A.id]);
     expect(mockServer.sent.filter(s => s.procedure === "agent.saveVisitPhoto").map(s => [s.userId, s.input.planId, s.input.photoUrl]))
-      .toEqual([[A.id, 5, "https://s3/visits/5.jpg"]]);
+      .toEqual([[A.id, 5, "https://s3/visits/5.jpg"], [A.id, 6, "https://s3/visits/5.jpg"]]);
+    expect(mockServer.sent.filter(s => s.procedure === "agent.updatePlanStatus").map(s => [s.userId, s.input.planId])).toEqual([[A.id, 7]]);
   });
 
   it("новые магазины: снимок висел — магазин не создаётся под Б, ссылка на снимок сохранена", async () => {
@@ -936,9 +937,9 @@ describe("смена входа посреди прохода: остаток А
   по всем» после 401 на первой точке давал такое окно на каждую следующую.
 
   Нарочные поломки (каждая роняет проверки ниже): ownerOrThrow снова отдаёт
-  пустого хозяина; любой экран снова берёт хозяина из стора без него; из
-  цикла «Выехал по всем» убрана остановка; экран заказа кладёт в очередь без
-  проверки isSessionEnded (магазин -5).
+  пустого хозяина; любой экран снова берёт хозяина из стора без него;
+  «Выехал по всем» кладёт в очередь только первую точку; экран заказа кладёт в
+  очередь без проверки isSessionEnded (магазин -5).
 */
 describe("действие без вошедшего: не отправляем, не кладём, говорим честно", () => {
   const { useOfflineStore } = require("../store/offline") as typeof import("../store/offline");
@@ -958,7 +959,7 @@ describe("действие без вошедшего: не отправляем,
   });
   afterEach(() => { alert.mockRestore(); mockServer.people["a@test.local"] = A; });
 
-  it("«Выехал по всем» на трёх точках, 401 на первой: одно сообщение, без «нет места»", async () => {
+  it("«Выехал по всем» на трёх точках, 401 на первой: все три остались за курьером, без «нет места»", async () => {
     const Deliveries = require("../../app/(tabs)/deliveries").default;
     const d = (id: number) => ({ id, orderNumber: `ЗК-${id}`, status: "processing", deliveryStatus: "assigned", total: "33000", shopName: `Магазин ${id}`,
       shopAddress: null, shopCity: null, shopGpsLat: null, shopGpsLng: null, createdAt: new Date().toISOString(), deliveredAt: null });
@@ -972,13 +973,18 @@ describe("действие без вошедшего: не отправляем,
     for (const token of Object.keys(mockServer.tokens)) mockServer.expired.add(token);
     fireEvent.click(all);
 
-    await waitFor(() => expect(useToastStore.getState().toast?.message).toBe(SESSION));
-    // Кроме самого вопроса — ни одного окна: сессия кончилась, сказано тостом.
+    await waitFor(() => expect(mockServer.tried.filter(p => p === "courier.markOutForDelivery")).toHaveLength(1));
+    await waitFor(() => expect(useAuthStore.getState().user).toBeNull());
+    // Кроме самого вопроса — ни одного окна.
     expect(alert.mock.calls.filter(c => c[0] !== "Выехал по всем?")).toEqual([]);
     expect(noSpaceText()).toBe(false);
-    // Первая точка — в очереди под курьером (уйдёт, когда он войдёт); две другие не пробовали вовсе.
-    expect(useOfflineStore.getState().deliveryActions.map(a => [a.action.type === "markOutForDelivery" && a.action.orderId, a.ownerId])).toEqual([[41, A.id]]);
+    // Отметки легли на телефон до отправки: две другие не пробовали — без входа не уйдут, — но и не потеряны.
+    expect(useOfflineStore.getState().deliveryActions.map(a => [a.action.type === "markOutForDelivery" && a.action.orderId, a.ownerId, a.synced])).toEqual([[41, A.id, false], [42, A.id, false], [43, A.id, false]]);
     expect(mockServer.tried.filter(p => p === "courier.markOutForDelivery")).toHaveLength(1);
+
+    await signIn(A);
+    await act(async () => { await useOfflineStore.getState().syncDeliveryActions({ now: true }); });
+    expect(mockServer.sent.filter(s => s.procedure === "courier.markOutForDelivery").map(s => s.userId)).toEqual([A.id, A.id, A.id]);
   }, 15_000);
 
   // Магазин с сервера и новый, ещё не ушедший (заказ на него идёт прямо в очередь).
@@ -1322,7 +1328,7 @@ describe("хозяин точек GPS до первого входа новой 
 /*
   Карточки доставок ключуются номером заказа. Заказ переназначили с курьера А
   на Б — отметка А по нему ложилась на карточку Б, а «Убрать» стирало работу
-  А. Нарочные поломки: убрать фильтр своих отметок в deliveries.tsx; убрать
+  А. Нарочные поломки: убрать хозяина из byOrder (lib/route); убрать
   сверку хозяина в discardDeliveryAction.
 */
 describe("заказ переназначили с А на Б", () => {

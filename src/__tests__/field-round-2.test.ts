@@ -18,8 +18,6 @@ import { offlineOrderTotal } from "../lib/order-money";
 const root = join(__dirname, "..", "..");
 const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8").replace(/\r\n/g, "\n");
 
-const DELIVERIES = read("app", "(tabs)", "deliveries.tsx");
-const DELIVER = read("app", "order", "deliver.tsx");
 const NEW_ORDER = read("app", "order", "new.tsx");
 
 function must(ok: boolean, why: string): void {
@@ -41,9 +39,6 @@ describe("карта по координатам", () => {
 
   it("нет ни того ни другого — кнопки не будет", () => {
     expect(mapUrl({ shopGpsLat: null, shopGpsLng: null, shopAddress: null })).toBeNull();
-    // Обе карточки прячут кнопку по тому же правилу, а не по одному адресу.
-    must(DELIVERIES.split("{mapUrl(order) && (").length - 1 === 2, "кнопка «На карте» не зависит от mapUrl на обеих карточках");
-    must(!DELIVERIES.includes("yandex.ru/maps/?text="), "экран снова строит адрес карты сам");
   });
 });
 
@@ -59,62 +54,11 @@ describe("«не доставлено» — с причиной", () => {
   it("свой текст не длиннее серверного предела", () => {
     expect(FAIL_REASON_MAX).toBe(500);
     expect(failReason("other", "x".repeat(600))?.length).toBe(500);
-    must(DELIVERIES.includes("maxLength={FAIL_REASON_MAX}"), "поле причины не ограничено пределом сервера");
-  });
-
-  it("отметка уходит с причиной, а окно без причины глухое", () => {
-    must(DELIVERIES.includes("mutateFail({ order, reason })"), "причина не доходит до markFailed");
-    must(!DELIVERIES.includes("mutateFail({ order })"), "«не доставлено» снова уходит без причины");
-    must(DELIVERIES.includes("disabled={!reason}"), "кнопку можно нажать без причины");
   });
 });
 
-describe("«выехал по всем»", () => {
-  it("кнопка стоит над «ОЖИДАЮТ ДОСТАВКИ» и гонит ту же мутацию по порядку", () => {
-    const at = DELIVERIES.indexOf('rows.push({ type: "take-all"');
-    // Заголовок идёт парой t("ru", "uz") — страж ищет русское слово в паре.
-    const header = DELIVERIES.indexOf('title: t("ОЖИДАЮТ ДОСТАВКИ"');
-    must(at > 0 && at < header, "кнопки «Выехал по всем» нет над разделом ожидающих");
-    // Подряд через await, а не Promise.all: очередь без сети ложится по одной
-    // в порядке списка, а на сети в полёте один запрос. Перед точкой — только
-    // проверка, что вошедший ещё есть (после 401 цикл встаёт, keep-own-work).
-    must(/for \(const order of orders\) \{\s*(?:\/\/[^\n]*\n\s*)*if \(!useAuthStore\.getState\(\)\.user\) \{ ended = true; break; \}\s*try \{ await mutateOutAsync\(order\); \}/.test(DELIVERIES),
-      "точки уходят не по одной и не по порядку");
-    must(!/Promise\.all\([^)]*mutateOut/.test(DELIVERIES), "«по всем» стреляет всеми разом");
-  });
-
-  it("новой ручки не появилось — та же markOutForDelivery", () => {
-    must(!/markOutForDeliveryAll|markAllOut|takeAllOut"/.test(DELIVERIES), "выдумана новая ручка");
-  });
-
-  it("пока идёт «по всем», тосты и перезапросы на каждую точку молчат", () => {
-    must(/if \(bulkOut\.current\) return;\s*qc\.invalidateQueries/.test(DELIVERIES), "тридцать тостов и перезапросов на тридцать точек");
-  });
-});
-
-describe("первая точка маршрута видна сразу", () => {
-  it("итоги месяца — в подвале списка, колец над ним нет", () => {
-    must(DELIVERIES.includes("ListFooterComponent={<MonthTotals />}"), "итоги месяца не в подвале");
-    must(!DELIVERIES.includes("ListHeaderComponent"), "над маршрутом снова блок");
-    must(!DELIVERIES.includes("ProgressRing"), "кольца вернулись");
-    must(DELIVERIES.includes("Ожидают ${assigned.length} · В пути ${inTransit.length}"), "строки «Ожидают N · В пути M» нет");
-  });
-});
-
-describe("состав заказа курьеру", () => {
-  it("позиции стоят под заголовком всегда, а не только при частичном возврате", () => {
-    const items = DELIVER.indexOf('testID="deliver-items"');
-    const result = DELIVER.indexOf("РЕЗУЛЬТАТ ДОСТАВКИ");
-    must(items > 0 && items < result, "состава нет над выбором результата");
-    // Блок не обёрнут в условие по результату: между заголовком и составом
-    // не должно быть showReturnFields / result ===.
-    const between = DELIVER.slice(DELIVER.indexOf("Доставка: {order.orderNumber}"), items);
-    must(!/showReturnFields|result ===/.test(between), "состав показывается только при возврате");
-    must(DELIVER.slice(items, result).includes("{item.productName}"), "в составе нет названий");
-    must(DELIVER.slice(items, result).includes("qty(item.quantity)"), "в составе нет количества");
-  });
-});
-
+// Кнопка карты, причина на экране, «выехал по всем», первая точка сразу — courier-route.test.tsx;
+// состав заказа у двери — deliver-money.test.tsx.
 // Долги на главной агента и главная мерчандайзера — home-by-role.test.tsx.
 
 describe("остаток в окне выбора товара", () => {

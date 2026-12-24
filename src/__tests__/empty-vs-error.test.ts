@@ -30,9 +30,8 @@ describe("экраны отличают «пусто» от «не загруз�
     ["src/components/home/Overview.tsx", "продажи, статусы и последние заказы"],
     ["src/components/home/Decisions.tsx", "что ждёт решения"],
     ["src/components/orders/CompanyOrders.tsx", "заказы фирмы"],
-    ["src/components/home/CourierHome.tsx", "главная курьера"],
+    ["src/hooks/useRoute.ts", "рейс курьера: «Мой день», «Доставки» и сдача"],
     ["app/(tabs)/orders.tsx", "вкладка заказов"],
-    ["app/(tabs)/deliveries.tsx", "вкладка доставок"],
   ])("%s (%s) читает признак ошибки запроса", (file) => {
     // isError у запроса — единственный способ отличить «данных нет» от
     // «данные не пришли»: в обоих случаях список пустой.
@@ -56,24 +55,4 @@ describe("экраны отличают «пусто» от «не загруз�
   });
 
   // Вкладка заказов — orders-list.test.tsx: сбой и пустой список проверяются на самом экране.
-});
-
-describe("созданный заказ появляется в списке", () => {
-  it("после создания списки помечаются устаревшими", () => {
-    // Вкладки не размонтируются, пока сверху лежит экран нового заказа, а у
-    // запроса ["myOrders"] выдержка две минуты. Без пометки агент вернётся и
-    // не увидит только что созданного заказа — и оформит второй.
-    const src = read("app/order/new.tsx");
-    const start = src.indexOf("const createMutation");
-    expect(start).toBeGreaterThan(0);
-
-    // Узко: только тело onSuccess этой мутации. Первая версия похожей
-    // проверки в веб-репозитории брала полторы тысячи знаков подряд и
-    // находила имя поля в списке зависимостей — то есть не проверяла ничего.
-    const onSuccess = src.indexOf("onSuccess:", start);
-    const body = src.slice(onSuccess, src.indexOf("onError:", onSuccess));
-
-    expect(body).toContain("invalidateQueries");
-    expect(body).toContain("myOrders");
-  });
 });

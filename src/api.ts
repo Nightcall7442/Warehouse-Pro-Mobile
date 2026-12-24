@@ -462,6 +462,17 @@ export interface CreateOrderInput {
     вещи, а подставленный срок был бы его обещанием, которого он не давал.
   */
   promisedDeliveryAt?: string;
+  /** Когда заказ набран на телефоне: ушедший утром вечерний заказ остаётся вечерним. */
+  recordedAt?: string;
+}
+
+/** Ответ на заказ. total сверяют с суммой, названной магазину; held — ждёт офиса, holdReason — почему. */
+export interface CreatedOrder {
+  id: number;
+  orderNumber?: string;
+  total?: number;
+  held?: boolean;
+  holdReason?: string | null;
 }
 
 export interface Order {
@@ -1099,12 +1110,8 @@ export async function getMyWorkZones(): Promise<Territory[]> {
  */
 const ORDER_CREATE_TIMEOUT_MS = 120_000;
 
-export async function createOrder(input: CreateOrderInput): Promise<{ id: number; orderNumber?: string; total?: number; held?: boolean; holdReason?: string | null }> {
-  // total нужен, чтобы сверить сумму, которую агент назвал владельцу, с той,
-  // что сервер посчитал по своим ценам на момент отправки.
-  // held — заказ ждёт подтверждения офиса, а не в работе; holdReason — почему
-  // (скидка выше порога, просроченный долг магазина), по-русски с сервера.
-  return trpcMutation<{ id: number; orderNumber?: string; total?: number; held?: boolean; holdReason?: string | null }>("order.create", input, { timeout: ORDER_CREATE_TIMEOUT_MS });
+export async function createOrder(input: CreateOrderInput): Promise<CreatedOrder> {
+  return trpcMutation<CreatedOrder>("order.create", input, { timeout: ORDER_CREATE_TIMEOUT_MS });
 }
 
 export async function getMyOrders(): Promise<Order[]> {
@@ -1361,10 +1368,20 @@ export interface Delivery {
   shopGpsLng: string | null;
   createdAt: string;
   deliveredAt: string | null;
+  /** Дальше — то, чего сервер прежней версии не присылает. */
+  shopPhone?: string | null;
+  subtotal?: string;
+  discount?: string | null;
+  /** Уже заплачено: взять осталось total − paidTotal. */
+  paidTotal?: string;
+  /** На сколько дней курьер вправе дать отсрочку этому магазину. */
+  graceDays?: number;
+  /** Состав: без связи открыть заказ по одному нечем. */
+  items?: { id: number; productId: number; productName: string; unit: string | null; quantity: string; unitPrice: string }[];
 }
 
 export async function listMyDeliveries(): Promise<Delivery[]> {
-  return trpcQuery<Delivery[]>("courier.listMyDeliveries");
+  return trpcQuery<Delivery[]>("courier.listMyDeliveries", { withItems: true });
 }
 
 export async function assignCourier(orderId: number, courierId: number): Promise<void> {
@@ -1390,8 +1407,8 @@ export async function markDelivered(orderId: number, cashAmount?: string, record
   await trpcMutation("courier.markDelivered", { orderId, cashAmount, recordedAt }, { timeout: DELIVERY_TIMEOUT_MS });
 }
 
-export async function markFailed(orderId: number, reason?: string): Promise<void> {
-  await trpcMutation("courier.markFailed", { orderId, reason }, { timeout: DELIVERY_TIMEOUT_MS });
+export async function markFailed(orderId: number, reason?: string, recordedAt?: string): Promise<void> {
+  await trpcMutation("courier.markFailed", { orderId, reason, recordedAt }, { timeout: DELIVERY_TIMEOUT_MS });
 }
 
 export interface CompleteDeliveryInput {
@@ -1445,6 +1462,8 @@ export interface SubmitReportInput {
     promoNote?: string;
   }>;
   competitorNotes?: string;
+  /** Когда отчёт составлен: ушедший вечером утренний визит остаётся утренним. */
+  recordedAt?: string;
 }
 
 export async function submitVisitReport(input: SubmitReportInput): Promise<{ success: boolean; reportId: number }> {

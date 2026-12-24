@@ -36,7 +36,6 @@ describe("корзина", () => {
 
 describe("каталог и экран заказа", () => {
   const catalog = readFileSync("app/(tabs)/catalog.tsx", "utf8");
-  const order = readFileSync("app/order/new.tsx", "utf8");
 
   it("быстрого заказа на одну позицию больше нет: ни выбора магазина, ни оплаты, ни createOrder", () => {
     for (const gone of ["ShopPicker", "PaymentPicker", "createOrder", "pendingProduct"]) expect(catalog).not.toContain(gone);
@@ -47,12 +46,5 @@ describe("каталог и экран заказа", () => {
     expect(catalog).toContain("inCart={inCart.get(item.id) ?? 0}");
     expect(catalog).toContain("{cart.count > 0 && (");
     expect(catalog).toContain('router.push({ pathname: "/order/new", params: { fromCart: "1" } })');
-  });
-
-  it("экран заказа берёт строки из корзины и чистит её после отправки — и онлайн, и в очередь", () => {
-    expect(order).toContain("if (params.fromCart) return myCartLines().map(l => ({ ...l }));");
-    expect(order).toContain("params.shopId || params.productId || params.fromCart");
-    // Чистится корзина автора заказа, а не все корзины телефона.
-    expect(order.match(/useCartStore\.getState\(\)\.clear\(ownerId\);/g)?.length).toBe(2);
   });
 });

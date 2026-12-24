@@ -5,6 +5,7 @@
  * главной он так и ждал решения, пока её не потянут вниз.
  */
 import type { QueryKey } from "@tanstack/react-query";
+import type { LaneName } from "./send-lane";
 
 /** Заказ создан, подтверждён, отменён, доставлен — всё, что считается по заказам. */
 export const ORDER_FIGURES: readonly QueryKey[] = [
@@ -22,3 +23,20 @@ export const RETURN_FIGURES: readonly QueryKey[] = [
 
 /** Магазин изменили: его имя, телефон и место стоят и в плане, и в выборе магазина для заказа. */
 export const SHOP_FIGURES: readonly QueryKey[] = [["shop"], ["shops"], ["availableShops"], ["allShops"], ["plans"]];
+
+/** Доставлено или не довезли: заказ, рейс, касса курьера и долг магазина. */
+export const DELIVERY_FIGURES: readonly QueryKey[] = [
+  ...ORDER_FIGURES, ["myDeliveries"], ["order"], ["courierKpi"], ["myCash"], ["mySalary"], ["shop"], ["shopLight"], ["shopLights"],
+];
+
+/** Визит отмечен или отложен. */
+export const VISIT_FIGURES: readonly QueryKey[] = [["plans"], ["supervisorPlans"], ["myQuota"], ["agentKpi"], ["teamDay"], ["shopLight"], ["shopLights"]];
+
+/** Ушло с телефона из очереди — экраны перечитывают своё. */
+export const SENT_FIGURES: Record<LaneName, readonly QueryKey[]> = {
+  // plans: визит узнаёт о заказе, и «Готово» не спрашивает, почему без него.
+  orders: [...ORDER_FIGURES, ["plans"], ["shopLight"], ["shopLights"]],
+  deliveries: DELIVERY_FIGURES,
+  visits: VISIT_FIGURES,
+  shops: SHOP_FIGURES,
+};

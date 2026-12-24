@@ -4,44 +4,34 @@
  * Стоит первым в списке заказов: агент видит, КАКОЙ заказ застрял — магазин,
  * сумму, время и причину. Когда был один счётчик «1 заказ не отправлен», его
  * оформляли заново — и на сервере оказывалось два одинаковых.
+ *
+ * page — на странице «Не отправлено»: там одна кнопка на всё сразу, поэтому у
+ * ждущих своих кнопок нет, а у разделов — обычные заголовки.
  */
 import React, { useState } from "react";
-import { ActivityIndicator, Alert, View } from "react-native";
-import { tt, useT } from "../../i18n";
+import { ActivityIndicator, View } from "react-native";
+import { useLang, useT } from "../../i18n";
 import { sendMyQueue, useMyQueue } from "../../hooks/useMyQueue";
-import { clock } from "../../lib/dates";
+import { confirmDiscard } from "../../lib/confirm-discard";
+import { whenAt } from "../../lib/dates";
 import { offlineOrderTotal } from "../../lib/order-money";
 import { plural } from "../../lib/plural";
+import { sendNote } from "../../lib/unsent";
 import { formatMoney } from "../../store/branding";
-import { useOfflineStore, type OfflineOrder } from "../../store/offline";
+import { deliveryActionTitle, useOfflineStore, type OfflineOrder } from "../../store/offline";
 import { orderShopWait, useShopQueue } from "../../store/shop-queue";
 import { useThemeColors } from "../../store/theme";
 import { Spacing } from "../../theme";
-import { Group, IconTile, Row } from "../kit/Group";
+import { Group, IconTile, Row, SectionHead } from "../kit/Group";
 import { MiniButton } from "../kit/MiniButton";
 
-/**
- * Убрать — значит выбросить сделанное: заказ, который приняли у прилавка.
- * Поэтому сначала вопрос, и прямо сказано, что на сервер ничего не уйдёт.
- */
-function confirmDiscard(what: string, onConfirm: () => void) {
-  Alert.alert(
-    tt("Удалить из очереди?", "Navbatdan o'chirasizmi?"),
-    tt(`${what} не будет отправлено на сервер. Отменить это действие нельзя.`, `${what} serverga yuborilmaydi. Bu amalni qaytarib bo'lmaydi.`),
-    [
-      { text: tt("Отмена", "Bekor"), style: "cancel" },
-      { text: tt("Удалить", "O'chirish"), style: "destructive", onPress: onConfirm },
-    ],
-  );
-}
-
-export function OrderQueue() {
+export function OrderQueue({ page = false }: { page?: boolean }) {
   const { orders, actions } = useMyQueue();
   if (orders.length === 0 && actions.length === 0) return null;
   return (
-    <View style={{ gap: Spacing.md, paddingTop: Spacing.xs, paddingBottom: Spacing.sm }}>
-      {orders.length > 0 ? <QueuedOrders orders={orders} /> : null}
-      {actions.length > 0 ? <QueuedActions actions={actions} /> : null}
+    <View style={{ gap: Spacing.md, ...(page ? null : { paddingTop: Spacing.xs, paddingBottom: Spacing.sm }) }}>
+      {orders.length > 0 ? <QueuedOrders orders={orders} page={page} /> : null}
+      {actions.length > 0 ? <QueuedActions actions={actions} page={page} /> : null}
     </View>
   );
 }
@@ -58,8 +48,9 @@ function QueueHead({ icon, title, busy, onSend }: { icon: "wifi-off" | "truck"; 
   );
 }
 
-function QueuedOrders({ orders }: { orders: readonly OfflineOrder[] }) {
+function QueuedOrders({ orders, page }: { orders: readonly OfflineOrder[]; page: boolean }) {
   const t = useT();
+  const lang = useLang();
   const colors = useThemeColors();
   const syncing = useOfflineStore(s => s.syncingOrders);
   const shops = useShopQueue(s => s.shops);
@@ -74,28 +65,31 @@ function QueuedOrders({ orders }: { orders: readonly OfflineOrder[] }) {
     finally { setRetrying(null); }
   };
 
-  return (
+  const rows = (
     <Group>
-      <QueueHead icon="wifi-off" busy={syncing} onSend={() => { void sendMyQueue(); }}
-        title={t(`${n} ${plural(n, "заказ не отправлен", "заказа не отправлены", "заказов не отправлены")}`, `${n} ta buyurtma yuborilmadi`)} />
+      {page ? null : (
+        <QueueHead icon="wifi-off" busy={syncing} onSend={() => { void sendMyQueue(); }}
+          title={t(`${n} ${plural(n, "заказ не отправлен", "заказа не отправлены", "заказов не отправлены")}`, `${n} ta buyurtma yuborilmadi`)} />
+      )}
       {orders.map(o => {
         // Заказ на магазин, заведённый без связи, уходит только за ним.
         const wait = orderShopWait(o.input.shopId, shops, shopsLoaded);
         const failed = o.status === "failed";
-        const bad = failed || wait === "blocked";
+        const note = sendNote(o);
+        const bad = note.refused || wait === "blocked";
         const why = wait === "blocked" ? t("Новый магазин не принят — заказ не уйдёт", "Yangi do'kon qabul qilinmadi — buyurtma yuborilmaydi")
           : wait === "waiting" ? t("Ждёт отправки нового магазина", "Yangi do'kon yuborilishini kutmoqda")
-          : failed ? o.error || t("Сервер отклонил", "Server rad etdi")
-          : t("Ожидает отправки", "Yuborish kutilmoqda");
+          : note.text;
         // Без выхода строка висела бы вечно, а агент оформлял бы второй такой же.
-        const canDrop = wait === "blocked" || (failed && o.retryable === false);
+        const canDrop = wait === "blocked" || note.droppable;
+        const canRetry = page ? note.refused : failed;
         return (
           <Row
-            key={o.id} title={o.shopName} subtitle={clock(o.createdAt)} value={formatMoney(offlineOrderTotal(o))}
+            key={o.id} title={o.shopName} subtitle={whenAt(o.createdAt, lang)} value={formatMoney(offlineOrderTotal(o))}
             note={{ text: why, color: bad ? colors.status.dangerInk : colors.status.warningInk, lines: 3 }}
-            below={failed || canDrop ? (
+            below={canRetry || canDrop ? (
               <View style={{ flexDirection: "row", gap: Spacing.sm, marginTop: Spacing.sm }}>
-                {failed ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Qayta yuborish")} busy={retrying === o.id} onPress={() => { void again(o.id); }} /> : null}
+                {canRetry ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Qayta yuborish")} busy={retrying === o.id} onPress={() => { void again(o.id); }} /> : null}
                 {canDrop ? <MiniButton grow tone="quiet" style={{ flexGrow: 1.5 }} label={t("Удалить из очереди", "Navbatdan o'chirish")} onPress={() => confirmDiscard(o.shopName, () => { void useOfflineStore.getState().remove(o.id); })} /> : null}
               </View>
             ) : undefined}
@@ -104,35 +98,38 @@ function QueuedOrders({ orders }: { orders: readonly OfflineOrder[] }) {
       })}
     </Group>
   );
+  return page ? <View><SectionHead title={t("Заказы", "Buyurtmalar")} count={String(n)} />{rows}</View> : rows;
 }
 
-function QueuedActions({ actions }: { actions: ReturnType<typeof useMyQueue>["actions"] }) {
+function QueuedActions({ actions, page }: { actions: ReturnType<typeof useMyQueue>["actions"]; page: boolean }) {
   const t = useT();
+  const lang = useLang();
   const colors = useThemeColors();
   const syncing = useOfflineStore(s => s.syncingActions);
   const n = actions.length;
-  return (
+  const rows = (
     <Group>
-      <QueueHead icon="truck" busy={syncing} onSend={() => { void useOfflineStore.getState().syncDeliveryActions(); }}
-        title={t(`${n} ${plural(n, "действие ожидает", "действия ожидают", "действий ожидают")} отправки`, `${n} ta amal yuborishni kutmoqda`)} />
-      {actions.filter(a => a.status === "failed").map(a => {
-        const what = a.action.type === "markOutForDelivery" ? t("Выезд", "Yo'lga chiqdi")
-          : a.action.type === "markDelivered" ? t("Доставлен", "Yetkazildi")
-          : a.action.type === "completeDelivery" ? t("Доставка завершена", "Yetkazish yakunlandi")
-          : t("Проблема", "Muammo");
-        const orderId = a.action.type === "completeDelivery" ? a.action.input.orderId : a.action.orderId;
+      {page ? null : (
+        <QueueHead icon="truck" busy={syncing} onSend={() => { void sendMyQueue(); }}
+          title={t(`${n} ${plural(n, "действие ожидает", "действия ожидают", "действий ожидают")} отправки`, `${n} ta amal yuborishni kutmoqda`)} />
+      )}
+      {actions.map(a => {
+        const note = sendNote(a);
+        const canRetry = page ? note.refused : a.status === "failed";
         return (
           <Row
-            key={a.id} title={`${what} #${orderId}`} note={{ text: a.error || t("Сервер отклонил", "Server rad etdi"), color: colors.status.dangerInk, lines: 3 }}
-            below={
+            key={a.id} title={deliveryActionTitle(a)} titleLines={2} subtitle={whenAt(a.createdAt, lang)}
+            note={{ text: note.text, color: note.refused ? colors.status.dangerInk : colors.status.warningInk, lines: 3 }}
+            below={canRetry || note.droppable ? (
               <View style={{ flexDirection: "row", gap: Spacing.sm, marginTop: Spacing.sm }}>
-                <MiniButton grow icon="refresh-cw" label={t("Повторить", "Qayta yuborish")} onPress={() => { void useOfflineStore.getState().retryDeliveryAction(a.id); }} />
-                {a.retryable === false ? <MiniButton grow tone="quiet" style={{ flexGrow: 1.5 }} label={t("Удалить из очереди", "Navbatdan o'chirish")} onPress={() => confirmDiscard(t("это действие", "bu amal"), () => { void useOfflineStore.getState().discardDeliveryAction(a.id); })} /> : null}
+                {canRetry ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Qayta yuborish")} onPress={() => { void useOfflineStore.getState().retryDeliveryAction(a.id); }} /> : null}
+                {note.droppable ? <MiniButton grow tone="quiet" style={{ flexGrow: 1.5 }} label={t("Удалить из очереди", "Navbatdan o'chirish")} onPress={() => confirmDiscard(deliveryActionTitle(a), () => { void useOfflineStore.getState().discardDeliveryAction(a.id); })} /> : null}
               </View>
-            }
+            ) : undefined}
           />
         );
       })}
     </Group>
   );
+  return page ? <View><SectionHead title={t("Доставки", "Yetkazishlar")} count={String(n)} />{rows}</View> : rows;
 }

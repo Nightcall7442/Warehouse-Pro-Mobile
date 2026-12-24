@@ -5,14 +5,13 @@
  *     загружены раньше;
  *   · не загружался ни разу — честный сбой, а не пустой маршрут.
  *
- * Нарочная поломка: верни в deliveries.tsx `if (isError)` без `&& !deliveries` —
- * упадёт первый тест.
+ * Нарочная поломка: в hooks/useRoute сделай failed просто isError — упадёт
+ * первый тест.
  */
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(async () => {}), selectionAsync: jest.fn(async () => {}), notificationAsync: jest.fn(async () => {}),
   ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" }, NotificationFeedbackType: { Success: "success", Error: "error" },
 }));
-jest.mock("expo-network", () => ({ getNetworkStateAsync: jest.fn(async () => ({ isConnected: false })) }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));

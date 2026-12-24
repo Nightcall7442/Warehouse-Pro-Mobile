@@ -11,16 +11,7 @@ import { readFileSync } from "node:fs";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-describe("экран сдачи", () => {
-  it("сумму разбирает parseAmount, не Number; клавиатура с десятичным знаком", () => {
-    const src = read("app/order/deliver.tsx");
-    expect(src).not.toMatch(/Number\(paidAmount/);
-    expect(src.match(/parseAmount\(paidAmount\)/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(src).toContain('keyboardType="decimal-pad"');
-    expect(read("src/lib/delivery-validation.ts")).toContain("parseAmount(form.paidAmount)");
-  });
-});
-
+// Сумма на экране сдачи и в карточке доставки — deliver-money, courier-route, route.
 // «Доставлено» на главной курьера — home-by-role.test.tsx: проверяется сам экран.
 
 describe("зарплата", () => {

@@ -38,12 +38,6 @@ describe("карточка заказа", () => {
     expect(card.slice(at, card.indexOf("onError", at))).toContain("setShowEditModal(false);");
   });
 
-  it("отправленный визит сбрасывает «План»: иначе снова «Запланирован»", () => {
-    const layout = readFileSync("app/_layout.tsx", "utf8");
-    const at = layout.indexOf("useVisitQueue.getState().sync()");
-    expect(layout.slice(at, at + 500)).toContain('queryKey: ["plans"]');
-  });
-
   it("кнопки и итоги двуязычны (JSX-текст, который храповик не видит)", () => {
     for (const src of [actions, items]) {
       expect(src).not.toMatch(/>[^<{\n]*[А-Яа-я][^<{\n]*</);

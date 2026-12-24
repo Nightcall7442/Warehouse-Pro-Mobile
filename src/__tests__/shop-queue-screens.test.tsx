@@ -28,6 +28,7 @@ jest.mock("../backgroundLocation", () => ({
   stopBackgroundTracking: jest.fn(async () => {}),
 }));
 jest.mock("expo-router", () => ({
+  usePathname: () => "/",
   // Геттер: фабрика заглушки выполняется раньше, чем объявлен mockRouter.
   get router() { return mockRouter; },
   useRouter: () => mockRouter,
@@ -90,7 +91,8 @@ jest.mock("../store/recentShops", () => ({
 
 import React from "react";
 import { readFileSync } from "fs";
-import { AutoSync, queryClient } from "../../app/_layout";
+import { queryClient } from "../../app/_layout";
+import { AutoSync } from "../components/AutoSync";
 import { OfflineBanner } from "../components/OfflineBanner";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
@@ -212,17 +214,41 @@ describe("снимок нового магазина без связи", () => {
     expect(shop.input.photoUrl).toBeUndefined();
   });
 
-  it("загрузился при «Создать», а магазин нет — в очереди ссылка, файл второй раз не нужен", async () => {
+  it("загрузился при «Создать», а магазин нет — в очереди его ссылка, второй раз снимок не едет", async () => {
     await shootOffline();
     apiMock.uploadFile.mockResolvedValueOnce("https://s3/shops/9.jpg");
     apiMock.createShop.mockRejectedValueOnce(new Error("Network Error"));
     fireEvent.click(screen.getByText("Создать магазин"));
 
+    await waitFor(() => expect(useShopQueue.getState().shops[0]?.status_).toBe("failed"));
+    expect(useShopQueue.getState().shops[0].input.photoUrl).toBe("https://s3/shops/9.jpg");
+    apiMock.uploadFile.mockClear();
+    apiMock.createShop.mockResolvedValueOnce({ id: 700 });
+    await act(async () => { await useShopQueue.getState().sync({ now: true }); });
+    expect(apiMock.createShop).toHaveBeenLastCalledWith(expect.objectContaining({ photoUrl: "https://s3/shops/9.jpg" }));
+    expect(apiMock.uploadFile).not.toHaveBeenCalled();
+  });
+
+  it("снимок ещё едет, а «Создать» уже нажали — магазин его дожидается, и второй раз он не едет", async () => {
+    let arrive: (url: string) => void = () => {};
+    jest.spyOn(Alert, "alert").mockImplementationOnce((_t, _m, buttons) => { buttons?.[0]?.onPress?.(); });
+    picker.launchCameraAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///cache/ImagePicker/slow.jpg" }] });
+    apiMock.uploadFile.mockImplementationOnce(() => new Promise(r => { arrive = r; }));
+    apiMock.createShop.mockResolvedValueOnce({ id: 701 });
+    mount(<NewShopScreen />);
+    fireEvent.change(screen.getByPlaceholderText("Продукты 24"), { target: { value: "Лавка у моста" } });
+    fireEvent.click(screen.getByText("Добавить фото"));
+    await screen.findByTestId("photo-loading");
+
+    fireEvent.click(screen.getByText("Создать магазин"));
     await waitFor(() => expect(useShopQueue.getState().shops).toHaveLength(1));
-    const [shop] = useShopQueue.getState().shops;
-    expect(shop.input.photoUrl).toBe("https://s3/shops/9.jpg");
-    expect(shop.photoUri).toBeUndefined();
-    expect(fs.copyAsync).not.toHaveBeenCalled();
+    expect(apiMock.createShop).not.toHaveBeenCalled();
+    await act(async () => { arrive("https://s3/shops/10.jpg"); });
+
+    await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+    expect(apiMock.createShop).toHaveBeenCalledWith(expect.objectContaining({ photoUrl: "https://s3/shops/10.jpg" }));
+    expect(apiMock.uploadFile).toHaveBeenCalledTimes(1);
+    expect(useToastStore.getState().toast?.message).toBe("Магазин создан");
   });
 });
 
@@ -259,6 +285,9 @@ describe("вкладка «Заказы»: заказ на новый магаз
   const queued = (id: string, shopId: number) => ({ id, shopName: "Новая точка", createdAt: new Date().toISOString(), synced: false, ownerId: 10, status: "pending" as const,
     input: { shopId, items: [{ productId: 7, quantity: 1, unitPrice: 12000 }], idempotencyKey: "1b7a1c2e-3d4f-4a5b-8c6d-7e8f9a0b1c2d" } });
 
+  // Вкладка при открытии отправляет всё накопленное — здесь связи нет.
+  beforeEach(() => { apiMock.createShop.mockRejectedValue(new Error("Network Error")); });
+
   it("ждёт магазин — так и сказано; магазин отвергнут — сказано, и заказ можно убрать", async () => {
     useShopQueue.setState({ shops: [pending(), pending({ localId: LOCAL - 1, status_: "failed", retryable: false, error: "Территория не найдена" })] });
     useOfflineStore.setState({ orders: [queued("o1", LOCAL), queued("o2", LOCAL - 1)] });
@@ -279,6 +308,7 @@ describe("вкладка «Заказы»: заказ на новый магаз
 
   it("очередь магазинов ещё не прочитана (холодный старт) — заказ ждёт, удалить его не предлагают", async () => {
     // Магазин лежит на диске, но память ещё пуста: пустой список не значит «пропал».
+    await AsyncStorage.setItem("pending_shops", JSON.stringify([pending()]));
     useShopQueue.setState({ shops: [], loaded: false });
     useOfflineStore.setState({ orders: [queued("o1", LOCAL)] });
     mount(<OrdersScreen />);
@@ -362,7 +392,7 @@ describe("плашка считает только свою работу", () =>
 */
 describe("вкладка «Магазины»: 403 при истёкшей подписке", () => {
   it("причина на карточке, магазин ждёт и уйдёт сам — но «Убрать» есть: 403 бывает и навсегда", async () => {
-    useShopQueue.setState({ shops: [pending({ status_: "failed", retryable: true, error: "Подписка истекла" })] });
+    useShopQueue.setState({ shops: [pending({ status_: "failed", retryable: true, failure: "denied", error: "Подписка истекла" })] });
     useOfflineStore.setState({ orders: [{ id: "o1", shopName: "Новая точка", createdAt: new Date().toISOString(), synced: false, ownerId: 10,
       input: { shopId: LOCAL, items: [{ productId: 7, quantity: 1, unitPrice: 12000 }], idempotencyKey: "1b7a1c2e-3d4f-4a5b-8c6d-7e8f9a0b1c2d" } }] });
     // «Убрать» в окне подтверждения нажато сразу.

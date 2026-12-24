@@ -34,6 +34,12 @@ export function clock(iso: string | null | undefined): string {
   const at = moment(iso);
   return at ? format(at, "HH:mm") : "";
 }
+/** Когда записано: «09:40», а если не сегодня — «23 декабря, 09:40». */
+export function whenAt(iso: string | null | undefined, lang: string): string {
+  const at = moment(iso);
+  if (!at) return "";
+  return dayKey(at) === dayKey(new Date()) ? clock(iso) : `${dayMonth(at, lang)}, ${clock(iso)}`;
+}
 /** «23 декабря» · «23-dekabr»: посреди строки узбекские месяц и день недели тоже с маленькой. */
 export const dayMonth = (d: Date, lang: string): string => (lang === "uz" ? format(d, "d-MMMM", words(lang)).toLowerCase() : format(d, "d MMMM", words(lang)));
 /** «среда» */

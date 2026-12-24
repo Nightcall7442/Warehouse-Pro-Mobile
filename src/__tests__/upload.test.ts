@@ -114,11 +114,9 @@ describe("uploadFile", () => {
 describe("image screens", () => {
   const screens = [
     "app/(tabs)/profile.tsx",
-    // Снимок нового магазина ведёт общий хук.
-    "src/hooks/useNewPhoto.ts",
+    // Новый магазин, визит и отчёт мерчандайзера — одной дорогой.
+    "src/lib/send-photo.ts",
     "app/shop/[id].tsx",
-    "app/merchandiser/visit.tsx",
-    "src/hooks/useVisitMark.ts",
   ];
 
   it.each(screens)("%s uploads the image rather than storing a device path", (screen) => {

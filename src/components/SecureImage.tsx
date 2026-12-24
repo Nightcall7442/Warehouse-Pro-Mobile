@@ -55,7 +55,7 @@ export function SecureImage({ uri, style, resizeMode }: {
     Раньше их выставлял эффект, то есть уже ПОСЛЕ кадра: внешняя картинка один
     кадр не показывалась вовсе, и в списке товаров это читалось как моргание.
   */
-  const direct = !!uri && (uri.startsWith("http://") || uri.startsWith("https://") || uri.startsWith("data:"));
+  const direct = !!uri && /^(https?|data|file|content):/.test(uri);
 
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [failedUri, setFailedUri] = useState<string | null>(null);

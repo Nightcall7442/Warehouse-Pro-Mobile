@@ -21,7 +21,7 @@
  */
 
 import { tt } from "../i18n";
-import { parseAmount } from "./order-money";
+import { parseSum } from "./order-money";
 
 export type DeliveryResult =
   | "paid"
@@ -44,12 +44,39 @@ export interface DeliveryFormState {
 }
 
 /**
+ * Сервер пропускает столько сверх остатка: «сдачу оставьте себе»
+ * (web api/services/payment, CASH_ROUNDING_TOLERANCE_TIYIN).
+ */
+const ROUNDING = 500;
+
+const unreadable = (raw: string) => tt(`Сумма «${raw.trim()}» не читается. Напишите цифрами, например 150 000`, `«${raw.trim()}» summasi tushunarsiz. Raqamlar bilan yozing, masalan 150 000`);
+
+/**
+ * Что не так с наличными, набранными на карточке доставки. null — можно
+ * отправлять; пустое поле — тоже ответ: денег не взяли.
+ *
+ * Проверяется до отправки: без связи отказ сервера придёт через час, когда
+ * товар отдан, а курьер далеко.
+ */
+export function cashProblem(raw: string, due: number): string | null {
+  const cash = parseSum(raw);
+  if (cash === null || cash === 0) return null;
+  if (Number.isNaN(cash)) return unreadable(raw);
+  if (due <= 0) return tt("Заказ уже оплачен — брать больше нечего", "Buyurtma to'langan — boshqa pul olinmaydi");
+  if (cash <= due + ROUNDING) return null;
+  const left = due.toLocaleString("ru");
+  return tt(`Сумма больше, чем осталось взять (${left})`, `Summa olinishi kerak bo'lganidan ko'p (${left})`);
+}
+
+/**
  * Что не так с формой, словами для курьера. null — можно отправлять.
  *
  * Порядок проверок — от частого к редкому: первое сообщение и увидит человек.
  */
 export function validateDeliveryForm(form: DeliveryFormState): string | null {
-  const paid = parseAmount(form.paidAmount);
+  const typed = parseSum(form.paidAmount);
+  const paid = typed ?? 0;
+  if (Number.isNaN(paid) && (form.result === "partial_paid" || form.result === "partial_returned")) return unreadable(form.paidAmount);
 
   if (form.result === "partial_paid") {
     if (!(paid > 0)) return tt("Укажите сумму оплаты", "To'lov summasini kiriting");

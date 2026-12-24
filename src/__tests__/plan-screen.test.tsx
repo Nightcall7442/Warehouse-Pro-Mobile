@@ -133,10 +133,10 @@ describe("визиты", () => {
     api.getPlans.mockImplementation(() => new Promise(() => {}));
     fireEvent.click(await screen.findByText("Отложить"));
     expect(await screen.findByText("Отложены")).toBeTruthy();
-    expect(api.updatePlanStatus).toHaveBeenLastCalledWith(1, "skipped", undefined, undefined);
+    expect(api.updatePlanStatus).toHaveBeenLastCalledWith(1, "skipped", expect.any(String));
     fireEvent.click(screen.getByText("Вернуть"));
     expect(await screen.findByText("1 · следующий визит")).toBeTruthy();
-    expect(api.updatePlanStatus).toHaveBeenLastCalledWith(1, "planned", undefined, undefined);
+    expect(api.updatePlanStatus).toHaveBeenLastCalledWith(1, "planned", expect.any(String));
   });
 
   it("мерчандайзер: «Готово» — это отчёт; ни заказа, ни камеры, ни чужой нормы", async () => {
@@ -188,7 +188,8 @@ describe("нет связи", () => {
     fireEvent.click(await screen.findByText("Готово"));
     expect(await screen.findByText("Пройдено")).toBeTruthy();
     expect(useVisitQueue.getState().actions).toHaveLength(1);
-    expect(screen.getByText("Отмечено · ждёт отправки")).toBeTruthy();
+    // Почему ждёт — словами, а не «ошибка».
+    expect(await screen.findByText(/[Нн]ет связи/)).toBeTruthy();
   });
 });
 

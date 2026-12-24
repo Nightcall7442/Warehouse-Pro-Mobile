@@ -2,27 +2,32 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { clampDiscountText } from "../../src/lib/discount";
 import { useDebounce } from "../../src/hooks/useDebounce";
-import { View, Text, ScrollView, TouchableOpacity, TextInput, FlatList, Modal, Pressable, ActivityIndicator, Alert, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, TextInput, FlatList, Modal, Pressable, ActivityIndicator, Alert } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import * as Haptics from "expo-haptics";
+import { useQuery } from "@tanstack/react-query";
 import { Feather } from "@expo/vector-icons";
-import { getAvailableShops, getProducts, createOrder, getRepeatDraft, Shop, type CreateOrderInput, type RepeatDraft } from "../../src/api";
+import { getAvailableShops, getProducts, getRepeatDraft, Shop, type RepeatDraft } from "../../src/api";
 import { PromisedDelivery } from "../../src/components/order/PromisedDelivery";
-import { useOfflineStore, uuidv4, isRetryableError, isLocalShopId, resolveShopId } from "../../src/store/offline";
+import { uuidv4, isLocalShopId, resolveShopId } from "../../src/store/offline";
 import { usePendingShops } from "../../src/store/shop-queue";
 import { useOfflineCopy } from "../../src/hooks/useOfflineCopy";
 import { useAuthStore } from "../../src/store/auth";
-import { ownerOrThrow, isSessionEnded } from "../../src/lib/offline-guard";
-import { orderDraftSlot, loadUserDraft, saveUserDraft, clearUserDraft } from "../../src/lib/user-draft";
+import { useCartStore, myCartLines } from "../../src/store/cart";
+import { orderDraftSlot, ownOrderDrafts, clearUserDraft } from "../../src/lib/user-draft";
+import { useAutoDraft } from "../../src/hooks/useAutoDraft";
+import { useCloseScreen } from "../../src/hooks/useCloseScreen";
+import { useHardwareBack } from "../../src/hooks/useHardwareBack";
+import { useSendOrder } from "../../src/hooks/useSendOrder";
+import { haptic } from "../../src/lib/haptics";
 import { notify } from "../../src/store/toast";
 import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { Typography, Spacing, Radii, ThemeColors, safeBottomPadding, soft } from "../../src/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Card, SearchInput, Skeleton } from "../../src/components/ui";
 import { PressableScale } from "../../src/components/Animated";
+import { KeyboardSpace } from "../../src/components/KeyboardSpace";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { bumpLine, findScanned, cartSummary } from "../../src/lib/cart";
+import { bumpLine, findScanned, cartSummary, parseStock, stepDown, stepUp } from "../../src/lib/cart";
 import { plural } from "../../src/lib/plural";
 import { linePrice, lineTotal, lineTotalBeforeDiscount, orderTotals } from "../../src/lib/order-money";
 import { priceAt, type PriceTier } from "../../src/lib/price-tiers";
@@ -31,12 +36,14 @@ import { unitShort } from "../../src/lib/units";
 import { liveMarkdown, sellFirstCount, sellFirstOnTop, priceBeforeMarkdown, markdownUntil } from "../../src/lib/sell-first";
 import { fillLikeLastTime, lastTimeMap, linesFromRepeatParam, skippedFromParam } from "../../src/lib/repeat-order";
 import { useT, useLang } from "../../src/i18n";
-import { heldNotice } from "../../src/lib/hold-reason";
 import { SecureImage } from "../../src/components/SecureImage";
 import { readableInk } from "../../src/lib/contrast";
 
 /** Миниатюра товара в окне выбора: размер пальца, чтобы упаковку было видно. */
 const PICKER_THUMB = 44;
+/** Больше сервер не примет — и узнавать об этом после набора поздно. */
+const NOTES_MAX = 500;
+const LINES_MAX = 100;
 
 interface OrderLine {
   productId: number;
@@ -78,20 +85,6 @@ function addRecentShopSafely(shopId: number) {
     const recentShops = require("../../src/store/recentShops") as typeof import("../../src/store/recentShops");
     void recentShops.addRecentShop(shopId);
   } catch { /* недавние магазины — не повод срывать оформление заказа */ }
-}
-
-/**
- * Остаток из каталога в число — или null, если сервер его не прислал.
- *
- * Остатки приходят строкой DECIMAL(15,3). Number(null) даёт 0, и товар без
- * заполненного остатка выглядел бы как «нет на складе»: кнопка «Продолжить»
- * гасла, а рядом стояло «превышено!». Отсутствие данных и настоящий ноль —
- * разные вещи, и агенту у полки они говорят прямо противоположное.
- */
-function parseStock(raw: string | number | null | undefined): number | null {
-  if (raw == null || raw === "") return null;
-  const n = Number(raw);
-  return Number.isFinite(n) ? n : null;
 }
 
 // ── Step Indicator (matches web Steps) ───────────────────────────────────────
@@ -364,7 +357,7 @@ function ProductStep({ lines, onChange, colors, shopId, hint }: { lines: OrderLi
                     и больших чисел. Кнопки 36 точек с hitSlop — до нормы 44. */}
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
                   <TouchableOpacity testID={`line-minus-${line.productId}`} hitSlop={{ top: 8, bottom: 8, left: 6, right: 4 }}
-                    onPress={() => { const q = Math.max(1, Math.ceil(Number(line.quantity || 0)) - 1); const next = [...lines]; next[idx] = { ...next[idx], quantity: String(q) }; onChange(next); }}
+                    onPress={() => { const next = [...lines]; next[idx] = { ...next[idx], quantity: stepDown(line.quantity) }; onChange(next); }}
                     style={{ width: 36, height: 40, borderRadius: Radii.md, backgroundColor: colors.bg.elevated, ...soft(isDark).raisedSm, alignItems: "center", justifyContent: "center" }}>
                     <Feather name="minus" size={14} color={colors.text.primary} />
                   </TouchableOpacity>
@@ -373,7 +366,7 @@ function ProductStep({ lines, onChange, colors, shopId, hint }: { lines: OrderLi
                   }} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={colors.text.tertiary} selectTextOnFocus
                     style={{ flex: 1, backgroundColor: colors.bg.elevated, borderRadius: Radii.md, ...soft(isDark).inset, paddingVertical: 10, paddingHorizontal: 4, fontSize: Typography.size.base, fontFamily: Typography.fontSemibold, color: colors.text.primary, textAlign: "center" }} />
                   <TouchableOpacity testID={`line-plus-${line.productId}`} hitSlop={{ top: 8, bottom: 8, left: 4, right: 6 }}
-                    onPress={() => { const q = Math.floor(Number(line.quantity || 0)) + 1; const next = [...lines]; next[idx] = { ...next[idx], quantity: String(q) }; onChange(next); }}
+                    onPress={() => { const next = [...lines]; next[idx] = { ...next[idx], quantity: stepUp(line.quantity) }; onChange(next); }}
                     style={{ width: 36, height: 40, borderRadius: Radii.md, backgroundColor: colors.accent.primary, alignItems: "center", justifyContent: "center" }}>
                     <Feather name="plus" size={14} color={colors.brand.ink} />
                   </TouchableOpacity>
@@ -480,7 +473,7 @@ function ProductPicker({ visible, onClose, lines, onChange, colors, shopId, hint
     const r = fillLikeLastTime(lines, hint?.lastTime, products);
     if (r.added > 0) {
       onChange(r.lines);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic("success");
     }
     const parts = [
       r.added > 0 ? t(`Добавлено из прошлого раза: ${r.added}`, `O'tgan safardan qo'shildi: ${r.added}`) : "",
@@ -497,11 +490,11 @@ function ProductPicker({ visible, onClose, lines, onChange, colors, shopId, hint
     lastScan.current = { code: data, at: now };
     const p = findScanned(products ?? [], data);
     if (!p) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      haptic("error");
       notify.error(t(`Товар со штрих-кодом ${data} не найден`, `${data} shtrix-kodli mahsulot topilmadi`));
       return;
     }
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic("success");
     onChange(bumpLine(lines, p, 1));
   };
 
@@ -628,7 +621,6 @@ function ProductPicker({ visible, onClose, lines, onChange, colors, shopId, hint
                   <PressableScale onPress={() => {
                     if (added || atLimit) return;
                     onChange(bumpLine(lines, p, 1));
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   }} haptic="light">
                     <Card style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, marginBottom: 4, ...(added ? soft(isDark).raisedSm : soft(isDark).inset), backgroundColor: added ? colors.status.success + "0D" : colors.bg.card }}>
                       {/*
@@ -804,7 +796,7 @@ function ReviewStep({ shopName, lines, notes, onNotesChange, paymentMethod, onPa
           <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: colors.text.secondary }}>{t("Примечания", "Izohlar")}</Text>
           <Text style={{ fontSize: Typography.size.xs, color: colors.text.tertiary }}>{t("необязательно", "ixtiyoriy")}</Text>
         </View>
-        <TextInput value={notes} onChangeText={onNotesChange} placeholder={t("Комментарий к заказу…", "Buyurtmaga izoh…")} placeholderTextColor={colors.text.tertiary} multiline numberOfLines={3} textAlignVertical="top"
+        <TextInput value={notes} onChangeText={onNotesChange} maxLength={NOTES_MAX} placeholder={t("Комментарий к заказу…", "Buyurtmaga izoh…")} placeholderTextColor={colors.text.tertiary} multiline numberOfLines={3} textAlignVertical="top"
           style={{ backgroundColor: colors.bg.elevated, borderRadius: Radii.md, ...soft(isDark).inset, padding: Spacing.base, fontSize: Typography.size.base, fontFamily: Typography.fontRegular, color: colors.text.primary, minHeight: 80 }} />
       </Card>
       {/*
@@ -819,20 +811,20 @@ function ReviewStep({ shopName, lines, notes, onNotesChange, paymentMethod, onPa
   );
 }
 
-// ── Draft auto-save ──────────────────────────────────────────────────────────
-// Черновик — под номером агента (lib/user-draft): переживает 401 и повторный
-// вход, а сменщику на том же телефоне не показывается.
-import { useCartStore, myCartLines } from "../../src/store/cart";
-
+// ── Черновик ─────────────────────────────────────────────────────────────────
+// Под номером агента (lib/user-draft): переживает 401 и повторный вход, а
+// сменщику на том же телефоне не показывается.
 interface OrderDraft {
   shop: Shop | null;
   lines: OrderLine[];
   notes: string;
   paymentMethod: string;
-  /* Необязательное: черновики, сохранённые до появления срока, обязаны
-     восстанавливаться по-прежнему. */
+  /* Необязательное: черновики прежних сборок обязаны восстанавливаться. */
   promisedAt?: string | null;
-  savedAt: number;
+  /** Ключ заказа: продолженный черновик — тот же заказ, а не второй. */
+  orderKey?: string;
+  /** Строки из корзины каталога: заказ уйдёт — корзина опустеет. */
+  fromCart?: boolean;
 }
 
 // ── Main Screen ──────────────────────────────────────────────────────────────
@@ -843,17 +835,15 @@ export default function NewOrderScreen() {
   const insets = useSafeAreaInsets();
   const t = useT();
   const params = useLocalSearchParams<{ shopId?: string; shopName?: string; productId?: string; productName?: string; productPrice?: string; productQty?: string; fromCart?: string; repeatOf?: string; repeatLines?: string; repeatSkipped?: string }>();
-  const { addOrder } = useOfflineStore();
-  const { user } = useAuthStore();
   /*
-    Слот черновика — того, кто открыл экран, и не меняется до закрытия.
-    Считался он заново при каждой отрисовке, и смена входа при открытом экране
+    Черновик — того, кто открыл экран, и это не меняется до закрытия.
+    Считалось заново при каждой отрисовке, и смена входа при открытом экране
     записала бы позиции агента А под ключ Б, и Б получил бы «Продолжить
     черновик?» с чужим заказом. После 401 (вошедшего нет) черновик по-прежнему
     пишется А: его работа ждёт его возвращения.
   */
-  const [draftSlot] = useState(() => orderDraftSlot(user?.id));
-  const clearDraft = () => clearUserDraft(draftSlot);
+  const userId = useAuthStore(s => s.user?.id);
+  const [ownerId] = useState(userId);
 
   const [step, setStep] = useState(params.productId ? 1 : params.shopId ? 2 : 1);
   const [selectedShop, setSelectedShop] = useState<Shop | null>(
@@ -884,18 +874,14 @@ export default function NewOrderScreen() {
     и просрочкой, которой не было.
   */
   const [promisedAt, setPromisedAt] = useState<string | null>(null);
-  /**
-   * Когда экран открыт с уже выбранным магазином или товаром, черновик не
-   * спрашивается вовсе — значит проверка пройдена сразу, и это начальное
-   * состояние, а не то, что должен выставить эффект после первого кадра.
-   */
-  const skipDraft = !!(params.shopId || params.productId || params.fromCart);
-  const [draftChecked, setDraftChecked] = useState(skipDraft);
-  // Generated once per order attempt and reused for both the initial online
-  // submission and any offline-queue retry — if the server actually created
-  // the order but the response was lost (timeout/network blip), retrying with
-  // the SAME key makes the backend return the existing order instead of a duplicate.
-  const idempotencyKeyRef = useRef<string | null>(null);
+  /** Открыт с готовыми строками — корзина, скан, повтор: предлагать поверх них черновик незачем. */
+  const seeded = !!(params.productId || params.fromCart || params.repeatLines);
+  const [draftChecked, setDraftChecked] = useState(seeded);
+  const [startLines] = useState(rawLines);
+  const [fromCart, setFromCart] = useState(Boolean(params.fromCart));
+  // Одна форма — один заказ — один ключ. Ответ сервера потерялся, нажали ещё
+  // раз, продолжили черновик завтра — сервер узнает заказ и второго не создаст.
+  const [orderKey, setOrderKey] = useState(uuidv4);
 
   /**
    * Дочитывание товара, пришедшего со сканера штрих-кода.
@@ -933,7 +919,7 @@ export default function NewOrderScreen() {
   // сканера или из корзины после перезагрузки считалась по цене карточки за
   // штуку. Цены карточки вместо магазинных (cardPrices) строки не
   // переставляют: набранные со связью ступени магазина они бы стёрли.
-  const { data: savedCatalog, cardPrices } = useOfflineCopy<typeof liveCatalog>("products", liveCatalog, `shop${shopId ?? 0}`);
+  const { data: savedCatalog, fromCopy, cardPrices } = useOfflineCopy<typeof liveCatalog>("products", liveCatalog, `shop${shopId ?? 0}`);
   const catalog = cardPrices ? undefined : savedCatalog;
 
   /*
@@ -962,8 +948,9 @@ export default function NewOrderScreen() {
    * Подстановка сделана вычислением при отрисовке, а не записью в состояние из
    * эффекта: состояние принадлежит агенту (он правит количество и скидку), и
    * дописывать в него ответ сети — лишний круг перерисовок и лишний источник
-   * правды. Остаток дополняется только у строк, где он неизвестен, то есть
-   * пришедших со сканера; выбранные вручную уже несут остаток из каталога.
+   * правды. Остаток — свежий из каталога: в корзине и черновике он вчерашний,
+   * и «Продолжить» гасла на товар, который уже привезли. Копия каталога может
+   * быть старше строки, поэтому из неё — только если у строки остатка нет.
    * Цену руками на этом экране не набирают, поэтому переставлять её можно
    * всегда. Без связи — копия этого магазина; нет её — строки держат цену и
    * ступени, с которыми их набрали.
@@ -978,57 +965,67 @@ export default function NewOrderScreen() {
         name: l.name || product.name,
         unitPrice: Number(product.unitPrice) || l.unitPrice,
         tiers: product.tiers ?? null,
-        available: l.available ?? parseStock(product.available),
+        available: fromCopy ? l.available ?? parseStock(product.available) : parseStock(product.available) ?? l.available,
         unit: l.unit ?? product.unit,
       };
     });
-  }, [rawLines, catalog]);
+  }, [rawLines, catalog, fromCopy]);
 
-  // Check for saved draft on mount
+  const draft = useMemo<OrderDraft | null>(
+    () => (draftChecked && lines.length > 0 ? { shop: selectedShop, lines, notes, paymentMethod, promisedAt, orderKey, fromCart } : null),
+    [draftChecked, selectedShop, lines, notes, paymentMethod, promisedAt, orderKey, fromCart],
+  );
+  const draftSlot = useMemo(() => orderDraftSlot(ownerId, selectedShop?.id), [ownerId, selectedShop?.id]);
+  const autoDraft = useAutoDraft(draftSlot, draft, rawLines !== startLines || notes !== "",
+    () => notify.info(t("Заказ не отправлен — сохранён черновиком. Откройте «Новый заказ», чтобы продолжить.", "Buyurtma yuborilmadi — qoralama sifatida saqlandi. Davom etish uchun «Yangi buyurtma»ni oching.")));
+
+  // Есть отложенный — предложить: для этого магазина, а без магазина самый свежий.
   useEffect(() => {
-    if (skipDraft) return;
-    loadUserDraft<OrderDraft>(draftSlot).then(draft => {
-      if (draft && draft.lines.length > 0) {
-        const forShop = draft.shop ? t(` для ${draft.shop.name}`, `: ${draft.shop.name}`) : "";
-        Alert.alert(
-          t("Продолжить черновик?", "Qoralamani davom ettirasizmi?"),
-          t(`Найден неотправленный заказ${forShop} (${draft.lines.length} товаров)`, `Yuborilmagan buyurtma topildi${forShop} (${draft.lines.length} ta mahsulot)`),
-          [
-            { text: t("Начать заново", "Yangidan boshlash"), style: "cancel", onPress: () => clearDraft() },
-            { text: t("Продолжить", "Davom etish"), onPress: () => {
-              setSelectedShop(draft.shop);
-              setLines(draft.lines);
-              setNotes(draft.notes);
-              setPaymentMethod(draft.paymentMethod);
-              setPromisedAt(draft.promisedAt ?? null);
-              setStep(draft.shop ? 2 : 1);
-            }},
-          ]
-        );
-      }
+    if (seeded) return;
+    let left = false;
+    const wanted = params.shopId ? resolveShopId(Number(params.shopId)) : null;
+    void ownOrderDrafts<OrderDraft>(ownerId).then(found => {
+      if (left) return;
       setDraftChecked(true);
+      const kept = found.find(({ draft: d }) => d.lines?.length > 0 && (wanted == null || (d.shop != null && resolveShopId(d.shop.id) === wanted)));
+      if (!kept) return;
+      const { slot, draft: d } = kept;
+      const forShop = d.shop ? t(` для ${d.shop.name}`, `: ${d.shop.name}`) : "";
+      const n = d.lines.length;
+      Alert.alert(
+        t("Продолжить черновик?", "Qoralamani davom ettirasizmi?"),
+        t(`Найден неотправленный заказ${forShop} (${n} ${plural(n, "товар", "товара", "товаров")})`, `Yuborilmagan buyurtma topildi${forShop} (${n} ta mahsulot)`),
+        [
+          { text: t("Начать заново", "Yangidan boshlash"), style: "cancel", onPress: () => { void clearUserDraft(slot); } },
+          { text: t("Продолжить", "Davom etish"), onPress: () => {
+            autoDraft.continued(slot);
+            setSelectedShop(d.shop);
+            setLines(d.lines);
+            setNotes(d.notes);
+            setPaymentMethod(d.paymentMethod);
+            setPromisedAt(d.promisedAt ?? null);
+            setFromCart(d.fromCart === true);
+            if (d.orderKey) setOrderKey(d.orderKey);
+            setStep(d.shop ? 2 : 1);
+          } },
+        ],
+      );
     });
+    return () => { left = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- спрашивается один раз, при открытии
   }, []);
-
-  // Auto-save draft when data changes
-  useEffect(() => {
-    if (!draftChecked || lines.length === 0) return;
-    const timer = setTimeout(() => {
-      saveUserDraft(draftSlot, { shop: selectedShop, lines, notes, paymentMethod, promisedAt });
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, [selectedShop, lines, notes, paymentMethod, promisedAt, draftChecked, draftSlot]);
 
   // The backend only accepts one order-level discount percentage (per-line
   // discounts aren't stored server-side) and recomputes subtotal itself from
   // current catalog prices. Collapse the per-line percents shown on screen
   // into the single equivalent percentage, so the amount actually charged
-  // matches the discounted total the agent showed the shop owner. Shared by
-  // both the online submit and the offline-queue fallback below.
+  // matches the discounted total the agent showed the shop owner.
+  // toFixed — 7 %, а не 7.000000000000001: иначе скидка ровно на разрешённом
+  // пороге уходила на утверждение офиса.
   const overallDiscountPercent = useMemo(() => {
     const rawSubtotal = lines.reduce((s, l) => s + lineTotalBeforeDiscount(l), 0);
     const discountedSubtotal = lines.reduce((s, l) => s + lineTotal(l), 0);
-    return rawSubtotal > 0 ? ((rawSubtotal - discountedSubtotal) / rawSubtotal) * 100 : 0;
+    return rawSubtotal > 0 ? Number((((rawSubtotal - discountedSubtotal) / rawSubtotal) * 100).toFixed(9)) : 0;
   }, [lines]);
 
   /**
@@ -1043,97 +1040,10 @@ export default function NewOrderScreen() {
    */
   const quotedTotal = useMemo(() => orderTotals(lines).subtotal, [lines]);
 
-  const queryClient = useQueryClient();
-
-  const createMutation = useMutation({
-    // Автор заказа — до запроса. Заказ ложится в очередь из onError, а при
-    // ответе 401 перехватчик (src/api.ts) к этому моменту уже обнулил
-    // вошедшего: запись без хозяина ушла бы первым проходом под токеном
-    // следующего вошедшего (см. addOrder). Вошедшего нет уже сейчас — отказ
-    // здесь же: запрос не уходит, onError не кладёт заказ в очередь.
-    onMutate: () => ownerOrThrow(),
-    // Магазин ещё на телефоне — на сервер заказ не идёт вовсе, сразу в очередь (onError).
-    mutationFn: (input: CreateOrderInput) => (isLocalShopId(input.shopId) ? Promise.reject(new Error("shop not sent yet")) : createOrder(input)),
-    onSuccess: (created, _input, ownerId) => {
-      clearDraft();
-      // Заказ ушёл — корзина каталога выполнила своё. Корзина автора заказа, а
-      // не «вошедшего вообще»: корзины других людей на телефоне не трогаем.
-      useCartStore.getState().clear(ownerId);
-      // Списки заказов надо пометить устаревшими, иначе агент вернётся на
-      // вкладку и не увидит только что созданного: вкладки не размонтируются,
-      // пока сверху лежит этот экран, а у запроса ["myOrders"] выдержка две
-      // минуты. Заказ на сервере есть, на экране его нет — и агент оформляет
-      // второй. В быстром заказе из каталога это давно сделано, здесь забыли.
-      queryClient.invalidateQueries({ queryKey: ["myOrders"] });
-      // Планы дня тоже: у визита теперь есть заказ (hasOrder), и «Готово» не
-      // должно спрашивать «почему без заказа» по списку до заказа.
-      queryClient.invalidateQueries({ queryKey: ["plans"] });
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      // Заказ оформлен, но ждёт офиса (скидка выше порога или просроченный долг
-      // магазина) — сказать это сразу и с настоящей причиной, иначе агент ждёт
-      // курьера по заказу, который никто не подтвердил.
-      if (created?.held) notify.info(heldNotice(created.holdReason, t));
-      else notify.success(t("Заказ создан!", "Buyurtma yaratildi!"));
-      router.back();
-    },
-    onError: async (e: Error, input, ownerId) => {
-      // Сессия кончилась до нажатия: не «нет места», а честно; черновик остаётся.
-      if (isSessionEnded(e)) { notify.error(e.message); return; }
-      // Разбор ошибки отдан общей функции, которая уже умеет отличать отказ
-      // сервера от неудачи доставки запроса.
-      //
-      // Здесь стояла своя проверка, и она искала в тексте подстроку
-      // "status 5". Axios пишет "Request failed with status code 502" — между
-      // "status" и "5" стоит слово "code", и подстрока не совпадала никогда.
-      // То есть при ответе 502 (перезапуск сервера, шлюз) заказ НЕ попадал в
-      // офлайн-очередь: агент видел непонятную ошибку, черновик оставался, а
-      // ключ идемпотентности жил только в памяти экрана. Повторный ввод
-      // получал новый ключ — и если первый запрос на сервере всё-таки прошёл,
-      // в офисе появлялись два одинаковых заказа с двойным списанием склада.
-      //
-      // Ровно эта ошибка описана и исправлена в самой очереди
-      // (src/store/offline.ts), но точка входа сохраняла старую копию.
-      const waitsForShop = isLocalShopId(input.shopId);
-      if ((isRetryableError(e) || waitsForShop) && selectedShop) {
-        const offlineOrder = { id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, input: { shopId: input.shopId, notes, paymentMethod: paymentMethod as "cash" | "card" | "transfer" | "debt", idempotencyKey: idempotencyKeyRef.current ?? undefined, promisedDeliveryAt: promisedAt ?? undefined, discount: overallDiscountPercent, items: lines.map(l => ({ productId: l.productId, quantity: Number(l.quantity), unitPrice: linePrice(l), discount: Number(l.discount || 0) })) }, shopName: selectedShop.name ?? "", createdAt: new Date().toISOString(), synced: false, quotedTotal, ownerId };
-        const queued = await addOrder(offlineOrder);
-        if (!queued) {
-          // Запись очереди на диск не удалась — на рабочих телефонах кончается
-          // место. Заказ остался только в памяти и не переживёт выгрузки
-          // приложения системой, а происходит она сама, пока телефон лежит в
-          // кармане.
-          //
-          // Раньше здесь безусловно звался clearDraft() и router.back(), а
-          // тост «Заказ сохранён офлайн» затирал предупреждение о нехватке
-          // места. Агент уходил уверенным, что заказ сохранён, и терял его
-          // целиком: ни черновика, ни записи в очереди. Теперь черновик
-          // остаётся, экран не закрывается, а сказано это модальным окном —
-          // тост следующее сообщение перекрывает, окно нужно закрыть рукой.
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-          Alert.alert(
-            t("Заказ НЕ сохранён", "Buyurtma SAQLANMADI"),
-            t("На телефоне нет места, заказ не записался. Он остался на экране как черновик — освободите место и попробуйте снова или продиктуйте заказ в офис. Не закрывайте экран.", "Telefonda joy yo'q, buyurtma yozilmadi. U ekranda qoralama sifatida qoldi — joy bo'shatib, qayta urinib ko'ring yoki buyurtmani ofisga aytib bering. Ekranni yopmang."),
-          );
-          return;
-        }
-        clearDraft();
-        // Строки ушли в очередь под автором — его корзина своё отработала, даже
-        // если после 401 вошедшего уже нет.
-        useCartStore.getState().clear(ownerId);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        // Про цену сказано прямо: сервер посчитает итог по своим ценам на
-        // момент отправки, а не по тем, что агент видел сейчас. Если за это
-        // время прайс поменяется, после синхронизации придёт отдельное
-        // сообщение с обеими суммами.
-        notify.info(waitsForShop
-          ? t("Заказ сохранён и уйдёт сразу за новым магазином. Итог будет пересчитан по ценам на момент отправки.", "Buyurtma saqlandi va yangi do'kondan keyin darhol yuboriladi. Jami yuborish paytidagi narxlar bo'yicha qayta hisoblanadi.")
-          : t("Ошибка сети. Заказ сохранён офлайн. Итог будет пересчитан по ценам на момент отправки.", "Tarmoq xatosi. Buyurtma oflayn saqlandi. Jami yuborish paytidagi narxlar bo'yicha qayta hisoblanadi."));
-        router.back();
-      } else {
-        notify.error(e.message ?? t("Ошибка", "Xatolik"));
-      }
-    },
-  });
+  const { sending, send } = useSendOrder();
+  const close = useCloseScreen();
+  // «Назад» на телефоне — как стрелка: на шаг назад, а не вон из заказа.
+  useHardwareBack(step > 1, () => setStep(n => n - 1));
 
   // No `l.available > 0` guard: a line whose catalog stock is genuinely 0 must
   // still be caught here, not silently let through because "0 > 0" is false.
@@ -1143,7 +1053,7 @@ export default function NewOrderScreen() {
   // создании заказа — а вот молча запретить агенту оформить отсканированный
   // товар нельзя, из-за этого весь путь от сканера был непроходим.
   const quantityError = lines.find(l => l.available != null && Number(l.quantity) > 0 && Number(l.quantity) > l.available);
-  const canNext = step === 1 ? !!selectedShop : step === 2 ? lines.length > 0 && lines.every(l => Number(l.quantity) > 0) && !quantityError : true;
+  const canNext = step === 1 ? !!selectedShop : step === 2 ? lines.length > 0 && lines.length <= LINES_MAX && lines.every(l => Number(l.quantity) > 0) && !quantityError : true;
 
   /**
    * Почему кнопка «Продолжить» неактивна.
@@ -1156,39 +1066,35 @@ export default function NewOrderScreen() {
     : step === 1 ? t("Выберите магазин", "Do'konni tanlang")
     : step === 2
       ? lines.length === 0 ? t("Добавьте хотя бы один товар", "Kamida bitta mahsulot qo'shing")
+        : lines.length > LINES_MAX ? t(`В одном заказе до ${LINES_MAX} товаров — остальные оформите вторым`, `Bitta buyurtmada ${LINES_MAX} tagacha mahsulot — qolganini ikkinchisida rasmiylashtiring`)
         : quantityError ? t(`«${quantityError.name}»: на складе ${quantityError.available}, в заказе ${quantityError.quantity}`, `«${quantityError.name}»: omborda ${quantityError.available}, buyurtmada ${quantityError.quantity}`)
         : t("Укажите количество больше нуля для каждого товара", "Har bir mahsulot uchun noldan katta miqdor kiriting")
       : null;
 
   const handleSubmit = async () => {
     if (!selectedShop) return;
-    if (!idempotencyKeyRef.current) idempotencyKeyRef.current = uuidv4();
     const input = {
       // Магазин с телефона мог уже уйти, пока набирали заказ, — тогда id настоящий.
       shopId: resolveShopId(selectedShop.id), notes, paymentMethod: paymentMethod as "cash" | "card" | "transfer" | "debt",
-      idempotencyKey: idempotencyKeyRef.current,
+      idempotencyKey: orderKey,
       promisedDeliveryAt: promisedAt ?? undefined,
       discount: overallDiscountPercent,
       items: lines.map(l => ({ productId: l.productId, quantity: Number(l.quantity), unitPrice: linePrice(l), discount: Math.max(0, Number(l.discount || 0)) })),
     };
-    createMutation.mutate(input);
+    const gone = await send({ input, shopName: selectedShop.name ?? "", quotedTotal }, autoDraft.sent);
+    if (gone == null) return;
+    // Отказ или нет места: набранное остаётся на экране и снова черновиком.
+    if (!gone) { autoDraft.back(); return; }
+    // Строки были из корзины каталога — своё она отработала. Заказ, набранный
+    // мимо неё, корзину не трогает: в ней может ждать другой магазин.
+    if (fromCart && ownerId != null) useCartStore.getState().clear(ownerId);
+    close();
   };
 
   return (
-    // Клавиатура закрывала поля, у которых её и открывают.
-    //
-    // На шаге 2 поля «КОЛ-ВО» и «СКИДКА» стоят у нижних позиций списка, на
-    // шаге 3 «Примечания» — в самом низу. Агент нажимал поле, клавиатура
-    // выезжала и накрывала его вместе с кнопкой «Далее»: набирать
-    // приходилось вслепую или прокручивать список пальцем поверх клавиатуры.
-    //
-    // На других экранах приложения обёртка уже стоит — login, shop/new,
-    // deliver, планы супервайзера. Сюда, в самый частый экран агента, не
-    // добавили.
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.bg.primary }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
+    // На шаге 2 «КОЛ-ВО» и «СКИДКА» стоят у нижних позиций, на шаге 3
+    // «Примечания» — в самом низу: без отступа набирали вслепую.
+    <KeyboardSpace style={{ backgroundColor: colors.bg.primary }}>
       {/* Header */}
       <View style={{ paddingTop: insets.top + Spacing.sm, paddingHorizontal: Spacing.base, paddingBottom: Spacing.md }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -1243,9 +1149,9 @@ export default function NewOrderScreen() {
           </PressableScale>
           </>
         ) : (
-          <PressableScale onPress={handleSubmit} disabled={createMutation.isPending} haptic="medium">
-            <View style={{ backgroundColor: colors.accent.primary, borderRadius: Radii.md, padding: 16, alignItems: "center", opacity: createMutation.isPending ? 0.6 : 1 }}>
-              {createMutation.isPending ? (
+          <PressableScale onPress={handleSubmit} disabled={sending} haptic="medium">
+            <View style={{ backgroundColor: colors.accent.primary, borderRadius: Radii.md, padding: 16, alignItems: "center", opacity: sending ? 0.6 : 1 }}>
+              {sending ? (
                 <ActivityIndicator color={colors.brand.ink} size="small" />
               ) : (
                 <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.brand.ink }}>{t("Подтвердить заказ", "Buyurtmani tasdiqlash")}</Text>
@@ -1254,6 +1160,6 @@ export default function NewOrderScreen() {
           </PressableScale>
         )}
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardSpace>
   );
 }

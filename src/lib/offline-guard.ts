@@ -1,8 +1,8 @@
 import { Alert } from "react-native";
-import * as Haptics from "expo-haptics";
 import { tt } from "../i18n";
 import { useAuthStore } from "../store/auth";
 import { humanError } from "./error-text";
+import { haptic } from "./haptics";
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Сообщить, что запись в очередь НЕ легла на диск.
@@ -31,7 +31,7 @@ import { humanError } from "./error-text";
  *             телефона: t("Отметка о доставке", "Yetkazish belgisi").
  */
 export function reportNotQueued(what: string) {
-  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+  haptic("error");
   Alert.alert(
     tt(`${what} НЕ сохранена`, `${what} SAQLANMADI`),
     tt("На телефоне нет места, и запись не легла на диск — она держится только в памяти и пропадёт, когда приложение выгрузится.\n\nОсвободите место и повторите действие. Если товар уже отдан или деньги приняты — сообщите в офис прямо сейчас, чтобы отметку поставили вручную.",

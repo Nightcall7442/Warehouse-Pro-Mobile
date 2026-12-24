@@ -28,8 +28,8 @@ import { capAtMarkdown, type Markdown } from "./sell-first";
  * другого, и показать чужие точки хуже, чем не показать никаких.
  */
 
-/** plans — маршрут на сегодня: { day, plans } (hooks/useTodayPlans). */
-export type OfflineKind = "shops" | "products" | "plans";
+/** plans — маршрут на сегодня: { day, plans } (hooks/useTodayPlans); route — рейс курьера: { orders } (hooks/useRoute). */
+export type OfflineKind = "shops" | "products" | "plans" | "route";
 
 interface Stored<T> {
   data: T;

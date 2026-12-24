@@ -1,8 +1,8 @@
-import { useEffect, useCallback, useRef } from "react";
+import { useEffect, useCallback } from "react";
 import { useLangStore, useT } from "../src/i18n";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { QueryClient, QueryClientProvider, useQueryClient, focusManager } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, focusManager, onlineManager } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as SplashScreen from "expo-splash-screen";
 import NetInfo from "@react-native-community/netinfo";
@@ -22,12 +22,11 @@ import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono";
 import { useAuthStore } from "../src/store/auth";
 import { useOfflineStore } from "../src/store/offline";
 import { useVisitQueue } from "../src/store/visit-queue";
-import { recoverShot } from "../src/lib/lost-shot";
 import { useShopQueue } from "../src/store/shop-queue";
-import { flushPendingLocations, keepTracking } from "../src/backgroundLocation";
 import { Typography } from "../src/theme";
 import { useThemeStore } from "../src/store/theme";
 import { useBrandingStore } from "../src/store/branding";
+import { AutoSync } from "../src/components/AutoSync";
 import { ToastHost } from "../src/components/Toast";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { OfflineBanner } from "../src/components/OfflineBanner";
@@ -48,7 +47,12 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 */
 // eslint-disable-next-line react-refresh/only-export-components
 export const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, staleTime: 60_000, gcTime: 5 * 60_000 } },
+  defaultOptions: {
+    // always: без связи запрос всё равно пробуется и честно отказывает. По умолчанию
+    // он вставал бы на паузу — ни ошибки, ни данных, и экран говорил «пусто».
+    queries: { retry: 1, staleTime: 60_000, gcTime: 5 * 60_000, networkMode: "always", refetchOnReconnect: true },
+    mutations: { networkMode: "always" },
+  },
 });
 
 /**
@@ -90,129 +94,8 @@ AppState.addEventListener("change", (status: AppStateStatus) => {
   focusManager.setFocused(status === "active");
 });
 
-/** Экспорт — только для теста порядка очередей (shop-queue-screens.test). */
-export function AutoSync() {
-  const { syncAll, syncDeliveryActions } = useOfflineStore();
-  const qc = useQueryClient();
-  const wasOffline = useRef(false);
-  const syncing = useRef(false);
-  // Связь вернулась, пока проход ещё висел на таймаутах, — событие не
-  // теряется: проход повторится сразу по завершении.
-  const rerun = useRef(false);
-  // Себя же по ссылке: функция не может сослаться на своё имя до объявления.
-  const runSyncRef = useRef<() => void>(() => {});
-
-  // Helper to run sync if there are pending items
-  const runSync = useCallback(() => {
-    if (syncing.current) { rerun.current = true; return; }
-    // Пока не известно, кто вошёл, не отправляем ничего: записи с владельцем
-    // ушли бы под первым попавшимся токеном (см. shouldAutoSync).
-    if (!useAuthStore.getState().user) return;
-    syncing.current = true;
-    const { orders, deliveryActions } = useOfflineStore.getState();
-    const pendingOrders = orders.filter((o) => !o.synced);
-    const pendingActions = deliveryActions.filter((a) => !a.synced);
-    const pendingVisits = useVisitQueue.getState().actions.filter((a) => !a.synced);
-
-    const tasks: Promise<unknown>[] = [];
-    // Третья очередь — визиты и фото: см. store/visit-queue.
-    if (pendingVisits.length > 0) {
-      tasks.push(useVisitQueue.getState().sync().then(({ synced }) => {
-        if (synced === 0) return;
-        // Свои визиты живут под "plans" (главная и «План»): без сброса
-        // отправленный визит снова показывался «Запланирован».
-        qc.invalidateQueries({ queryKey: ["plans"] });
-      }));
-    }
-    // Четвёртая очередь — новые магазины: см. store/shop-queue. Заказы — только
-    // после неё: заказ на магазин, заведённый без связи, получает настоящий id
-    // лишь когда уйдёт сам магазин, а до того проход его пропускает.
-    tasks.push(useShopQueue.getState().sync().then(({ synced }) => {
-      if (synced > 0) {
-        qc.invalidateQueries({ queryKey: ["shops"] });
-        qc.invalidateQueries({ queryKey: ["availableShops"] });
-        qc.invalidateQueries({ queryKey: ["myShops"] });
-      }
-      if (pendingOrders.length === 0) return;
-      return syncAll().then(({ synced }) => {
-        if (synced > 0) {
-          qc.invalidateQueries({ queryKey: ["myOrders"] });
-          // Заказ ушёл из очереди — планы должны узнать о нём (hasOrder),
-          // иначе «Готово» спросило бы «почему без заказа» по старому списку.
-          qc.invalidateQueries({ queryKey: ["plans"] });
-        }
-      });
-    }));
-    if (pendingActions.length > 0) {
-      tasks.push(syncDeliveryActions().then(({ synced }) => {
-        if (synced > 0) qc.invalidateQueries({ queryKey: ["myDeliveries"] });
-      }));
-    }
-    // Точки, снятые без связи (визиты, ручные), — тем же проходом: у агента
-    // без фонового сбора их иначе некому вылить.
-    tasks.push(flushPendingLocations());
-
-    Promise.all(tasks).finally(() => {
-      syncing.current = false;
-      if (rerun.current) { rerun.current = false; runSyncRef.current(); }
-    });
-  }, [syncAll, syncDeliveryActions, qc]);
-  useEffect(() => { runSyncRef.current = runSync; }, [runSync]);
-
-  // Sync once the queue has actually been read off disk — catches pending
-  // items from a previous session.
-  //
-  // This used to run on mount, which was always too early: React runs a
-  // child's effects before its parent's, and load() is kicked off in
-  // RootLayout's effect, so this fired while `orders` was still the empty
-  // initial state and synced nothing. Anything queued offline then sat there
-  // until the agent happened to open the Orders tab or the connection
-  // flapped — long enough for them to assume the order hadn't gone through
-  // and enter it a second time.
-  const loaded = useOfflineStore((s) => s.loaded);
-  // И после входа: на холодном старте очередь прочитана раньше, чем сессия, и
-  // первый вызов уходит впустую — второй, по входу, отправляет накопленное.
-  const authed = useAuthStore((s) => s.isAuthenticated);
-  useEffect(() => {
-    if (loaded && authed) runSync();
-  }, [loaded, authed, runSync]);
-
-  // Слежение включал сам человек — после входа, перезагрузки телефона и
-  // обновления программы оно продолжается, а не ждёт захода на вкладку «GPS».
-  const userId = useAuthStore((s) => s.user?.id);
-  useEffect(() => {
-    if (!authed || userId == null) return;
-    void keepTracking(userId);
-    const app = AppState.addEventListener("change", (s: AppStateStatus) => { if (s === "active") void keepTracking(userId); });
-    return () => app.remove();
-  }, [authed, userId]);
-
-  // Снимок визита, сделанный, пока Android выгружал приложение из-под камеры.
-  useEffect(() => {
-    const userId = useAuthStore.getState().user?.id;
-    if (!authed || userId == null) return;
-    void recoverShot(userId).then(found => { if (found) runSync(); });
-  }, [authed, runSync]);
-
-  useEffect(() => {
-    const unsub = NetInfo.addEventListener((state) => {
-      const online = state.isConnected ?? false;
-
-      if (online && wasOffline.current) {
-        runSync();
-      }
-
-      wasOffline.current = !online;
-    });
-    // Возврат из фона — третий повод: у курьера и мерчандайзера нет вкладки
-    // «Заказы», и без флапа сети их очередь ждала часами.
-    const app = AppState.addEventListener("change", (s: AppStateStatus) => { if (s === "active") runSync(); });
-
-    return () => { unsub(); app.remove(); };
-  }, [runSync]);
-
-  return null;
-}
+/** Связь вернулась — открытый экран перечитывает своё сам. Об этом в телефоне react-query тоже не узнаёт. */
+onlineManager.setEventListener(setOnline => NetInfo.addEventListener(state => setOnline(state.isConnected ?? true)));
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading, hydrate } = useAuthStore();
@@ -342,6 +225,7 @@ export default function RootLayout() {
               <Stack.Screen name="team/norms" options={{ headerShown: false }} />
               <Stack.Screen name="money/salaries" options={{ headerShown: false }} />
               <Stack.Screen name="goods" options={{ headerShown: false }} />
+              <Stack.Screen name="unsent" options={{ headerShown: false }} />
               <Stack.Screen name="returns" options={{ headerShown: false }} />
               <Stack.Screen name="van/sell" options={{ headerShown: false }} />
             </Stack>

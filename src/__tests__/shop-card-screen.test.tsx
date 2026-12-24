@@ -61,7 +61,7 @@ const type = (id: string, value: string) => fireEvent.change(screen.getByTestId(
 const at = (accuracy: number, over = {}) => here.mockResolvedValue({ coords: { latitude: 41.5506, longitude: 60.6317, accuracy }, timestamp: Date.now(), ...over });
 const takePoint = async () => { fireEvent.click(screen.getByTestId("shop-point")); await settle(); };
 const hint = () => screen.getByTestId("shop-point-hint").textContent ?? "";
-/** «Сделать фото» нажато, камера отдала кадр. */
+/** «Сделать фото» нажато, камера отдала кадр. Файл у каждой проверки свой: доехавший снимок второй раз не едет. */
 const shoot = (open: () => void, uri = "file:///cache/a.jpg") => {
   camera.mockResolvedValueOnce({ canceled: false, assets: [{ uri }] });
   alert.mockImplementationOnce((_t: string, _m: string, buttons: any[]) => { buttons[0].onPress(); });
@@ -259,7 +259,7 @@ describe("фото", () => {
     let loaded!: (url: string) => void;
     api.uploadFile.mockReturnValueOnce(new Promise(r => { loaded = r; }));
     show(<NewShopScreen />);
-    shoot(() => fireEvent.click(screen.getByText("Добавить фото")));
+    shoot(() => fireEvent.click(screen.getByText("Добавить фото")), "file:///cache/new.jpg");
     expect(await screen.findByTestId("photo-loading")).toBeTruthy();
     type("name", "Лавка");
     fireEvent.click(screen.getByText("Создать магазин"));
@@ -273,7 +273,7 @@ describe("фото", () => {
   it("новый магазин: сервер снимок отверг — сказано, магазин создаётся без него", async () => {
     api.uploadFile.mockRejectedValueOnce(Object.assign(new Error("Файл слишком большой"), { forHumans: true, serverRejected: true, trpcMessage: "Файл слишком большой" }));
     show(<NewShopScreen />);
-    shoot(() => fireEvent.click(screen.getByText("Добавить фото")));
+    shoot(() => fireEvent.click(screen.getByText("Добавить фото")), "file:///cache/heavy.jpg");
     await waitFor(() => expect(toast()).toBe("Файл слишком большой"));
     expect(screen.getByText("Добавить фото")).toBeTruthy();
     type("name", "Лавка");

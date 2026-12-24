@@ -16,8 +16,8 @@ import { join, relative } from "path";
  * есть insets.bottom или safeBottomPadding. Новые шторки строит одна деталь,
  * kit/Sheet, — отступ в ней один на всех.
  *
- * Нарочная поломка: в FailReasonSheet верни paddingBottom: Spacing.xxl —
- * падает, называя deliveries.tsx.
+ * Нарочная поломка: в OrderEditModal убери insets.bottom из отступа —
+ * падает, называя файл.
  */
 const ROOT = join(__dirname, "..", "..");
 const read = (p: string) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");

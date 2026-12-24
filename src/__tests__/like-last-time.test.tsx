@@ -54,6 +54,7 @@ jest.mock("../backgroundLocation", () => ({
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockRouteParams,
+  useFocusEffect: jest.fn(),
 }));
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(),

@@ -190,13 +190,16 @@ describe("2. ворота: есть ли у визита заказ", () => {
     expect(visitHasOrder(plan(), [order()], AGENT.id, NOW)).toBe(true);
   });
 
-  it("чужой, вчерашний, отвергнутый, отправленный или другому магазину — не заказ этого визита", () => {
+  it("заказ только что ушёл, а план ещё не перечитан — заказ есть", () => {
+    expect(visitHasOrder(plan({ hasOrder: false }), [order({ synced: true })], AGENT.id, NOW)).toBe(true);
+  });
+
+  it("чужой, вчерашний, отвергнутый или другому магазину — не заказ этого визита", () => {
     const yesterday = new Date(2026, 9, 1, 18, 0).toISOString();
     for (const o of [
       order({ ownerId: 11 }),
       order({ createdAt: yesterday }),
       order({ status: "failed", retryable: false }),
-      order({ synced: true }),
       order({ input: { shopId: 8, items: [] } }),
     ]) {
       expect(visitHasOrder(plan(), [o], AGENT.id, NOW)).toBe(false);
@@ -217,7 +220,7 @@ describe("3. «План»: причина уходит вместе с отме�
     expect(sent("updatePlanStatus")).toEqual([]);
     fireEvent.click(screen.getByText("Есть остаток"));
     fireEvent.click(screen.getByText("Закрыть визит"));
-    await waitFor(() => expect(sent("updatePlanStatus")).toEqual([[5, "visited", undefined, { noOrderReason: "has_stock" }]]));
+    await waitFor(() => expect(sent("updatePlanStatus")).toEqual([[5, "visited", expect.any(String), { noOrderReason: "has_stock" }]]));
     expect(screen.queryByText("Почему без заказа?")).toBeNull();
   });
 
@@ -229,13 +232,13 @@ describe("3. «План»: причина уходит вместе с отме�
     expect(picker.launchCameraAsync).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("Закрыто"));
     fireEvent.click(screen.getByText("Закрыть визит"));
-    await waitFor(() => expect(sent("saveVisitPhoto")).toEqual([[5, "https://s3/visits/1.jpg", undefined, undefined, { noOrderReason: "closed" }]]));
+    await waitFor(() => expect(sent("saveVisitPhoto")).toEqual([[5, "https://s3/visits/1.jpg", undefined, expect.any(String), { noOrderReason: "closed" }]]));
     expect(sent("updatePlanStatus")).toEqual([]);
   });
 
   it("заказ есть (hasOrder) — шторки нет, причины в запросе нет", async () => {
     fireEvent.click(await openRoute([plan({ hasOrder: true })]));
-    await waitFor(() => expect(sent("updatePlanStatus")).toEqual([[5, "visited", undefined, undefined]]));
+    await waitFor(() => expect(sent("updatePlanStatus")).toEqual([[5, "visited", expect.any(String)]]));
     expect(screen.queryByText("Почему без заказа?")).toBeNull();
   });
 

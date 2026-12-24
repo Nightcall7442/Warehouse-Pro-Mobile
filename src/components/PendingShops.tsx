@@ -1,14 +1,14 @@
 import { Alert, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { useQueryClient } from "@tanstack/react-query";
 import { Spacing, Typography } from "../theme";
 import { useThemeColors } from "../store/theme";
 import { useT } from "../i18n";
 import { plural } from "../lib/plural";
 import { dots } from "../lib/text";
+import { sendNote } from "../lib/unsent";
 import { useOfflineStore } from "../store/offline";
 import { useShopQueue, useMyPendingShops, isRejectedShop, type PendingShop } from "../store/shop-queue";
-import { Group, IconTile, Row, StatePill } from "./kit/Group";
+import { Group, IconTile, Row, SectionHead, StatePill } from "./kit/Group";
 import { MiniButton } from "./kit/MiniButton";
 
 /**
@@ -18,18 +18,22 @@ import { MiniButton } from "./kit/MiniButton";
  * оформить можно сразу. Отвергнутый сервером показывает причину и
  * «Повторить» / «Убрать» — как визит на плане; «Убрать» есть у любой
  * неудачной попытки (см. ниже про 403).
+ *
+ * page — на странице «Не отправлено»: с заголовком и без «Заказ», туда приходят не за ним.
  */
-export function PendingShops() {
+export function PendingShops({ page = false }: { page?: boolean }) {
+  const t = useT();
   const shops = useMyPendingShops();
   if (shops.length === 0) return null;
-  return <Group style={{ marginTop: Spacing.xs, marginBottom: Spacing.sm }}>{shops.map(s => <PendingShopCard key={s.localId} shop={s} />)}</Group>;
+  const cards = shops.map(s => <PendingShopCard key={s.localId} shop={s} page={page} />);
+  if (page) return <View><SectionHead title={t("Новые магазины", "Yangi do'konlar")} count={String(shops.length)} /><Group>{cards}</Group></View>;
+  return <Group style={{ marginTop: Spacing.xs, marginBottom: Spacing.sm }}>{cards}</Group>;
 }
 
-function PendingShopCard({ shop }: { shop: PendingShop }) {
+function PendingShopCard({ shop, page }: { shop: PendingShop; page: boolean }) {
   const t = useT();
   const colors = useThemeColors();
   const router = useRouter();
-  const qc = useQueryClient();
   const retry = useShopQueue(s => s.retry);
   const remove = useShopQueue(s => s.remove);
   const waiting = useOfflineStore(s => s.orders.filter(o => !o.synced && o.input.shopId === shop.localId).length);
@@ -50,13 +54,6 @@ function PendingShopCard({ shop }: { shop: PendingShop }) {
     );
   };
 
-  const onRetry = async () => {
-    await retry(shop.localId);
-    qc.invalidateQueries({ queryKey: ["shops"] });
-    qc.invalidateQueries({ queryKey: ["availableShops"] });
-    qc.invalidateQueries({ queryKey: ["myOrders"] });
-  };
-
   const small = { fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary } as const;
   return (
     <View style={{ paddingBottom: Spacing.base }}>
@@ -73,23 +70,23 @@ function PendingShopCard({ shop }: { shop: PendingShop }) {
           <>
             <View style={{ flexDirection: "row" }}><StatePill tone="warning" label={t("Новый · ждёт отправки", "Yangi · yuborishni kutmoqda")} /></View>
             {/* Сервер ответил, но не навсегда (403 при истёкшей подписке): причина
-                видна, а магазин уйдёт сам следующим проходом. */}
-            {shop.status_ === "failed" && shop.error ? <Text numberOfLines={3} style={small}>{t("Последняя попытка: ", "Oxirgi urinish: ")}{shop.error}</Text> : null}
+                видна, а магазин уйдёт сам. */}
+            {shop.status_ === "failed" ? <Text numberOfLines={3} style={small}>{sendNote(shop).text}</Text> : null}
           </>
         )}
         {waiting > 0 ? (
           <Text style={small}>{t(`${waiting} ${plural(waiting, "заказ ждёт", "заказа ждут", "заказов ждут")} его отправки`, `${waiting} ta buyurtma uning yuborilishini kutmoqda`)}</Text>
         ) : null}
-        <View style={{ flexDirection: "row", gap: Spacing.sm, marginTop: 2 }}>
+        {page && shop.status_ !== "failed" ? null : <View style={{ flexDirection: "row", gap: Spacing.sm, marginTop: 2 }}>
           {rejected
-            ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Qayta")} onPress={() => { void onRetry(); }} />
-            : <MiniButton grow icon="shopping-cart" label={t("Заказ", "Buyurtma")} onPress={() => router.push({ pathname: "/order/new", params: { shopId: String(shop.localId), shopName: name } })} />}
+            ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Qayta")} onPress={() => { void retry(shop.localId); }} />
+            : page ? null : <MiniButton grow icon="shopping-cart" label={t("Заказ", "Buyurtma")} onPress={() => router.push({ pathname: "/order/new", params: { shopId: String(shop.localId), shopName: name } })} />}
           {/* «Убрать» — у любой неудачной карточки, не только отвергнутой. 403
               повторяемый (подписка истекла — уйдёт сам), но тот же 403 приходит,
               когда роль агента больше не заводит магазины, — и тогда навсегда:
               без этой кнопки магазин и его заказы висели бы на телефоне вечно. */}
           {shop.status_ === "failed" ? <MiniButton grow tone="quiet" icon="x" label={t("Убрать", "Olib tashlash")} onPress={confirmRemove} /> : null}
-        </View>
+        </View>}
       </View>
     </View>
   );

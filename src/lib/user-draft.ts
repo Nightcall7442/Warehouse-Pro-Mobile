@@ -30,18 +30,25 @@ const LEGACY_VISIT = /^visit_draft_[^_]+$/;
 
 export interface DraftSlot { key: string; legacy: string }
 
-/** Без человека черновика нет: писать его некуда и показывать некому. */
-export const orderDraftSlot = (userId?: number | null): DraftSlot | null =>
-  userId == null ? null : { key: `order_draft:${userId}`, legacy: LEGACY_ORDER };
+/**
+ * Без человека черновика нет: писать его некуда и показывать некому.
+ *
+ * У каждого магазина черновик заказа свой: начатый у одного прилавка и
+ * отложенный раньше молча затирался первым же товаром, набранным у другого.
+ */
+export const orderDraftSlot = (userId?: number | null, shopId?: number | null): DraftSlot | null =>
+  userId == null ? null : { key: shopId == null ? `order_draft:${userId}` : `order_draft:${userId}:${shopId}`, legacy: LEGACY_ORDER };
 
 export const visitDraftSlot = (userId: number | null | undefined, planId: string): DraftSlot | null =>
   userId == null ? null : { key: `visit_draft_${userId}_${planId}`, legacy: `visit_draft_${planId}` };
 
-export async function saveUserDraft<T extends object>(slot: DraftSlot | null, draft: T): Promise<void> {
-  if (!slot) return;
+/** Возвращает, лёг ли черновик на диск. Он подстраховка: не лёг — не повод ронять экран. */
+export async function saveUserDraft<T extends object>(slot: DraftSlot | null, draft: T): Promise<boolean> {
+  if (!slot) return false;
   try {
     await AsyncStorage.setItem(slot.key, JSON.stringify({ ...draft, savedAt: Date.now() }));
-  } catch { /* черновик — подстраховка, не повод ронять экран */ }
+    return true;
+  } catch { return false; }
 }
 
 export async function loadUserDraft<T>(slot: DraftSlot | null): Promise<(T & { savedAt: number }) | null> {
@@ -57,6 +64,20 @@ export async function loadUserDraft<T>(slot: DraftSlot | null): Promise<(T & { s
     }
     return draft;
   } catch { return null; }
+}
+
+/** Все черновики заказов этого человека, свежие первыми. */
+export async function ownOrderDrafts<T>(userId?: number | null): Promise<{ slot: DraftSlot; draft: T & { savedAt: number } }[]> {
+  if (userId == null) return [];
+  try {
+    const own = `order_draft:${userId}`;
+    const keys = (await AsyncStorage.getAllKeys()).filter(k => k === LEGACY_ORDER || k === own || k.startsWith(`${own}:`));
+    if (keys.length === 0) return [];
+    return (await AsyncStorage.multiGet(keys))
+      .filter(([, raw]) => isFresh(raw))
+      .map(([key, raw]) => ({ slot: { key, legacy: LEGACY_ORDER }, draft: JSON.parse(raw ?? "") as T & { savedAt: number } }))
+      .sort((a, b) => b.draft.savedAt - a.draft.savedAt);
+  } catch { return []; }
 }
 
 export async function clearUserDraft(slot: DraftSlot | null): Promise<void> {

@@ -179,21 +179,11 @@ describe("очередь визитов видна", () => {
     expect(useVisitQueue.getState().actions).toEqual([]);
   });
 
-  it("маршрут на главной и на «Плане» и баннер читают очередь", () => {
+  it("маршрут на главной и на «Плане» читает очередь", () => {
     // Очередь наложена в одном месте, и оба экрана берут маршрут оттуда.
     expect(readFileSync("src/hooks/useTodayPlans.ts", "utf8")).toContain("useQueuedPlans(known)");
     for (const f of ["src/components/home/AgentHome.tsx", "app/(tabs)/plan.tsx"]) expect(readFileSync(f, "utf8")).toContain("useTodayPlans(");
     expect(readFileSync("src/components/plans/VisitCell.tsx", "utf8")).toContain("<QueueNote action={action} />");
-    expect(readFileSync("src/components/OfflineBanner.tsx", "utf8")).toContain("useVisitQueue(s => s.actions.filter(a => !a.synced && a.retryable !== false && isOwnedBy(a, userId)).length)");
-  });
-});
-
-describe("проход синхронизации", () => {
-  it("повторяется, если связь вернулась во время прохода; запускается при возврате из фона", () => {
-    const layout = readFileSync("app/_layout.tsx", "utf8");
-    expect(layout).toContain("if (syncing.current) { rerun.current = true; return; }");
-    expect(layout).toContain("if (rerun.current) { rerun.current = false; runSyncRef.current(); }");
-    expect(layout).toContain('if (s === "active") runSync();');
   });
 });
 
