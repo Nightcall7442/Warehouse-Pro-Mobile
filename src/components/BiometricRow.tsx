@@ -1,9 +1,10 @@
-import { View, Text, Switch } from "react-native";
-import Feather from "@expo/vector-icons/Feather";
-import { Typography, Spacing, Radii, type ThemeColors } from "../theme";
+import { Platform, Switch } from "react-native";
 import { useT } from "../i18n";
-import { useBiometricAuth } from "../hooks/useBiometricAuth";
+import type { useBiometricAuth } from "../hooks/useBiometricAuth";
+import { haptic } from "../lib/haptics";
+import { useThemeColors } from "../store/theme";
 import { notify } from "../store/toast";
+import { IconTile, Row } from "./kit/Group";
 
 /**
  * Переключатель «Вход по отпечатку и блокировка».
@@ -12,44 +13,29 @@ import { notify } from "../store/toast";
  * написаны и покрыты тестами — и недостижимы: enrollBiometric не вызывался
  * нигде, кнопка отпечатка на входе показывалась только при включённом флаге,
  * а включить его было негде. Телефон с долгами клиентов и ценами лежал на
- * прилавке разблокированным. Показывается только там, где есть датчик и
- * заведён хотя бы один отпечаток/лицо.
+ * прилавке разблокированным. Показывать ли строку, решает группа: датчика
+ * может не быть, а линия без строки — дыра в карточке.
  */
-export function BiometricRow({ colors }: { colors: ThemeColors; isDark?: boolean }) {
+export function BiometricRow({ bio }: { bio: Pick<ReturnType<typeof useBiometricAuth>, "biometricEnabled" | "enrollBiometric" | "disableBiometric"> }) {
   const t = useT();
-  const { capabilities, biometricEnabled, loading, enrollBiometric, disableBiometric } = useBiometricAuth();
-  if (loading || !capabilities.hasHardware || !capabilities.isEnrolled) return null;
-
+  const colors = useThemeColors();
+  const title = Platform.OS === "ios" ? t("Вход с Face ID", "Face ID bilan kirish") : t("Вход по отпечатку", "Barmoq izi bilan kirish");
   const toggle = async (on: boolean) => {
-    if (!on) { await disableBiometric(); return; }
-    const ok = await enrollBiometric();
-    if (!ok) notify.error(t("Не удалось подтвердить — биометрия не включена", "Tasdiqlab bo'lmadi — biometriya yoqilmadi"));
+    haptic("selection");
+    if (!on) { await bio.disableBiometric(); return; }
+    if (!(await bio.enrollBiometric())) notify.error(t("Не удалось подтвердить — биометрия не включена", "Tasdiqlab bo'lmadi — biometriya yoqilmadi"));
   };
-
-  // Ряд внутри группы «Аккаунт»: своя линия сверху, потому что строки может и
-  // не быть (нет датчика), а линия без строки — дыра в группе.
   return (
-    <View>
-      <View style={{ height: 1, backgroundColor: colors.border.subtle, marginLeft: 64 }} />
-      <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: 56, paddingHorizontal: Spacing.base, paddingVertical: 10 }}>
-        <View style={{ width: 36, height: 36, borderRadius: Radii.full, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg.elevated }}>
-          <Feather name="lock" size={18} color={colors.text.secondary} />
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.base, color: colors.text.primary }}>
-            {t("Вход по отпечатку / Face ID", "Barmoq izi / Face ID bilan kirish")}
-          </Text>
-          <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.secondary, marginTop: 2 }}>
-            {t("И блокировка экрана через 5 минут без действий", "Va 5 daqiqa harakatsizlikdan keyin ekran qulfi")}
-          </Text>
-        </View>
+    <Row
+      lead={<IconTile icon="lock" tone="green" size={36} />} title={title} titleLines={2}
+      note={{ text: t("Закроется на замок, если уйти на 5 минут", "5 daqiqaga chiqsangiz, qulflanadi"), color: colors.text.secondary, lines: 3 }}
+      actionWidth={52}
+      action={(
         <Switch
-          value={biometricEnabled}
-          onValueChange={(v) => { void toggle(v); }}
-          accessibilityLabel={t("Вход по отпечатку", "Barmoq izi bilan kirish")}
-          trackColor={{ true: colors.accent.primary, false: colors.bg.input }}
+          value={bio.biometricEnabled} onValueChange={on => { void toggle(on); }} accessibilityLabel={title}
+          trackColor={{ false: colors.border.strong, true: colors.brand.primary }} thumbColor="#ffffff" ios_backgroundColor={colors.border.strong}
         />
-      </View>
-    </View>
+      )}
+    />
   );
 }

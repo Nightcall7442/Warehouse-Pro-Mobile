@@ -220,7 +220,7 @@ describe("телефон знает тему приложения", () => {
   });
 
   it("человек переключил сам", () => {
-    theme().toggleTheme();
+    theme().setTheme("light");
     expect(theme().isDark).toBe(false);
     expect(told.mock.calls).toEqual([["light"]]);
   });

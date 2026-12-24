@@ -8,12 +8,9 @@
  */
 import React from "react";
 import { View } from "react-native";
-import Animated, { useReducedMotion } from "react-native-reanimated";
-import { APPEAR_MS, CSS_EASE_OUT } from "../../lib/motion";
+import Animated from "react-native-reanimated";
+import { useStepMotion } from "../../hooks/useStepMotion";
 import { useThemeColors } from "../../store/theme";
-
-const FORWARD = { from: { opacity: 0, transform: [{ translateX: 40 }] }, to: { opacity: 1, transform: [{ translateX: 0 }] } };
-const BACK = { from: { opacity: 0.4, transform: [{ translateX: -24 }] }, to: { opacity: 1, transform: [{ translateX: 0 }] } };
 
 export function StepLayer({ top, dir, testID, children }: {
   top: boolean;
@@ -22,10 +19,7 @@ export function StepLayer({ top, dir, testID, children }: {
   testID: string; children: React.ReactNode;
 }) {
   const colors = useThemeColors();
-  const reduced = useReducedMotion();
-  const motion = top && dir !== 0 && !reduced
-    ? { animationName: dir > 0 ? FORWARD : BACK, animationDuration: APPEAR_MS, animationTimingFunction: CSS_EASE_OUT, animationFillMode: "backwards" as const }
-    : null;
+  const motion = useStepMotion(top ? dir : 0);
   return (
     <Animated.View testID={testID} style={[{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }, motion]}>
       {/* Нижний шаг не нажимается и вслух не читается. */}

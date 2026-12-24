@@ -106,9 +106,12 @@ describe("экраны v8", () => {
   });
 
   it("вход: шапка — hero, «Войти» — главное действие", () => {
+    // Шапка вынесена в LoginHead, а «Войти» — общая главная кнопка: заливка у неё в MiniButton.
     const login = read("app/(auth)/login.tsx");
-    expect(login).toContain("heroBg: [colors.hero.bg, colors.hero.bg] as const,");
-    expect(login).toContain("colors={[colors.brand.cta, colors.brand.cta]}");
-    expect(login).not.toMatch(/color: "#fff"/);
+    const head = read("src/components/login/LoginHead.tsx");
+    expect(head).toContain("backgroundColor: hero.bg");
+    expect(login).toMatch(/<MiniButton testID="login-submit" tone="solid"/);
+    expect(read("src/components/kit/MiniButton.tsx")).toContain('tone === "solid" ? [colors.brand.cta, colors.brand.ctaInk]');
+    expect(login + head).not.toMatch(/color: "#fff"/);
   });
 });
