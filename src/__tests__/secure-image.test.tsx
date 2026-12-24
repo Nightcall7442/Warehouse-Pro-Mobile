@@ -13,9 +13,11 @@ const mockRead = jest.fn(async () => mockKey);
 let mockShown: Shown[] = [];
 jest.mock("../storage", () => ({ SecureStore: { getItemAsync: () => mockRead() } }));
 jest.mock("../api", () => ({ API_BASE: "https://server" }));
+jest.mock("expo-linear-gradient", () => ({ LinearGradient: ({ children }: { children?: unknown }) => <>{children as never}</> }));
 jest.mock("react-native", () => ({ ...jest.requireActual("react-native"), Image: (p: Shown) => { mockShown.push(p); return <i data-testid="picture" />; } }));
 
 import { SecureImage } from "../components/SecureImage";
+import { ShopAvatar } from "../components/kit/ShopAvatar";
 
 const settle = () => act(async () => { await new Promise(r => setTimeout(r, 0)); });
 const last = () => mockShown.at(-1)!;
@@ -52,6 +54,16 @@ it("ключ тот же — не открылась; связь или чело
   await fail();
   expect(seen()).toBe(0);
   act(() => { focusManager.setFocused(false); focusManager.setFocused(true); });
+  expect(seen()).toBe(1);
+});
+
+it("снимок лица не открылся — остаются буквы имени, а не значок картинки поверх них; вернулась связь — пробует снова", async () => {
+  const { container } = render(<ShopAvatar id={1} name="Али Валиев" photo="https://cdn/face.jpg" />);
+  await act(async () => { last().onError(); await new Promise(r => setTimeout(r, 0)); });
+  expect(seen()).toBe(0);
+  expect(container.textContent).toBe("АВ");
+  expect(container.querySelector("feather")).toBeNull();
+  act(() => { onlineManager.setOnline(false); onlineManager.setOnline(true); });
   expect(seen()).toBe(1);
 });
 

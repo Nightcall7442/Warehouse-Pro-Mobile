@@ -18,7 +18,7 @@ export const ShopAvatar = React.memo(function ShopAvatar({ id, name, photo, size
           ? <Text maxFontSizeMultiplier={1} style={{ fontFamily: Typography.fontBold, fontSize: Math.round(size * 0.36), color: "#ffffff" }}>{initials}</Text>
           : <Feather name="shopping-bag" size={Math.round(size * 0.42)} color="#ffffff" />}
       </LinearGradient>
-      {photo ? <SecureImage uri={photo} style={{ position: "absolute", top: 0, left: 0, width: size, height: size }} resizeMode="cover" /> : null}
+      {photo ? <SecureImage quiet uri={photo} style={{ position: "absolute", top: 0, left: 0, width: size, height: size }} resizeMode="cover" /> : null}
     </View>
   );
 });

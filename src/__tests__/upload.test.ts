@@ -113,7 +113,7 @@ describe("uploadFile", () => {
 // failure nobody reports because on the device that set it, it looks fine.
 describe("image screens", () => {
   const screens = [
-    "app/(tabs)/profile.tsx",
+    "src/components/profile/PersonCard.tsx",
     // Новый магазин, визит и отчёт мерчандайзера — одной дорогой.
     "src/lib/send-photo.ts",
     "src/components/shop/ShopPage.tsx",

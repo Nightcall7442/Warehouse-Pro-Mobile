@@ -17,6 +17,7 @@ jest.mock("../storage", () => ({
   },
 }));
 let mockHasHardware = true, mockIsEnrolled = true;
+jest.mock("expo-haptics", () => ({ impactAsync: jest.fn(), selectionAsync: jest.fn(), notificationAsync: jest.fn(), ImpactFeedbackStyle: {}, NotificationFeedbackType: {} }));
 jest.mock("expo-local-authentication", () => ({
   hasHardwareAsync: jest.fn(async () => mockHasHardware),
   isEnrolledAsync: jest.fn(async () => mockIsEnrolled),
@@ -24,14 +25,13 @@ jest.mock("expo-local-authentication", () => ({
   authenticateAsync: jest.fn(async () => ({ success: true })),
 }));
 
-import { BiometricRow } from "../components/BiometricRow";
-import { LightColors } from "../theme";
+import { PhoneGroup } from "../components/profile/PhoneGroup";
 
 beforeEach(() => { for (const k of Object.keys(mockStore)) delete mockStore[k]; mockHasHardware = true; mockIsEnrolled = true; });
 
 describe("BiometricRow", () => {
   it("включение спрашивает отпечаток и запоминает флаг; выключение стирает", async () => {
-    render(<BiometricRow colors={LightColors} isDark={false} />);
+    render(<PhoneGroup />);
     const sw = await screen.findByLabelText("Вход по отпечатку");
     fireEvent.click(sw);
     await waitFor(() => expect(mockStore["biometric_enabled"]).toBe("true"));
@@ -42,7 +42,7 @@ describe("BiometricRow", () => {
 
   it("отказ в подтверждении — флаг не ставится", async () => {
     (LocalAuthentication.authenticateAsync as jest.Mock).mockResolvedValueOnce({ success: false, error: "user_cancel" });
-    render(<BiometricRow colors={LightColors} isDark={false} />);
+    render(<PhoneGroup />);
     fireEvent.click(await screen.findByLabelText("Вход по отпечатку"));
     await waitFor(() => expect(LocalAuthentication.authenticateAsync).toHaveBeenCalled());
     expect(mockStore["biometric_enabled"]).toBeUndefined();
@@ -50,13 +50,14 @@ describe("BiometricRow", () => {
 
   it("без датчика или без заведённого отпечатка строки нет", async () => {
     mockIsEnrolled = false;
-    render(<BiometricRow colors={LightColors} isDark={false} />);
+    render(<PhoneGroup />);
     await waitFor(() => expect(LocalAuthentication.isEnrolledAsync).toHaveBeenCalled());
     expect(screen.queryByLabelText("Вход по отпечатку")).toBeNull();
   });
 
   it("стоит в профиле", () => {
-    expect(readFileSync("app/(tabs)/profile.tsx", "utf8")).toContain("<BiometricRow colors={colors} isDark={isDark} />");
+    // Строка живёт в группе «Телефон»: выше её и включают, и выключают через саму группу.
+    expect(readFileSync("app/(tabs)/profile.tsx", "utf8")).toContain("<PhoneGroup />");
   });
 
   it("замок — в собственном системном окне, выше любых открытых модальных", () => {

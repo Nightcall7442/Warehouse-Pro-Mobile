@@ -61,8 +61,10 @@ function forgetToken(): void {
   tokenNow = undefined;
 }
 
-export function SecureImage({ uri, style, resizeMode }: {
+export function SecureImage({ uri, style, resizeMode, quiet }: {
   uri?: string | null;
+  /** Под картинкой уже есть своё — буквы имени: не открылась, и заглушка поверх них не ложится. */
+  quiet?: boolean;
   style?: StyleProp<ImageStyle>;
   resizeMode?: "cover" | "contain" | "stretch" | "center";
 }) {
@@ -100,6 +102,7 @@ export function SecureImage({ uri, style, resizeMode }: {
   if (!uri) return null;
 
   if (broken) {
+    if (quiet) return null;
     return (
       <View style={[style as StyleProp<ViewStyle>, { alignItems: "center", justifyContent: "center" }]}>
         <Feather name="image" size={22} color={colors.text.muted} />

@@ -6,8 +6,12 @@
  * организацию снова. А «войти с отпечатком» предлагали и после выхода, когда
  * входить нечем: система требовала палец, и следом — «Сессия истекла».
  *
+ * Каждый вопрос — своя страница: код и список организаций больше не стоят
+ * между паролем и кнопкой, и вернуться назад можно стрелкой.
+ *
  * Нарочные поломки: не запоминать организацию — падает «код и организация»;
- * предлагать отпечаток без ключа — «после выхода».
+ * предлагать отпечаток без ключа — «после выхода»; слать пустые поля на
+ * сервер — «пустое поле»; не забывать код при возврате — «назад».
  */
 const mockKeys: Record<string, string> = {};
 jest.mock("../storage", () => ({
@@ -19,6 +23,9 @@ jest.mock("../storage", () => ({
 }));
 jest.mock("../api", () => ({ ...jest.requireActual("../api"), login: jest.fn(), getMe: jest.fn(), logout: jest.fn() }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
+jest.mock("expo-router", () => ({ useFocusEffect: jest.fn() }));
+jest.mock("react-native-svg", () => ({ __esModule: true, default: () => null }));
+jest.mock("expo-status-bar", () => ({ StatusBar: () => null }));
 jest.mock("expo-constants", () => ({ __esModule: true, default: { expoConfig: { version: "1.0" } } }));
 jest.mock("expo-haptics", () => ({ impactAsync: jest.fn(), selectionAsync: jest.fn(), notificationAsync: jest.fn(), ImpactFeedbackStyle: {}, NotificationFeedbackType: {} }));
 
@@ -27,6 +34,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import * as LocalAuthentication from "expo-local-authentication";
 import Login from "../../app/(auth)/login";
 import { getMe, login, TenantChoiceRequired, TotpCodeRequired } from "../api";
+import { useLangStore } from "../i18n";
 import { useAuthStore } from "../store/auth";
 import { settle, showScreen } from "../__mocks__/screen-doubles";
 
@@ -67,19 +75,103 @@ describe("организация и код", () => {
     await waitFor(() => expect(useAuthStore.getState().isAuthenticated).toBe(true));
   });
 
-  it("поправил почту — прежний выбор забыт", async () => {
+  const toCode = async () => {
     await fill();
-    send.mockRejectedValueOnce(new TotpCodeRequired("Введите код"));
     send.mockRejectedValueOnce(choice());
-    await press("Войти");
     await press("Войти");
     send.mockRejectedValueOnce(new TotpCodeRequired("Введите код"));
     await press("Запад");
+  };
+  const back = () => act(async () => { fireEvent.click(screen.getByLabelText("Назад")); });
+
+  it("назад с кода — к организациям, с них — к полям; набранное на месте, а код и выбор забыты", async () => {
+    await toCode();
+    fireEvent.change(screen.getByTestId("login-totp"), { target: { value: "111111" } });
+    await back();
+    expect(screen.getByText("Куда входим?")).toBeTruthy();
+    send.mockRejectedValueOnce(new TotpCodeRequired("Введите код"));
+    await press("Восток");
+    expect(send.mock.calls.at(-1)?.slice(2)).toEqual([3, undefined]);
+    expect((screen.getByTestId("login-totp") as HTMLInputElement).value).toBe("");
+    await back();
+    await back();
+    expect([field("you@company.com").value, field("••••••••").value]).toEqual(["Ali@Firma.uz", "secret"]);
+    expect(screen.queryByLabelText("Назад")).toBeNull();
+  });
+
+  it("поправил почту — прежний выбор забыт", async () => {
+    await toCode();
+    await back();
+    await back();
     type("you@company.com", "bek@firma.uz");
     send.mockRejectedValueOnce(new Error("Network Error"));
     await press("Войти");
-    expect(send.mock.calls.at(-1)?.[2]).toBeUndefined();
+    expect(send.mock.calls.at(-1)).toEqual(["bek@firma.uz", "secret", undefined, undefined]);
     expect(screen.getByText(/Нет связи с сервером/)).toBeTruthy();
+  });
+
+  it("код — только цифры; неверный назван под полем, и правка его убирает", async () => {
+    await toCode();
+    fireEvent.change(screen.getByTestId("login-totp"), { target: { value: "12 34-56" } });
+    send.mockRejectedValueOnce({ response: { status: 401, data: { error: "Неверный код подтверждения" } } });
+    await press("Войти");
+    expect(send.mock.calls.at(-1)?.slice(2)).toEqual([4, "123456"]);
+    expect(screen.getByText("Неверный код подтверждения")).toBeTruthy();
+    fireEvent.change(screen.getByTestId("login-totp"), { target: { value: "12345" } });
+    expect(screen.queryByText("Неверный код подтверждения")).toBeNull();
+  });
+
+  it("код не набран — об этом говорит поле, а не ещё один запрос", async () => {
+    await toCode();
+    send.mockClear();
+    await press("Войти");
+    expect(send).not.toHaveBeenCalled();
+    expect(screen.getByText("Введите код")).toBeTruthy();
+  });
+});
+
+describe("поля", () => {
+  it("пустое поле названо под ним самим, на сервер ничего не уходит", async () => {
+    await open();
+    await press("Войти");
+    expect(screen.getByText("Введите email")).toBeTruthy();
+    expect(screen.getByText("Введите пароль")).toBeTruthy();
+    type("you@company.com", "ali@firma.uz");
+    expect(screen.queryByText("Введите email")).toBeNull();
+    await press("Войти");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("отказ сервера стоит над кнопкой, пока поля не поправили", async () => {
+    await open();
+    type("you@company.com", "ali@firma.uz");
+    type("••••••••", "nope");
+    send.mockRejectedValueOnce({ response: { status: 401, data: { error: "Неверный email или пароль" } } });
+    await press("Войти");
+    const said = screen.getByRole("alert");
+    expect(said.textContent).toContain("Неверный email или пароль");
+    expect(said.compareDocumentPosition(screen.getByTestId("login-submit")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    type("••••••••", "secret");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("пароль можно показать и спрятать", async () => {
+    await open();
+    expect(field("••••••••").type).toBe("password");
+    fireEvent.click(screen.getByLabelText("Показать пароль"));
+    expect(field("••••••••").type).toBe("text");
+    fireEvent.click(screen.getByLabelText("Скрыть пароль"));
+    expect(field("••••••••").type).toBe("password");
+  });
+
+  it("язык меняется прямо здесь, до входа", async () => {
+    await open();
+    fireEvent.click(screen.getByLabelText("O'zbekcha"));
+    expect(useLangStore.getState().lang).toBe("uz");
+    expect(screen.getByText("Xush kelibsiz")).toBeTruthy();
+    expect(screen.getByText("Kirish")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Русский"));
+    expect(screen.getByText("Добро пожаловать")).toBeTruthy();
   });
 });
 
