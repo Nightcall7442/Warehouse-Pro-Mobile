@@ -522,6 +522,10 @@ export interface OrderDetail extends Order {
   promisedDeliveryAt?: string | null;
   /** Когда довезли — чтобы отличить «вовремя» от «позже обещанного». */
   deliveredAt?: string | null;
+  /** Заказ набран без связи и дошёл позже — когда дошёл. Обычный заказ поля не несёт. */
+  receivedAt?: string | null;
+  /** Возили и не довезли: последнее первым. */
+  deliveryFailures?: Array<{ id: number; at: string; reason?: string | null; courierName?: string | null }>;
 }
 
 // ──────────────────────────────────────

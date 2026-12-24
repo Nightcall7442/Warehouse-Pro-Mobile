@@ -221,13 +221,12 @@ const colors = {
 
 describe("правка заказа: добавленная строка — по ступени", () => {
   it("сумма в окне — ступень при набранном количестве; цену на сервер окно не шлёт", () => {
-    const onSaveItems = jest.fn();
+    const onSave = jest.fn();
     render(
       <OrderEditModal
         visible notes="" discount="" saving={false}
         items={[{ id: 1, productId: 70, productName: "Молоко", quantity: 3, unitPrice: 12000, unit: "kg" }]}
-        onNotesChange={jest.fn()} onDiscountChange={jest.fn()}
-        onSaveItems={onSaveItems} onSave={jest.fn()} onClose={jest.fn()}
+        onSave={onSave} onClose={jest.fn()}
         onNeedCatalog={jest.fn()}
         catalog={[{ id: 7, name: "Сахар 1 кг", unitPrice: "11000.00", unit: "kg", tiers: TIERS }]}
         colors={colors}
@@ -238,10 +237,10 @@ describe("правка заказа: добавленная строка — п�
     fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "10" } });
 
     expect(screen.getByText(/Сумма: 90 000 сум/)).toBeTruthy();
-    fireEvent.click(screen.getByText("Сохранить состав"));
+    fireEvent.click(screen.getByTestId("order-edit-save"));
     // Ни 11 000, ни 9 000: поля цены в окне нет, и присланное офис записал бы
     // как ручную цену без прайс-листа. Цену строке ставит сервер сам.
-    expect(onSaveItems).toHaveBeenCalledWith([{ productId: 7, quantity: 10 }]);
+    expect(onSave).toHaveBeenCalledWith({ items: [{ productId: 7, quantity: 10 }], details: null });
   });
 });
 

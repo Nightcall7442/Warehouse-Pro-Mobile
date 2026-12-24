@@ -85,6 +85,16 @@ export function combineLocal(date: string, time: string): Date | null {
   return Number.isNaN(made.getTime()) ? null : made;
 }
 
+/**
+ * Часы, которые в этот день ещё впереди.
+ *
+ * Касание «Сегодня» в три часа дня ставило 09:00 этого же дня — заказ в ту же
+ * секунду становился просроченным, а магазину обещали прошедшее утро.
+ */
+export function timesLeft(date: string, now: number): string[] {
+  return TIME_CHOICES.filter(time => (combineLocal(date, time)?.getTime() ?? 0) > now);
+}
+
 /** Мгновение → пара (день, время), чтобы показать выбранным то, что стоит. */
 export function splitLocal(v: Date | string | null | undefined): { date: string; time: string } | null {
   if (v == null) return null;

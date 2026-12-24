@@ -6,8 +6,7 @@ import {
   OrderStatusGradients,
 } from "../../theme";
 import { Feather } from "@expo/vector-icons";
-import { format, parseISO } from "date-fns";
-import { ru } from "date-fns/locale";
+import { dateTime } from "../../lib/dates";
 import { formatMoney } from "../../store/branding";
 import { ORDER_STATUSES } from "../../lib/order-status";
 
@@ -54,10 +53,7 @@ export const PIPELINE_STEPS = [
   ORDER_STATUSES.delivered.label,
 ];
 
-export function fmt(dateStr: string) {
-  try { return format(parseISO(dateStr), "d MMMM yyyy, HH:mm", { locale: ru }); }
-  catch { return dateStr; }
-}
+export const fmt = (iso: string, lang: string): string => dateTime(iso, lang) || iso;
 
 /**
  * Сумма со знаком валюты организации.

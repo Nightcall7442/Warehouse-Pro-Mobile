@@ -115,10 +115,10 @@ describe("окно правки заказа", () => {
   });
 
   it("есть выход, и он спрашивает при несохранённых правках", () => {
-    expect(src).toContain("onRequestClose={requestClose}");
+    // Крестик, «назад», нажатие мимо и бросок вниз общая шторка сводит в onClose.
+    expect(src).toContain("onClose={requestClose}");
+    expect(src).toContain("locked={picking || changed || saving}");
     expect(src).toContain("Закрыть без сохранения?");
-    // Крестик в шапке: раньше единственным выходом было нажатие мимо панели.
-    expect(src).toContain('name="x"');
   });
 });
 

@@ -33,8 +33,9 @@ describe("карточка заказа", () => {
   });
 
   it("сохранённый состав закрывает окно правки: второе нажатие слало те же строки ещё раз", () => {
-    // Нарочная поломка: убери setShowEditModal(false) из updateItemsMutation.
-    const at = card.indexOf("const updateItemsMutation");
+    // Нарочная поломка: убери setShowEditModal(false) из saveMutation.
+    const at = card.indexOf("const saveMutation");
+    expect(at).toBeGreaterThan(-1);
     expect(card.slice(at, card.indexOf("onError", at))).toContain("setShowEditModal(false);");
   });
 

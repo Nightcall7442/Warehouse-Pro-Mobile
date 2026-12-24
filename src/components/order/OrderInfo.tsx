@@ -163,6 +163,7 @@ export function InfoRow({ icon, label, value, accent, colors }: { icon: IconName
 /** Order summary info card */
 export function OrderInfoCard({ order, colors }: { order: any; colors: ThemeColors }) {
   const t = useT();
+  const lang = useLang();
   return (
     <FadeInItem delay={0}>
       <Card style={{ marginBottom: Spacing.sm, padding: 0, overflow: "hidden" }}>
@@ -172,7 +173,8 @@ export function OrderInfoCard({ order, colors }: { order: any; colors: ThemeColo
         </View>
         <View style={{ height: 1, backgroundColor: colors.border.subtle, marginHorizontal: Spacing.base }} />
         <InfoRow icon="hash"        label={t("Номер заказа", "Buyurtma raqami")}  value={`#${order.orderNumber}`} colors={colors} />
-        <InfoRow icon="calendar"    label={t("Дата создания", "Yaratilgan sana")} value={fmt(order.createdAt)} colors={colors} />
+        <InfoRow icon="calendar"    label={t("Дата создания", "Yaratilgan sana")} value={fmt(order.createdAt, lang)} colors={colors} />
+        {order.receivedAt && <InfoRow icon="wifi-off" label={t("Набран без связи, дошёл", "Aloqasiz yozilgan, yetib keldi")} value={fmt(order.receivedAt, lang)} colors={colors} />}
         <InfoRow icon="shopping-bag" label={t("Магазин", "Do'kon")}      value={order.shopName ?? t("Не указан", "Ko'rsatilmagan")} colors={colors} />
         {order.agent?.name && <InfoRow icon="user" label={t("Агент", "Agent")} value={order.agent.name} colors={colors} />}
         {order.shop?.address && <InfoRow icon="map-pin" label={t("Адрес", "Manzil")} value={order.shop.address} colors={colors} />}

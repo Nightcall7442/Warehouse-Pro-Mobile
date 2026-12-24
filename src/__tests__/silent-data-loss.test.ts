@@ -12,7 +12,8 @@ import { join } from "path";
 const root = join(__dirname, "..", "..");
 
 describe("Дробное количество в правке заказа", () => {
-  const src = readFileSync(join(root, "src", "components", "order", "OrderEditModal.tsx"), "utf8");
+  // Окно разложено на два файла: разбор числа в одном, само поле — в другом.
+  const src = ["OrderEditModal.tsx", "OrderEditRow.tsx"].map(f => readFileSync(join(root, "src", "components", "order", f), "utf8")).join("\n");
 
   test("количество не разбирается через parseInt", () => {
     /**

@@ -16,7 +16,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Feather } from "@expo/vector-icons";
 import { notify } from "../../src/store/toast";
-import * as Haptics from "expo-haptics";
+import { haptic } from "../../src/lib/haptics";
 import {
   getOrderById,
   cancelOrder,
@@ -38,7 +38,6 @@ import { isRetryableError } from "../../src/store/offline";
 import { PressableScale } from "../../src/components/Animated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  STATUS_CONFIG,
   fmt,
   money,
   makeStyles,
@@ -47,14 +46,18 @@ import { LoadingState, PipelineBanner } from "../../src/components/order/OrderIn
 import { OrderInfoCard } from "../../src/components/order/OrderInfo";
 import { OrderItemsList, OrderFinancialSummary } from "../../src/components/order/OrderItems";
 import { OrderActions } from "../../src/components/order/OrderActions";
-import { OrderEditModal } from "../../src/components/order/OrderEditModal";
+import { OrderEditModal, type OrderChange } from "../../src/components/order/OrderEditModal";
 import { OrderComments } from "../../src/components/order/OrderComments";
+import { DeliveryFailures } from "../../src/components/order/DeliveryFailures";
+import { KeyboardSpace } from "../../src/components/KeyboardSpace";
+import { StaleNote } from "../../src/components/StaleNote";
 import { PromisedDelivery } from "../../src/components/order/PromisedDelivery";
 import { canMovePromise } from "../../src/lib/promised-delivery";
 import { Card } from "../../src/components/ui";
 import { Spacing } from "../../src/theme";
 import { errorText } from "../../src/lib/error-text";
-import { useT } from "../../src/i18n";
+import { orderStatusLabel } from "../../src/lib/order-status";
+import { useLang, useT } from "../../src/i18n";
 import { useAuthStore } from "../../src/store/auth";
 import { isOffice } from "../../src/lib/tabs";
 import { ORDER_FIGURES } from "../../src/lib/stale-keys";
@@ -66,10 +69,13 @@ export default function OrderDetailScreen() {
   const router = useRouter();
   const user = useAuthStore(st => st.user);
   const office = isOffice(user?.role);
+  // Курьер заказ только читает: правку, отмену, срок и переписку сервер держит за продающими.
+  const acts = user?.role !== "courier";
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const styles = makeStyles(colors, insets.top, insets.bottom);
   const t = useT();
+  const lang = useLang();
   const queryClient = useQueryClient();
   const fadeIn = useSharedValue(0);
 
@@ -78,7 +84,7 @@ export default function OrderDetailScreen() {
   // Агент на слабой связи открывал свой же заказ и читал, что заказа нет, а
   // ниже — что его, возможно, удалили или лишили прав. Он звонил в офис вместо
   // того, чтобы просто повторить.
-  const { data: order, isLoading, isError, error, refetch } = useQuery<OrderDetail | null>({
+  const { data: order, isLoading, isError, error, dataUpdatedAt, refetch } = useQuery<OrderDetail | null>({
     queryKey: ["order", id],
     queryFn: () => getOrderById(Number(id)),
     enabled: !!id,
@@ -86,6 +92,8 @@ export default function OrderDetailScreen() {
   });
   // Кружок — только когда тянут: на isFetching он выезжал сам при каждом возврате на экран.
   const { control } = usePullRefresh(() => refetch());
+  // Заказ стоит и в списках, и в сводках: изменился здесь — перечитать везде.
+  const refresh = () => { for (const queryKey of [["order", id], ...ORDER_FIGURES]) void queryClient.invalidateQueries({ queryKey }); };
 
   /*
     order.cancel снимает только НОВЫЙ заказ — на заказ в обработке он отвечает
@@ -94,29 +102,23 @@ export default function OrderDetailScreen() {
   const cancelMutation = useMutation({
     mutationFn: async () => { await (order?.status === "new" ? cancelOrder(Number(id)) : setOrderStatus(Number(id), "cancelled")); },
     onSuccess: () => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic("success");
       notify.success(t("Заказ отменён", "Buyurtma bekor qilindi"));
-      queryClient.invalidateQueries({ queryKey: ["order", id] });
-      for (const queryKey of ORDER_FIGURES) queryClient.invalidateQueries({ queryKey });
+      refresh();
     },
-    onError: (e) => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      notify.error(errorText(e));
-    },
+    onError: (e) => { haptic("error"); notify.error(errorText(e)); },
   });
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteOrder(Number(id)),
     onSuccess: () => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic("success");
       notify.success(t("Заказ удалён", "Buyurtma o'chirildi"));
-      for (const queryKey of ORDER_FIGURES) queryClient.invalidateQueries({ queryKey });
+      // Сам заказ не перечитываем: его больше нет, и карточка напоследок сказала бы «не найден».
+      for (const queryKey of ORDER_FIGURES) void queryClient.invalidateQueries({ queryKey });
       router.back();
     },
-    onError: (e) => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      notify.error(errorText(e));
-    },
+    onError: (e) => { haptic("error"); notify.error(errorText(e)); },
   });
 
   const [showEditModal, setShowEditModal] = useState(false);
@@ -124,22 +126,28 @@ export default function OrderDetailScreen() {
   // остаток нужны ровно тогда, когда попросили, а useMutation из эффекта
   // под StrictMode терял ответ.
   const [repeating, setRepeating] = useState(false);
-  const [editNotes, setEditNotes] = useState("");
-  const [editDiscount, setEditDiscount] = useState("");
+  const saveMutation = useMutation({
+    /*
+      Одно «Сохранить» на обе вкладки. Кнопок было две, и каждая закрывала окно
+      вместе с несохранённым на соседней: поправил скидку, сохранил состав —
+      скидки как не было.
 
-  const updateMutation = useMutation({
-    mutationFn: () => updateOrder(Number(id), { notes: editNotes || undefined, discount: editDiscount || undefined }),
+      Скидка с заметкой первыми: они ставятся как есть, и если после них состав
+      не прошёл, повтор всего целиком ничего не портит.
+    */
+    mutationFn: async ({ items, details }: OrderChange) => {
+      if (details) await updateOrder(Number(id), details);
+      if (items.length > 0) await updateOrderItems(Number(id), items);
+    },
     onSuccess: () => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic("success");
       notify.success(t("Заказ обновлён", "Buyurtma yangilandi"));
+      // Окно оставалось открытым с прежним составом: второе «Сохранить» слало
+      // те же добавленные строки ещё раз.
       setShowEditModal(false);
-      queryClient.invalidateQueries({ queryKey: ["order", id] });
-      queryClient.invalidateQueries({ queryKey: ["myOrders"] });
     },
-    onError: (e) => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      notify.error(errorText(e));
-    },
+    onError: (e) => { haptic("error"); notify.error(errorText(e)); },
+    onSettled: refresh,
   });
 
   /*
@@ -147,40 +155,17 @@ export default function OrderDetailScreen() {
 
     Грузится только когда его попросили: окно правки открывают ради количества
     гораздо чаще, чем ради нового товара, а позиций у организации сотни.
-    Отказ гасится в пустой список — тогда в окне просто нечего выбрать, но
-    количество правится как раньше.
+    Отказ виден словами и с «Повторить»: он гасился в пустой список, и окно
+    крутило колесо ожидания, пока его не закроют.
   */
   const [needCatalog, setNeedCatalog] = useState(false);
-  const { data: catalog } = useQuery({
+  const { data: catalog, isError: catalogFailed, isFetching: catalogLoading, refetch: loadCatalog } = useQuery({
     queryKey: ["catalog", "orderEdit", order?.shop?.id ?? 0, order?.priceListId ?? 0],
     // Цены — магазина и прайс-листа заказа: те же, что подставит сервер новой
     // строке. Есть у заказа свой список — сервер берёт цену только из него.
-    queryFn: () => getProducts(undefined, order?.shop?.id, order?.priceListId).catch(() => []),
+    queryFn: () => getProducts(undefined, order?.shop?.id, order?.priceListId),
     enabled: needCatalog,
     retry: false,
-  });
-
-  const updateItemsMutation = useMutation({
-    /*
-      Три действия одним списком: изменить количество ({itemId, quantity}),
-      убрать позицию ({itemId, quantity: 0}) и добавить товар
-      ({productId, quantity}). Так их и понимает сервер; цену он назначает сам.
-    */
-    mutationFn: (items: Array<{ itemId?: number; productId?: number; quantity: number }>) =>
-      updateOrderItems(Number(id), items),
-    onSuccess: () => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      notify.success(t("Количество товаров обновлено", "Mahsulot miqdori yangilandi"));
-      // Окно оставалось открытым с прежним составом: второе «Сохранить» слало
-      // те же добавленные строки ещё раз.
-      setShowEditModal(false);
-      queryClient.invalidateQueries({ queryKey: ["order", id] });
-      queryClient.invalidateQueries({ queryKey: ["myOrders"] });
-    },
-    onError: (e) => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      notify.error(errorText(e));
-    },
   });
 
   /*
@@ -196,15 +181,11 @@ export default function OrderDetailScreen() {
   const promiseMutation = useMutation({
     mutationFn: (v: string | null) => setPromisedDelivery(Number(id), v),
     onSuccess: () => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic("success");
       notify.success(t("Срок сохранён", "Muddat saqlandi"));
-      queryClient.invalidateQueries({ queryKey: ["order", id] });
-      queryClient.invalidateQueries({ queryKey: ["myOrders"] });
+      refresh();
     },
-    onError: (e) => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      notify.error(errorText(e));
-    },
+    onError: (e) => { haptic("error"); notify.error(errorText(e)); },
   });
 
   useEffect(() => {
@@ -222,7 +203,7 @@ export default function OrderDetailScreen() {
     if (!order) return;
     const shop = order.shopName ?? "—";
     const total = money(order.total);
-    const status = STATUS_CONFIG[order.status]?.label ?? order.status;
+    const status = orderStatusLabel(order.status);
     Share.share({
       title: t(`Заказ #${order.orderNumber}`, `Buyurtma #${order.orderNumber}`),
       message: t(`Заказ #${order.orderNumber}\nМагазин: ${shop}\nСумма: ${total}\nСтатус: ${status}`, `Buyurtma #${order.orderNumber}\nDo'kon: ${shop}\nSumma: ${total}\nHolat: ${status}`),
@@ -260,10 +241,7 @@ export default function OrderDetailScreen() {
         {
           text: t("Да, отменить", "Ha, bekor qilish"),
           style: "destructive",
-          onPress: () => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            cancelMutation.mutate();
-          },
+          onPress: () => cancelMutation.mutate(),
         },
       ]
     );
@@ -278,33 +256,27 @@ export default function OrderDetailScreen() {
         {
           text: t("Да, удалить", "Ha, o'chirish"),
           style: "destructive",
-          onPress: () => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            deleteMutation.mutate();
-          },
+          onPress: () => deleteMutation.mutate(),
         },
       ]
     );
   }
 
-  function handleEditOpen() {
-    setEditNotes(order?.notes ?? "");
-    // order.discount is stored as a money amount server-side; the edit field
-    // is labeled "%", so convert back to the percentage it represents.
-    const subtotalNum = Number(order?.subtotal ?? 0);
-    const discountAmount = Number(order?.discount ?? 0);
-    const pct = subtotalNum > 0 ? (discountAmount / subtotalNum) * 100 : 0;
-    setEditDiscount(pct > 0 ? String(Number(pct.toFixed(2))) : "");
-    setShowEditModal(true);
+  /** Скидка в заказе лежит деньгами, а правят её процентом. */
+  function discountPercent(): string {
+    const whole = Number(order?.subtotal ?? 0);
+    const pct = whole > 0 ? (Number(order?.discount ?? 0) / whole) * 100 : 0;
+    return pct > 0 ? String(Number(pct.toFixed(2))) : "";
   }
 
   if (isLoading) return <LoadingState colors={colors} />;
 
-  if (isError || !order) {
-    // Запрос не дошёл — это про связь, а не про заказ: та же проверка, что
-    // решает, класть ли действие в очередь. Тогда заказ на месте, и человеку
-    // нужна кнопка «Повторить», а не рассказ про удаление и права.
-    const noConnection = isError && isRetryableError(error);
+  // Запрос не дошёл — это про связь, а не про заказ: та же проверка, что
+  // решает, класть ли действие в очередь. Тогда заказ на месте, и человеку
+  // нужна кнопка «Повторить», а не рассказ про удаление и права. А загруженный
+  // раньше остаётся на экране: агент читает по нему состав прямо в магазине.
+  const noConnection = isError && isRetryableError(error);
+  if (!order || (isError && !noConnection)) {
     return (
       <View style={styles.centered}>
         <View style={[styles.errorIcon, { backgroundColor: noConnection ? colors.status.warningDim : colors.status.dangerDim }]}>
@@ -345,11 +317,12 @@ export default function OrderDetailScreen() {
   const discount = Number(order.discount ?? 0);
 
   return (
-    <View style={styles.root}>
+    <KeyboardSpace style={styles.root}>
       {/* Fixed top bar */}
       <View style={styles.topBar}>
         <PressableScale
-          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.back(); }}
+          onPress={() => router.back()}
+          accessibilityLabel={t("Назад", "Orqaga")}
           haptic="light"
           style={styles.topBarBack}
         >
@@ -357,9 +330,9 @@ export default function OrderDetailScreen() {
         </PressableScale>
         <View style={{ flex: 1 }}>
           <Text style={styles.topBarTitle}>{t("Заказ", "Buyurtma")} #{order.orderNumber}</Text>
-          <Text style={styles.topBarSub}>{fmt(order.createdAt)}</Text>
+          <Text style={styles.topBarSub}>{fmt(order.createdAt, lang)}</Text>
         </View>
-        <PressableScale onPress={handleShare} haptic="light" style={styles.topBarAction}>
+        <PressableScale onPress={handleShare} haptic="light" accessibilityLabel={t("Поделиться", "Ulashish")} style={styles.topBarAction}>
           <Feather name="share-2" size={18} color={colors.brand.primaryLight} />
         </PressableScale>
       </View>
@@ -368,10 +341,13 @@ export default function OrderDetailScreen() {
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           refreshControl={control}
         >
+        {noConnection ? <StaleNote at={dataUpdatedAt} /> : null}
         <PipelineBanner status={order.status} holdReason={order.holdReason} colors={colors} />
         {office && order.status === "pending" ? <HoldDecision order={order} /> : null}
+        <DeliveryFailures failures={order.deliveryFailures} />
         <OrderInfoCard order={order} colors={colors} />
         {/*
           Обещанный срок — сразу под сведениями о заказе: агент, открывший
@@ -383,33 +359,32 @@ export default function OrderDetailScreen() {
             onChange={(v) => promiseMutation.mutate(v)}
             status={order.status}
             deliveredAt={order.deliveredAt ?? null}
-            editable={canMovePromise(order.status)}
+            editable={acts && canMovePromise(order.status)}
             disabled={promiseMutation.isPending}
           />
         </Card>
         <OrderItemsList order={order} colors={colors} />
         <OrderFinancialSummary order={order} subtotal={subtotal} discount={discount} colors={colors} />
-        <OrderActions
+        {acts ? <OrderActions
           canEdit={canEdit}
           canCancel={canCancel}
           canDelete={canDelete}
           cancelPending={cancelMutation.isPending}
           deletePending={deleteMutation.isPending}
-          onEdit={handleEditOpen}
+          onEdit={() => setShowEditModal(true)}
           onCancel={handleCancel}
           onDelete={handleDelete}
-          // Курьер заказы не оформляет — сервер (fieldSalesQuery) ему откажет.
-          onRepeat={order.shop?.id && user?.role !== "courier" ? handleRepeat : undefined}
+          onRepeat={order.shop?.id ? handleRepeat : undefined}
           repeatPending={repeating}
           colors={colors}
-        />
+        /> : null}
         {/*
           Переписка — под действиями, а не над ними: сперва то, что с заказом
           делают, потом то, что о нём говорят. Обе ручки открыты агенту и не
           вызывались из приложения ниоткуда — переписка велась в вебе, а
           агент, которого она касается, её не видел.
         */}
-        <OrderComments orderId={Number(id)} />
+        {acts ? <OrderComments orderId={Number(id)} /> : null}
         <View style={{ height: 32 }} />
         </ScrollView>
       </Animated.View>
@@ -417,9 +392,9 @@ export default function OrderDetailScreen() {
       <OrderEditModal
         visible={showEditModal}
         canEditDetails={office}
-        notes={editNotes}
-        discount={editDiscount}
-        items={(order?.items ?? []).map(item => ({
+        notes={order.notes ?? ""}
+        discount={discountPercent()}
+        items={(order.items ?? []).map(item => ({
           id: item.id,
           // Товар нужен, чтобы добавленную строку было чем отправить: сервер
           // различает правку позиции (itemId) и вставку новой (productId).
@@ -432,16 +407,14 @@ export default function OrderDetailScreen() {
           unitPrice: Number(item.unitPrice) || 0,
           unit: item.unit,
         }))}
-        saving={updateMutation.isPending || updateItemsMutation.isPending}
-        onNotesChange={setEditNotes}
-        onDiscountChange={setEditDiscount}
+        saving={saveMutation.isPending}
         catalog={catalog}
-        onNeedCatalog={() => setNeedCatalog(true)}
-        onSaveItems={(items) => updateItemsMutation.mutate(items)}
-        onSave={() => updateMutation.mutate()}
+        catalogFailed={catalogFailed && !catalogLoading}
+        onNeedCatalog={() => { setNeedCatalog(true); if (catalogFailed) void loadCatalog(); }}
+        onSave={(change) => saveMutation.mutate(change)}
         onClose={() => setShowEditModal(false)}
         colors={colors}
       />
-    </View>
+    </KeyboardSpace>
   );
 }

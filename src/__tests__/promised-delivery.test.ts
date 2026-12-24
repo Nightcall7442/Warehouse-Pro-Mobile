@@ -18,7 +18,7 @@ import { describe, it, expect } from "@jest/globals";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  dayChoices, TIME_CHOICES, combineLocal, splitLocal, formatPromise,
+  dayChoices, TIME_CHOICES, combineLocal, splitLocal, formatPromise, timesLeft,
   promiseState, canMovePromise,
 } from "../lib/promised-delivery";
 
@@ -90,6 +90,13 @@ describe("день и время складываются в мгновение"
   it("время предлагается рабочими часами", () => {
     expect(TIME_CHOICES.length).toBeGreaterThan(3);
     for (const t of TIME_CHOICES) expect(t).toMatch(/^\d{2}:\d{2}$/);
+  });
+
+  it("прошедший час не предлагается", () => {
+    const now = new Date(2026, 8, 11, 15, 0).getTime();
+    expect(timesLeft("2026-09-11", now)).toEqual(["17:00", "19:00"]);
+    expect(timesLeft("2026-09-12", now)).toEqual([...TIME_CHOICES]);
+    expect(timesLeft("2026-09-10", now)).toEqual([]);
   });
 });
 
@@ -215,7 +222,7 @@ describe("срок ставит человек", () => {
     const block = DETAIL.slice(tag!.index!, DETAIL.indexOf("/>", tag!.index!));
     expect(block).toContain("value={order.promisedDeliveryAt ?? null}");
     expect(block).toContain("deliveredAt={order.deliveredAt ?? null}");
-    expect(block).toContain("editable={canMovePromise(order.status)}");
+    expect(block).toContain("editable={acts && canMovePromise(order.status)}");
   });
 
   it("пустой срок снимает обещание, а не оставляет прежнее", () => {

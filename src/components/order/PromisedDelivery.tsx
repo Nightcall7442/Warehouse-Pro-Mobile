@@ -7,10 +7,12 @@ import {
   dayChoices,
   TIME_CHOICES,
   combineLocal,
+  timesLeft,
   splitLocal,
   formatPromise,
   promiseState,
 } from "../../lib/promised-delivery";
+import { useNow } from "../../hooks/useNow";
 import { useLang, useT } from "../../i18n";
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -52,8 +54,12 @@ export function PromisedDelivery({
   const colors = useThemeColors();
   const t = useT();
   const lang = useLang();
-  const days = useMemo(() => dayChoices(new Date(), 7, lang), [lang]);
+  const now = useNow(60_000, editable);
+  // Вечером «Сегодня» предлагать уже нечем — дня в ряду нет.
+  const days = useMemo(() => dayChoices(new Date(now), 7, lang).map(d => ({ ...d, left: timesLeft(d.date, now) })).filter(d => d.left.length > 0), [now, lang]);
   const picked = splitLocal(value);
+  // Прошедшего дня в ряду нет: новый час относится к ближайшему, где он впереди.
+  const day = days.find(d => d.date === picked?.date);
   const state = promiseState(value, status, deliveredAt);
 
   const choose = (date: string, time: string) => {
@@ -84,7 +90,7 @@ export function PromisedDelivery({
         }}>
           {t("Обещанный срок", "Va'da qilingan muddat")}
         </Text>
-        {!value && (
+        {!value && editable && (
           <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary }}>
             {t("необязательно", "ixtiyoriy")}
           </Text>
@@ -121,9 +127,9 @@ export function PromisedDelivery({
                   disabled={disabled}
                   accessibilityRole="button"
                   accessibilityLabel={t(`День доставки: ${d.label}`, `Yetkazish kuni: ${d.label}`)}
-                  // Времени ещё нет — берём первое из ряда, чтобы одно касание
-                  // уже дало осмысленный срок, а не половину выбора.
-                  onPress={() => choose(d.date, picked?.time ?? TIME_CHOICES[0])}
+                  // Времени ещё нет — берём ближайшее из оставшихся, чтобы одно
+                  // касание уже дало осмысленный срок, а не половину выбора.
+                  onPress={() => choose(d.date, picked && d.left.includes(picked.time) ? picked.time : d.left[0])}
                   style={chip(active)}
                 >
                   <Text style={chipText(active)}>{d.label}</Text>
@@ -135,15 +141,17 @@ export function PromisedDelivery({
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm, paddingVertical: 2 }}>
             {TIME_CHOICES.map(tm => {
               const active = picked?.time === tm;
+              // День ещё не выбран — ближайший, где этот час впереди: «к девяти»
+              // после обеда значит завтра.
+              const on = day ? (day.left.includes(tm) ? day : undefined) : days.find(d => d.left.includes(tm));
               return (
                 <Pressable
                   key={tm}
-                  disabled={disabled}
+                  disabled={disabled || !on}
                   accessibilityRole="button"
                   accessibilityLabel={t(`Время доставки: ${tm}`, `Yetkazish vaqti: ${tm}`)}
-                  // День ещё не выбран — значит «сегодня»: так это и говорят.
-                  onPress={() => choose(picked?.date ?? days[0].date, tm)}
-                  style={chip(active)}
+                  onPress={() => { if (on) choose(on.date, tm); }}
+                  style={[chip(active), !on && !active && { opacity: 0.4 }]}
                 >
                   <Text style={chipText(active)}>{tm}</Text>
                 </Pressable>

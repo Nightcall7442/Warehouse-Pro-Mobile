@@ -8,7 +8,9 @@ import { Card } from "../ui";
 import { getOrderComments, addOrderComment, type OrderComment } from "../../api";
 import { errorText } from "../../lib/error-text";
 import { notify } from "../../store/toast";
-import * as Haptics from "expo-haptics";
+import { haptic } from "../../lib/haptics";
+import { whenAt } from "../../lib/dates";
+import { useLeaveGuard } from "../../hooks/useLeaveGuard";
 import { useT, useLang } from "../../i18n";
 
 /**
@@ -38,6 +40,11 @@ export function OrderComments({ orderId }: { orderId: number }) {
   const lang = useLang();
   const qc = useQueryClient();
   const [draft, setDraft] = useState("");
+  // Набранное и не отправленное пропадало от одного нажатия «назад».
+  useLeaveGuard(draft.trim().length > 0, {
+    title: t("Сообщение не отправлено", "Xabar yuborilmagan"),
+    text: t("Если уйти, набранное пропадёт.", "Chiqsangiz, yozilgani yo'qoladi."),
+  });
 
   const q = useQuery({
     queryKey: ["orderComments", orderId],
@@ -48,11 +55,11 @@ export function OrderComments({ orderId }: { orderId: number }) {
   const add = useMutation({
     mutationFn: (content: string) => addOrderComment(orderId, content),
     onSuccess: () => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      haptic("success");
       setDraft("");
       qc.invalidateQueries({ queryKey: ["orderComments", orderId] });
     },
-    onError: (e) => notify.error(errorText(e)),
+    onError: (e) => { haptic("error"); notify.error(errorText(e)); },
   });
 
   /*
@@ -104,7 +111,7 @@ export function OrderComments({ orderId }: { orderId: number }) {
                   {c.userName ?? t("Сотрудник", "Xodim")}
                 </Text>
                 <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary }}>
-                  {c.createdAt ? new Date(c.createdAt).toLocaleString(lang === "uz" ? "uz-Latn-UZ" : "ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}
+                  {whenAt(c.createdAt, lang)}
                 </Text>
               </View>
               <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.secondary, marginTop: 2 }}>
