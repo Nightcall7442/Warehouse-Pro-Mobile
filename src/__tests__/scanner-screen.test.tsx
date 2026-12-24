@@ -79,7 +79,7 @@ describe("сканер", () => {
     fireEvent.click(screen.getByLabelText("Больше"));
     expect(flat(screen.getByTestId("scan-qty"))).toBe("2шт");
 
-    expect(flat(screen.getByTestId("cart-bar"))).toContain("Взаказе:2товара30000сум");
+    expect(flat(screen.getByTestId("cart-bar"))).toContain("2товара30000сум");
     fireEvent.click(screen.getByText("Оформить"));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/order/new", params: { fromCart: "1" } });
     // Каталог лежит в телефоне: сервер не спрашивали ни разу.

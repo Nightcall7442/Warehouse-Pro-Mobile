@@ -11,5 +11,8 @@ export const SCREEN_END = 32;
 
 export const FAB_SIZE = 56;
 
+/** То же для плашки «В заказе: 3 товара → Оформить». */
+export const CART_BAR_ROOM = 64 + Spacing.md;
+
 /** Сколько места оставить под последней строкой, чтобы висячая кнопка её не закрывала. */
 export const FAB_ROOM = FAB_SIZE + Spacing.lg * 2;

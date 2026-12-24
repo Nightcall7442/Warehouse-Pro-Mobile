@@ -66,8 +66,11 @@ export function Segmented<K extends string>({ items, value, onChange, label, tes
 export interface FilterChip<K extends string> { key: K; label: string; count?: number; color?: string; icon?: keyof typeof Feather.glyphMap }
 
 /** Отбор: чипы в один ряд, лишнее уезжает вбок. */
-export function FilterChips<K extends string>({ items, value, onChange, testID }: {
-  items: readonly FilterChip<K>[]; value: K; onChange: (key: K) => void; testID?: string;
+export function FilterChips<K extends string>({ items, value, onChange, home, testID }: {
+  items: readonly FilterChip<K>[]; value: K; onChange: (key: K) => void;
+  /** Куда вернуться, если нажали уже выбранный чип: отбор снимают там же, где ставили. */
+  home?: K;
+  testID?: string;
 }) {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
@@ -79,8 +82,9 @@ export function FilterChips<K extends string>({ items, value, onChange, testID }
       {items.map(item => {
         const on = item.key === value;
         const ink = on ? colors.brand.ink : colors.text.primary;
+        const next = on ? home ?? value : item.key;
         return (
-          <PressableScale key={item.key} onPress={() => { if (!on) onChange(item.key); }} haptic={on ? "none" : "selection"} accessibilityRole="radio" accessibilityState={{ checked: on }}
+          <PressableScale key={item.key} testID={testID && `${testID}-${item.key}`} onPress={() => { if (next !== value) onChange(next); }} haptic={next === value ? "none" : "selection"} accessibilityRole="radio" accessibilityState={{ checked: on }}
             hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
             style={{
               minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, borderRadius: Radii.full,

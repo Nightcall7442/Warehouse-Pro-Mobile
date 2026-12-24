@@ -285,7 +285,7 @@ describe("экран товара", () => {
     api.getProducts.mockResolvedValue([MILK, BREAD]);
     const Product = require("../../app/product/[id]").default;
     withClient(<Product />);
-    await screen.findByText("Батон");
+    await screen.findAllByText("Батон");
     expect(screen.queryByTestId("product-was")).toBeNull();
     expect(screen.queryByTestId("product-sell-first")).toBeNull();
   });

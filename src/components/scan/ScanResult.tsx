@@ -1,5 +1,5 @@
 /** Что ответил последний код: товар, «такого нет» или «не удалось спросить». */
-import React from "react";
+import React, { useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useRouter } from "expo-router";
 import type { Product } from "../../api";
@@ -13,6 +13,7 @@ import { formatMoney } from "../../store/branding";
 import { useCartStore, useMyCartLines } from "../../store/cart";
 import { useThemeColors } from "../../store/theme";
 import { Spacing } from "../../theme";
+import { AmountWindow } from "../goods/AmountWindow";
 import { Group, IconTile, Row } from "../kit/Group";
 import { MiniButton } from "../kit/MiniButton";
 import { ProductPic } from "../kit/ProductPic";
@@ -28,12 +29,14 @@ function Found({ product }: { product: Product }) {
   const t = useT();
   const lang = useLang();
   const add = useCartStore(s => s.add);
+  const [typing, setTyping] = useState(false);
   const line = useMyCartLines().find(l => l.productId === product.id);
   const unit = unitShort(product.unit, lang);
   const stock = Number(product.available ?? 0);
   const mark = stock > 0 ? liveMarkdown(product) : null;
   const left = t(`Остаток ${formatQty(stock)} ${unit}`, `Qoldiq ${formatQty(stock)} ${unit}`);
   return (
+    <>
     <Group testID="scan-found">
       <Row
         lead={<ProductPic photo={product.photoUrl} />} title={product.name} titleLines={2} subtitle={`${formatMoney(product.unitPrice)} / ${unit}`}
@@ -45,11 +48,13 @@ function Found({ product }: { product: Product }) {
       {stock > 0 ? (
         <Below>
           {line
-            ? <Stepper testID="scan-qty" value={`${formatQty(line.quantity)} ${unit}`} onLess={() => add(product, -1)} onMore={() => add(product, 1)} moreOff={Number(line.quantity) >= stock} />
+            ? <Stepper testID="scan-qty" value={`${formatQty(line.quantity)} ${unit}`} onLess={() => add(product, -1)} onMore={() => add(product, 1)} moreOff={Number(line.quantity) >= stock} onType={() => setTyping(true)} />
             : <MiniButton testID="scan-add" tone="solid" icon="plus" height={44} grow label={t("В заказ", "Buyurtmaga")} onPress={() => add(product, 1)} />}
         </Below>
       ) : null}
     </Group>
+    <AmountWindow product={typing ? product : null} value={Number(line?.quantity ?? 0)} onSave={(p, n) => add(p, n - Number(line?.quantity ?? 0))} onClose={() => setTyping(false)} />
+    </>
   );
 }
 

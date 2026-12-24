@@ -10,10 +10,10 @@
  * описание), телефон не показывал ни одного.
  *
  * Здесь проверяется то, что ломается молча:
- *   · кнопка стоит ПОСЛЕ прокрутки — иначе её снова унесёт за нижний край;
+ *   · кнопка стоит ВНЕ прокрутки — иначе её снова унесёт за нижний край;
  *   · нулевой остаток гасит кнопку, а не отправляет заказ в отказ;
- *   · «плюс» не считает выше остатка, и выбранное количество доезжает
- *     до экрана нового заказа;
+ *   · «плюс» не считает выше остатка, и выбранное количество ложится в ту же
+ *     корзину, что у каталога: раньше каждый товар уходил отдельным заказом;
  *   · сведения с сервера действительно напечатаны;
  *   · без связи экран берёт копию каталога с диска, как и вкладка каталога;
  *   · каталог ведёт на этот экран, маршрут заявлен, а старый лист не вернулся.
@@ -53,6 +53,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as api from "../api";
 import { saveOfflineCopy } from "../lib/offline-copy";
 import { useAuthStore } from "../store/auth";
+import { myCartLines, useCartStore } from "../store/cart";
 import type { Product } from "../api";
 
 const ROOT = process.cwd();
@@ -82,7 +83,7 @@ async function show(over: Partial<Product> = {}) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   const Screen = require("../../app/product/[id]").default;
   render(<QueryClientProvider client={qc}><Screen /></QueryClientProvider>);
-  await waitFor(() => expect(screen.getByText(product(over).name)).toBeTruthy());
+  await screen.findByRole("heading", { name: product(over).name });
 }
 
 // Первый require экрана на полном наборе занимает секунды (шрифты, иконки,
@@ -94,18 +95,18 @@ beforeEach(() => {
   mockPush.mockReset(); mockBack.mockReset();
   mockRouteParams = { id: "1" };
   getProducts.mockReset();
+  useAuthStore.setState({ user: { id: 1, name: "Агент", role: "agent" } as never });
+  useCartStore.setState({ carts: {} });
 });
 
 describe("кнопку видно при любом содержимом", () => {
-  it("количество и кнопка стоят после прокручиваемой части, а не внутри неё", () => {
-    const src = read("app/product/[id].tsx");
-    const scrollEnds = src.indexOf("</ScrollView>");
-    const button = src.indexOf('t(`В заказ · ');
-    expect(scrollEnds).toBeGreaterThan(0); // прокрутка на экране товара пропала
-    expect(button).toBeGreaterThan(0); // кнопка заказа пропала
-    expect(scrollEnds).toBeLessThan(button);
+  it("количество и кнопка стоят вне прокручиваемой части", async () => {
+    await show();
+    const moving = screen.getByTestId("product-photo").parentElement!;
+    expect(moving.contains(screen.getByRole("heading", { name: product().name }))).toBe(true);
+    for (const id of ["qty", "product-add"]) expect(moving.contains(screen.getByTestId(id))).toBe(false);
     // Низ отбит от системной панели тем же помощником, что и остальные экраны.
-    expect(src.slice(scrollEnds)).toContain("safeBottomPadding(insets.bottom)");
+    expect(read("app/product/[id].tsx")).toContain("paddingBottom: safeBottomPadding(insets.bottom)");
   });
 });
 
@@ -115,7 +116,7 @@ describe("название не закрывает фотографию", () => 
   it("название и артикул стоят под снимком, а не на нём", async () => {
     await show();
     const photo = screen.getByTestId("product-photo");
-    for (const text of [screen.getByText(product().name), screen.getByText(/арт\. A53/)]) {
+    for (const text of [screen.getByRole("heading", { name: product().name }), screen.getByText(/арт\. A53/)]) {
       expect(photo.contains(text)).toBe(false);
       expect(photo.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -143,20 +144,49 @@ describe("остаток есть", () => {
     fireEvent.click(plus);
     fireEvent.click(plus);
     fireEvent.click(plus);
-    expect(screen.getByTestId("qty").textContent).toBe("2");
+    expect(screen.getByTestId("qty-value").textContent).toBe("2");
     expect(screen.getByText(/В заказ · 19 000/)).toBeTruthy();
   });
 
-  it("выбранное количество уезжает на экран нового заказа", async () => {
+  it("выбранное ложится в общую корзину к остальному, и оформляют всё сразу", async () => {
+    useCartStore.getState().add({ id: 7, name: "Вода", unitPrice: "3000", available: "9" }, 2);
     await show({ available: "5" });
     fireEvent.click(screen.getByLabelText("Больше"));
     fireEvent.click(screen.getByLabelText("Больше"));
-    fireEvent.click(screen.getByText(/В заказ/));
-    expect(mockPush).toHaveBeenCalledTimes(1);
-    expect(mockPush.mock.calls[0][0]).toEqual({
-      pathname: "/order/new",
-      params: { productId: "1", productName: product().name, productPrice: "9500", productQty: "3" },
-    });
+    fireEvent.click(screen.getByTestId("product-add"));
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(myCartLines().map(l => [l.productId, l.quantity])).toEqual([[7, "2"], [1, "3"]]);
+    // Дальше плюс и минус правят уже корзину.
+    fireEvent.click(screen.getByLabelText("Больше"));
+    expect(myCartLines()[1].quantity).toBe("4");
+    fireEvent.click(screen.getByText("Оформить · 2 товара"));
+    expect(mockPush.mock.calls).toEqual([[{ pathname: "/order/new", params: { fromCart: "1" } }]]);
+  });
+
+  it("минус на последней штуке убирает товар из заказа", async () => {
+    await show();
+    fireEvent.click(screen.getByTestId("product-add"));
+    fireEvent.click(screen.getByLabelText("Меньше"));
+    expect(myCartLines()).toEqual([]);
+    expect(screen.getByText(/В заказ · 9 500/)).toBeTruthy();
+  });
+
+  it("сорок ящиков набирают числом: больше остатка не пускает, упаковка прибавляется одним нажатием", async () => {
+    await show({ available: "200" });
+    fireEvent.click(screen.getByTestId("qty-value"));
+    const field = screen.getByTestId("amount-input");
+    fireEvent.change(field, { target: { value: "300" } });
+    expect(screen.getByText("На складе только 200 шт")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("amount-save"));
+    expect(myCartLines()).toEqual([]);
+    // Мусор в поле не попадает.
+    fireEvent.change(field, { target: { value: "4а" } });
+    expect((field as HTMLInputElement).value).toBe("300");
+    fireEvent.change(field, { target: { value: "40" } });
+    fireEvent.click(screen.getByTestId("amount-pack"));
+    expect((field as HTMLInputElement).value).toBe("52");
+    fireEvent.click(screen.getByTestId("amount-save"));
+    expect(myCartLines()[0]).toMatchObject({ productId: 1, quantity: "52" });
   });
 });
 
@@ -174,7 +204,7 @@ describe("сведения с сервера напечатаны", () => {
     await show({ code: undefined, barcode: null, category: undefined, packSize: null, unitWeight: "0.000", description: null });
     expect(screen.queryByText("Штрих-код")).toBeNull();
     expect(screen.queryByText("Упаковка")).toBeNull();
-    expect(screen.queryByText("ОПИСАНИЕ")).toBeNull();
+    expect(screen.queryByText("Описание")).toBeNull();
     expect(screen.getByText("Сведения о товаре не заполнены")).toBeTruthy();
   });
 });
@@ -189,7 +219,7 @@ describe("без связи", () => {
     await act(async () => {
       render(<QueryClientProvider client={qc}><Screen /></QueryClientProvider>);
     });
-    await waitFor(() => expect(screen.getByText("Из кэша")).toBeTruthy());
+    await screen.findByRole("heading", { name: "Из кэша" });
     // Остаток вчерашний — об этом сказано рядом с ценой.
     expect(screen.getByTestId("stale-note")).toBeTruthy();
     await AsyncStorage.clear();
@@ -206,14 +236,14 @@ describe("без связи", () => {
     expect(mockBack).toHaveBeenCalled();
     getProducts.mockResolvedValue([product()]);
     fireEvent.click(screen.getByText("Повторить"));
-    await waitFor(() => expect(screen.getByText(product().name)).toBeTruthy());
+    await screen.findByRole("heading", { name: product().name });
   });
 });
 
 describe("проводка", () => {
   it("каталог ведёт на экран товара, старый лист не вернулся", () => {
     const src = read("app/(tabs)/catalog.tsx");
-    expect(src).toContain("router.push(`/product/${item.id}`)");
+    expect(src).toContain("router.push(`/product/${p.id}`)");
     expect(src).not.toContain("ProductDetail");
   });
 
@@ -227,9 +257,8 @@ describe("проводка", () => {
     expect(src).toContain("Number(params.productQty)");
   });
 
-  it("строка сведений живёт в ui.tsx одна на магазин и товар", () => {
-    expect(read("src/components/ui.tsx")).toContain("export function InfoRow(");
+  it("строка сведений — общая деталь, своей у экрана нет", () => {
     expect(read("app/shop/[id].tsx")).not.toContain("function InfoRow(");
-    expect(read("app/product/[id].tsx")).toContain("InfoRow");
+    expect(read("app/product/[id].tsx")).toContain('from "../../src/components/kit/FactRow"');
   });
 });

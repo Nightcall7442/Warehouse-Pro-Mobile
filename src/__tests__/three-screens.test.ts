@@ -19,7 +19,7 @@ describe("каталог", () => {
     // Было «1250.000 кг»: DECIMAL приходит строкой, и агент у полки читал
     // владельцу три нуля после запятой.
     expect(src).not.toContain("{product.available} {unitLabel");
-    expect(src).toContain("formatQty(product.available)");
+    expect(read("src/components/goods/good-words.ts")).toContain("formatQty(stock)");
   });
 });
 

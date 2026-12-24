@@ -59,7 +59,7 @@ describe("каталог", () => {
   });
 
   it("остаток печатается количеством, а не «150.00»", () => {
-    expect(src).toContain("formatQty(product.available)");
+    expect(read("../components/goods/good-words.ts")).toContain("formatQty(stock)");
   });
 });
 

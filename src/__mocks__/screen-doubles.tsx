@@ -9,7 +9,7 @@ export const signIn = (role: string, over: object = {}) => useAuthStore.setState
 
 export function showScreen(node: React.ReactElement) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-  return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
+  return { client, ...render(<QueryClientProvider client={client}>{node}</QueryClientProvider>) };
 }
 
 /** Дождаться, пока уйдут ответы, которых никто не ждёт. */

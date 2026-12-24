@@ -1,0 +1,65 @@
+/**
+ * «В заказ» → «− 12 +».
+ *
+ * Высота одна в обоих видах, поэтому карточка под пальцем не прыгает. Нажатие
+ * на само число открывает набор: сорок ящиков плюсом не набирают.
+ */
+import React from "react";
+import { Text, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import { useT } from "../../i18n";
+import { qty } from "../../lib/format";
+import { useThemeColors } from "../../store/theme";
+import { Radii, Typography } from "../../theme";
+import { PressableScale } from "../Animated";
+import { MiniButton } from "../kit/MiniButton";
+
+const AMOUNT_HEIGHT = 44;
+
+export function AmountControl({ id, name, value, stock, compact, onBump, onType }: {
+  id: number;
+  /** Для чтения вслух: «Больше: Вода 0,5». */
+  name: string;
+  value: number;
+  /** null — остаток неизвестен и набору не мешает. */
+  stock: number | null;
+  /** В строке списка: вместо кнопки с подписью — один плюс. */
+  compact?: boolean;
+  onBump: (delta: number) => void;
+  onType: () => void;
+}) {
+  const colors = useThemeColors();
+  const t = useT();
+
+  if (value <= 0) {
+    if (stock !== null && stock <= 0) {
+      return compact ? null : (
+        <View style={{ height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center" }}>
+          <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.tertiary }}>{t("Нет на складе", "Omborda yo'q")}</Text>
+        </View>
+      );
+    }
+    return (
+      <MiniButton testID={`add-${id}`} tone={compact ? "brand" : "quiet"} icon="plus" height={AMOUNT_HEIGHT} label={compact ? undefined : t("В заказ", "Buyurtmaga")}
+        accessibilityLabel={t(`В заказ: ${name}`, `Buyurtmaga: ${name}`)} onPress={() => onBump(1)} />
+    );
+  }
+
+  const full = stock !== null && value >= stock;
+  const step = (icon: "minus" | "plus", label: string, delta: number, off: boolean) => (
+    <PressableScale testID={`stepper-${icon}-${id}`} onPress={() => onBump(delta)} disabled={off} accessibilityLabel={`${label}: ${name}`} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
+      style={{ width: AMOUNT_HEIGHT, height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center" }}>
+      <Feather name={icon} size={18} color={colors.accent.primary} />
+    </PressableScale>
+  );
+  return (
+    <View testID={`stepper-${id}`} style={{ flexDirection: "row", alignItems: "center", height: AMOUNT_HEIGHT, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: colors.brand.primaryDim }}>
+      {step("minus", t("Меньше", "Kamroq"), -1, false)}
+      <PressableScale testID={`amount-${id}`} onPress={onType} haptic="none" accessibilityLabel={t(`${name}: ${qty(value)}. Набрать число`, `${name}: ${qty(value)}. Sonini yozish`)} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
+        style={{ flexGrow: compact ? 0 : 1, flexShrink: 1, minWidth: 30, height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center" }}>
+        <Text accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.accent.primary, fontVariant: ["tabular-nums"] }}>{qty(value)}</Text>
+      </PressableScale>
+      {step("plus", t("Больше", "Ko'proq"), 1, full)}
+    </View>
+  );
+}
