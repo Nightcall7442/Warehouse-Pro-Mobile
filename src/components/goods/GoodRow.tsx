@@ -15,6 +15,7 @@ import { Money } from "../kit/Money";
 import { ProductPic } from "../kit/ProductPic";
 import { AmountControl } from "./AmountControl";
 import { useGoodWords } from "./good-words";
+import { inPhrase, usePlaceWords } from "./goods-place";
 import type { GoodProps } from "./GoodTile";
 
 /** Место под «− 120 +» справа от цены — занято всегда, есть товар в заказе или нет. */
@@ -24,6 +25,7 @@ export const GoodRow = React.memo(function GoodRow({ product, value, lastTime, t
   const colors = useThemeColors();
   const t = useT();
   const w = useGoodWords(product, value);
+  const place = usePlaceWords();
   const { id, name } = product;
   const small = { fontFamily: Typography.fontMedium, fontSize: 12.5, lineHeight: 17, color: colors.text.secondary } as const;
   return (
@@ -39,7 +41,7 @@ export const GoodRow = React.memo(function GoodRow({ product, value, lastTime, t
               <Money value={w.price} size={15} unitSize={12} color={colors.text.primary} unitColor={colors.text.tertiary} />
               {w.was ? <Text testID={`${tag}-was-${id}`} style={[small, { color: colors.text.tertiary, textDecorationLine: "line-through" }]}>{w.was}</Text> : null}
             </View>
-            <Text testID={`${tag}-stock-${id}`} style={[small, w.has ? null : { color: colors.status.dangerInk }]}>{w.has ? w.left : t("нет на складе", "omborda yo'q")}</Text>
+            <Text testID={`${tag}-stock-${id}`} style={[small, w.has ? null : { color: colors.status.dangerInk }]}>{w.has ? w.left : inPhrase(place.none)}</Text>
           </View>
         </View>
       </PressableRow>

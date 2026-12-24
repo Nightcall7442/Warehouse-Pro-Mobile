@@ -2005,8 +2005,10 @@ export interface VanDayLine {
   loaded: number; sold: number; onHand: number;
   /** Сколько можно продать: остаток без просроченного. */
   sellable: number;
+  /* Прежний сервер этого не присылает — список без фото, поиск только по названию. */
+  photoUrl?: string | null; code?: string | null; barcode?: string | null; category?: string | null;
 }
-export interface VanDaySale { id: number; orderNumber: string; shopName: string; total: number; paymentMethod: string | null; cash: number; credit: number; closed: boolean }
+export interface VanDaySale { id: number; orderNumber: string; shopName: string; total: number; paymentMethod: string | null; deliveredAt?: string | null; cash: number; credit: number; closed: boolean }
 export interface VanDay {
   since: string | null;
   lines: VanDayLine[];
@@ -2014,7 +2016,11 @@ export interface VanDay {
   /** cash — наличные на руках по этой машине: столько сдавать вечером. */
   totals: { count: number; total: number; cash: number; nonCash: number; credit: number };
 }
-export interface VanShop { id: number; name: string; ownerName: string | null; address: string | null; debt: string | null; creditLimit: string | null }
+export interface VanShop {
+  id: number; name: string; ownerName: string | null; address: string | null; debt: string | null; creditLimit: string | null;
+  /* Прежний сервер этого не присылает. */
+  photoUrl?: string | null; gpsLat?: string | null; gpsLng?: string | null;
+}
 export interface VanItem { productId: number; quantity: number }
 
 export async function getVanStatus(): Promise<VanStatus> {
@@ -2029,8 +2035,9 @@ export async function getVanDay(vanId: number): Promise<VanDay> {
 export async function getVanDebts(): Promise<{ people: Array<{ userId: number; balance: number }> }> {
   return trpcQuery("van.debts");
 }
-export async function getVanShops(search?: string): Promise<VanShop[]> {
-  return trpcQuery("van.shops", search ? { search } : undefined);
+/** near — где стоит машина: ближайшие первыми. Прежний сервер места не поймёт и ответит по алфавиту. */
+export async function getVanShops(search?: string, near?: { lat: number; lng: number }): Promise<VanShop[]> {
+  return trpcQuery("van.shops", search || near ? { search, near } : undefined);
 }
 export async function getVanQuote(input: { vanId: number; shopId: number; items: VanItem[] }): Promise<{ total: number; lines: Array<{ productId: number; price: number }> }> {
   return trpcQuery("van.quote", input);

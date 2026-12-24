@@ -8,10 +8,13 @@ import { formatMoney } from "../../store/branding";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
 import { FadeInItem, PressableScale } from "../Animated";
+import { usePlaceWords } from "../goods/goods-place";
 import { MiniButton } from "../kit/MiniButton";
 
 export function OrderBar({ count, total, action, onAction, onClear, testID, actionID, style }: {
-  count: number; total: number;
+  count: number;
+  /** null — ещё считают: прежнюю сумму за новую не выдаём. */
+  total: number | null;
   action: string; onAction: () => void;
   onClear?: () => void;
   testID?: string; actionID?: string; style?: StyleProp<ViewStyle>;
@@ -19,14 +22,15 @@ export function OrderBar({ count, total, action, onAction, onClear, testID, acti
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
   const t = useT();
+  const place = usePlaceWords();
   const goods = t(`${count} ${plural(count, "товар", "товара", "товаров")}`, `${count} ta tovar`);
-  const sum = formatMoney(total);
+  const sum = total === null ? "…" : formatMoney(total);
   // В светлой теме плашка тёмная: белая на белых карточках терялась.
   const [bg, ink, quiet] = isDark ? [colors.bg.elevated, colors.text.primary, colors.text.secondary] : [colors.text.primary, colors.bg.card, colors.border.strong];
   return (
     <FadeInItem style={style}>
       <View testID={testID} style={{ flexDirection: "row", alignItems: "center", gap: Spacing.xs, minHeight: 64, paddingLeft: Spacing.base, paddingRight: 10, borderRadius: Radii.xl, borderCurve: "continuous", backgroundColor: bg, boxShadow: isDark ? "0 8px 24px rgba(0,0,0,0.45)" : "0 8px 24px rgba(19,32,30,0.28)" }}>
-        <View accessible accessibilityLabel={t(`В заказе: ${goods}, ${sum}`, `Buyurtmada: ${goods}, ${sum}`)} style={{ flex: 1, minWidth: 0 }}>
+        <View accessible accessibilityLabel={`${place.taken(goods)}, ${sum}`} style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: quiet }} numberOfLines={1}>{goods}</Text>
           <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.lg, lineHeight: 23, color: ink, fontVariant: ["tabular-nums"] }} numberOfLines={1} adjustsFontSizeToFit>{sum}</Text>
         </View>

@@ -12,23 +12,19 @@ import { useOfflineCopy } from "../../../hooks/useOfflineCopy";
 import { useScrollBar } from "../../../hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../../hooks/useScrollTopOnChange";
 import { useT } from "../../../i18n";
-import { distanceText, kmTo, shopAreas, shopRows, type ShopRowItem, type ShopView } from "../../../lib/shop-list";
-import { dots } from "../../../lib/text";
+import { kmTo, shopAreas, shopRows, type ShopRowItem, type ShopView } from "../../../lib/shop-list";
 import { errorText } from "../../../lib/error-text";
-import { formatMoney } from "../../../store/branding";
-import { isLocalShopId } from "../../../store/offline";
 import { getRecentShopIds } from "../../../store/recentShops";
 import { usePendingShops } from "../../../store/shop-queue";
 import { useThemeColors } from "../../../store/theme";
 import { Spacing, Typography, safeBottomPadding } from "../../../theme";
 import { StaleNote } from "../../StaleNote";
-import { CheckMark } from "../../kit/CheckMark";
 import { EmptyNote } from "../../kit/EmptyNote";
-import { GroupedCell, Row, RowsSkeleton } from "../../kit/Group";
+import { RowsSkeleton } from "../../kit/Group";
 import { SearchField } from "../../kit/SearchField";
 import { FilterChips, type FilterChip } from "../../kit/Segmented";
-import { ShopAvatar } from "../../kit/ShopAvatar";
 import { BarButton, TopBar } from "../../kit/TopBar";
+import { ShopChoice } from "./ShopChoice";
 
 const NONE: Shop[] = [];
 
@@ -84,7 +80,7 @@ export function ShopStep({ picked, onPick, onBack }: { picked?: number; onPick: 
   const renderItem = useCallback(({ item }: { item: ShopRowItem }) => (
     item.type === "head"
       ? <Head title={item.title} count={item.count} />
-      : <Choice shop={item.shop} km={item.km} first={item.first} last={item.last} on={item.shop.id === picked} onPick={onPick} />
+      : <ShopChoice tag="order-shop" shop={item.shop} km={item.km} first={item.first} last={item.last} on={item.shop.id === picked} onPick={onPick} />
   ), [picked, onPick]);
 
   return (
@@ -121,22 +117,3 @@ function Head({ title, count }: { title: string; count: number }) {
     </View>
   );
 }
-
-const Choice = React.memo(function Choice({ shop, km, first, last, on, onPick }: {
-  shop: Shop; km: number | null; first: boolean; last: boolean; on: boolean; onPick: (shop: Shop) => void;
-}) {
-  const t = useT();
-  const colors = useThemeColors();
-  const debt = Number(shop.debt ?? 0);
-  return (
-    <GroupedCell first={first} last={last}>
-      <Row
-        testID={`order-shop-${shop.id}`} title={shop.name} onPress={() => onPick(shop)} lead={<ShopAvatar id={shop.id} name={shop.name} photo={shop.photoUrl} />}
-        subtitle={dots(km === null ? null : distanceText(km), shop.address || shop.district || shop.city) || shop.ownerName}
-        note={isLocalShopId(shop.id) ? { text: t("Новый · ждёт отправки", "Yangi · yuborishni kutmoqda"), color: colors.status.warningInk }
-          : debt > 0 ? { text: t(`Долг ${formatMoney(debt)}`, `Qarz ${formatMoney(debt)}`), color: colors.status.dangerInk } : undefined}
-        side={on ? <CheckMark on /> : undefined} chevron={!on}
-      />
-    </GroupedCell>
-  );
-});

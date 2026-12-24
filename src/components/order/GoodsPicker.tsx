@@ -14,6 +14,7 @@ import { allowCamera } from "../../lib/pick-photo";
 import type { LastTimeHint } from "../../lib/repeat-order";
 import { Spacing, safeBottomPadding } from "../../theme";
 import { AmountWindow } from "../goods/AmountWindow";
+import { usePlaceWords } from "../goods/goods-place";
 import { GoodsList, GoodsSkeleton } from "../goods/GoodsList";
 import { ViewButton } from "../goods/ViewButton";
 import { EmptyNote } from "../kit/EmptyNote";
@@ -32,7 +33,9 @@ export function GoodsPicker({ title, subtitle, top, products, query, values, cou
   query: { isError: boolean; isFetching: boolean; error: unknown; refetch: () => Promise<unknown> };
   values: Map<number, number>;
   /** Сколько товаров набрано и на какую сумму. */
-  count: number; total: number;
+  count: number;
+  /** null — сумму ещё считает сервер. */
+  total: number | null;
   lastTime?: Map<number, LastTimeHint>;
   /** Над списком, пока не ищут. */
   header?: React.ReactElement;
@@ -43,6 +46,7 @@ export function GoodsPicker({ title, subtitle, top, products, query, values, cou
   onPut: (product: Product, amount: number) => void;
 }) {
   const t = useT();
+  const place = usePlaceWords();
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<Product>>(null);
   const { y, onScroll } = useScrollBar();
@@ -84,7 +88,7 @@ export function GoodsPicker({ title, subtitle, top, products, query, values, cou
           header={filter.search.trim() ? null : header}
           empty={filter.narrowed
             ? <EmptyNote icon="search" title={t("Товар не найден", "Mahsulot topilmadi")} text={t("Попробуйте другое слово или категорию", "Boshqa so'z yoki turkumni sinab ko'ring")} />
-            : <EmptyNote icon="package" title={t("Каталог пуст", "Katalog bo'sh")} text={t("Товары появятся, когда их заведут на складе", "Mahsulotlar omborga kiritilgach paydo bo'ladi")} />}
+            : <EmptyNote icon="package" title={place.empty} text={place.emptyWhy} />}
         />
       )}
 

@@ -37,7 +37,7 @@ import { useShopQueue } from "../store/shop-queue";
 import { useToastStore } from "../store/toast";
 import { afterQueued, useVanQueue } from "../store/van-queue";
 import { useVisitQueue } from "../store/visit-queue";
-import { answer, flat, settle, showScreen, signIn } from "../__mocks__/screen-doubles";
+import { answer, flat, settle, showScreen, signIn, typeAmount } from "../__mocks__/screen-doubles";
 
 const mock = api as unknown as Record<string, jest.Mock>;
 const guard = usePreventRemove as jest.Mock;
@@ -70,15 +70,21 @@ beforeEach(async () => {
 });
 afterEach(() => alert.mockRestore());
 
-/** Экран продажи: магазин выбран, две штуки сока, сумма посчитана. */
+/** О какой сумме спросили: вопрос о цене за штуку — не о набранном. */
+const askedFor = (quantity: number) => mock.getVanQuote.mock.calls.filter(([q]) => q.items[0].quantity === quantity).length;
+
+/** Экран продажи: магазин выбран, две штуки сока, открыт шаг «деньги», сумма посчитана. */
 async function filled() {
   const view = showScreen(<Sell />);
   fireEvent.click(await screen.findByText("Барака"));
-  fireEvent.change(await screen.findByTestId("van-sale-qty-1"), { target: { value: "2" } });
+  fireEvent.click(await screen.findByTestId("add-1"));
+  await typeAmount(1, "2", "list");
+  fireEvent.click(screen.getByTestId("picker-done"));
   await waitFor(() => expect(flat(screen.getByTestId("van-sale-total"))).toContain("180000"));
   return view;
 }
-const press = async () => { fireEvent.click(screen.getByText("Продать")); await settle(); };
+const submit = () => screen.getByTestId("van-sale-submit");
+const press = async () => { fireEvent.click(submit()); await settle(); };
 
 describe("связь пропала", () => {
   it("ответ потерялся — продажа на телефоне, экран закрыт, повтор с тем же ключом и временем", async () => {
@@ -130,7 +136,7 @@ describe("связь пропала", () => {
 
   it("два касания разом — одна продажа", async () => {
     await filled();
-    const button = screen.getByText("Продать");
+    const button = submit();
     await act(async () => { button.click(); button.click(); });
     await settle();
     expect(mock.vanSale).toHaveBeenCalledTimes(1);
@@ -181,10 +187,22 @@ describe("пока продажа ждёт отправки", () => {
     useVanQueue.setState({ sales: [SALE] });
     showScreen(<Sell />);
     fireEvent.click(await screen.findByText("Барака"));
-    fireEvent.change(await screen.findByTestId("van-sale-qty-1"), { target: { value: "4" } });
-    expect(screen.getByTestId("van-sale-note").textContent).toBe("Сок: есть только 3");
+    fireEvent.click(await screen.findByTestId("add-1"));
+    fireEvent.click(screen.getByTestId("amount-1"));
+    fireEvent.change(await screen.findByTestId("amount-input"), { target: { value: "4" } });
+    expect(screen.getByText("В машине только 3 шт")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("amount-save"));
     await settle(400);
-    expect(mock.getVanQuote).not.toHaveBeenCalled();
+    expect(askedFor(4)).toBe(0);
+  });
+
+  it("набрали две, а продажа без связи забрала почти всё — сказано у кнопки, продать нельзя", async () => {
+    await filled();
+    act(() => { useVanQueue.setState({ sales: [{ ...SALE, items: [{ productId: 1, quantity: 4 }] }] }); });
+    expect(screen.getByTestId("van-sale-note").textContent).toBe("«Сок»: в машине 1, в продаже 2");
+    expect(screen.getByTestId("van-sale-total").textContent).toBe("…");
+    await press();
+    expect(mock.vanSale).not.toHaveBeenCalled();
   });
 
   it("на странице машины: остаток без неё, наличные названы отдельно, сама продажа — строкой", async () => {
@@ -193,8 +211,8 @@ describe("пока продажа ждёт отправки", () => {
     expect(flat(await screen.findByTestId("van-unsent-cash"))).toMatch(/^иещё180000/);
     expect(screen.getByText("Не отправлено")).toBeTruthy();
     expect(screen.getAllByText("Барака")).toHaveLength(1);
-    expect(screen.getByText("загружено 5 · продано 2")).toBeTruthy();
-    expect(screen.getByText("3")).toBeTruthy();
+    expect(screen.getByText("продано 2 из 5")).toBeTruthy();
+    expect(screen.getByText("3 шт")).toBeTruthy();
   });
 
   it("остаток не уходит в минус, чужие товары не трогаются", () => {
@@ -205,8 +223,11 @@ describe("пока продажа ждёт отправки", () => {
 });
 
 describe("деньги", () => {
-  const type = (value: string) => fireEvent.change(screen.getByTestId("van-sale-paid"), { target: { value } });
-  const note = () => screen.getByTestId("van-sale-note").textContent;
+  const type = (value: string) => {
+    if (!screen.queryByTestId("van-sale-sum")) fireEvent.click(screen.getByTestId("given-other"));
+    fireEvent.change(screen.getByTestId("van-sale-sum"), { target: { value } });
+  };
+  const note = () => screen.queryByTestId("van-sale-note")?.textContent ?? null;
 
   it("«150.000» — сто пятьдесят тысяч, остальное магазину в долг", async () => {
     await filled();
@@ -221,13 +242,14 @@ describe("деньги", () => {
     type("200 000");
     expect(note()).toBe("Оплата больше суммы продажи");
     type("0");
-    expect(note()).toBe("Ничего не заплатил — выберите «В долг»");
+    expect(note()).toBe("Напишите, сколько отдали");
     type("12а");
     expect(note()).toMatch(/^Сумма не читается/);
     await press();
     expect(mock.vanSale).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByTestId("van-sale-method-debt"));
-    expect(note()).toBe("1 товар");
+    fireEvent.click(screen.getByTestId("given-none"));
+    expect(note()).toBeNull();
+    expect(flat(screen.getByTestId("van-sale-credit"))).toContain("180000");
     await press();
     expect(mock.vanSale.mock.calls[0][0]).toMatchObject({ paymentMethod: "debt", paidAmount: 0 });
   });
@@ -235,9 +257,12 @@ describe("деньги", () => {
   it("десять нажатий на «+» — один вопрос о цене, прежний итог за новый не выдаётся", async () => {
     await filled();
     const before = mock.getVanQuote.mock.calls.length;
-    const plus = screen.getByTestId("van-sale-plus-1");
+    const plus = screen.getByTestId("line-plus-1");
     for (let i = 0; i < 3; i++) fireEvent.click(plus);
     expect(screen.getByTestId("van-sale-total").textContent).toBe("…");
+    // Успели нажать «Продать», пока сумму ещё не спросили, — продажи без суммы не бывает.
+    await press();
+    expect(mock.vanSale).not.toHaveBeenCalled();
     await waitFor(() => expect(flat(screen.getByTestId("van-sale-total"))).toContain("450000"));
     expect(mock.getVanQuote.mock.calls.length).toBe(before + 1);
     // Пока набранное не устоялось, о цене «ничего» сервер не спрашивают.
@@ -248,7 +273,7 @@ describe("деньги", () => {
 it("уход с набранным товаром — с вопросом, с пустым экраном — без", async () => {
   await filled();
   expect(isGuarded()).toBe(true);
-  fireEvent.change(screen.getByTestId("van-sale-qty-1"), { target: { value: "" } });
+  fireEvent.click(screen.getByTestId("line-drop-1"));
   expect(isGuarded()).toBe(false);
 });
 

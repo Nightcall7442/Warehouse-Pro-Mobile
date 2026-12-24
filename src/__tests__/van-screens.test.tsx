@@ -4,7 +4,7 @@
  *   · карточка «Моя машина» молчит, пока ван-селлинг выключен или машины нет;
  *   · экран машины говорит, сколько сдать наличными и какой за человеком долг;
  *   · продажа уходит с суммой СЕРВЕРА (прайс-лист магазина), а не каталога;
- *   · больше, чем в машине, продать нельзя.
+ *   · больше, чем в машине, не набрать.
  *
  * Нарочная поломка: посчитай итог по unitPrice — упадёт «сумма сервера».
  */
@@ -34,7 +34,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as api from "../api";
 import { MoneyRows } from "../components/home/MoneyRows";
 import { useVanQueue } from "../store/van-queue";
-import { signIn } from "../__mocks__/screen-doubles";
+import { flat, signIn } from "../__mocks__/screen-doubles";
 
 const mock = api as unknown as Record<string, jest.Mock>;
 const VAN = { id: 7, name: "Газель", plate: "01 A 123 AA", items: 1, units: 3, value: 300 };
@@ -83,14 +83,20 @@ describe("ван-селлинг на телефоне", () => {
     const Screen = require("../../app/van/sell").default;
     show(<Screen />);
     fireEvent.click(await screen.findByText("Магазин Бета"));
-    const qty = await screen.findByTestId("van-sale-qty-1");
-    fireEvent.change(qty, { target: { value: "4" } });
-    fireEvent.click(screen.getByText("Продать"));
-    expect(mock.getVanQuote).not.toHaveBeenCalled();
-    expect(mock.vanSale).not.toHaveBeenCalled();
-    fireEvent.change(qty, { target: { value: "1" } });
+    fireEvent.click(await screen.findByTestId("add-1"));
+    // В кузове три: четыре окно количества не принимает.
+    fireEvent.click(screen.getByTestId("amount-1"));
+    fireEvent.change(await screen.findByTestId("amount-input"), { target: { value: "4" } });
+    expect(screen.getByText("В машине только 3 шт")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("amount-save"));
+    fireEvent.change(screen.getByTestId("amount-input"), { target: { value: "1" } });
+    fireEvent.click(screen.getByTestId("amount-save"));
+    await waitFor(() => expect(flat(screen.getByTestId("picker-summary"))).toContain("90"));
+    fireEvent.click(screen.getByTestId("picker-done"));
     await waitFor(() => expect(screen.getByTestId("van-sale-total").textContent?.replace(/\D/g, "")).toBe("90"));
-    fireEvent.click(screen.getByText("Продать"));
+    expect(mock.getVanQuote.mock.calls.every(([q]) => q.items.every((i: { quantity: number }) => i.quantity <= 3))).toBe(true);
+    expect(mock.vanSale).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("van-sale-submit"));
     await waitFor(() => expect(mock.vanSale).toHaveBeenCalledTimes(1));
     expect(mock.vanSale.mock.calls[0][0]).toMatchObject({ vanId: 7, shopId: 9, items: [{ productId: 1, quantity: 1 }], paymentMethod: "cash", paidAmount: 90, expectedTotal: 90 });
     await waitFor(() => expect(mockBack).toHaveBeenCalled());

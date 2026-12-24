@@ -27,9 +27,8 @@ import { notify } from "../store/toast";
 import { useAutoDraft } from "./useAutoDraft";
 import { useCatalog } from "./useCatalog";
 import { useCloseScreen } from "./useCloseScreen";
-import { useHardwareBack } from "./useHardwareBack";
 import { useSendOrder } from "./useSendOrder";
-import { useSwipeBack } from "./useSwipeBack";
+import { useSteps } from "./useSteps";
 
 export type OrderStep = "shop" | "goods" | "check";
 export type PayWay = "cash" | "card" | "transfer" | "debt";
@@ -88,17 +87,7 @@ export function useNewOrder() {
   const [orderKey, setOrderKey] = useState(uuidv4);
 
   // ── Шаги ──────────────────────────────────────────────────────────────────
-  const [{ steps, dir }, setTrail] = useState<{ steps: OrderStep[]; dir: -1 | 0 | 1 }>({ steps: [!picked ? "shop" : raw.length > 0 ? "check" : "goods"], dir: 0 });
-  /** Шаг уже пройден — вернуться к нему, нет — встать дальше. */
-  const go = useCallback((step: OrderStep) => setTrail(was => {
-    const at = was.steps.indexOf(step);
-    return at < 0 ? { steps: [...was.steps, step], dir: 1 } : { steps: was.steps.slice(0, at + 1), dir: -1 };
-  }), []);
-  const inner = steps.length > 1;
-  const back = () => { if (inner) setTrail(was => ({ steps: was.steps.slice(0, -1), dir: -1 })); else router.back(); };
-  // «Назад» на телефоне — как стрелка: на шаг назад, а не вон из заказа.
-  useHardwareBack(inner, back);
-  useSwipeBack(!inner);
+  const { steps, dir, go, back } = useSteps<OrderStep>(() => (!picked ? "shop" : raw.length > 0 ? "check" : "goods"), () => router.back());
 
   // ── Магазин и его цены ────────────────────────────────────────────────────
   const sid = picked ? resolveShopId(picked.id) : undefined;

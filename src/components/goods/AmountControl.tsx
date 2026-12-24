@@ -13,6 +13,7 @@ import { useThemeColors } from "../../store/theme";
 import { Radii, Typography } from "../../theme";
 import { PressableScale } from "../Animated";
 import { MiniButton } from "../kit/MiniButton";
+import { usePlaceWords } from "./goods-place";
 
 const AMOUNT_HEIGHT = 44;
 
@@ -35,18 +36,19 @@ export function AmountControl({ id, name, value, stock, compact, line, onBump, o
 }) {
   const colors = useThemeColors();
   const t = useT();
+  const place = usePlaceWords();
 
   if (value <= 0 && !line) {
     if (stock !== null && stock <= 0) {
       return compact ? null : (
         <View style={{ height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center" }}>
-          <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.tertiary }}>{t("Нет на складе", "Omborda yo'q")}</Text>
+          <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.tertiary }}>{place.none}</Text>
         </View>
       );
     }
     return (
-      <MiniButton testID={`add-${id}`} tone={compact ? "brand" : "quiet"} icon="plus" height={AMOUNT_HEIGHT} label={compact ? undefined : t("В заказ", "Buyurtmaga")}
-        accessibilityLabel={t(`В заказ: ${name}`, `Buyurtmaga: ${name}`)} onPress={() => onBump(1)} />
+      <MiniButton testID={`add-${id}`} tone={compact ? "brand" : "quiet"} icon="plus" height={AMOUNT_HEIGHT} label={compact ? undefined : place.add}
+        accessibilityLabel={`${place.add}: ${name}`} onPress={() => onBump(1)} />
     );
   }
 

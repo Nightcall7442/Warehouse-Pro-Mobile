@@ -12,6 +12,7 @@ import { useThemeColors } from "../../../store/theme";
 import { Radii, Spacing, Typography } from "../../../theme";
 import { PressableScale } from "../../Animated";
 import { AmountControl } from "../../goods/AmountControl";
+import { usePlaceWords } from "../../goods/goods-place";
 import { ProductPic } from "../../kit/ProductPic";
 import { useWell } from "../../kit/tone";
 
@@ -25,6 +26,7 @@ export const OrderLineCard = React.memo(function OrderLineCard({ line, photo, la
   const well = useWell();
   const t = useT();
   const lang = useLang();
+  const place = usePlaceWords();
   const { productId: id, name, available } = line;
   const unit = unitShort(line.unit, lang);
   const amount = Number(line.quantity) || 0;
@@ -40,7 +42,7 @@ export const OrderLineCard = React.memo(function OrderLineCard({ line, photo, la
           <Text numberOfLines={2} style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, lineHeight: 20, color: colors.text.primary }}>{name}</Text>
           <Text style={small}>{t(`${formatMoney(linePrice(line))} за ${unit}`, `${unit} — ${formatMoney(linePrice(line))}`)}</Text>
           <Text testID={`line-stock-${id}`} style={[small, over && { fontFamily: Typography.fontSemibold, color: colors.status.dangerInk }]}>
-            {available === null ? t("Остаток уточняется", "Qoldiq aniqlanmoqda") : over ? t(`На складе только ${formatQty(available)} ${unit}`, `Omborda faqat ${formatQty(available)} ${unit}`) : t(`На складе ${formatQty(available)} ${unit}`, `Omborda ${formatQty(available)} ${unit}`)}
+            {available === null ? t("Остаток уточняется", "Qoldiq aniqlanmoqda") : (over ? place.only : place.left)(`${formatQty(available)} ${unit}`)}
           </Text>
           {/* Столько же — подсказывать нечего. */}
           {lastTime && lastTime !== amount ? <Text testID={`line-last-time-${id}`} style={small}>{t(`В прошлый раз: ${formatQty(lastTime)} ${unit}`, `O'tgan safar: ${formatQty(lastTime)} ${unit}`)}</Text> : null}
@@ -52,10 +54,11 @@ export const OrderLineCard = React.memo(function OrderLineCard({ line, photo, la
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>
         <AmountControl line compact id={id} name={name} value={amount} stock={available} onBump={d => onStep(id, d > 0)} onType={() => onType(id, false)} />
-        <PressableScale testID={`line-discount-${id}`} onPress={() => onType(id, true)} haptic="none" accessibilityLabel={off > 0 ? t(`${name}: скидка ${formatQty(off)} %`, `${name}: chegirma ${formatQty(off)} %`) : t(`${name}: дать скидку`, `${name}: chegirma berish`)}
+        {/* С машины продают по цене магазина: скидок там не дают. */}
+        {place.van ? null : <PressableScale testID={`line-discount-${id}`} onPress={() => onType(id, true)} haptic="none" accessibilityLabel={off > 0 ? t(`${name}: скидка ${formatQty(off)} %`, `${name}: chegirma ${formatQty(off)} %`) : t(`${name}: дать скидку`, `${name}: chegirma berish`)}
           style={{ minWidth: 44, height: 44, paddingHorizontal: 9, borderRadius: Radii.md, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: off > 0 ? colors.status.successDim : well }}>
           <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.base, color: off > 0 ? colors.status.successInk : colors.text.secondary, fontVariant: ["tabular-nums"] }}>{off > 0 ? `−${formatQty(off)} %` : "%"}</Text>
-        </PressableScale>
+        </PressableScale>}
         <View style={{ flex: 1, minWidth: 0, alignItems: "flex-end" }}>
           {off > 0 ? <Text numberOfLines={1} style={{ fontFamily: Typography.fontMedium, fontSize: 12, lineHeight: 15, color: colors.text.tertiary, textDecorationLine: "line-through", fontVariant: ["tabular-nums"] }}>{formatMoney(lineTotalBeforeDiscount(line))}</Text> : null}
           <Text testID={`line-total-${id}`} accessibilityLabel={dots(name, formatMoney(lineTotal(line)))} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(lineTotal(line))}</Text>

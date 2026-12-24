@@ -15,6 +15,7 @@ import { notify } from "../../../store/toast";
 import { useThemeColors } from "../../../store/theme";
 import { Radii, Spacing, Typography } from "../../../theme";
 import { PressableScale } from "../../Animated";
+import { usePlaceWords } from "../../goods/goods-place";
 
 /** Что ответил последний код: список под камерой далеко, прибавилось ли — не видно. */
 type Said = { kind: "added" | "over"; product: Product } | { kind: "none"; code: string } | null;
@@ -26,6 +27,7 @@ export function ScanStrip({ products, values, onAdd, onClose }: {
   onClose: () => void;
 }) {
   const t = useT();
+  const place = usePlaceWords();
   const colors = useThemeColors();
   const [torch, setTorch] = useState(false);
   const [said, setSaid] = useState<Said>(null);
@@ -44,7 +46,7 @@ export function ScanStrip({ products, values, onAdd, onClose }: {
   // Главное — вперёд: длинное название обрежется, а сколько набрано — останется.
   const words = !said ? t("Каждый скан — плюс единица", "Har bir skan — bittadan qo'shadi")
     : said.kind === "none" ? t(`Код ${said.code} не найден`, `${said.code} kodi topilmadi`)
-    : dots(said.kind === "over" ? t("Больше на складе нет", "Omborda boshqa yo'q") : t(`В заказе ${formatQty(values.get(said.product.id) ?? 0)}`, `Buyurtmada ${formatQty(values.get(said.product.id) ?? 0)}`), said.product.name);
+    : dots(said.kind === "over" ? place.noMore : place.taken(formatQty(values.get(said.product.id) ?? 0)), said.product.name);
   const round = (icon: "zap" | "x", label: string, onPress: () => void, testID: string, on = false) => (
     <PressableScale testID={testID} onPress={onPress} haptic="light" accessibilityLabel={label} accessibilityState={{ selected: on }}
       style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ffffff" : "rgba(0,0,0,0.55)" }}>

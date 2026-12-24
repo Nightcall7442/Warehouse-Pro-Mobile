@@ -22,6 +22,7 @@ import { MiniButton } from "../kit/MiniButton";
 import { ProductPic } from "../kit/ProductPic";
 import { Sheet } from "../kit/Sheet";
 import { useGoodWords } from "./good-words";
+import { inPhrase, usePlaceWords } from "./goods-place";
 
 interface Props {
   /** Чей набор открыт; null — окно закрыто. */
@@ -51,12 +52,15 @@ function Amount({ product, value, lastTime, discount, toDiscount, visible, onSav
   const [off, setOff] = useState(Number(discount) > 0 ? discount! : "");
   const amount = Number(text.replace(",", ".")) || 0;
   const w = useGoodWords(product, amount);
+  const place = usePlaceWords();
   const over = w.stock !== null && amount > w.stock;
   const pack = Number(product.packSize) || 0;
   const drop = amount <= 0 && value > 0;
   const steps = (product.tiers ?? []).filter(s => !isBaseTier(s.minQuantity)).sort((a, b) => Number(a.minQuantity) - Number(b.minQuantity));
   const total = formatMoney(lineTotal({ unitPrice: Number(product.unitPrice), tiers: product.tiers, quantity: String(amount), discount: off || "0" }));
 
+  // Цену от количества для продажи с машины считает сервер: своя сумма здесь разошлась бы с итогом.
+  const sum = place.van ? "" : ` · ${total}`;
   const save = () => { onSave(product, amount, discount === undefined ? undefined : off || "0"); onClose(); };
   return (
     <Sheet
@@ -64,7 +68,7 @@ function Amount({ product, value, lastTime, discount, toDiscount, visible, onSav
       footer={
         <View style={{ flexDirection: "row" }}>
           <MiniButton testID="amount-save" tone={drop ? "danger" : "solid"} grow height={52} disabled={over || (amount <= 0 && !drop)} onPress={save}
-            label={drop ? t("Убрать из заказа", "Buyurtmadan olib tashlash") : amount <= 0 ? t("В заказ", "Buyurtmaga") : value > 0 ? t(`Готово · ${total}`, `Tayyor · ${total}`) : t(`В заказ · ${total}`, `Buyurtmaga · ${total}`)} />
+            label={drop ? place.drop : amount <= 0 ? place.add : value > 0 ? t(`Готово${sum}`, `Tayyor${sum}`) : `${place.add}${sum}`} />
         </View>
       }
     >
@@ -84,8 +88,8 @@ function Amount({ product, value, lastTime, discount, toDiscount, visible, onSav
         <InputField
           testID="amount-input" label={t("Сколько", "Nechta")} value={text} unit={w.unit} keyboardType="decimal-pad" placeholder="0" autoFocus={!toDiscount} selectTextOnFocus
           onChange={next => { if (/^\d{0,6}([.,]\d{0,3})?$/.test(next)) setText(next); }}
-          error={over ? t(`На складе только ${w.left}`, `Omborda faqat ${w.left}`) : null}
-          hint={dots(w.stock === null ? w.left : t(`на складе ${w.left}`, `omborda ${w.left}`), lastTime && t(`в прошлый раз ${formatQty(lastTime)} ${w.unit}`, `o'tgan safar ${formatQty(lastTime)} ${w.unit}`))}
+          error={over ? place.only(w.left) : null}
+          hint={dots(w.stock === null ? w.left : inPhrase(place.left(w.left)), lastTime && t(`в прошлый раз ${formatQty(lastTime)} ${w.unit}`, `o'tgan safar ${formatQty(lastTime)} ${w.unit}`))}
         />
         {discount !== undefined ? (
           <InputField testID="amount-discount" label={t("Скидка", "Chegirma")} value={off} unit="%" keyboardType="decimal-pad" placeholder="0" autoFocus={toDiscount} selectTextOnFocus onChange={next => setOff(clampDiscountText(next))} />
