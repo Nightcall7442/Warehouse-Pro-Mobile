@@ -166,7 +166,7 @@ describe("приём денег", () => {
     expect(flat(screen.getByTestId("collect-order-1"))).toContain("закроетсяцеликом");
     expect(flat(screen.getByTestId("collect-order-3"))).toContain("зачтём50000сум");
     expect(flat(screen.getByTestId("collect-save"))).toBe("Принять350000сум");
-    fireEvent.click(screen.getByText("Картой"));
+    fireEvent.click(screen.getByText("Карта"));
     await press("collect-save");
     expect(sent()).toMatchObject([{ orderId: 1, paidAmount: "300000", method: "card" }, { orderId: 3, paidAmount: "50000", method: "card" }]);
   });

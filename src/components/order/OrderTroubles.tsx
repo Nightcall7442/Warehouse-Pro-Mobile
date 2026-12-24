@@ -1,21 +1,28 @@
-/** Что с заказом пошло не так: возили и не довезли, магазин не согласился. Без этого агент узнаёт причину звонком курьеру. */
+/** Что с заказом пошло не так: возили и не довезли, вернули, магазин не согласился. Без этого агент узнаёт причину звонком курьеру. */
 import React from "react";
 import { Text, View } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import type { OrderDetail } from "../../api";
 import { useLang, useT } from "../../i18n";
 import { whenAt } from "../../lib/dates";
+import { returnReasonText } from "../../lib/return-reason";
 import { dots } from "../../lib/text";
 import { useThemeColors } from "../../store/theme";
 import { Spacing, Typography } from "../../theme";
 import { Group } from "../kit/Group";
 
-export function OrderTroubles({ order }: { order: Pick<OrderDetail, "deliveryFailures" | "shopDisputedAt" | "shopDisputeNote"> }) {
+type Troubled = Pick<OrderDetail, "deliveryFailures" | "shopDisputedAt" | "shopDisputeNote" | "deliveryResult" | "deliveredAt" | "courier" | "items">;
+
+export function OrderTroubles({ order }: { order: Troubled }) {
   const colors = useThemeColors();
   const t = useT();
   const lang = useLang();
   // Сервер постарше поля не присылает — тогда и сказать нечего.
   const rows = [
+    ...(order.deliveryResult === "returned" ? [{
+      key: "back", what: t("Магазин вернул заказ", "Do'kon buyurtmani qaytardi"), why: returnReasonText(order.items.find(i => i.returnReason)?.returnReason, lang),
+      when: dots(order.deliveredAt ? whenAt(order.deliveredAt, lang) : null, order.courier?.name), bad: false,
+    }] : []),
     ...(order.shopDisputedAt ? [{ key: "dispute", what: t("Магазин не согласен с доставкой", "Do'kon yetkazishga rozi emas"), why: order.shopDisputeNote, when: whenAt(order.shopDisputedAt, lang), bad: true }] : []),
     ...(order.deliveryFailures ?? []).map(f => ({ key: `f${f.id}`, what: t("Не довезли", "Yetkazilmadi"), why: f.reason, when: dots(whenAt(f.at, lang), f.courierName), bad: false })),
   ];

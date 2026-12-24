@@ -1432,8 +1432,17 @@ export interface Delivery {
   paidTotal?: string;
   /** На сколько дней курьер вправе дать отсрочку этому магазину. */
   graceDays?: number;
+  /** Как договорились платить, когда оформляли. */
+  paymentMethod?: string | null;
+  /** Когда обещали привезти. */
+  promisedDeliveryAt?: string | null;
+  /** Просьба к заказу: «заезд со двора», «позвонить за час». */
+  notes?: string | null;
+  totalWeightKg?: string | number;
+  shopId?: number | null;
+  shopPhotoUrl?: string | null;
   /** Состав: без связи открыть заказ по одному нечем. */
-  items?: { id: number; productId: number; productName: string; unit: string | null; quantity: string; unitPrice: string }[];
+  items?: { id: number; productId: number; productName: string; unit: string | null; quantity: string; unitPrice: string; photoUrl?: string | null }[];
 }
 
 export async function listMyDeliveries(): Promise<Delivery[]> {

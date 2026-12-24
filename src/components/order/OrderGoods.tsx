@@ -5,6 +5,7 @@ import type { OrderDetail } from "../../api";
 import { useLang, useT } from "../../i18n";
 import { minus } from "../../lib/minus";
 import { discountText } from "../../lib/order-edit";
+import { returnReasonText } from "../../lib/return-reason";
 import { formatQty, unitShort } from "../../lib/units";
 import { formatMoney } from "../../store/branding";
 import { useThemeColors } from "../../store/theme";
@@ -51,7 +52,8 @@ function Line({ item }: { item: OrderDetail["items"][number] }) {
           <Text style={{ marginLeft: "auto", fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(item.subtotal)}</Text>
         </View>
         {short ? <Text style={[small, { fontFamily: Typography.fontSemibold, color: colors.status.warningInk }]}>{t("Отдано", "Berildi")}: {formatQty(given)} {unit} × {formatMoney(item.unitPrice)}</Text> : null}
-        {item.returnReason ? <Text style={[small, { color: colors.status.dangerInk }]}>{item.returnReason}</Text> : null}
+        {/* Вернули весь заказ — причина одна и стоит над чеком (OrderTroubles), а не у каждой строки. */}
+        {item.returnReason && short ? <Text style={[small, { color: colors.status.dangerInk }]}>{returnReasonText(item.returnReason, lang)}</Text> : null}
       </View>
     </View>
   );

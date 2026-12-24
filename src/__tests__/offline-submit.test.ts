@@ -129,7 +129,7 @@ describe("отметка курьера", () => {
     expect(await store().submitDelivery(mark("m1", { type: "markDelivered", orderId: 9 }), { patience: 10 })).toMatchObject({ result: "waiting", failure: "slow" });
     answer();
     await wait(5);
-    expect(useToastStore.getState().toast?.message).toBe("Доставлен · ORD-9 · Лавка: отметка не принята. Заказ не назначен на вас");
+    expect(useToastStore.getState().toast?.message).toBe("Доставлено · ORD-9 · Лавка: отметка не принята. Заказ не назначен на вас");
     expect(store().deliveryActions[0]).toMatchObject({ retryable: false });
   });
 });

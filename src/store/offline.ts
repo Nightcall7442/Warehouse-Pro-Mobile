@@ -96,14 +96,18 @@ export function deliveryActionOrderId(action: DeliveryAction): number {
   return action.type === "completeDelivery" ? action.input.orderId : action.orderId;
 }
 
-/** Слово отметки на языке телефона — считается при обращении, а не при загрузке. */
-function actionLabel(type: DeliveryAction["type"]): string {
-  switch (type) {
-    case "markOutForDelivery": return tt("Выезд", "Yo'lga chiqish");
-    case "markDelivered": return tt("Доставлен", "Yetkazildi");
-    case "completeDelivery": return tt("Доставка завершена", "Yetkazish yakunlandi");
-    case "markFailed": return tt("Проблема", "Muammo");
-  }
+/**
+ * Слово отметки — одно на рейс, список заказов и «Не отправлено».
+ *
+ * Недовоз звался то «Не доставлено», то «Проблема», а полный возврат —
+ * «Доставка завершена»: человек искал в списке то, что нажал, и не находил.
+ */
+export function deliveryActionWord(action: DeliveryAction): string {
+  if (action.type === "markOutForDelivery") return tt("Выехал", "Yo'lga chiqdi");
+  if (action.type === "markFailed") return tt("Не доставлено", "Yetkazilmadi");
+  const result = action.type === "completeDelivery" ? action.input.result : "paid";
+  if (result === "returned") return tt("Вернули всё", "Hammasi qaytdi");
+  return result === "partial_returned" ? tt("Доставлено, часть вернули", "Yetkazildi, bir qismi qaytdi") : tt("Доставлено", "Yetkazildi");
 }
 
 /**
@@ -116,7 +120,7 @@ function actionLabel(type: DeliveryAction["type"]): string {
  * undefined.
  */
 export function deliveryActionTitle(entry: OfflineDeliveryAction): string {
-  const what = actionLabel(entry.action.type);
+  const what = deliveryActionWord(entry.action);
   const which = entry.orderNumber ?? `#${deliveryActionOrderId(entry.action)}`;
   return entry.shopName ? `${what} · ${which} · ${entry.shopName}` : `${what} · ${which}`;
 }

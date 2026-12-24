@@ -405,7 +405,7 @@ describe("deliveryActionTitle", () => {
       createdAt: "",
       synced: false,
     });
-    expect(title).toBe("Доставлен · ORD-1042 · Магазин Барака");
+    expect(title).toBe("Доставлено · ORD-1042 · Магазин Барака");
     expect(title).not.toContain("417");
   });
 
@@ -418,6 +418,6 @@ describe("deliveryActionTitle", () => {
       createdAt: "",
       synced: false,
     });
-    expect(title).toBe("Доставка завершена · #417");
+    expect(title).toBe("Доставлено · #417");
   });
 });

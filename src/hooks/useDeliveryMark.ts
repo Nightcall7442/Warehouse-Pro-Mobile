@@ -6,7 +6,6 @@ import { tt } from "../i18n";
 import { errorText } from "../lib/error-text";
 import { haptic } from "../lib/haptics";
 import { ownerOrThrow, reportNotQueued } from "../lib/offline-guard";
-import { sumText } from "../lib/order-money";
 import { plural } from "../lib/plural";
 import { sendAll } from "../lib/send-all";
 import { whyWaiting } from "../lib/send-error";
@@ -20,10 +19,12 @@ export interface DeliveryMark {
   takeOut: (order: Marked) => Promise<boolean>;
   /** «Выехал» сразу по нескольким заказам. */
   takeAllOut: (orders: Marked[]) => Promise<void>;
-  /** cash — сколько взято наличными; 0 — ничего. */
-  deliver: (order: Marked, cash: number) => Promise<boolean>;
   fail: (order: Marked, reason: string) => Promise<boolean>;
-  /** Полная сдача: частичная оплата, срок долга, возврат по позициям. */
+  /**
+   * Сдача: что взяли, сколько отдали, что вернули. Короткой отметки «доставлен» с
+   * одной суммой больше нет: о ней не узнавал ни агент, ни Telegram. Записанные
+   * прежней сборкой такие отметки уходят как были (store/offline).
+   */
   complete: (order: Marked, input: CompleteDeliveryInput, done: string) => Promise<boolean>;
   /** Какая отметка сейчас уходит — по номеру заказа. */
   busy: ReadonlyMap<number, DeliveryAction["type"]>;
@@ -93,9 +94,6 @@ export function useDeliveryMark(): DeliveryMark {
   const takeOut = useCallback((order: Marked) => send(order, { type: "markOutForDelivery", orderId: order.id },
     () => notify.success(tt("Взято в доставку!", "Yetkazishga olindi!"))), [send]);
 
-  const deliver = useCallback((order: Marked, cash: number) => send(order, { type: "markDelivered", orderId: order.id, cashAmount: cash > 0 ? sumText(cash) : undefined },
-    () => notify.success(tt("Доставлено!", "Yetkazildi!"))), [send]);
-
   const fail = useCallback((order: Marked, reason: string) => send(order, { type: "markFailed", orderId: order.id, reason },
     () => notify.warning(tt("Отмечено как недоставлено", "Yetkazilmadi deb belgilandi"))), [send]);
 
@@ -122,5 +120,5 @@ export function useDeliveryMark(): DeliveryMark {
     notify.success(tt(`Выехал по ${n} ${plural(n, "точке", "точкам", "точкам")}`, `${n} ta nuqta bo'yicha yo'lga chiqdingiz`));
   }, []);
 
-  return { takeOut, takeAllOut, deliver, fail, complete, busy };
+  return { takeOut, takeAllOut, fail, complete, busy };
 }

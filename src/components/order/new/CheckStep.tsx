@@ -9,6 +9,7 @@ import { useScrollBar } from "../../../hooks/useScrollBar";
 import { useT } from "../../../i18n";
 import type { CartLine } from "../../../lib/cart";
 import { ORDER_NOTES_MAX } from "../../../lib/order-edit";
+import { paymentMethodLabel } from "../../../lib/order-status";
 import { plural } from "../../../lib/plural";
 import { lastTimeMap } from "../../../lib/repeat-order";
 import { dots } from "../../../lib/text";
@@ -135,9 +136,9 @@ function PayWays({ value, onChange }: { value: PayWay; onChange: (way: PayWay) =
   const colors = useThemeColors();
   const well = useWell();
   const ways: { key: PayWay; label: string; icon: keyof typeof Feather.glyphMap }[] = [
-    { key: "cash", label: t("Наличные", "Naqd"), icon: "dollar-sign" },
-    { key: "card", label: t("Карта", "Karta"), icon: "credit-card" },
-    { key: "transfer", label: t("Перевод", "O'tkazma"), icon: "send" },
+    { key: "cash", label: paymentMethodLabel("cash"), icon: "dollar-sign" },
+    { key: "card", label: paymentMethodLabel("card"), icon: "credit-card" },
+    { key: "transfer", label: paymentMethodLabel("transfer"), icon: "send" },
     { key: "debt", label: t("В долг", "Qarzga"), icon: "clock" },
   ];
   return (

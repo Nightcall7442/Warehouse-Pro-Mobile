@@ -547,18 +547,6 @@ describe("ответ 401 на само действие: работа остаё
       expect(sentBy("courier.markOutForDelivery")).toEqual([A.id]);
     }, 15_000);
 
-    it("«Доставлено» с наличными — отметка А", async () => {
-      const Deliveries = require("../../app/(tabs)/deliveries").default;
-      mockServer.replies = { "courier.listMyDeliveries": [delivery("out_for_delivery")], "kpi.courierKpi": null };
-      alert.mockImplementation((_t, _m, buttons) => { buttons?.[1]?.onPress?.(); });
-      await signIn(A);
-      show(<Deliveries />);
-      const deliver = await screen.findByText("Доставлено");
-      expireSilently();
-      fireEvent.click(deliver);
-      expect(await queuedOwner()).toBe(A.id);
-    }, 15_000);
-
     it("«Не доставлено» с причиной — отметка А", async () => {
       const Deliveries = require("../../app/(tabs)/deliveries").default;
       mockServer.replies = { "courier.listMyDeliveries": [delivery("out_for_delivery")], "kpi.courierKpi": null };
@@ -567,8 +555,7 @@ describe("ответ 401 на само действие: работа остаё
       fireEvent.click(await screen.findByText("Не доставлено"));
       fireEvent.click(await screen.findByText("Магазин закрыт"));
       expireSilently();
-      // Последняя «Не доставлено» — кнопка окна причин.
-      fireEvent.click(screen.getAllByText("Не доставлено").at(-1)!);
+      fireEvent.click(screen.getByTestId("fail-confirm"));
       expect(await queuedOwner()).toBe(A.id);
     }, 15_000);
 
@@ -577,12 +564,11 @@ describe("ответ 401 на само действие: работа остаё
       Object.assign(mockRouteParams, { id: "41" });
       mockServer.replies = { "order.getById": { id: 41, orderNumber: "ЗК-41", status: "processing", total: "33000", subtotal: "33000", createdAt: new Date().toISOString(),
         items: [{ id: 1, productId: 1, productName: "Сахар 1 кг", quantity: "3", unitPrice: "11000", subtotal: "33000" }], shop: { id: 1, name: "Магазин у дома" } } };
-      alert.mockImplementation((_t, _m, buttons) => { buttons?.[1]?.onPress?.(); });
       await signIn(A);
       show(<DeliveryScreen />);
-      const submit = await screen.findByText("ЗАВЕРШИТЬ ДОСТАВКУ");
+      fireEvent.click(await screen.findByTestId("given-full"));
       expireSilently();
-      fireEvent.click(submit);
+      fireEvent.click(screen.getByTestId("deliver-send"));
       expect(await queuedOwner()).toBe(A.id);
     }, 15_000);
   });
@@ -1041,16 +1027,6 @@ describe("действие без вошедшего: не отправляем,
       expect(useVisitQueue.getState().actions).toEqual([]);
     }
     const asCourier = () => { mockServer.people["a@test.local"] = { ...A, role: "courier" }; };
-    const confirmWith = (i: number) => alert.mockImplementation((_t, _m, buttons) => { buttons?.[i]?.onPress?.(); });
-
-    it("доставки: «Доставлено»", async () => {
-      const Deliveries = require("../../app/(tabs)/deliveries").default;
-      asCourier();
-      mockServer.replies = { "courier.listMyDeliveries": [delivery("out_for_delivery")], "kpi.courierKpi": null };
-      confirmWith(1);
-      await pressWithoutSession(async () => { show(<Deliveries />); await screen.findByText("Доставлено"); },
-        async () => { fireEvent.click(screen.getByText("Доставлено")); }, "courier.markDelivered");
-    }, 15_000);
 
     it("доставки: «Не доставлено»", async () => {
       const Deliveries = require("../../app/(tabs)/deliveries").default;
@@ -1060,7 +1036,7 @@ describe("действие без вошедшего: не отправляем,
         show(<Deliveries />);
         fireEvent.click(await screen.findByText("Не доставлено"));
         fireEvent.click(await screen.findByText("Магазин закрыт"));
-      }, async () => { fireEvent.click(screen.getAllByText("Не доставлено").at(-1)!); }, "courier.markFailed");
+      }, async () => { fireEvent.click(screen.getByTestId("fail-confirm")); }, "courier.markFailed");
     }, 15_000);
 
     it("сдача доставки", async () => {
@@ -1069,9 +1045,8 @@ describe("действие без вошедшего: не отправляем,
       Object.assign(mockRouteParams, { id: "41" });
       mockServer.replies = { "order.getById": { id: 41, orderNumber: "ЗК-41", status: "processing", total: "33000", subtotal: "33000", createdAt: new Date().toISOString(),
         items: [{ id: 1, productId: 1, productName: "Сахар 1 кг", quantity: "3", unitPrice: "11000", subtotal: "33000" }], shop: { id: 1, name: "Магазин у дома" } } };
-      confirmWith(1);
-      await pressWithoutSession(async () => { show(<DeliveryScreen />); await screen.findByText("ЗАВЕРШИТЬ ДОСТАВКУ"); },
-        async () => { fireEvent.click(screen.getByText("ЗАВЕРШИТЬ ДОСТАВКУ")); }, "courier.completeDelivery");
+      await pressWithoutSession(async () => { show(<DeliveryScreen />); fireEvent.click(await screen.findByTestId("given-full")); },
+        async () => { fireEvent.click(screen.getByTestId("deliver-send")); }, "courier.completeDelivery");
     }, 15_000);
 
     it("вкладка «План», «Готово»", async () => {

@@ -198,6 +198,12 @@ describe("чек", () => {
     expect(line).toBe("Чай2шт750000сумОтдано:1,5шт×500000сумПомятаупаковка");
     await settle();
   });
+
+  it("причина, выбранная курьером, — словами, а не кодом с сервера", async () => {
+    await open("agent", { status: "delivered", items: [{ ...TEA, deliveredQuantity: "1.50", subtotal: "750000.00", returnReason: "damaged" }] });
+    expect(flat(screen.getByTestId("order-item-11"))).toMatch(/Товариспорчен$/);
+    await settle();
+  });
 });
 
 describe("сразу из списка", () => {
@@ -283,6 +289,21 @@ describe("что было с заказом", () => {
     expect(block).toContain("Недовезли:Магазинзакрыт23декабря");
     expect(block).toContain("Санжар");
     expect(block).toMatch(/Недовезли22декабря,\d\d:\d\d$/);
+    await settle();
+  });
+
+  it("вернули весь заказ: почему, когда и кто возил — один раз, а не у каждого товара", async () => {
+    await open("agent", { status: "returned", deliveryResult: "returned", deliveredAt: "2026-12-23T09:30:00.000Z", courier: { id: 9, name: "Санжар" }, items: [{ ...TEA, returnReason: "changed_mind" }] });
+    expect(flat(screen.getByTestId("order-failures"))).toMatch(/^Магазинвернулзаказ:Передумал23декабря.*Санжар$/);
+    expect(flat(screen.getByTestId("order-item-11"))).not.toContain("Передумал");
+    await settle();
+  });
+
+  it("слова курьера с доставки не теряются", async () => {
+    await open("agent", { status: "delivered", notes: "До обеда", deliveryNotes: " Две мятые, заменим в пятницу " });
+    expect(screen.getByText("Комментарий курьера")).toBeTruthy();
+    expect(screen.getByText("Две мятые, заменим в пятницу")).toBeTruthy();
+    expect(screen.getByText("До обеда")).toBeTruthy();
     await settle();
   });
 

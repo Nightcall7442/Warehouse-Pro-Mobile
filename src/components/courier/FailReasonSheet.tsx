@@ -1,20 +1,27 @@
-import React, { useState } from "react";
-import { Text, TextInput, View } from "react-native";
-import type { Delivery } from "../../api";
-import { useT } from "../../i18n";
-import { FAIL_REASONS, FAIL_REASON_MAX, failReason, failReasonLabel } from "../../lib/courier-route";
-import { useThemeColors } from "../../store/theme";
-import { Radii, Spacing, Typography } from "../../theme";
-import { PressableScale } from "../Animated";
-import { Sheet } from "../kit/Sheet";
-import { Button } from "../ui";
-
 /**
  * Почему не довезли.
  *
  * Без причины отметка не ставится: оператор видел голое «не доставлено» и звонил
  * курьеру спросить, что случилось.
  */
+import React, { useState } from "react";
+import { Text, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import type { Delivery } from "../../api";
+import { useT } from "../../i18n";
+import { FAIL_REASONS, FAIL_REASON_MAX, failReason, failReasonLabel } from "../../lib/courier-route";
+import { dots } from "../../lib/text";
+import { useThemeColors } from "../../store/theme";
+import { Spacing, Typography } from "../../theme";
+import { Group, IconTile, Row } from "../kit/Group";
+import { InputField } from "../kit/InputField";
+import { MiniButton } from "../kit/MiniButton";
+import { Sheet } from "../kit/Sheet";
+import type { Tone } from "../kit/tone";
+
+const FACE: [React.ComponentProps<typeof IconTile>["icon"], Tone][] = [["lock", "coral"], ["credit-card", "amber"], ["user-x", "blue"]];
+const CHOICES = [...FAIL_REASONS, "other"] as const;
+
 export function FailReasonSheet({ order, onCancel, onConfirm }: {
   order: Delivery | null;
   onCancel: () => void;
@@ -33,43 +40,38 @@ export function FailReasonSheet({ order, onCancel, onConfirm }: {
     setOther("");
   }
   const reason = failReason(choice, other);
-
-  const chip = (value: string, label: string) => {
-    const on = choice === value;
-    return (
-      <PressableScale
-        key={value} haptic="selection" onPress={() => setChoice(value)}
-        accessibilityRole="radio" accessibilityState={{ checked: on }}
-        style={{ paddingHorizontal: 14, height: 44, borderRadius: Radii.lg, justifyContent: "center", backgroundColor: on ? colors.brand.primaryDim : colors.bg.input }}
-      >
-        <Text style={{ fontFamily: on ? Typography.fontBold : Typography.fontMedium, fontSize: Typography.size.sm, color: on ? colors.accent.primary : colors.text.secondary }}>{label}</Text>
-      </PressableScale>
-    );
-  };
-
   return (
     <Sheet
       visible={order !== null} onClose={onCancel} testID="fail-reason"
-      title={t("Почему не доставлено?", "Nega yetkazilmadi?")}
-      subtitle={shown ? `${shown.orderNumber} → ${shown.shopName ?? ""}` : undefined}
+      title={t("Почему не доставлено?", "Nega yetkazilmadi?")} subtitle={shown ? dots(shown.orderNumber, shown.shopName) : undefined}
       footer={
-        <View style={{ flexDirection: "row", gap: 10 }}>
-          <Button variant="secondary" onPress={onCancel} style={{ flex: 1 }}>{t("Отмена", "Bekor")}</Button>
-          <Button variant="danger" icon="x-circle" onPress={() => { if (order && reason) onConfirm(order, reason); }} disabled={!reason} style={{ flex: 1 }}>{t("Не доставлено", "Yetkazilmadi")}</Button>
+        <View style={{ gap: Spacing.sm }}>
+          {reason ? null : <Text testID="fail-hint" accessibilityLiveRegion="polite" style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary, textAlign: "center" }}>{choice === "other" ? t("Напишите коротко, что случилось", "Nima bo'lganini qisqa yozing") : t("Выберите причину — её увидит офис", "Sababni tanlang — uni ofis ko'radi")}</Text>}
+          <View style={{ flexDirection: "row" }}>
+            <MiniButton grow height={50} tone="danger" icon="x-circle" label={t("Не доставлено", "Yetkazilmadi")} disabled={!reason} style={reason ? undefined : { opacity: 0.45 }} onPress={() => { if (order && reason) onConfirm(order, reason); }} testID="fail-confirm" />
+          </View>
         </View>
       }
     >
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {FAIL_REASONS.map(r => chip(r, failReasonLabel(r)))}
-        {chip("other", t("Другое", "Boshqa"))}
+      <View accessibilityRole="radiogroup" accessibilityLabel={t("Причина", "Sabab")}>
+        <Group>
+          {CHOICES.map((r, i) => {
+            const on = choice === r;
+            const [icon, tone] = FACE[i] ?? ["edit-3", "pink"];
+            return (
+              <Row
+                key={r} testID={`fail-${i < FACE.length ? i : "other"}`} radio checked={on} onPress={() => setChoice(r)} lead={<IconTile icon={icon} tone={tone} size={34} />} title={r === "other" ? t("Другое", "Boshqa") : failReasonLabel(r)}
+                side={<View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.brand.primary : colors.bg.primary }}>{on ? <Feather name="check" size={15} color={colors.brand.ink} /> : null}</View>}
+              />
+            );
+          })}
+        </Group>
       </View>
-      {choice === "other" && (
-        <TextInput
-          value={other} onChangeText={setOther} autoFocus maxLength={FAIL_REASON_MAX}
-          placeholder={t("Что случилось", "Nima bo'ldi")} placeholderTextColor={colors.text.muted}
-          style={{ marginTop: Spacing.md, backgroundColor: colors.bg.input, borderRadius: Radii.md, paddingHorizontal: 12, paddingVertical: 12, fontFamily: Typography.fontMedium, fontSize: Typography.size.base, color: colors.text.primary }}
-        />
-      )}
+      {choice === "other" ? (
+        <View style={{ marginTop: Spacing.md }}>
+          <InputField label={t("Что случилось", "Nima bo'ldi")} value={other} onChange={setOther} lines={2} autoFocus maxLength={FAIL_REASON_MAX} placeholder={t("Коротко: переезд, ремонт, нет хозяина…", "Qisqa: ko'chgan, ta'mir, egasi yo'q…")} testID="fail-text" />
+        </View>
+      ) : null}
     </Sheet>
   );
 }

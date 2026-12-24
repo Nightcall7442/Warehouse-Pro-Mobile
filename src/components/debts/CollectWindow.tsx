@@ -13,6 +13,7 @@ import { useLang, useT } from "../../i18n";
 import { dayMonth, moment } from "../../lib/dates";
 import { spreadPayment, type ShopDebt } from "../../lib/my-debts";
 import { parseSum } from "../../lib/order-money";
+import { paymentMethodLabel } from "../../lib/order-status";
 import { dots } from "../../lib/text";
 import { formatMoney, useCurrencySymbol } from "../../store/branding";
 import { useThemeColors } from "../../store/theme";
@@ -24,6 +25,8 @@ import { MiniButton } from "../kit/MiniButton";
 import { Segmented } from "../kit/Segmented";
 import { Sheet } from "../kit/Sheet";
 import { useDebtAge } from "./debt-words";
+
+const WAYS: readonly PayWay[] = ["cash", "card", "transfer"];
 
 const shown = (n: number): string => (n > 0 ? n.toLocaleString("ru").replace(/\s/g, " ") : "");
 
@@ -90,9 +93,7 @@ export function CollectWindow({ visible, shop, onClose }: { visible: boolean; /*
         </Group>
         <InputField testID="collect-sum" label={t("Сколько отдали", "Qancha berishdi")} unit={unit} value={text} onChange={setTyped} keyboardType="decimal-pad" placeholder="0" maxLength={18} selectTextOnFocus
           error={wrong} hint={partial && sum !== null ? t(`Останется ${formatMoney(due - sum)}`, `${formatMoney(due - sum)} qoladi`) : t("Весь остаток", "Butun qoldiq")} />
-        <Segmented<PayWay> label={t("Чем заплатили", "Qanday to'lashdi")} value={way} onChange={setWay} testID="collect-way" items={[
-          { key: "cash", label: t("Наличными", "Naqd") }, { key: "card", label: t("Картой", "Karta") }, { key: "transfer", label: t("Переводом", "O'tkazma") },
-        ]} />
+        <Segmented<PayWay> label={t("Чем заплатили", "Qanday to'lashdi")} value={way} onChange={setWay} testID="collect-way" items={WAYS.map(key => ({ key, label: paymentMethodLabel(key) }))} />
         <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 19, color: colors.text.secondary }}>
           {way === "cash"
             ? t("Наличные запишутся на вас. Долг магазина закроется, когда их примет касса.", "Naqd pul sizning nomingizga yoziladi. Do'kon qarzi kassa qabul qilganda yopiladi.")

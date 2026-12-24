@@ -18,7 +18,11 @@ export function OrderFacts({ order }: { order: OrderDetail }) {
   const colors = useThemeColors();
   const me = useAuthStore(s => s.user?.id);
   const { agent, courier } = order;
-  const notes = order.notes?.trim();
+  const said = [
+    { key: "agent", title: t("Примечание", "Izoh"), text: order.notes?.trim() },
+    // Записывалось и не показывалось нигде: «две мятые, заменим в пятницу» агент узнавал от магазина.
+    { key: "courier", title: t("Комментарий курьера", "Kuryer izohi"), text: order.deliveryNotes?.trim() },
+  ].filter(s => s.text);
   // Позвонить агенту — тому, кто открыл не свой заказ: курьеру у закрытого магазина, директору.
   const phone = agent && agent.id !== me ? agent.phone : null;
   const rows = [
@@ -31,12 +35,12 @@ export function OrderFacts({ order }: { order: OrderDetail }) {
   return (
     <>
       {rows.length ? <View><SectionHead title={t("О заказе", "Buyurtma haqida")} /><Group testID="order-facts">{rows}</Group></View> : null}
-      {notes ? (
-        <View>
-          <SectionHead title={t("Примечание", "Izoh")} />
-          <Group><Text selectable style={{ padding: Spacing.lg, fontFamily: Typography.fontRegular, fontSize: Typography.size.md, lineHeight: 22, color: colors.text.primary }}>{notes}</Text></Group>
+      {said.map(s => (
+        <View key={s.key}>
+          <SectionHead title={s.title} />
+          <Group><Text selectable style={{ padding: Spacing.lg, fontFamily: Typography.fontRegular, fontSize: Typography.size.md, lineHeight: 22, color: colors.text.primary }}>{s.text}</Text></Group>
         </View>
-      ) : null}
+      ))}
     </>
   );
 }

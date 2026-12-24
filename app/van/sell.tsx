@@ -19,6 +19,7 @@ import { formatQty } from "../../src/lib/units";
 import { parseAmount, parseSum } from "../../src/lib/order-money";
 import { errorText } from "../../src/lib/error-text";
 import { haptic } from "../../src/lib/haptics";
+import { paymentMethodLabel } from "../../src/lib/order-status";
 import { plural } from "../../src/lib/plural";
 import { useT } from "../../src/i18n";
 
@@ -107,7 +108,7 @@ export default function VanSellScreen() {
 
   const label = { fontFamily: Typography.fontSemibold, fontSize: Typography.size.xs, letterSpacing: 0.6, color: colors.text.tertiary, marginBottom: Spacing.sm, paddingHorizontal: 2 };
   const hint = { fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.tertiary, textAlign: "center", paddingVertical: Spacing.sm } as const;
-  const METHODS: Array<[Method, string]> = [["cash", t("Наличные", "Naqd")], ["card", t("Карта", "Karta")], ["transfer", t("Перевод", "O'tkazma")], ["debt", t("В долг", "Qarzga")]];
+  const METHODS: Array<[Method, string]> = [["cash", paymentMethodLabel("cash")], ["card", paymentMethodLabel("card")], ["transfer", paymentMethodLabel("transfer")], ["debt", t("В долг", "Qarzga")]];
   const canSubmit = canQuote && total != null && !quote.isFetching && problem === null;
 
   return (

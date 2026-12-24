@@ -1,11 +1,9 @@
 /**
- * Рейс курьера в числах (lib/route) и деньги, набранные руками (lib/order-money,
- * lib/delivery-validation, lib/due-date). Экраны — courier-route и deliver-money.
+ * Рейс курьера в числах (lib/route) и деньги, набранные руками (lib/order-money).
+ * Сдача заказа — в handover, экраны — в courier-route и deliver-money.
  */
 import type { Delivery } from "../api";
 import type { DeliveryAction, OfflineDeliveryAction } from "../store/offline";
-import { cashProblem, validateDeliveryForm } from "../lib/delivery-validation";
-import { readDueDate } from "../lib/due-date";
 import { parseSum, sumText } from "../lib/order-money";
 import { courierDay, dueOf, routeOf, withAccepted } from "../lib/route";
 
@@ -104,48 +102,5 @@ describe("сумма, набранная руками", () => {
     expect(dueOf({ total: "1000.00", paidTotal: "400.00" })).toBe(600);
     expect(dueOf({ total: "1000.00", paidTotal: "1200.00" })).toBe(0);
     expect(dueOf({ total: "1000.00" })).toBe(1000);
-  });
-});
-
-describe("что не так с наличными", () => {
-  it("пусто и ноль — денег не взяли: это ответ", () => {
-    for (const raw of ["", "0", " "]) expect(cashProblem(raw, 1000)).toBeNull();
-  });
-  it("сверх остатка — до 500 сум, как у сервера", () => {
-    expect(cashProblem("1500", 1000)).toBeNull();
-    expect(cashProblem("1501", 1000)).toMatch(/больше, чем осталось взять/);
-    expect(cashProblem("100", 0)).toMatch(/уже оплачен/);
-  });
-});
-
-describe("частичная оплата и возврат", () => {
-  const form = { result: "partial_paid", paidAmount: "", orderTotal: 1000, dueTotal: 600, returnedItemsCount: 0 } as const;
-  it("сумма разбирается с точками, нечитаемая — названа", () => {
-    expect(validateDeliveryForm({ ...form, orderTotal: 2_000_000, dueTotal: 2_000_000, paidAmount: "1.500.000" })).toBeNull();
-    expect(validateDeliveryForm({ ...form, paidAmount: "пятьсот" })).toMatch(/«пятьсот» не читается/);
-    expect(validateDeliveryForm({ ...form })).toBe("Укажите сумму оплаты");
-    expect(validateDeliveryForm({ ...form, paidAmount: "600" })).toMatch(/меньше остатка/);
-  });
-  it("при полной оплате поля нет — и мусор в нём не мешает", () => {
-    expect(validateDeliveryForm({ ...form, result: "paid", paidAmount: "пятьсот" })).toBeNull();
-  });
-});
-
-describe("срок доплаты", () => {
-  const NOW = new Date(2026, 11, 24, 23, 30);
-  const read = (raw: string, grace?: number) => readDueDate(raw, grace, NOW);
-
-  it("пусто — срок не назвали; день в пределах отсрочки принят", () => {
-    expect(read(" ")).toEqual({ due: null, problem: null });
-    expect(read("24.12.2026", 14)).toEqual({ due: "2026-12-24", problem: null });
-    expect(read("07.01.2027", 14)).toEqual({ due: "2027-01-07", problem: null });
-  });
-  it("прошедший, дальше отсрочки и неразборчивый — с объяснением", () => {
-    expect(read("23.12.2026").problem).toBe("23.12.2026 уже прошло — укажите будущий день.");
-    expect(read("08.01.2027", 14).problem).toBe("Срок — не позже 07.01.2027: отсрочка магазина 14 дней. Дольше может назначить офис.");
-    expect(read("31.02.2027", 14).problem).toContain("например 31.12.2026");
-  });
-  it("сервер прежней версии об отсрочке молчит — решает он", () => {
-    expect(read("01.06.2027")).toEqual({ due: "2027-06-01", problem: null });
   });
 });

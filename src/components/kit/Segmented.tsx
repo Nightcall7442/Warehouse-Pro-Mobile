@@ -3,7 +3,8 @@
  *
  * У переключателя подушка переезжает под выбранное: видно, что это один
  * выбор из нескольких, а не ряд отдельных кнопок. На каждой смене — короткий
- * щелчок в руку, как у системного.
+ * щелчок в руку, как у системного. Ширина — по слову: в равных долях от
+ * «Перечисления» рядом с «Картой» оставалось «Перечислен…».
  */
 import React, { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
@@ -26,37 +27,40 @@ export function Segmented<K extends string>({ items, value, onChange, label, tes
 }) {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
-  const [width, setWidth] = useState(0);
-  const cell = items.length ? (width - GAP * 2) / items.length : 0;
-  const at = Math.max(0, items.findIndex(i => i.key === value));
+  const [boxes, setBoxes] = useState<Readonly<Record<string, { x: number; width: number }>>>({});
+  const at = boxes[value];
 
   return (
     <View
       testID={testID}
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      onLayout={e => setWidth(e.nativeEvent.layout.width)}
       style={{ flexDirection: "row", padding: GAP, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(14,79,73,0.07)" }}
     >
-      {width > 0 ? (
+      {at ? (
         <Animated.View
           pointerEvents="none"
           style={{
-            position: "absolute", top: GAP, bottom: GAP, left: GAP, width: cell, borderRadius: Radii.md - GAP, borderCurve: "continuous",
+            position: "absolute", top: GAP, bottom: GAP, left: 0, width: at.width, borderRadius: Radii.md - GAP, borderCurve: "continuous",
             backgroundColor: isDark ? colors.border.strong : colors.bg.card,
             boxShadow: isDark ? undefined : "0 1px 3px rgba(14,79,73,0.16)",
-            transform: [{ translateX: at * cell }],
-            transitionProperty: "transform", transitionDuration: SMALL_MS, transitionTimingFunction: CSS_EASE_OUT,
+            transform: [{ translateX: at.x }],
+            transitionProperty: ["transform", "width"], transitionDuration: SMALL_MS, transitionTimingFunction: CSS_EASE_OUT,
           }}
         />
       ) : null}
       {items.map(item => {
         const on = item.key === value;
         return (
-          <PressableScale key={item.key} onPress={() => { if (!on) onChange(item.key); }} haptic={on ? "none" : "selection"} accessibilityRole="radio" accessibilityState={{ checked: on }}
-            hitSlop={{ top: 5, bottom: 5, left: 0, right: 0 }} style={{ flex: 1, minHeight: 36, alignItems: "center", justifyContent: "center", paddingHorizontal: Spacing.xs }}>
-            <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: on ? Typography.fontBold : Typography.fontMedium, fontSize: Typography.size.base, color: on ? colors.text.primary : colors.text.secondary }}>{item.label}</Text>
-          </PressableScale>
+          <View key={item.key} style={{ flexGrow: 1, flexShrink: 1 }} onLayout={e => {
+            const { x, width } = e.nativeEvent.layout;
+            setBoxes(prev => (prev[item.key]?.x === x && prev[item.key]?.width === width ? prev : { ...prev, [item.key]: { x, width } }));
+          }}>
+            <PressableScale onPress={() => { if (!on) onChange(item.key); }} haptic={on ? "none" : "selection"} accessibilityRole="radio" accessibilityState={{ checked: on }}
+              hitSlop={{ top: 5, bottom: 5, left: 0, right: 0 }} style={{ minHeight: 36, alignItems: "center", justifyContent: "center", paddingHorizontal: Spacing.sm }}>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: on ? Typography.fontBold : Typography.fontMedium, fontSize: Typography.size.base, color: on ? colors.text.primary : colors.text.secondary }}>{item.label}</Text>
+            </PressableScale>
+          </View>
         );
       })}
     </View>

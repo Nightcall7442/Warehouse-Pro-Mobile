@@ -116,10 +116,10 @@ describe("окна с набранным", () => {
 /**
  * Формы, набранное в которых жалко. Раньше спрашивал только крестик анкеты, а
  * системная «назад» и смахивание закрывали её молча. Сам вопрос проверяют
- * экраны (shop-card-screen, delivery-screen); здесь — что формы его не потеряли.
+ * экраны (shop-card-screen, deliver-money); здесь — что формы его не потеряли.
  */
 describe("уход с формы ловит useLeaveGuard", () => {
-  it.each(["app/shop/new.tsx", "src/components/shop/ShopEdit.tsx", "src/hooks/useOrderEdit.ts", "src/components/order/OrderComments.tsx"])("%s", file => {
+  it.each(["app/shop/new.tsx", "src/components/shop/ShopEdit.tsx", "src/hooks/useOrderEdit.ts", "src/components/order/OrderComments.tsx", "src/hooks/useHandoverForm.ts"])("%s", file => {
     expect(fs.readFileSync(path.join(ROOT, file), "utf8")).toContain("useLeaveGuard(");
   });
 });
