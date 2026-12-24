@@ -207,6 +207,22 @@ describe("деньги и показатели", () => {
     await waitFor(() => expect(head.textContent?.replace(/\D/g, "")).toBe("1000000"));
   });
 
+  it("ни визитов, ни заказов — «нет данных», а не двойка", async () => {
+    api.getAgentKpi.mockResolvedValue({ kpiScore: 0, kpiGrade: "F", totalPlans: 0, visitCompletionRate: 0, orderCount: 0, revenue: 0, returnRate: 0, debtCollectionRate: 0 });
+    show();
+    expect(await screen.findByText("Пока нет данных")).toBeTruthy();
+    expect(screen.queryByText("F")).toBeNull();
+    expect(screen.queryByText("Конверсия")).toBeNull();
+  });
+
+  it("мерчандайзера судят по визитам — остальных полос нет", async () => {
+    api.getAgentKpi.mockResolvedValue({ kpiScore: 80, kpiGrade: "B", totalPlans: 10, visitCompletionRate: 80, orderCount: 0, revenue: 0, returnRate: 0, debtCollectionRate: 0, visitsOnly: true });
+    show();
+    expect(await screen.findByText("80")).toBeTruthy();
+    expect(screen.queryByText("Конверсия")).toBeNull();
+    expect(screen.queryByText("Без возвратов")).toBeNull();
+  });
+
   it("показатели не загрузились — так и сказано, с повтором", async () => {
     api.getAgentKpi.mockRejectedValueOnce(new Error("Network Error"));
     show();

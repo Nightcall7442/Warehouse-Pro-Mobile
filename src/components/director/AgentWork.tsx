@@ -12,6 +12,7 @@ import { money, moneyPair } from "../../lib/monthly-plan";
 import { noOrderReasonLabel } from "../../lib/no-order-reason";
 import { plural } from "../../lib/plural";
 import { dots } from "../../lib/text";
+import { hasScore } from "../../lib/score";
 import { formatMoney } from "../../store/branding";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
@@ -36,7 +37,7 @@ export function AgentWork({ id, period }: { id: number; period: KpiPeriod }) {
       <Figures testID="person-figures" items={[
         { key: "visits", label: t("Визиты", "Tashriflar"), value: k.totalPlans > 0 ? String(k.visitedPlans) : "—", of: k.totalPlans > 0 ? t(` из ${k.totalPlans}`, ` / ${k.totalPlans}`) : undefined },
         { key: "returns", label: t("Возвраты", "Qaytarish"), value: String(k.returnCount) },
-        { key: "kpi", label: "KPI", value: String(Math.round(k.kpiScore)), of: " · " + k.kpiGrade },
+        hasScore(k) ? { key: "kpi", label: "KPI", value: String(Math.round(k.kpiScore)), of: " · " + k.kpiGrade } : { key: "kpi", label: "KPI", value: "—" },
       ]} />
       {k.assignedShops > 0 ? (
         <Group>

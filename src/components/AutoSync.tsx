@@ -10,6 +10,7 @@ import { onSent } from "../lib/send-lane";
 import { SENT_FIGURES } from "../lib/stale-keys";
 import { useUnsent } from "../lib/unsent";
 import { useAuthStore } from "../store/auth";
+import { useDebtQueue } from "../store/debt-queue";
 import { useOfflineStore } from "../store/offline";
 import { useShopQueue } from "../store/shop-queue";
 import { useVanQueue } from "../store/van-queue";
@@ -37,6 +38,7 @@ export function AutoSync() {
 
   useEffect(() => {
     void useVanQueue.getState().load();
+    void useDebtQueue.getState().load();
     void Promise.all([useVisitQueue.getState().load(), useShopQueue.getState().load()])
       .then(() => sweepPhotos([...queuedPhotos(), ...useShopQueue.getState().shops.map(s => s.photoUri)]));
   }, []);

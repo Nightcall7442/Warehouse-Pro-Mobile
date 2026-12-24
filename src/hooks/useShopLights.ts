@@ -64,11 +64,12 @@ export function useShopLight(shopId: number, enabled: boolean): LightEntry | nul
  * Светофоры списка — одним запросом shop.lights на весь список, а не по
  * запросу на строку. Номера сортируются: порядок строк меняется (по
  * расстоянию, по территории), а набор тот же — второго запроса быть не должно.
+ * Больше пятисот сервер за раз не берёт: важные — первыми.
  */
 export function useShopLights(shopIds: number[], enabled: boolean): Map<number, LightEntry> {
   const ownerId = useAuthStore(s => s.user?.id ?? null);
   const ids = useMemo(
-    () => (enabled ? [...new Set(shopIds.filter(id => id > 0))].sort((a, b) => a - b).slice(0, 500) : []),
+    () => (enabled ? [...new Set(shopIds.filter(id => id > 0))].slice(0, 500).sort((a, b) => a - b) : []),
     [shopIds, enabled],
   );
   const on = ids.length > 0;

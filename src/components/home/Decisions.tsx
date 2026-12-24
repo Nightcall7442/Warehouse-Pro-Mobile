@@ -44,8 +44,9 @@ export function Decisions({ alerts }: { alerts: readonly SmartAlert[] }) {
   const rest = total - list.length;
   const unpaid = Number(counts?.awaitingMoneyCount ?? 0);
   const burning = expiry ? expiry.riskCount + expiry.expiredCount : 0;
-  // Подсказка о товаре приходит отдельной строкой на каждый; здесь это одно дело.
-  const low = alerts.filter(a => a.type === "low_stock");
+  // Сервер складывает товары в одну подсказку: «Чай, Масло и ещё 12». Прежний
+  // присылал по строке на товар, с названием после двоеточия.
+  const low = alerts.filter(a => a.type === "low_stock").map(a => ((a.count ?? 1) > 1 ? a.message : a.names?.[0] ?? a.title.split(/:\s(.+)/)[1] ?? a.title));
 
   const rows = [
     ...list.map(o => <HoldCard key={o.id} order={o} />),
@@ -68,7 +69,7 @@ export function Decisions({ alerts }: { alerts: readonly SmartAlert[] }) {
     ) : null,
     low.length > 0 ? (
       <Row key="low" chevron testID="decide-low" lead={<IconTile icon="package" tone="blue" />} title={t("Заканчивается товар", "Tovar tugayapti")}
-        subtitle={low.map(a => a.title.split(/:\s(.+)/)[1] ?? a.title).join(", ")} onPress={() => router.push("/goods")} />
+        note={{ text: low.join(", "), color: colors.text.secondary, lines: 2 }} onPress={() => router.push("/goods")} />
     ) : null,
   ].filter(Boolean);
 

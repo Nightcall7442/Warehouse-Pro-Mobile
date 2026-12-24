@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { QueuedPayments } from "../src/components/debts/QueuedPayments";
 import { EmptyNote } from "../src/components/kit/EmptyNote";
 import { MiniButton } from "../src/components/kit/MiniButton";
 import { SCREEN_END } from "../src/components/kit/sizes";
@@ -53,6 +54,7 @@ export default function UnsentScreen() {
             ) : null}
             <OrderQueue page />
             <QueuedSales />
+            <QueuedPayments />
             <QueuedVisits />
             <PendingShops page />
           </>

@@ -160,10 +160,11 @@ describe("полоса наверху", () => {
   });
 
   it("слова склоняются", () => {
-    const n = (orders: number, actions: number, visits: number, shops: number, sales = 0) => unsentWords({ orders, actions, visits, shops, sales, total: 0, refused: 0 });
+    const n = (orders: number, actions: number, visits: number, shops: number, sales = 0, payments = 0) => unsentWords({ orders, actions, visits, shops, sales, payments, total: 0, refused: 0 });
     expect(n(1, 0, 0, 0)).toBe("1 заказ");
     expect(n(5, 2, 0, 0)).toBe("5 заказов и 2 отметки доставки");
     expect(n(21, 11, 3, 1)).toBe("21 заказ, 11 отметок доставки, 3 визита и 1 магазин");
     expect(n(0, 0, 0, 0, 2)).toBe("2 продажи с машины");
+    expect(n(0, 0, 0, 0, 0, 5)).toBe("5 оплат");
   });
 });

@@ -14,6 +14,7 @@ import { Card, Badge, Button, InfoRow } from "../../src/components/ui";
 import { KeyboardSpace } from "../../src/components/KeyboardSpace";
 import { SecureImage } from "../../src/components/SecureImage";
 import { StaleNote } from "../../src/components/StaleNote";
+import { ShopCollect } from "../../src/components/debts/ShopCollect";
 import { Field, ShopFields } from "../../src/components/shop/ShopFields";
 import { ShopPointField } from "../../src/components/shop/ShopPointField";
 import { PressableScale, FadeInItem, ShimmerSkeleton } from "../../src/components/Animated";
@@ -181,6 +182,8 @@ export default function ShopDetailScreen() {
           </View>
           <Feather name={hasDebt ? "alert-circle" : "check-circle"} size={28} color={hasDebt ? colors.accent.danger : colors.accent.success} />
         </View>
+
+        {user?.role === "agent" && <ShopCollect shopId={Number(id)} />}
 
         {/* Светофор: можно ли грузить и почему — агенту у прилавка, под долгом. */}
         {user?.role === "agent" && <ShopLightPanel shopId={Number(id)} />}

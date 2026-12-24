@@ -44,9 +44,15 @@ export function bucketOf(oldestDays: number | null): AgeBucket {
   return "d60plus";
 }
 
+/** Часть долга: какого он возраста, или «none» — начислен руками, без заказа. */
+export type DebtPart = AgeBucket | "none";
+
+/** Магазин и сколько из его долга приходится на выбранный срок; без отбора — весь долг. */
+export interface Debtor { shop: ShopAging; sum: number }
+
 export interface DebtorFilter {
   search: string;
-  bucket: AgeBucket | null;
+  part: DebtPart | null;
   /** По сумме вместо возраста. Возраст — по умолчанию, и это не случайно. */
   byAmount: boolean;
 }
@@ -58,10 +64,10 @@ export interface DebtorFilter {
  * собирается. Долг без привязки к заказу (возраст неизвестен) идёт первым по
  * той же причине.
  */
-export function sortDebtors(shops: ShopAging[], f: DebtorFilter): ShopAging[] {
+export function sortDebtors(shops: ShopAging[], f: DebtorFilter): Debtor[] {
   const needle = f.search.trim().toLowerCase();
 
-  const filtered = shops.filter(s => {
+  const filtered = shops.map((shop): Debtor => ({ shop, sum: debtPart(shop, f.part) })).filter(({ shop: s, sum }) => {
     /*
       Не должен — не должник. Сервер отдаёт и магазин с нулевым долгом, если
       по нему висят неоплаченные заказы (долг закрыт возвратом или оплатой без
@@ -70,7 +76,13 @@ export function sortDebtors(shops: ShopAging[], f: DebtorFilter): ShopAging[] {
       28 (снимки для App Store, 03.10.2026).
     */
     if (!(s.debt > 0)) return false;
-    if (f.bucket && bucketOf(s.oldestDays) !== f.bucket) return false;
+    /*
+      Срок отбирает по деньгам, а не по самому старому заказу. Плитка «8–30
+      дней» складывает суммы этого возраста со всех магазинов, а список брал
+      тех, у кого старший заказ в него попал: два миллиона на плитке, под ней —
+      магазины на полмиллиона, и куда ехать за остальным, не узнать.
+    */
+    if (!(sum > 0)) return false;
     if (!needle) return true;
     // Ищем и по магазину, и по агенту: супервайзер спрашивает и «где Нодира»,
     // и «что у Отабека».
@@ -90,14 +102,22 @@ export function sortDebtors(shops: ShopAging[], f: DebtorFilter): ShopAging[] {
     Вот ЭТО страж ловит.
   */
   return [...filtered].sort((a, b) => {
-    if (f.byAmount) return b.debt - a.debt;
+    if (f.byAmount) return b.sum - a.sum;
     // null — «неизвестно когда», и это тревожнее любого числа.
-    const ax = a.oldestDays ?? Number.POSITIVE_INFINITY;
-    const bx = b.oldestDays ?? Number.POSITIVE_INFINITY;
+    const ax = a.shop.oldestDays ?? Number.POSITIVE_INFINITY;
+    const bx = b.shop.oldestDays ?? Number.POSITIVE_INFINITY;
     if (ax !== bx) return bx - ax;
     // При равном возрасте вперёд идёт больший долг: он дороже стоит.
-    return b.debt - a.debt;
+    return b.sum - a.sum;
   });
+}
+
+/** Сколько из долга магазина приходится на этот срок. Плитки сверху — суммы этих же чисел. */
+export function debtPart(shop: ShopAging, part: DebtPart | null): number {
+  if (part === null) return shop.debt;
+  const cut = cappedBuckets(shop.buckets, shop.debt);
+  if (part !== "none") return cut[part];
+  return cents(Math.max(0, shop.debt - YOUNG_FIRST.reduce((acc, k) => acc + cut[k], 0)));
 }
 
 export interface DebtorTotals {

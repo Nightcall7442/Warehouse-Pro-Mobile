@@ -28,7 +28,6 @@ const API = read("src", "api.ts");
 const PROFILE = read("app", "(tabs)", "profile.tsx");
 const LAYOUT = read("app", "_layout.tsx");
 const NOTIFICATIONS = read("app", "notifications.tsx");
-const DEBTS = read("app", "debts.tsx");
 const COMMENTS = read("src", "components", "order", "OrderComments.tsx");
 const ORDER = read("app", "order", "[id].tsx");
 
@@ -133,23 +132,7 @@ describe("долги агента", () => {
     must(around.includes("{isAgent && ("), "долги открыты не только агенту");
   });
 
-  test("видно возраст долга, а не только сумму", () => {
-    // «Вчера отгрузили» и «забыли полгода назад» по сумме выглядят одинаково.
-    must(DEBTS.includes("дн."), "возраст долга не показан");
-    // И не рвётся: «179 / дн.» на соседних строках читалось как опечатка.
-    must(DEBTS.includes("\\u00a0${days}\\u00a0дн."), "возраст долга рвётся при переносе");
-  });
-
-  test("«сейчас» берётся один раз, а не на каждой отрисовке", () => {
-    /*
-      Date.now() прямо в разметке делает отрисовку неповторяемой. Ровно на этом
-      уже спотыкались в вебе (PendingInvites), и здесь линтер поймал то же.
-    */
-    must(DEBTS.includes("const [now] = useState(() => Date.now())"),
-      "«сейчас» считается на каждой отрисовке");
-    const at = DEBTS.indexOf("function DebtRow");
-    must(!DEBTS.slice(at).includes("Date.now()"), "в строке долга снова Date.now()");
-  });
+  // Возраст долга, магазины вместо строк и приём денег — my-debts-screen.test.tsx.
 });
 
 describe("переписка по заказу", () => {

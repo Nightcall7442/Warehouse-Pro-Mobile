@@ -12,7 +12,7 @@ import { Radii, Typography, soft } from "../../theme";
 import { PressableScale } from "../Animated";
 import { usePlateText } from "./plate-text";
 
-export function Plate({ children, wells }: { children: React.ReactNode; wells: React.ReactNode }) {
+export function Plate({ children, wells }: { children: React.ReactNode; wells?: React.ReactNode }) {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
   return (
@@ -21,10 +21,10 @@ export function Plate({ children, wells }: { children: React.ReactNode; wells: R
         // Плашка главной цифры: в тёмной — карточка, в светлой — заливка бренда.
         backgroundColor: colors.hero.bg,
         borderRadius: Radii.xl, borderCurve: "continuous", paddingHorizontal: 18, paddingVertical: 16, ...soft(true).raised,
-      } : { paddingHorizontal: 8, paddingTop: 6, paddingBottom: 2 }}>
+      } : { paddingHorizontal: 8, paddingTop: 6, paddingBottom: wells ? 2 : 6 }}>
         {children}
       </View>
-      <View style={{ flexDirection: "row", gap: 10 }}>{wells}</View>
+      {wells ? <View style={{ flexDirection: "row", gap: 10 }}>{wells}</View> : null}
     </View>
   );
 }

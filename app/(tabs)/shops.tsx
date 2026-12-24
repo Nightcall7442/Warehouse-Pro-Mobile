@@ -16,6 +16,7 @@ import { useLocation } from "../../src/hooks/useLocation";
 import { usePullQueries } from "../../src/hooks/usePullRefresh";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
+import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
 import { useShopLights } from "../../src/hooks/useShopLights";
 import { useT } from "../../src/i18n";
@@ -35,14 +36,16 @@ import { BarButton, TopBar } from "../../src/components/kit/TopBar";
 import { ShopRow } from "../../src/components/shops/ShopRow";
 import { RouteSheet, WorkZonesSheet } from "../../src/components/shops/ShopSheets";
 
-/** Старше — место перечитывается: агент за утро уехал в другой район. */
+/** Старше — место и список перечитываются: агент за утро уехал в другой район. */
 const FRESH_MS = 2 * 60 * 1000;
+const KEYS = [["shops"], ["availableShops"], ["shopLights"], ["myWorkZones"]];
 
 export default function ShopsScreen() {
   const router = useRouter();
   const t = useT();
   const colors = useThemeColors();
   const role = useAuthStore(s => s.user?.role);
+  const me = useAuthStore(s => s.user?.id);
   const isAgent = role === "agent";
   const listRef = useRef<Animated.FlatList<ShopRowItem>>(null);
   const { y, onScroll } = useScrollBar();
@@ -66,7 +69,8 @@ export default function ShopsScreen() {
   const all = useMemo(() => ((shops ?? []).length > 0 ? shops! : availableShops ?? shops ?? []), [shops, availableShops]);
 
   // Светофоры всех строк — одним запросом на список (shop.lights), только агенту.
-  const lights = useShopLights(useMemo(() => all.map(s => s.id), [all]), isAgent);
+  // Запрос вмещает пятьсот: свои магазины — вперёд, чужим сервер света не даёт.
+  const lights = useShopLights(useMemo(() => [...all.filter(s => s.agentId === me), ...all.filter(s => s.agentId !== me)].map(s => s.id), [all, me]), isAgent);
 
   const areas = useMemo(() => shopAreas(all), [all]);
   const chips = useMemo<FilterChip<ShopView>[]>(() => [
@@ -82,7 +86,8 @@ export default function ShopsScreen() {
   const rows = useMemo(() => shopRows(all, view, search, location), [all, view, search, location]);
   // Прилипает район; +1 — над списком стоят ждущие отправки (ListHeaderComponent).
   const sticky = useMemo(() => rows.flatMap((r, i) => (r.type === "head" ? [i + 1] : [])), [rows]);
-  const { control } = usePullQueries([["shops"], ["availableShops"], ["shopLights"], ["myWorkZones"]]);
+  const { control } = usePullQueries(KEYS);
+  useRefreshOnFocus(KEYS, FRESH_MS);
 
   const open = useCallback((s: Shop) => router.push({ pathname: "/shop/[id]", params: { id: String(s.id) } }), [router]);
   const order = useCallback((s: Shop) => router.push({ pathname: "/order/new", params: { shopId: String(s.id), shopName: s.name ?? "" } }), [router]);

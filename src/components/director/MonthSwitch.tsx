@@ -11,7 +11,7 @@ import { PressableScale } from "../Animated";
 /** Дальше трёх лет сервер зарплату не считает. */
 const FAR = 36;
 
-export function MonthSwitch({ back, onChange, ahead = 0 }: { back: number; onChange: (back: number) => void; /** На сколько месяцев вперёд можно: норму ставят заранее. */ ahead?: number }) {
+export function MonthSwitch({ back, onChange, ahead = 0, far = FAR }: { back: number; onChange: (back: number) => void; /** На сколько месяцев назад есть что смотреть. */ far?: number; /** На сколько месяцев вперёд можно: норму ставят заранее. */ ahead?: number }) {
   const t = useT();
   const lang = useLang();
   const colors = useThemeColors();
@@ -23,7 +23,7 @@ export function MonthSwitch({ back, onChange, ahead = 0 }: { back: number; onCha
   );
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-      {arrow("chevron-left", t("Прошлый месяц", "Oldingi oy"), back + 1, back >= FAR)}
+      {arrow("chevron-left", t("Прошлый месяц", "Oldingi oy"), back + 1, back >= Math.min(far, FAR))}
       <Text accessibilityLiveRegion="polite" numberOfLines={1} style={{ flex: 1, textAlign: "center", fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>{monthTitle(back, lang)}</Text>
       {arrow("chevron-right", t("Следующий месяц", "Keyingi oy"), back - 1, back <= -ahead)}
     </View>

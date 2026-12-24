@@ -15,9 +15,12 @@ const read = (p: string) => readFileSync(p, "utf8");
 // «Доставлено» на главной курьера — home-by-role.test.tsx: проверяется сам экран.
 
 describe("зарплата", () => {
-  it("«Выдано / Остаток» — только за месяц; иначе подсказка", () => {
+  it("начислено и выдано — всегда за один и тот же месяц", () => {
+    // «Квартал минус выдачи за месяц» — число, которого никто не должен. Недели
+    // и квартала на экране нет, оба запроса несут один и тот же месяц.
     const src = read("app/salary.tsx");
-    expect(src).toContain('{period === "month" ? (');
-    expect(src).toContain("Выдано и остаток считаются по месяцу");
+    expect(src).not.toMatch(/"week"|"quarter"/);
+    expect(src).toContain('getMySalary("month", back)');
+    expect(src).toContain('getMyPayouts("month", back)');
   });
 });

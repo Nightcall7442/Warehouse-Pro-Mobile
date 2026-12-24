@@ -39,6 +39,13 @@ function tone(colors: ThemeColors, color: ShopLightColor): { fill: string; subtl
 
 const money = (n: number) => formatMoney(n);
 
+/** Замечаний нет. Про «свой ритм» говорим, только когда он известен: у нового магазина заказов ещё не было. */
+function calmText(light: ShopLight, t: ReturnType<typeof useT>): string {
+  if (light.daysSinceOrder === null) return t("Долг в норме, заказов ещё не было", "Qarz me'yorida, buyurtma hali bo'lmagan");
+  if (light.usualIntervalDays === null) return t("Долг в норме, заказов пока мало", "Qarz me'yorida, buyurtmalar hozircha kam");
+  return t("Долг в норме, заказывает в своём ритме", "Qarz me'yorida, buyurtmalar odatdagi maromda");
+}
+
 /** Точка у названия магазина в списке. Нет светофора (чужой магазин, нет ответа и копии) — ничего. */
 export function ShopLightDot({ light }: { light: ShopLight | undefined }) {
   const colors = useThemeColors();
@@ -46,7 +53,7 @@ export function ShopLightDot({ light }: { light: ShopLight | undefined }) {
   const lang = useLang();
   if (!light) return null;
   const summary = light.reasons.length === 0
-    ? t("Долг в норме, заказывает в своём ритме", "Qarz me'yorida, buyurtmalar odatdagi maromda")
+    ? calmText(light, t)
     : light.reasons.map(r => lightReasonText(r, lang, money)).join("; ");
   const { fill, subtle } = tone(colors, light.color);
   return (
@@ -141,7 +148,7 @@ export function ShopLightCard({ light, savedAt }: { light: ShopLight; savedAt: s
           <View style={{ marginTop: 8, gap: 4 }}>
             {light.reasons.length === 0 ? (
               <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.secondary }}>
-                {t("Долг в норме, заказывает в своём ритме", "Qarz me'yorida, buyurtmalar odatdagi maromda")}
+                {calmText(light, t)}
               </Text>
             ) : light.reasons.map((r, i) => (
               <View key={i} style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>

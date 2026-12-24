@@ -10,10 +10,12 @@ import React from "react";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { useT } from "../../i18n";
-import { getMyCash, getMyDebts, getMyVans, getReceivablesAging, getVanStatus } from "../../api";
+import { getMyCash, getMyVans, getReceivablesAging, getVanStatus } from "../../api";
 import { formatMoney } from "../../store/branding";
 import { useThemeColors } from "../../store/theme";
+import { useMyDebts } from "../../hooks/useMyDebts";
 import { debtorTotals } from "../../lib/debtors";
+import { debtTotals } from "../../lib/my-debts";
 import { plural } from "../../lib/plural";
 import { dots } from "../../lib/text";
 import { FadeInItem } from "../Animated";
@@ -33,7 +35,8 @@ function useCashRow(enabled: boolean): RowProps | null {
     lead: <IconTile icon="dollar-sign" tone="amber" />,
     kicker: t("Наличные на руках", "Qo'ldagi naqd pul"),
     title: formatMoney(m.amount),
-    subtitle: dots(t("сдать в офис", "ofisga topshirish"), t(`${m.orders} ${plural(m.orders, "заказ", "заказа", "заказов")}`, `${m.orders} ta buyurtma`)),
+    // Остались одни излишки прошлых расчётов — заказов за ними нет.
+    subtitle: dots(t("сдать в офис", "ofisga topshirish"), m.orders > 0 && t(`${m.orders} ${plural(m.orders, "заказ", "заказа", "заказов")}`, `${m.orders} ta buyurtma`)),
   };
 }
 
@@ -66,14 +69,15 @@ function useVanRow(allowed: boolean): RowProps | null {
 function useMyDebtsRow(enabled: boolean): RowProps | null {
   const router = useRouter();
   const t = useT();
-  const { data } = useQuery({ queryKey: ["myDebts"], queryFn: () => getMyDebts().catch(() => null), retry: false, enabled });
-  const shops = new Set(data?.map(d => d.shopId)).size;
-  if (!data || shops === 0) return null;
+  const { shops: list } = useMyDebts(enabled);
+  // Магазин, где деньги уже взяты, в счёт не идёт: ехать туда не за чем.
+  const { shops, remaining } = debtTotals(list ?? []);
+  if (!enabled || shops === 0) return null;
   return {
     testID: "home-debts",
     lead: <IconTile icon="alert-circle" tone="red" />,
     kicker: t(`Долги · ${shops} ${plural(shops, "магазин", "магазина", "магазинов")}`, `Qarzlar · ${shops} ta do'kon`),
-    title: formatMoney(data.reduce((acc, d) => acc + (Number(d.remaining) || 0), 0)),
+    title: formatMoney(remaining),
     chevron: true,
     onPress: () => router.push("/debts"),
   };

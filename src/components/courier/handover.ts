@@ -8,7 +8,7 @@ type T = ReturnType<typeof useT>;
 
 /** Исходы, которые выбирает курьер. */
 export type Outcome = Exclude<DeliveryResult, "unpaid">;
-export type PayWay = "cash" | "card" | "transfer";
+export type { PayWay } from "../../api";
 
 // Четвёртый оттенок: успех, предупреждение и опасность уже заняты, а частичный
 // возврат обязан отличаться от всех трёх.

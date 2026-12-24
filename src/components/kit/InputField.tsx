@@ -4,7 +4,7 @@ import { Text, TextInput, View, type TextInputProps } from "react-native";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
 
-type Passed = Pick<TextInputProps, "keyboardType" | "placeholder" | "maxLength" | "autoFocus" | "testID" | "editable" | "returnKeyType">;
+type Passed = Pick<TextInputProps, "keyboardType" | "placeholder" | "maxLength" | "autoFocus" | "testID" | "editable" | "returnKeyType" | "selectTextOnFocus">;
 
 export function InputField({ label, value, onChange, unit, hint, error, ...rest }: Passed & {
   label: string; value: string; onChange: (text: string) => void;

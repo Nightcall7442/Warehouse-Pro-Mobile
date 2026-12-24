@@ -114,6 +114,18 @@ describe("ждёт вашего решения", () => {
     expect((await screen.findByTestId("decide-low")).textContent).toBe("Заканчивается товарЧай");
   });
 
+  it("товары одной подсказкой: первые по именам и сколько ещё", async () => {
+    api.getSmartAlerts.mockResolvedValue([{ type: "low_stock", severity: "warning", title: "Низкий остаток: 14 товаров", message: "Чай, Масло и ещё 12", count: 14, names: ["Чай", "Масло"] }]);
+    home();
+    expect((await screen.findByTestId("decide-low")).textContent).toBe("Заканчивается товарЧай, Масло и ещё 12");
+  });
+
+  it("один товар одной подсказкой — имя, а не остаток с порогом", async () => {
+    api.getSmartAlerts.mockResolvedValue([{ type: "low_stock", severity: "warning", title: "Низкий остаток: Чай", message: "Осталось 9.0 (порог: 20)", count: 1, names: ["Чай"] }]);
+    home();
+    expect((await screen.findByTestId("decide-low")).textContent).toBe("Заканчивается товарЧай");
+  });
+
   it("всё разобрано — не догадка: при сбое возвратов так не пишем", async () => {
     const calm = home();
     expect(await screen.findByText("Всё разобрано")).toBeTruthy();

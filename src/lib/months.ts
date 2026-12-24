@@ -31,3 +31,9 @@ export function spanWords(span: { from: string; to: string }, lang: string): str
   const same = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
   return same ? `${a.getDate()}–${dayMonth(b, lang)}` : `${dayMonth(a, lang)} — ${dayMonth(b, lang)}`;
 }
+
+/** Сколько месяцев назад был этот («ГГГГ-ММ»): дальше листать нечего. Не назван — листать нельзя вовсе. */
+export function monthsSince(key: string | null | undefined, now = new Date()): number {
+  const [year, month] = (key ?? "").split("-").map(Number);
+  return year && month ? Math.max(0, (now.getFullYear() - year) * 12 + now.getMonth() + 1 - month) : 0;
+}

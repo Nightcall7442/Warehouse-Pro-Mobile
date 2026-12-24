@@ -12,6 +12,7 @@ import { money } from "../../lib/monthly-plan";
 import { plural } from "../../lib/plural";
 import { dayTotals, teamToday, type AgentToday } from "../../lib/team";
 import { dots } from "../../lib/text";
+import { hasScore } from "../../lib/score";
 import { useThemeColors } from "../../store/theme";
 import { Spacing } from "../../theme";
 import { Failed } from "../home/Overview";
@@ -93,7 +94,9 @@ function Period({ span }: { span: "week" | "month" }) {
   const plans = new Map(span === "month" ? forecast?.agents.filter(a => a.plan).map(a => [a.userId, a]) : []);
   const pill = (a: TeamAgent) => {
     const line = plans.get(a.agentId);
-    return line ? <StatePill label={forecastWord(line.tone, t)} tone={FORECAST_TONE[line.tone]} /> : <StatePill label={"KPI " + Math.round(a.kpiScore)} tone={GRADE[a.kpiGrade] ?? "muted"} />;
+    return line ? <StatePill label={forecastWord(line.tone, t)} tone={FORECAST_TONE[line.tone]} />
+      : hasScore(a) ? <StatePill label={"KPI " + Math.round(a.kpiScore)} tone={GRADE[a.kpiGrade] ?? "muted"} />
+      : <StatePill label={t("нет данных", "ma'lumot yo'q")} tone="muted" />;
   };
   return (
     <Group>

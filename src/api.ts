@@ -269,6 +269,8 @@ export interface Shop {
   gpsLng?: string;
   territoryId?: number | null;
   territoryName?: string | null;
+  /** За кем закреплён. Называет только список магазинов. */
+  agentId?: number | null;
 }
 
 export interface CreateShopInput {
@@ -402,6 +404,9 @@ export interface SmartAlert {
   severity: "info" | "warning" | "danger";
   title: string;
   message: string;
+  /** Сколько товаров заканчивается и первые из них. Пусто у прежнего сервера: там по строке на товар. */
+  count?: number;
+  names?: string[];
 }
 
 export interface Product {
@@ -1023,12 +1028,22 @@ export interface MyDebt {
   shopPhone: string | null;
   shopAddress: string | null;
   total: string;
+  /** Все деньги, взятые по заказу, — и принятые кассой, и ещё нет. */
   paid: string;
+  /** Осталось попросить у магазина. */
   remaining: string;
+  /** Дальше — пусто у прежнего сервера. */
+  /** Вернули товара по этому заказу на сумму. */
+  returned?: string;
+  /** Должен по счёту офиса: взятые наличные гасят долг, когда их примет касса. */
+  owed?: string;
+  /** Взято наличными, касса ещё не приняла. */
+  inHand?: string;
 }
 
+/** withCash — и те заказы, где все деньги уже взяты и ждут кассы. */
 export async function getMyDebts(): Promise<MyDebt[]> {
-  return trpcQuery<MyDebt[]>("agent.myDebts");
+  return trpcQuery<MyDebt[]>("agent.myDebts", { withCash: true });
 }
 
 /* ── Долги магазинов целиком: для супервайзера ──────────────────────────────
@@ -1589,6 +1604,10 @@ export interface MyQuota {
   /** Days in the plan's month, and how many of them have passed. */
   daysTotal: number;
   daysElapsed: number;
+  /** С какого числа действует: норма тянется с прошлого месяца, пока не поставят новую. Пусто у прежнего сервера. */
+  since?: string;
+  /** Рабочие дни месяца: в выходной норму не догоняют. Пусто у прежнего сервера. */
+  workDays?: { total: number; passed: number; left: number };
 }
 
 export async function getMyQuota(month?: string): Promise<MyQuota | null> {
@@ -1633,6 +1652,8 @@ export interface AgentKpiData {
   debtCollectionRate: number;
   targetRevenue: number;
   targetProgress: number;
+  /** Не продаёт (мерчандайзер): балл — только по визитам. */
+  visitsOnly?: boolean;
   salary?: { base: number; commission: number; total: number };
 }
 
@@ -1688,10 +1709,15 @@ export interface MySalary {
     delivery: number;
     allowance: number;
   };
+  /** Недостача, которой зарплаты не хватило: ещё не удержана. */
+  cashShortageLeft?: number;
+  /** Месяц, с которого человек работает («ГГГГ-ММ»): дальше листать нечего. Нет — старый сервер, прошлые месяцы он не отдаёт. */
+  firstMonth?: string;
 }
 
-export async function getMySalary(period: "week" | "month" | "quarter" = "month"): Promise<MySalary> {
-  return trpcQuery<MySalary>("kpi.salary", { period });
+/** back — сколько периодов назад: первого числа платят за прошлый месяц. */
+export async function getMySalary(period: "week" | "month" | "quarter" = "month", back = 0): Promise<MySalary> {
+  return trpcQuery<MySalary>("kpi.salary", { period, offset: back });
 }
 
 /** Одна выдача денег на руки. */
@@ -1715,8 +1741,8 @@ export interface MyPayout {
   inPeriod?: boolean;
 }
 
-export async function getMyPayouts(period: "week" | "month" | "quarter" = "month"): Promise<MyPayout[]> {
-  return trpcQuery<MyPayout[]>("kpi.myPayouts", { period });
+export async function getMyPayouts(period: "week" | "month" | "quarter" = "month", back = 0): Promise<MyPayout[]> {
+  return trpcQuery<MyPayout[]>("kpi.myPayouts", { period, offset: back });
 }
 
 export async function confirmPayout(id: number): Promise<{ success: boolean }> {
@@ -1850,14 +1876,19 @@ export async function getOptimizedRoute(currentLat: number, currentLng: number, 
 
 // ── Partial Payment ──────────────────────────────────────────────────────────
 
+/** Чем отдали деньги. */
+export type PayWay = "cash" | "card" | "transfer";
+
 export interface RecordPartialPaymentInput {
   orderId: number;
   paidAmount: string;
-  method: "cash" | "card" | "transfer";
+  method: PayWay;
   debtDueDate?: string;
   notes?: string;
-  /** Ключ повтора: делать один раз при открытии окна, слать тот же при каждой попытке (uuidv4 из store/offline). */
+  /** Ключ повтора: один на оплату, тот же при каждой попытке. */
   idempotencyKey?: string;
+  /** Когда деньги взяли: оплата, ждавшая связи, остаётся своим днём. */
+  recordedAt?: string;
 }
 
 export async function recordPartialPayment(input: RecordPartialPaymentInput): Promise<{ success: boolean }> {

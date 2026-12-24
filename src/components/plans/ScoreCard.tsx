@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { getAgentKpi, getMySalary, type AgentKpiData } from "../../api";
 import { useT } from "../../i18n";
+import { hasScore } from "../../lib/score";
 import { formatMoney } from "../../store/branding";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
@@ -18,8 +19,10 @@ const FULL_REVENUE = 10_000_000;
 const cap = (n: number): number => Math.max(0, Math.min(100, Number(n) || 0));
 
 function parts(kpi: AgentKpiData, t: ReturnType<typeof useT>): { key: string; label: string; tone: Tone; value: number }[] {
-  return [
-    { key: "visits", label: t("Визиты", "Tashriflar"), tone: "teal", value: cap(kpi.visitCompletionRate) },
+  const visits = { key: "visits", label: t("Визиты", "Tashriflar"), tone: "teal", value: cap(kpi.visitCompletionRate) } as const;
+  // Мерчандайзера сервер судит по визитам: выручки и долгов у него не бывает, и четыре пустые полосы — не его провал.
+  return kpi.visitsOnly ? [visits] : [
+    visits,
     { key: "revenue", label: t("Выручка", "Tushum"), tone: "blue", value: cap((kpi.revenue / FULL_REVENUE) * 100) },
     { key: "conversion", label: t("Конверсия", "Konversiya"), tone: "amber", value: kpi.totalPlans > 0 ? cap((kpi.orderCount / kpi.totalPlans) * 100) : 0 },
     { key: "returns", label: t("Без возвратов", "Qaytarishsiz"), tone: "green", value: cap(100 - kpi.returnRate) },
@@ -60,6 +63,8 @@ export function ScoreCard() {
 function Score({ kpi }: { kpi: AgentKpiData }) {
   const t = useT();
   const colors = useThemeColors();
+  // Месяц только начался: «F, 0 из 100» — приговор до первого визита.
+  if (!hasScore(kpi)) return <Row lead={<IconTile icon="bar-chart-2" size={36} />} title={t("Пока нет данных", "Hozircha ma'lumot yo'q")} note={{ text: t("Балл появится после первого визита или заказа в этом месяце.", "Ball shu oydagi birinchi tashrif yoki buyurtmadan keyin chiqadi."), color: colors.text.secondary, lines: 3 }} />;
   const [bg, ink] =
     kpi.kpiGrade === "A" ? [colors.status.successDim, colors.status.successInk]
     : kpi.kpiGrade === "B" ? [colors.status.infoDim, colors.status.infoInk]

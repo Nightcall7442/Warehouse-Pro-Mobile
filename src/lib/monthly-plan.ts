@@ -8,14 +8,22 @@ import { tt } from "../i18n";
  * exporting it doesn't cost the card its fast refresh.
  */
 
-/** Число и единица порознь: «118,4» и «млн». У круглого нуля после запятой нет: «150 млн», а не «150,0 млн». */
+/**
+ * Число и единица порознь: «118,4» и «млн». У круглого нуля после запятой нет:
+ * «150 млн», а не «150,0 млн». До десяти — два знака: «1,45 млн», иначе части
+ * долга не складывались в итог над ними.
+ */
 export function moneyParts(n: number): [value: string, unit: string] {
   if (!Number.isFinite(n) || n <= 0) return ["0", ""];
-  const tenths = (size: number) => (n / size).toFixed(1).replace(/\.0$/, "").replace(".", ",");
-  if (n >= 1_000_000_000) return [tenths(1_000_000_000), tt("млрд", "mlrd")];
+  const short = (size: number) => {
+    const step = n / size < 10 ? 100 : 10;
+    // Не toFixed: 1,45 в двоичной записи чуть меньше, и он округлял её вниз.
+    return String(Math.round((n / size) * step) / step).replace(".", ",");
+  };
+  if (n >= 1_000_000_000) return [short(1_000_000_000), tt("млрд", "mlrd")];
   // 999 960 000 округляется до «1000 млн» — это уже миллиард.
   if (n >= 999_950_000) return ["1", tt("млрд", "mlrd")];
-  if (n >= 1_000_000) return [tenths(1_000_000), tt("млн", "mln")];
+  if (n >= 1_000_000) return [short(1_000_000), tt("млн", "mln")];
   if (n >= 999_500) return ["1", tt("млн", "mln")];
   if (n >= 1_000) return [String(Math.round(n / 1_000)), tt("тыс", "ming")];
   return [Math.round(n).toLocaleString("ru"), ""];
@@ -81,12 +89,15 @@ interface Pace {
 }
 
 export function computePace(quota: MyQuota): Pace {
-  const { daysTotal, daysElapsed } = quota;
-  const daysLeft = Math.max(0, daysTotal - daysElapsed);
+  // В выходной норму не догоняют: с воскресеньями «по столько в день» выходило
+  // меньше, чем нужно на самом деле. Прежний сервер рабочих дней не называет.
+  const work = quota.workDays?.total ? quota.workDays : undefined;
+  const total = work?.total ?? quota.daysTotal, passed = work?.passed ?? quota.daysElapsed;
+  const daysLeft = Math.max(0, total - passed);
   const remaining = Math.max(0, quota.revenue.target - quota.revenue.actual);
 
   // Straight-line expectation: by day 10 of 30 you should be a third of the way.
-  const expectedPct = daysTotal > 0 ? Math.round((daysElapsed / daysTotal) * 100) : 0;
+  const expectedPct = total > 0 ? Math.round((passed / total) * 100) : 0;
   const deltaPts = quota.revenue.pct - expectedPct;
 
   const status: Pace["status"] =

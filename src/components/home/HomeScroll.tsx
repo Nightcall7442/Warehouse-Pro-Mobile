@@ -6,6 +6,7 @@ import type { QueryKey } from "@tanstack/react-query";
 import { useThemeColors } from "../../store/theme";
 import { Spacing } from "../../theme";
 import { usePullQueries } from "../../hooks/usePullRefresh";
+import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
 import { useScrollTopOnFocus } from "../../hooks/useScrollTopOnFocus";
 import { Announcements } from "../Announcements";
 import { SCREEN_END } from "../kit/sizes";
@@ -14,7 +15,7 @@ import { Hello, HomeBar } from "./HomeBar";
 
 export function HomeScroll({ title, keys, children }: {
   title: string;
-  /** Что перечитать, когда потянули вниз. */
+  /** Что перечитать, когда потянули вниз или вернулись на вкладку. */
   keys: readonly QueryKey[];
   children: React.ReactNode;
 }) {
@@ -23,6 +24,7 @@ export function HomeScroll({ title, keys, children }: {
   const { y, onScroll } = useScrollBar();
   const { control } = usePullQueries(keys);
   useScrollTopOnFocus(list);
+  useRefreshOnFocus(keys);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
       <HomeBar title={title} y={y} />

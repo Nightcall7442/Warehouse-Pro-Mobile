@@ -34,6 +34,14 @@ const plain = (text: string) => text.replace(/\u00a0/g, " ");
 const plainPair = (a: number, b: number) => moneyPair(a, b).map(plain);
 
 describe("computePace", () => {
+  it("рабочие дни названы — темп по ним, а не по календарю", () => {
+    // 24 декабря из 31, рабочих прошло 20 из 26: осталось шесть, а не семь.
+    const q = { ...quota({ actual: 40, target: 100, daysElapsed: 24, daysTotal: 31 }), workDays: { total: 26, passed: 20, left: 6 } };
+    expect(computePace(q)).toMatchObject({ expectedPct: 77, daysLeft: 6, perDay: 10 });
+    // Последнее воскресенье месяца: рабочих дней нет, календарный — есть.
+    expect(computePace({ ...q, workDays: { total: 26, passed: 26, left: 0 } })).toMatchObject({ expectedPct: 100, daysLeft: 0, perDay: 60 });
+  });
+
   it("expects a straight line through the month", () => {
     expect(computePace(quota({ actual: 0, target: 100, daysElapsed: 10 })).expectedPct).toBe(33);
     expect(computePace(quota({ actual: 0, target: 100, daysElapsed: 15 })).expectedPct).toBe(50);
@@ -104,6 +112,8 @@ describe("computePace", () => {
  */
 describe("деньги коротко", () => {
   it("круглое — без нуля после запятой; перед круглой единицей не «1000 млн»", () => {
+    // Части складываются в целое: 0,71 + 1,85 + 1,45 = 4,01.
+    expect([4_010_000, 1_850_000, 1_450_000, 9_999_999, 12_350_000].map(n => plain(money(n)))).toEqual(["4,01 млн", "1,85 млн", "1,45 млн", "10 млн", "12,4 млн"]);
     expect([12_400_000, 150_000_000, 999_960_000, 999_600, 84_300, 0].map(n => plain(money(n)))).toEqual(["12,4 млн", "150 млн", "1 млрд", "1 млн", "84 тыс", "0"]);
   });
 

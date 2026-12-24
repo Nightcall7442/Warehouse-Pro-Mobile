@@ -7,6 +7,7 @@
 import { useMemo } from "react";
 import { tt } from "../i18n";
 import { useAuthStore } from "../store/auth";
+import { useDebtQueue, type QueuedPayment } from "../store/debt-queue";
 import { useOfflineStore, type OfflineDeliveryAction, type OfflineOrder } from "../store/offline";
 import { orderShopWait, useShopQueue, type PendingShop } from "../store/shop-queue";
 import { useVanQueue, type QueuedSale } from "../store/van-queue";
@@ -47,15 +48,17 @@ export interface Unsent {
   shops: number;
   /** Продажи с машины. */
   sales: number;
+  /** Собранные долги. */
+  payments: number;
   /** Всего уйдёт само. */
   total: number;
   /** Сервер не принял: решать человеку. */
   refused: number;
 }
 
-interface Queues { orders: OfflineOrder[]; actions: OfflineDeliveryAction[]; visits: VisitAction[]; shops: PendingShop[]; shopsLoaded: boolean; sales: QueuedSale[] }
+interface Queues { orders: OfflineOrder[]; actions: OfflineDeliveryAction[]; visits: VisitAction[]; shops: PendingShop[]; shopsLoaded: boolean; sales: QueuedSale[]; payments: QueuedPayment[] }
 
-function count(userId: number | undefined, { orders, actions, visits, shops, shopsLoaded, sales }: Queues): Unsent {
+function count(userId: number | undefined, { orders, actions, visits, shops, shopsLoaded, sales, payments }: Queues): Unsent {
   let refused = 0;
   const waiting = <T extends Entry>(list: T[], stuck?: (e: T) => boolean) => list.filter(e => {
     if (!isHere(e, userId)) return false;
@@ -66,9 +69,9 @@ function count(userId: number | undefined, { orders, actions, visits, shops, sho
   const n = {
     // Заказ на магазин, который сервер не принял, не уйдёт никогда.
     orders: waiting(orders, o => orderShopWait(o.input.shopId, shops, shopsLoaded) === "blocked"),
-    actions: waiting(actions), visits: waiting(visits), shops: waiting(shops), sales: waiting(sales),
+    actions: waiting(actions), visits: waiting(visits), shops: waiting(shops), sales: waiting(sales), payments: waiting(payments),
   };
-  return { ...n, total: n.orders + n.actions + n.visits + n.shops + n.sales, refused };
+  return { ...n, total: n.orders + n.actions + n.visits + n.shops + n.sales + n.payments, refused };
 }
 
 export function useUnsent(): Unsent {
@@ -79,21 +82,26 @@ export function useUnsent(): Unsent {
   const shops = useShopQueue(s => s.shops);
   const shopsLoaded = useShopQueue(s => s.loaded);
   const sales = useVanQueue(s => s.sales);
-  return useMemo(() => count(userId, { orders, actions, visits, shops, shopsLoaded, sales }), [userId, orders, actions, visits, shops, shopsLoaded, sales]);
+  const payments = useDebtQueue(s => s.payments);
+  return useMemo(() => count(userId, { orders, actions, visits, shops, shopsLoaded, sales, payments }), [userId, orders, actions, visits, shops, shopsLoaded, sales, payments]);
 }
 
 export function unsentNow(): Unsent {
   const { orders, deliveryActions } = useOfflineStore.getState();
   const { shops, loaded } = useShopQueue.getState();
-  return count(currentUserId(), { orders, actions: deliveryActions, visits: useVisitQueue.getState().actions, shops, shopsLoaded: loaded, sales: useVanQueue.getState().sales });
+  return count(currentUserId(), {
+    orders, actions: deliveryActions, visits: useVisitQueue.getState().actions, shops, shopsLoaded: loaded,
+    sales: useVanQueue.getState().sales, payments: useDebtQueue.getState().payments,
+  });
 }
 
 /** «2 заказа, 1 отметка доставки и 1 визит». По-узбекски число слово не склоняет. */
-export function unsentWords({ orders, actions, visits, shops, sales }: Unsent): string {
+export function unsentWords({ orders, actions, visits, shops, sales, payments }: Unsent): string {
   const parts = [
     orders > 0 && tt(`${orders} ${plural(orders, "заказ", "заказа", "заказов")}`, `${orders} ta buyurtma`),
     actions > 0 && tt(`${actions} ${plural(actions, "отметка", "отметки", "отметок")} доставки`, `${actions} ta yetkazish belgisi`),
     sales > 0 && tt(`${sales} ${plural(sales, "продажа", "продажи", "продаж")} с машины`, `mashinadan ${sales} ta sotuv`),
+    payments > 0 && tt(`${payments} ${plural(payments, "оплата", "оплаты", "оплат")}`, `${payments} ta to'lov`),
     visits > 0 && tt(`${visits} ${plural(visits, "визит", "визита", "визитов")}`, `${visits} ta tashrif`),
     shops > 0 && tt(`${shops} ${plural(shops, "магазин", "магазина", "магазинов")}`, `${shops} ta do'kon`),
   ].filter((x): x is string => Boolean(x));

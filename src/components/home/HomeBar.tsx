@@ -20,15 +20,15 @@ import { BarButton, TopBar } from "../kit/TopBar";
  * узнать было неоткуда. Счётчик стоит на главной, потому что сюда человек
  * попадает всегда, а в профиль заходит редко.
  *
- * Одно число отдельным лёгким запросом. Отказ гасится в ноль: значка просто не
- * будет — главная не про уведомления, и ронять её из-за них нельзя.
+ * Одно число отдельным лёгким запросом. Не пришло — значка просто не будет:
+ * главная не про уведомления, и ронять её из-за них нельзя.
  */
 function NotificationBell() {
   const router = useRouter();
   const t = useT();
   const { data } = useQuery({
     queryKey: ["notificationCounts"],
-    queryFn: () => getNotificationCounts().catch(() => null),
+    queryFn: getNotificationCounts,
     retry: false,
   });
   return <BarButton icon="bell" label={t("Уведомления", "Bildirishnomalar")} badge={data?.unread ?? 0} onPress={() => router.push("/notifications")} />;

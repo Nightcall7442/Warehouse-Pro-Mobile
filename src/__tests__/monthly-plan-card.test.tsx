@@ -85,6 +85,19 @@ describe("MonthlyPlanCard", () => {
     expect(screen.getByText("Отстаёте")).toBeTruthy();
   });
 
+  it("сервер назвал рабочие дни — видно, сколько их осталось и по сколько в день", async () => {
+    mockedQuota.mockResolvedValue(quota({ workDays: { total: 26, passed: 21, left: 5 } }));
+    renderCard();
+    expect(await screen.findByText("Осталось 60 млн · по 12 млн в день · 5 рабочих дней")).toBeTruthy();
+    expect(screen.getByLabelText("Выполнено 40%, к этому дню нужно 81%")).toBeTruthy();
+  });
+
+  it("рабочие дни кончились — «по столько в день» не говорим", async () => {
+    mockedQuota.mockResolvedValue(quota({ workDays: { total: 26, passed: 26, left: 0 } }));
+    renderCard();
+    expect(await screen.findByText("Осталось 60 млн · рабочих дней больше нет")).toBeTruthy();
+  });
+
   it("норма по выручке закрыта — 100 %, а не половина", async () => {
     mockedQuota.mockResolvedValue(quota({ revenue: { target: 100, actual: 130, pct: 100 } }));
     renderCard();

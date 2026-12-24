@@ -136,7 +136,8 @@ export default function ProfileScreen() {
   const isSupervisor = user?.role === "supervisor" || user?.role === "ceo" || user?.role === "operator";
   const router = useRouter();
   const isAgent = user?.role === "agent";
-  const isCourier = user?.role === "courier";
+  // Директору зарплату не начисляют; остальным выдачу подтверждать негде больше.
+  const isPaid = !!user && user.role !== "ceo";
   // Норма месяца ставится полевым. У директора личного плана нет — карточка
   // «норма не назначена» была бы шумом.
   const isFieldRole = user?.role === "agent" || user?.role === "merchandiser";
@@ -232,7 +233,7 @@ export default function ProfileScreen() {
         )}
 
         {/* ── Деньги ── */}
-        {(isAgent || isCourier) && (
+        {isPaid && (
           <>
             <SectionLabel colors={colors}>{t("Деньги", "Pul")}</SectionLabel>
             <Group colors={colors} isDark={isDark}>

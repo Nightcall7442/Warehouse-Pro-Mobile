@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getMyQuota, type MyQuota } from "../api";
 import { useT } from "../i18n";
 import { computePace, money, moneyPair, quotaOverall, quotaParts, type QuotaPart, type QuotaPartKey } from "../lib/monthly-plan";
+import { plural } from "../lib/plural";
 import { dots } from "../lib/text";
 import { useThemeColors } from "../store/theme";
 import { Radii, Spacing, Typography } from "../theme";
@@ -59,6 +60,10 @@ function Norm({ quota, overall }: { quota: MyQuota; overall: number }) {
     onTrack: { label: t("По графику", "Jadvalda"), tone: "brand" as const, color: colors.accent.primary },
     behind: { label: t("Отстаёте", "Orqada"), tone: "warning" as const, color: colors.status.warning },
   }[pace.status];
+  // Рабочие дни называет новый сервер; у прежнего счёт по календарю.
+  const left = pace.daysLeft <= 0
+    ? quota.workDays ? t("рабочих дней больше нет", "ish kunlari tugadi") : t("сегодня последний день", "bugun oxirgi kun")
+    : quota.workDays && t(`${pace.daysLeft} ${plural(pace.daysLeft, "рабочий день", "рабочих дня", "рабочих дней")}`, `${pace.daysLeft} ish kuni`);
   const label: Record<QuotaPartKey, string> = { revenue: t("Выручка", "Tushum"), orders: t("Заказы", "Buyurtmalar"), visits: t("Визиты", "Tashriflar") };
   const show = ({ key, actual, target }: QuotaPart): [string, string] =>
     key === "revenue" ? moneyPair(actual, target) : key === "visits" ? [String(Math.round(actual)), Math.round(target) + "%"] : [String(Math.round(actual)), String(Math.round(target))];
@@ -72,7 +77,7 @@ function Norm({ quota, overall }: { quota: MyQuota; overall: number }) {
       </View>
       <View
         accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: overall }}
-        accessibilityLabel={t(`День ${quota.daysElapsed} из ${quota.daysTotal}, по календарю ${pace.expectedPct}%`, `${quota.daysTotal} kundan ${quota.daysElapsed}-kun, kalendar bo'yicha ${pace.expectedPct}%`)}
+        accessibilityLabel={t(`Выполнено ${overall}%, к этому дню нужно ${pace.expectedPct}%`, `${overall}% bajarildi, shu kunga ${pace.expectedPct}% kerak`)}
         style={{ height: 14, justifyContent: "center" }}
       >
         <View style={{ height: 8, borderRadius: 4, backgroundColor: well, overflow: "hidden" }}>
@@ -94,7 +99,7 @@ function Norm({ quota, overall }: { quota: MyQuota; overall: number }) {
         <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary, fontVariant: ["tabular-nums"] }}>
           {pace.status === "done"
             ? t("Норма закрыта — всё сверху идёт в плюс", "Norma yopildi — ustidagisi ortiqcha")
-            : dots(t(`Осталось ${money(pace.remaining)}`, `${money(pace.remaining)} qoldi`), pace.daysLeft > 0 ? t(`по ${money(pace.perDay)} в день`, `kuniga ${money(pace.perDay)}`) : t("сегодня последний день", "bugun oxirgi kun"))}
+            : dots(t(`Осталось ${money(pace.remaining)}`, `${money(pace.remaining)} qoldi`), pace.daysLeft > 0 && t(`по ${money(pace.perDay)} в день`, `kuniga ${money(pace.perDay)}`), left)}
         </Text>
       ) : null}
     </View>

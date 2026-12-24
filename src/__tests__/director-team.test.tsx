@@ -110,6 +110,15 @@ describe("вкладка «Команда»", () => {
     expect(text).toContain("KPI78");
   });
 
+  it("месяц: кто ещё не начинал — «нет данных», а не «KPI 0»", async () => {
+    api.getTeamAgents.mockResolvedValue([{ agentId: 6, agentName: "Дилфуза", ...KPI, kpiScore: 0, kpiGrade: "F", totalPlans: 0, orderCount: 0, revenue: 0 }, { agentId: 5, agentName: "Рустам", ...KPI }]);
+    const { container } = showScreen(<TeamScreen />);
+    fireEvent.click(await screen.findByText("Месяц"));
+    expect(await screen.findByText("нет данных")).toBeTruthy();
+    expect(flat(container)).toContain("KPI78");
+    expect(flat(container)).not.toContain("KPI0");
+  });
+
   it("все сотрудники: звонок по нажатию на трубку, без номера трубки нет", async () => {
     const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined as never);
     showScreen(<TeamScreen />);
@@ -145,7 +154,7 @@ describe("страница сотрудника", () => {
     open(5);
     const sheet = await screen.findByTestId("salary-of");
     await waitFor(() => expect(flat(sheet)).toContain("Осталосьвыдать3180000"));
-    expect(flat(sheet)).toMatch(/Недостача−300000/);
+    expect(flat(sheet)).toMatch(/Недостача,удержано−300000/);
     expect(flat(sheet)).toContain("Начислено4180000");
     expect(3_000_000 + 1_480_000 - 300_000).toBe(SALARY.totalSalary);
     expect(flat(sheet)).toContain("Выдано1000000");

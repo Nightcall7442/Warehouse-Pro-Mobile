@@ -151,6 +151,13 @@ describe("1. блок карточки: цвет, причины, плитки",
     expect(screen.getByText("не было")).toBeTruthy();
   });
 
+  it("новому магазину «свой ритм» не приписывают", () => {
+    const { rerender } = render(<ShopLightCard light={light({ daysSinceOrder: null, usualIntervalDays: null })} savedAt={null} />);
+    expect(screen.getByText("Долг в норме, заказов ещё не было")).toBeTruthy();
+    rerender(<ShopLightCard light={light({ daysSinceOrder: 3, usualIntervalDays: null })} savedAt={null} />);
+    expect(screen.getByText("Долг в норме, заказов пока мало")).toBeTruthy();
+  });
+
   it("узбекский экран — по-узбекски, фразы контракта", () => {
     useLangStore.setState({ lang: "uz" });
     render(<ShopLightCard light={YELLOW} savedAt={null} />);
@@ -178,6 +185,18 @@ describe("2. список магазинов агента: пакетом и т�
     expect(apiMock.getShopLight).not.toHaveBeenCalled();
     // Точка говорит словами для чтения с экрана: цвет и причина.
     expect(screen.getByTestId("shop-light-dot-yellow").getAttribute("aria-label")).toBe("Обратите внимание. Не заказывает 55 дн., обычно — раз в 7 дн.");
+  });
+
+  it("магазинов больше, чем вмещает запрос, — свои не остаются без света", async () => {
+    const ShopsScreen = require("../../app/(tabs)/shops").default;
+    // Свои — с самыми большими номерами: порядок по номеру их и отрезал.
+    apiMock.getMyShops.mockResolvedValue(Array.from({ length: 620 }, (_, i) => ({ ...shop(i + 1, `Точка ${i + 1}`), agentId: i >= 600 ? AGENT.id : 77 })));
+    apiMock.getShopLights.mockResolvedValue([]);
+    show(<ShopsScreen />);
+    await waitFor(() => expect(apiMock.getShopLights).toHaveBeenCalledTimes(1));
+    const asked: number[] = apiMock.getShopLights.mock.calls[0][0];
+    expect(asked).toHaveLength(500);
+    expect(asked.filter(id => id > 600)).toHaveLength(20);
   });
 
   it("у супервайзера светофор в списке не запрашивается", async () => {

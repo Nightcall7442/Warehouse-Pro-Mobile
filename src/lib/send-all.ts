@@ -1,3 +1,4 @@
+import { useDebtQueue } from "../store/debt-queue";
 import { useOfflineStore } from "../store/offline";
 import { useShopQueue } from "../store/shop-queue";
 import { useVanQueue } from "../store/van-queue";
@@ -28,6 +29,7 @@ export function sendAll(options: { now?: boolean } = {}): Promise<void> {
         useShopQueue.getState().sync(round).then(() => useOfflineStore.getState().syncAll(round ?? {})),
         useOfflineStore.getState().syncDeliveryActions(round),
         useVanQueue.getState().sync(round),
+        useDebtQueue.getState().sync(round),
         // Точки, снятые без связи: у агента без слежения их больше некому отправить.
         flushPendingLocations(),
       ]).catch(e => { if (__DEV__) console.warn("[send-all]", e); });
