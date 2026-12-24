@@ -12,3 +12,6 @@ export async function batteryPercent(): Promise<number | undefined> {
   if (level === null || level < 0) return undefined;
   return Math.round(level * 100);
 }
+
+/** Включён ли режим экономии заряда: в нём телефон снимает точки реже. */
+export const isSavingPower = (): Promise<boolean> => Battery.isLowPowerModeEnabledAsync().catch(() => false);

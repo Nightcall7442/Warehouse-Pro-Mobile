@@ -54,7 +54,6 @@ jest.mock("expo-file-system/legacy", () => ({
   copyAsync: jest.fn(async () => {}),
   deleteAsync: jest.fn(async () => {}),
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-camera", () => ({
   CameraView: "CameraView",
@@ -72,7 +71,7 @@ jest.mock("../store/theme", () => {
       successDim: "#e8f8f0", warningDim: "#fdf0e0", dangerDim: "#fde8e8", infoDim: "#e8edf8",
     },
   };
-  return { useThemeColors: () => colors, useThemeStore: () => ({ isDark: false }) };
+  return { useThemeColors: () => colors, useThemeStore: (pick = (s: object): unknown => s) => pick({ isDark: false }) };
 });
 // Корневая раскладка (AutoSync) тянет шрифты, заставку и слежение за сетью.
 jest.mock("@react-native-community/netinfo", () => ({ __esModule: true, default: { addEventListener: jest.fn(() => () => {}) } }));

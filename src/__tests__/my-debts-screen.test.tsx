@@ -9,7 +9,6 @@ const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), navig
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter, router: mockRouter, usePathname: () => "/debts", useLocalSearchParams: () => ({}), useFocusEffect: jest.fn(),
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../backgroundLocation", () => ({ stopBackgroundTracking: jest.fn(async () => {}) }));
 jest.mock("../lib/track-points", () => ({ flushPendingLocations: jest.fn(async () => {}) }));

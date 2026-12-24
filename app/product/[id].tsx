@@ -10,13 +10,14 @@
   второго похода в сеть нет, а без связи подхватывается отложенная копия.
 */
 import { useMemo, useState } from "react";
-import { View, Text, ScrollView, useWindowDimensions } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import { View, Text, ScrollView } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { Typography, Spacing, Radii, soft, safeBottomPadding } from "../../src/theme";
 import { useCatalog } from "../../src/hooks/useCatalog";
+import { useContentWidth } from "../../src/hooks/useContentWidth";
 import { usePullQueries } from "../../src/hooks/usePullRefresh";
 import { Card, InfoRow } from "../../src/components/ui";
 import { SecureImage } from "../../src/components/SecureImage";
@@ -37,10 +38,10 @@ export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const lang = useLang();
-  const { width: SCREEN_W } = useWindowDimensions();
+  const SCREEN_W = useContentWidth();
   const [qty, setQty] = useState(1);
 
   const { query: { isLoading, isError, error, refetch, isFetching }, products, savedAt } = useCatalog();

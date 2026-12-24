@@ -7,7 +7,6 @@
  */
 const mockRouter = { back: jest.fn(), push: jest.fn() };
 jest.mock("expo-router", () => ({ Redirect: () => null, useRouter: () => mockRouter, useFocusEffect: jest.fn() }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../lib/outside", () => ({ callPhone: jest.fn() }));
 jest.mock("../api", () => ({ getReceivablesAging: jest.fn() }));

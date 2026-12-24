@@ -1,7 +1,7 @@
 /** Строка в правке заказа: набрать количество, убрать, вернуть. */
 import React from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useLang, useT } from "../../i18n";
 import { priceAt, type PriceTier } from "../../lib/price-tiers";
 import { unitShort } from "../../lib/units";
@@ -55,7 +55,7 @@ export function OrderEditRow({ item, onType, onStep, onRemove, onRestore, colors
   onRestore: () => void;
   colors: ThemeColors;
 }) {
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const lang = useLang();
   const unit = unitShort(item.unit, lang);

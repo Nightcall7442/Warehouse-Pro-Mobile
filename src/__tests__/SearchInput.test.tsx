@@ -10,7 +10,7 @@ jest.mock('../store/theme', () => ({
       successDim: '#e8f8f0', warningDim: '#fdf0e0', dangerDim: '#fde8e8', infoDim: '#e8edf8',
     },
   }),
-  useThemeStore: () => ({ isDark: false }),
+  useThemeStore: (pick = (s: object): unknown => s) => pick({ isDark: false }),
 }));
 
 jest.mock('expo-haptics', () => ({

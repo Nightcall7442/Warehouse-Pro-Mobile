@@ -15,7 +15,6 @@ jest.mock("expo-router", () => ({
     useEffect(() => cb(), []);
   },
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../hooks/useToday", () => ({ useToday: () => "2026-12-24" }));
 jest.mock("../api", () => {

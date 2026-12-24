@@ -178,7 +178,7 @@ export function NeumorphicProgressBar({ value, height = 8, color, style }: {
   value: number; height?: number; color?: string; style?: object;
 }) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const barColor = color ?? colors.brand.primary;
   const pct = Math.min(Math.max(value, 0), 100);
 

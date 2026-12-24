@@ -1,5 +1,5 @@
 /** Кто есть кто: название роли и её значок. */
-import type { Feather } from "@expo/vector-icons";
+import type Feather from "@expo/vector-icons/Feather";
 
 export type IconName = keyof typeof Feather.glyphMap;
 

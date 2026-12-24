@@ -71,7 +71,6 @@ jest.mock("expo-haptics", () => ({
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
 
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 // Камера в выборе товара (скан прибавляет единицу) — нативного модуля в jest нет.
 jest.mock("expo-camera", () => ({
@@ -94,7 +93,7 @@ jest.mock("../store/theme", () => {
       successDim: "#e8f8f0", warningDim: "#fdf0e0", dangerDim: "#fde8e8", infoDim: "#e8edf8",
     },
   };
-  return { useThemeColors: () => colors, useThemeStore: () => ({ isDark: false }) };
+  return { useThemeColors: () => colors, useThemeStore: (pick = (s: object): unknown => s) => pick({ isDark: false }) };
 });
 
 jest.mock("../store/recentShops", () => ({

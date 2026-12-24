@@ -1,5 +1,6 @@
 import * as Location from "expo-location";
 import { batteryPercent } from "./battery";
+import { currentFix } from "./fix";
 import type { PendingPoint } from "./track-points";
 
 /** Почему места нет: не разрешено, выключено в самом телефоне или просто не нашлось. */
@@ -20,15 +21,10 @@ export async function pointNow({ ask, waitMs, recent = true }: { ask: boolean; w
   if (ask && status !== "granted") ({ status } = await Location.requestForegroundPermissionsAsync());
   if (status !== "granted") return "permission";
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
   const [fresh, batteryLevel] = await Promise.all([
-    Promise.race([
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: ask }),
-      new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), waitMs); }),
-    ]).catch(() => null),
+    currentFix({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: ask }, waitMs),
     batteryPercent(),
   ]);
-  clearTimeout(timer);
   const pos = fresh ?? (recent ? await Location.getLastKnownPositionAsync(RECENT).catch(() => null) : null);
   if (!pos) return (await Location.hasServicesEnabledAsync().catch(() => true)) ? "lost" : "service";
   return {

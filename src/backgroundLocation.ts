@@ -3,6 +3,8 @@ import * as Location from "expo-location";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { batteryPercent } from "./lib/battery";
+import { discoverGoogleless, knownGoogleless } from "./lib/fix";
+import { markRunning, readGap } from "./lib/track-gap";
 import { flushPendingLocations, keepWorthy, sendPoints, sessionOwner, type PendingPoint } from "./lib/track-points";
 import { sendAll } from "./lib/send-all";
 import { sendVisitPing } from "./lib/visit-ping";
@@ -107,6 +109,8 @@ async function start(ask: boolean): Promise<TrackStatus> {
     if (ask && everywhere.status !== "granted") everywhere = await Location.requestBackgroundPermissionsAsync();
     always = everywhere.status === "granted";
     if (!(await Location.hasServicesEnabledAsync())) return no("service");
+    // Без служб Google фоновая съёмка включается и не отдаёт ни точки.
+    if (knownGoogleless()) return no("google");
     /*
       Заново, даже если задача числится: уведомление и съёмку система поднимает
       только этим вызовом из открытого приложения. После перезагрузки телефона
@@ -125,6 +129,7 @@ async function start(ask: boolean): Promise<TrackStatus> {
 }
 
 async function halt(): Promise<void> {
+  await markRunning(false);
   clearInterval(spare);
   clearTimeout(retry);
   startedAt = 0;
@@ -140,15 +145,17 @@ async function run(userId: number, ask: boolean): Promise<void> {
   const status = await start(ask);
   // Вышли или передумали, пока запускалось: следить за тем, кто не просит, нельзя.
   if (useTrackStore.getState().wants !== true || (await sessionOwner()) !== userId) return halt();
-  if (status.on) { clearInterval(spare); clearTimeout(retry); } else await halt();
+  if (status.on) { clearInterval(spare); clearTimeout(retry); await markRunning(true); } else await halt();
   useTrackStore.setState({ status });
+  // Не под замком очереди: место служба ищет секунды, а выключить можно и раньше.
+  if (status.on) void discoverGoogleless().then(none => { if (none) void keepTracking(userId); });
   if (status.trouble === "service") retry = setTimeout(() => { void keepTracking(userId); }, RETRY_MS);
-  if (status.trouble === "expo_go" || status.trouble === "failed") spare = setInterval(() => { void sendVisitPing(); }, SPARE_MS);
+  if (status.trouble === "expo_go" || status.trouble === "google" || status.trouble === "failed") spare = setInterval(() => { void sendVisitPing(); }, SPARE_MS);
 }
 
 /** Перестать следить: человек уходит. Согласие остаётся за ним — он войдёт снова, и слежение продолжится. */
 export function stopBackgroundTracking(): Promise<void> {
-  useTrackStore.setState({ wants: null });
+  useTrackStore.setState({ wants: null, gap: null });
   return inTurn(halt);
 }
 
@@ -181,7 +188,7 @@ async function wantsTracking(userId: number): Promise<boolean> {
 
 /** Человек включил или выключил слежение сам. Включение спросит разрешения, если их ещё нет. */
 export async function setTracking(userId: number, on: boolean): Promise<void> {
-  useTrackStore.setState({ wants: on });
+  useTrackStore.setState(on ? { wants: on } : { wants: on, gap: null });
   await AsyncStorage.setItem(wantsKey(userId), String(on)).catch(() => {});
   await inTurn(() => (on ? run(userId, true) : halt()));
 }
@@ -190,8 +197,9 @@ export async function setTracking(userId: number, on: boolean): Promise<void> {
 export function keepTracking(userId: number): Promise<void> {
   return inTurn(async () => {
     const wants = await wantsTracking(userId);
+    const gap = wants ? await readGap(userId) : null;
     if ((await sessionOwner()) !== userId) return;
-    useTrackStore.setState({ wants });
+    useTrackStore.setState({ wants, gap });
     await (wants ? run(userId, false) : halt());
   });
 }

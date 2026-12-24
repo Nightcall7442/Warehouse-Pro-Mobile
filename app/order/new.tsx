@@ -5,7 +5,7 @@ import { useDebounce } from "../../src/hooks/useDebounce";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, FlatList, Modal, Pressable, ActivityIndicator, Alert } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { getAvailableShops, getProducts, getRepeatDraft, Shop, type RepeatDraft } from "../../src/api";
 import { PromisedDelivery } from "../../src/components/order/PromisedDelivery";
 import { uuidv4, isLocalShopId, resolveShopId } from "../../src/store/offline";
@@ -123,7 +123,7 @@ function StepIndicator({ step, total, colors }: { step: number; total: number; c
 
 // ── Step 1: Shop Picker ──────────────────────────────────────────────────────
 function ShopPicker({ selectedId, onSelect, colors }: { selectedId: number; onSelect: (s: Shop) => void; colors: ThemeColors }) {
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const lang = useLang();
   const [search, setSearch] = useState("");
@@ -284,7 +284,7 @@ function ShopPicker({ selectedId, onSelect, colors }: { selectedId: number; onSe
 type LastTimeHintData = Pick<RepeatDraft, "lastTime" | "skipped"> | null;
 
 function ProductStep({ lines, onChange, colors, shopId, hint }: { lines: OrderLine[]; onChange: (l: OrderLine[]) => void; colors: ThemeColors; shopId?: number; hint?: LastTimeHintData }) {
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const lang = useLang();
   const lastTimeOf = useMemo(() => lastTimeMap(hint?.lastTime), [hint]);
@@ -424,7 +424,7 @@ function ProductPicker({ visible, onClose, lines, onChange, colors, shopId, hint
   hint?: LastTimeHintData;
 }) {
   const insets = useSafeAreaInsets();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const lang = useLang();
   const [search, setSearch] = useState("");
@@ -718,7 +718,7 @@ function ReviewStep({ shopName, lines, notes, onNotesChange, paymentMethod, onPa
   promisedAt: string | null; onPromisedChange: (v: string | null) => void;
   colors: ThemeColors;
 }) {
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const { subtotal, totalQty } = useMemo(() => orderTotals(lines), [lines]);
 
@@ -833,7 +833,7 @@ interface OrderDraft {
 export default function NewOrderScreen() {
   const router = useRouter();
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const insets = useSafeAreaInsets();
   const t = useT();
   const params = useLocalSearchParams<{ shopId?: string; shopName?: string; productId?: string; productName?: string; productPrice?: string; productQty?: string; fromCart?: string; repeatOf?: string; repeatLines?: string; repeatSkipped?: string }>();

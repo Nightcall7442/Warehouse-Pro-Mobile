@@ -31,7 +31,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useFocusEffect } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { getActiveAnnouncements, dismissAnnouncement } from "../api";
 import { useAuthStore } from "../store/auth";
 import { useThemeColors, useThemeStore } from "../store/theme";
@@ -45,7 +45,7 @@ const MAX_ANNOUNCEMENTS = 3;
 export function Announcements() {
   const user = useAuthStore(s => s.user);
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const lang = useLang();
   // У суперадмина своя консоль, и это его же сообщения — сервер ему отдаёт пусто.

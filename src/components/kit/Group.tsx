@@ -8,7 +8,7 @@
  */
 import React from "react";
 import { Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
 import { PressableRow, PressableScale, ShimmerSkeleton } from "../Animated";

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Image, View, type ImageStyle, type ViewStyle, type StyleProp } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import { focusManager, onlineManager } from "@tanstack/react-query";
+import Feather from "@expo/vector-icons/Feather";
 import { SecureStore } from "../storage";
 import { API_BASE } from "../api";
 import { useThemeColors } from "../store/theme";
@@ -23,8 +24,20 @@ import { useThemeColors } from "../store/theme";
   рывкам. Здесь хранится ОБЕЩАНИЕ, а не строка: одновременно смонтированные
   картинки ждут одно и то же чтение вместо десяти параллельных.
 
-  Сбрасывается оно там же, где картинка не открылась: если сессия сменилась,
-  следующая попытка возьмёт свежий токен.
+  Сбрасывается оно там же, где картинка не открылась: вход могли продлить, а
+  вошедший — смениться. Ключ оказался другим — картинка пробует ещё раз с ним;
+  раньше она оставалась серой до перезапуска, а с ней и вся сетка товаров.
+
+  ── Не открылась — не навсегда ──────────────────────────────────────────────
+
+  Серой плитка становилась и от минутного обрыва. Связь вернулась или человек
+  вернулся в приложение — пробует снова.
+
+  ── Картинка по размеру места ───────────────────────────────────────────────
+
+  Снимок 1600 px раскрывался в памяти целиком ради плитки в палец: восемь
+  мегабайт на штуку, и на телефоне с двумя гигабайтами приложение закрывалось
+  посреди каталога. resizeMethod="resize" читает его сразу под нужный размер.
 
   ── Внешние ссылки хранилища не трогают ─────────────────────────────────────
 
@@ -32,10 +45,12 @@ import { useThemeColors } from "../store/theme";
   связку ключей незачем, и это заодно убирает лишний кадр ожидания.
 */
 let tokenPromise: Promise<string | null> | null = null;
+/** Что прочитано последним: десять картинок, не открывшихся разом, перечитывают хранилище один раз. */
+let tokenNow: string | null | undefined;
 
 function sessionToken(): Promise<string | null> {
-  const reading: Promise<string | null> =
-    tokenPromise ?? SecureStore.getItemAsync("session_token").catch(() => null);
+  const reading: Promise<string | null> = tokenPromise
+    ?? SecureStore.getItemAsync("session_token").catch(() => null).then((t: string | null) => (tokenNow = t));
   tokenPromise = reading;
   return reading;
 }
@@ -43,6 +58,7 @@ function sessionToken(): Promise<string | null> {
 /** Забыть прочитанный токен: следующая картинка возьмёт свежий. */
 function forgetToken(): void {
   tokenPromise = null;
+  tokenNow = undefined;
 }
 
 export function SecureImage({ uri, style, resizeMode }: {
@@ -60,6 +76,14 @@ export function SecureImage({ uri, style, resizeMode }: {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const colors = useThemeColors();
+  const broken = !!uri && failedUri === uri;
+
+  useEffect(() => {
+    if (!broken) return;
+    const again = (on: boolean) => { if (on) setFailedUri(null); };
+    const offs = [onlineManager.subscribe(again), focusManager.subscribe(again)];
+    return () => { for (const off of offs) off(); };
+  }, [broken]);
 
   useEffect(() => {
     if (!uri || direct) return;
@@ -75,7 +99,7 @@ export function SecureImage({ uri, style, resizeMode }: {
 
   if (!uri) return null;
 
-  if (failedUri === uri) {
+  if (broken) {
     return (
       <View style={[style as StyleProp<ViewStyle>, { alignItems: "center", justifyContent: "center" }]}>
         <Feather name="image" size={22} color={colors.text.muted} />
@@ -89,14 +113,15 @@ export function SecureImage({ uri, style, resizeMode }: {
         source={{ uri }}
         style={style}
         resizeMode={resizeMode}
+        resizeMethod="resize"
         onError={() => setFailedUri(uri)}
       />
     );
   }
 
   // Токен ещё читается — рисовать нечего: без заголовка запрос вернёт 401, и
-  // неудача осядет в кэше картинок.
-  if (token === undefined) return null;
+  // неудача осядет в кэше картинок. Место держится, чтобы строка не прыгала.
+  if (token === undefined) return <View style={style as StyleProp<ViewStyle>} />;
 
   const full = uri.startsWith("/") ? `${API_BASE}${uri}` : uri;
 
@@ -105,11 +130,10 @@ export function SecureImage({ uri, style, resizeMode }: {
       source={token ? { uri: full, headers: { Authorization: `Bearer ${token}` } } : { uri: full }}
       style={style}
       resizeMode={resizeMode}
+      resizeMethod="resize"
       onError={() => {
-        // Токен мог протухнуть вместе с сессией — пусть следующая картинка
-        // перечитает хранилище, а на месте этой встанет заглушка.
-        forgetToken();
-        setFailedUri(uri);
+        if (tokenNow === token) forgetToken();
+        void sessionToken().then(fresh => { if (fresh !== token) setToken(fresh); else setFailedUri(uri); });
       }}
     />
   );

@@ -7,7 +7,7 @@
  */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { confirmPayout, type MyPayout } from "../../api";
 import { useLang, useT } from "../../i18n";

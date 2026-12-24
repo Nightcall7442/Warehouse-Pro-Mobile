@@ -1,7 +1,7 @@
 /** Поиск под заголовком: одна высота с чипами, крестик — только когда есть что стирать. */
 import React, { useRef } from "react";
 import { TextInput, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
 import { useT } from "../../i18n";

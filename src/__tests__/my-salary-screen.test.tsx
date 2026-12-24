@@ -7,7 +7,6 @@
  */
 const mockRouter = { back: jest.fn(), push: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useFocusEffect: jest.fn() }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../api", () => ({ getMySalary: jest.fn(), getMyPayouts: jest.fn(), confirmPayout: jest.fn() }));
 

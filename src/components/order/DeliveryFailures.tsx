@@ -1,7 +1,7 @@
 /** Заказ уже возили и не довезли: когда, кто и почему. Без этого агент узнаёт причину звонком курьеру. */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import type { OrderDetail } from "../../api";
 import { useLang, useT } from "../../i18n";
 import { whenAt } from "../../lib/dates";

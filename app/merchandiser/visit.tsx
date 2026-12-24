@@ -1,7 +1,7 @@
 // Отчёт мерчандайзера о визите: снимки полки, чек-лист, заметки о конкурентах.
 import { useCallback, useMemo } from "react";
 import { ActivityIndicator, Alert, FlatList, Text, TextInput, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

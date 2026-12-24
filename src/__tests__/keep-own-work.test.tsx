@@ -116,8 +116,6 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => mockRouteParams,
   useFocusEffect: jest.fn(),
 }));
-// Экран доставок: связь по мнению телефона есть, запрос при этом получает 401.
-jest.mock("expo-network", () => ({ getNetworkStateAsync: jest.fn(async () => ({ isConnected: true })) }));
 // Карточки доставок проявляются анимацией; нативной части в jest нет.
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(),
@@ -126,7 +124,6 @@ jest.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" },
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-camera", () => ({
   CameraView: "CameraView",

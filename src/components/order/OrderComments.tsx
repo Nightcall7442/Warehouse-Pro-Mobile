@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View, Text, TextInput, ActivityIndicator, Pressable } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useThemeColors } from "../../store/theme";
 import { Typography, Spacing, Radii, Sizes } from "../../theme";

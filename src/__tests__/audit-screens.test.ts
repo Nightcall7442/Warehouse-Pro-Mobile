@@ -70,7 +70,6 @@ jest.mock("expo-haptics", () => ({
   NotificationFeedbackType: { Success: "success", Error: "error" },
 }));
 
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -81,7 +80,7 @@ jest.mock("../store/toast", () => ({
 }));
 
 jest.mock("../store/auth", () => ({
-  useAuthStore: () => ({ user: { id: 1, role: "agent", tenantId: 1 } }),
+  useAuthStore: (pick = (s: object): unknown => s) => pick({ user: { id: 1, role: "agent", tenantId: 1 } }),
 }));
 
 jest.mock("../store/offline", () => ({

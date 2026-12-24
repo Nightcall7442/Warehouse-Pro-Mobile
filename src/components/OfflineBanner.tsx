@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { View, Text } from "react-native";
 import Animated from "react-native-reanimated";
-import NetInfo from "@react-native-community/netinfo";
 import { usePathname, useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Typography } from "../theme";
 import { useThemeColors } from "../store/theme";
 import { plural } from "../lib/plural";
 import { APPEAR_MS, CSS_EASE_OUT } from "../lib/motion";
 import { unsentWords, useUnsent } from "../lib/unsent";
+import { useNoConnection } from "../hooks/useNoConnection";
 import { useT } from "../i18n";
 import { PressableScale } from "./Animated";
 
@@ -35,12 +35,10 @@ export function OfflineBanner({ children }: { children?: React.ReactNode }) {
   const t = useT();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [isOnline, setIsOnline] = useState(true);
+  const isOnline = !useNoConnection();
   const unsent = useUnsent();
   const { total, refused } = unsent;
   const leads = usePathname() !== "/unsent" && total + refused > 0;
-
-  useEffect(() => NetInfo.addEventListener(state => { setIsOnline(state.isConnected ?? true); }), []);
 
   const shown = !isOnline || total + refused > 0;
   const under = useMemo(() => (shown ? { ...insets, top: 0 } : insets), [shown, insets]);

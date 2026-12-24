@@ -1,7 +1,7 @@
 // Warehouse Pro — Профиль: группы строк на ровных плоскостях, без объёма.
 import { useState, useEffect, useCallback } from "react";
 import { View, Text, ScrollView, TextInput, ActivityIndicator, RefreshControl, Image, Pressable } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";

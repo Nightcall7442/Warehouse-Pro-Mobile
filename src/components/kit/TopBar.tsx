@@ -9,7 +9,7 @@
 import React from "react";
 import { Text, View } from "react-native";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue, type SharedValue } from "react-native-reanimated";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";

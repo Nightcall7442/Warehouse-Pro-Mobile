@@ -1,7 +1,7 @@
 /** Уведомление в списке: знак вида, заголовок со временем, под ними — текст во всю ширину. */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import type { AppNotification, NotificationType } from "../api";
 import { useLang, useT } from "../i18n";
 import { clock } from "../lib/dates";

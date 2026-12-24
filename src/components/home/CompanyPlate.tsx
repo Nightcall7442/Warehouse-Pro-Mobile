@@ -7,7 +7,7 @@
  */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardKpis } from "../../api";
 import { useT } from "../../i18n";

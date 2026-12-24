@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Platform, Text } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import * as Location from "expo-location";
 import { useFocusEffect } from "expo-router";
 import { useThemeColors } from "../../store/theme";

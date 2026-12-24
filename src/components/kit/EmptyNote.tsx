@@ -1,7 +1,7 @@
 /** Пусто, не загрузилось, нет связи — одинаково: цветной знак, что случилось, что сделать. */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
 import { PressableScale } from "../Animated";

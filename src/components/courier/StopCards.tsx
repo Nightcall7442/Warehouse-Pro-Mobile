@@ -7,7 +7,7 @@
  */
 import React, { memo } from "react";
 import { Alert, Text, TextInput, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import type { Delivery } from "../../api";
 import { useT } from "../../i18n";
 import { mapUrl } from "../../lib/courier-route";

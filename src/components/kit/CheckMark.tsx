@@ -1,7 +1,7 @@
 /** Кружок выбора: пусто, часть, всё. Нажимает его строка, сам он только показывает. */
 import React from "react";
 import { View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../../store/theme";
 import { Spacing } from "../../theme";
 import { PressableScale } from "../Animated";

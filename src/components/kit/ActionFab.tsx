@@ -9,7 +9,7 @@ import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedReaction, useReducedMotion, useSharedValue, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../../store/theme";
 import { Spacing, Typography } from "../../theme";
 import { CSS_EASE_OUT, PRESS_MS, SMALL_MS } from "../../lib/motion";

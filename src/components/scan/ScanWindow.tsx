@@ -1,6 +1,7 @@
 /** Прицел: светлое окно среди затемнения и уголки. Штрих-код широкий — окно тоже. */
 import React from "react";
 import { useWindowDimensions, View, type ViewStyle } from "react-native";
+import { useContentWidth } from "../../hooks/useContentWidth";
 import { Radii } from "../../theme";
 
 const CORNERS: ViewStyle[] = [
@@ -11,7 +12,8 @@ const CORNERS: ViewStyle[] = [
 ];
 
 export function ScanWindow({ top, color }: { top: number; /** Уголки отвечают на код: нашёлся, не нашёлся. */ color: string }) {
-  const { width: screenW, height: screenH } = useWindowDimensions();
+  const { height: screenH } = useWindowDimensions();
+  const screenW = useContentWidth();
   const width = Math.min(screenW * 0.8, 360);
   const height = Math.round(width * 0.58);
   const left = (screenW - width) / 2;

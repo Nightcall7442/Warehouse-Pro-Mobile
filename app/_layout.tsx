@@ -13,18 +13,24 @@ import { AppState, Platform, View, type AppStateStatus } from "react-native";
   У DM Sans и DM Mono в наборе только латиница. Приложение русское, поэтому
   каждое слово подменялось системным шрифтом — молча, без единой ошибки, и
   оттого незаметно. У обоих новых кириллица родная.
+
+  Каждое начертание — своим путём: из общего файла в установочный пакет ехали
+  все шестнадцать. На Android они вшиты в само приложение (app.json, expo-font),
+  и ждать их при запуске не приходится.
 */
-import {
-  useFonts, Manrope_400Regular, Manrope_500Medium,
-  Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold,
-} from "@expo-google-fonts/manrope";
-import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono";
+import { useFonts } from "expo-font";
+import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
+import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
+import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
+import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
+import { Manrope_800ExtraBold } from "@expo-google-fonts/manrope/800ExtraBold";
+import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
 import { useAuthStore } from "../src/store/auth";
 import { useOfflineStore } from "../src/store/offline";
 import { useVisitQueue } from "../src/store/visit-queue";
 import { useShopQueue } from "../src/store/shop-queue";
 import { Typography } from "../src/theme";
-import { useThemeStore } from "../src/store/theme";
+import { useThemeColors, useThemeStore } from "../src/store/theme";
 import { useBrandingStore } from "../src/store/branding";
 import { AutoSync } from "../src/components/AutoSync";
 import { ToastHost } from "../src/components/Toast";
@@ -33,8 +39,10 @@ import { OfflineBanner } from "../src/components/OfflineBanner";
 import { SheetHost } from "../src/components/kit/SheetHost";
 import { useSheetOpen } from "../src/components/kit/sheet-store";
 import { LockScreen } from "../src/components/LockScreen";
+import { EngineLocator } from "../src/components/gps/EngineLocator";
 import { usePushNotifications } from "../src/hooks/usePushNotifications";
 import { useAutoLock } from "../src/hooks/useAutoLock";
+import { CONTENT_MAX } from "../src/hooks/useContentWidth";
 import { useSessionCheck } from "../src/hooks/useSessionCheck";
 import { useVisitReminders } from "../src/hooks/useVisitReminders";
 
@@ -135,9 +143,10 @@ function UnderSheet({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
-  const { load } = useOfflineStore();
-  const { loadTheme, isDark, colors } = useThemeStore();
-  const { load: loadBranding } = useBrandingStore();
+  // Корень слушает только то, что рисует: прежде каждая запись в очередь
+  // заказов перерисовывала приложение от самого верха.
+  const isDark = useThemeStore(s => s.isDark);
+  const colors = useThemeColors();
   const t = useT();
   const known = useAuthStore(s => !s.isLoading);
   const authed = useAuthStore(s => s.isAuthenticated);
@@ -150,11 +159,10 @@ export default function RootLayout() {
 
   useEffect(() => {
     void useAuthStore.getState().hydrate();
-    void Promise.all([loadTheme(), loadBranding(), useLangStore.getState().loadLang()]).finally(() => setDressed(true));
-    load();
+    void Promise.all([useThemeStore.getState().loadTheme(), useBrandingStore.getState().load(), useLangStore.getState().loadLang()]).finally(() => setDressed(true));
+    void useOfflineStore.getState().load();
     void useVisitQueue.getState().load();
     void useShopQueue.getState().load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /*
@@ -172,9 +180,11 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <Signed>
             <AutoSync />
+            <EngineLocator />
             <StatusBar style={isDark ? "light" : "dark"} />
             <OfflineBanner>
             <UnderSheet>
+            <View style={{ flex: 1, width: "100%", maxWidth: CONTENT_MAX, alignSelf: "center" }}>
             <Stack
               screenOptions={{
                 headerStyle: { backgroundColor: colors.bg.secondary },
@@ -229,6 +239,7 @@ export default function RootLayout() {
               <Stack.Screen name="van/sell" options={{ headerShown: false }} />
               </Stack.Protected>
             </Stack>
+            </View>
             </UnderSheet>
             </OfflineBanner>
             <SheetHost />

@@ -14,7 +14,6 @@ jest.mock("expo-router", () => ({
     useEffect(() => cb(), []);
   },
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../api", () => {
   const fns: Record<string, jest.Mock> = {};

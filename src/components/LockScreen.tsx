@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { View, Text, Modal } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import * as LocalAuthentication from "expo-local-authentication";
 import { useLockStore } from "../store/lock";
 import { useAuthStore } from "../store/auth";

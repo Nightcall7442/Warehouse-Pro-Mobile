@@ -13,7 +13,6 @@
  */
 // Значки к делу не относятся; заглушка компонентом, а не строкой, чтобы
 // react-dom не ругался на регистр имени.
-jest.mock("@expo/vector-icons", () => ({ Feather: () => null }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 
 import React from "react";

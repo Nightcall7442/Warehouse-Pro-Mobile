@@ -1,7 +1,7 @@
 /** Небольшая кнопка внутри карточки: «Повторить», «Готово», «Маршрут». */
 import React from "react";
 import { ActivityIndicator, Text, type StyleProp, type ViewStyle } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
 import { PressableScale } from "../Animated";

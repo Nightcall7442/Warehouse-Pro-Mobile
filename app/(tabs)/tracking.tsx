@@ -1,9 +1,9 @@
 // Warehouse Pro — «Слежение»: кто где сейчас
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { FlatList, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { WebView } from "react-native-webview";
 import { getAgentLocations, getAgentsList } from "../../src/api";
@@ -14,6 +14,7 @@ import { BarButton, TopBar } from "../../src/components/kit/TopBar";
 import { ShimmerSkeleton, PressableScale } from "../../src/components/Animated";
 import { StaleNote } from "../../src/components/StaleNote";
 import YandexMapView, { centerOnAgent, fitAllMarkers } from "../../src/components/YandexMapView";
+import { useContentWidth } from "../../src/hooks/useContentWidth";
 import { useNow } from "../../src/hooks/useNow";
 import { usePullQueries } from "../../src/hooks/usePullRefresh";
 import { useScreenFocused } from "../../src/hooks/useScreenFocused";
@@ -27,8 +28,8 @@ const KEYS = [["agentLocations"], ["agentsList"]];
 
 export default function TrackingScreen({ over }: { /** Открыт поверх другого экрана, а не вкладкой: нужна стрелка назад. */ over?: boolean }) {
   const router = useRouter();
-  const { isDark } = useThemeStore();
-  const { width } = useWindowDimensions();
+  const isDark = useThemeStore(s => s.isDark);
+  const width = useContentWidth();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const t = useT();

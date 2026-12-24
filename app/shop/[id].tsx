@@ -1,7 +1,7 @@
 // Warehouse Pro — Shop Detail v2 (cold palette, Card, Badge, FadeInItem)
 import { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, router } from "expo-router";
 import { notify } from "../../src/store/toast";
@@ -33,12 +33,12 @@ import { useT } from "../../src/i18n";
 import { ShopLightPanel } from "../../src/components/ShopLight";
 
 export default function ShopDetailScreen() {
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const { user } = useAuthStore();
+  const user = useAuthStore(s => s.user);
   // Перенести магазин на карте и в другую территорию может офис; полевой ставит их, только пока пусто.
   const office = user?.role === "supervisor" || user?.role === "ceo" || user?.role === "operator";
   const qc = useQueryClient();

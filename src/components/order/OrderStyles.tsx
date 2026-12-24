@@ -5,7 +5,7 @@ import {
   ThemeColors,
   OrderStatusGradients,
 } from "../../theme";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { dateTime } from "../../lib/dates";
 import { formatMoney } from "../../store/branding";
 import { ORDER_STATUSES } from "../../lib/order-status";

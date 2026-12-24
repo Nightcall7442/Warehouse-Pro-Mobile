@@ -15,7 +15,7 @@ import { useState, useEffect, useRef } from "react";
 import { errorText } from "../../src/lib/error-text";
 import { View, Text, TextInput, Platform, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useAuthStore } from "../../src/store/auth";
 import { TenantChoiceRequired, TotpCodeRequired } from "../../src/api";
 import { useThemeColors, useThemeStore } from "../../src/store/theme";
@@ -32,7 +32,7 @@ import { useT } from "../../src/i18n";
 
 export default function LoginScreen() {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const branding = useBrandingStore(s => s.branding);
   const insets = useSafeAreaInsets();

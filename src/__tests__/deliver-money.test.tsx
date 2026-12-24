@@ -12,7 +12,6 @@ const mockRouter = { back: jest.fn(), push: jest.fn() };
 jest.mock("expo-router", () => ({ useLocalSearchParams: () => ({ id: "5" }), useRouter: () => mockRouter, useFocusEffect: jest.fn() }));
 jest.mock("../api", () => ({ API_BASE: "https://test.local", getOrderById: jest.fn(), completeDelivery: jest.fn(), listMyDeliveries: jest.fn() }));
 jest.mock("../backgroundLocation", () => ({ stopBackgroundTracking: jest.fn(async () => {}) }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 
 import React from "react";

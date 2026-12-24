@@ -11,11 +11,12 @@ import { BackHandler, Modal, Platform, Pressable, Text, View, useWindowDimension
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography, safeBottomPadding } from "../../theme";
 import { EASE_OUT, SPRING_SETTLE, SPRING_SHEET, project } from "../../lib/motion";
+import { CONTENT_MAX } from "../../hooks/useContentWidth";
 import { useKeyboardLift } from "../../hooks/useKeyboardLift";
 import { useT } from "../../i18n";
 import { PressableScale } from "../Animated";
@@ -144,7 +145,7 @@ function SheetBody({
         testID={testID}
         onLayout={onLayout}
         style={[{
-          maxHeight: roof, height: tall ? roof : undefined,
+          maxHeight: roof, height: tall ? roof : undefined, width: "100%", maxWidth: CONTENT_MAX, alignSelf: "center",
           backgroundColor: colors.bg.secondary, borderCurve: "continuous",
           borderTopLeftRadius: Radii["2xl"], borderTopRightRadius: Radii["2xl"],
         }, card]}

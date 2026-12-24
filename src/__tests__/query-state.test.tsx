@@ -21,7 +21,7 @@ jest.mock("../store/theme", () => ({
       successDim: "#e8f8f0", warningDim: "#fdf0e0", dangerDim: "#fde8e8", infoDim: "#e8edf8",
     },
   }),
-  useThemeStore: () => ({ isDark: false }),
+  useThemeStore: (pick = (s: object): unknown => s) => pick({ isDark: false }),
 }));
 
 jest.mock("expo-haptics", () => ({
@@ -34,7 +34,6 @@ jest.mock("react-native-safe-area-context", () => ({
 }));
 
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 
 import React from "react";
 import { Text } from "react-native";

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useT } from "../../i18n";
 import { clampDiscountText } from "../../lib/discount";
 import { useThemeStore } from "../../store/theme";
@@ -48,7 +48,7 @@ interface OrderEditModalProps {
 export function OrderEditModal({
   visible, notes, discount, items, saving, catalog, catalogFailed, onNeedCatalog, onSave, onClose, colors, canEditDetails = true,
 }: OrderEditModalProps) {
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const [editItems, setEditItems] = useState<EditableItem[]>([]);
   const [note, setNote] = useState("");

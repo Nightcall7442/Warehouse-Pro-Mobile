@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { NativeModules, Platform } from "react-native";
+import { I18nManager, Platform, Settings } from "react-native";
 
 /**
  * Язык приложения: русский или узбекский (латиница).
@@ -28,14 +28,13 @@ export type Lang = "ru" | "uz";
 
 const LANG_KEY = "app_lang";
 
+/** Узбекский телефон — узбекское приложение с первого запуска: язык на экране входа ещё не выбирают. */
 function deviceLang(): Lang {
   try {
-    const tag: string | undefined =
-      Platform.OS === "ios"
-        ? NativeModules.SettingsManager?.settings?.AppleLocale ?? NativeModules.SettingsManager?.settings?.AppleLanguages?.[0]
-        : Platform.OS === "android"
-          ? NativeModules.I18nManager?.localeIdentifier
-          : (typeof navigator !== "undefined" ? navigator.language : undefined);
+    const tag: unknown =
+      Platform.OS === "ios" ? (Settings.get("AppleLanguages") as string[] | undefined)?.[0]
+      : Platform.OS === "android" ? I18nManager.getConstants().localeIdentifier
+      : typeof navigator !== "undefined" ? navigator.language : undefined;
     return String(tag ?? "").toLowerCase().startsWith("uz") ? "uz" : "ru";
   } catch {
     return "ru";

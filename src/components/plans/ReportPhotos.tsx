@@ -1,6 +1,6 @@
 import React from "react";
 import { ActivityIndicator, Alert, Image, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useT } from "../../i18n";
 import { photoNow } from "../../lib/keep-photo";
 import { useThemeColors } from "../../store/theme";

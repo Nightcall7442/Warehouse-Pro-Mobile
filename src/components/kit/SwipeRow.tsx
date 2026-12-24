@@ -7,7 +7,7 @@
 import React, { useRef } from "react";
 import { Pressable, Text, View } from "react-native";
 import Swipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../../store/theme";
 import { Typography } from "../../theme";
 import { haptic } from "../../lib/haptics";

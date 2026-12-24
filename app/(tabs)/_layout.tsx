@@ -4,7 +4,7 @@ import { Tabs } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import { View, Text } from "react-native";
 import Animated from "react-native-reanimated";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../src/store/theme";
 import { Typography, Spacing, Radii, TAB_BAR_HEIGHT } from "../../src/theme";

@@ -12,7 +12,7 @@
 */
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
 import { useLang, useT } from "../../i18n";

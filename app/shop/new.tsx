@@ -1,7 +1,7 @@
 // Warehouse Pro — New Shop v2 (cold palette, Card, Button, PressableScale)
 import React, { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Image, Alert } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { router } from "expo-router";
 import { notify } from "../../src/store/toast";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,7 +33,7 @@ const PATIENCE_MS = 8_000;
 export default function NewShopScreen() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const close = useCloseScreen();
   const [form, setForm] = useState<ShopForm>(EMPTY_SHOP);

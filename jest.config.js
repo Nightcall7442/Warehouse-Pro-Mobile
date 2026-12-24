@@ -1,5 +1,15 @@
+const { transform } = require('jest-expo/jest-preset');
+
+/*
+  React Compiler — как в сборке (app.json, experiments.reactCompiler): проверки
+  гоняют тот же код, что едет в телефон, а не его необработанную копию.
+*/
+const CODE = '\\.[jt]sx?$';
+const [babel, options] = transform[CODE];
+
 module.exports = {
   preset: 'jest-expo',
+  transform: { ...transform, [CODE]: [babel, { ...options, caller: { ...options.caller, supportsReactCompiler: true } }] },
   testEnvironment: 'jsdom',
   // Заглушки нативных модулей Expo — причина объяснена в самом файле.
   setupFiles: ['<rootDir>/jest.setup.js'],

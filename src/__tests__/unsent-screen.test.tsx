@@ -20,7 +20,6 @@ jest.mock("react-native-safe-area-context", () => {
 jest.mock("../api", () => ({ API_BASE: "https://test.local", createOrder: jest.fn(), markDelivered: jest.fn(), updatePlanStatus: jest.fn(), createShop: jest.fn() }));
 jest.mock("../backgroundLocation", () => ({ stopBackgroundTracking: jest.fn(async () => {}) }));
 jest.mock("../lib/track-points", () => ({ flushPendingLocations: jest.fn(async () => {}) }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 
 import React from "react";
 import { Alert, Text } from "react-native";
@@ -147,10 +146,25 @@ describe("полоса наверху", () => {
   });
 
   it("связи нет, а отправлять нечего — просто сказано; открывать нечего", () => {
-    show();
-    act(() => mockNet.tell?.({ isConnected: false }));
-    expect(screen.getByText("Нет подключения к интернету")).toBeTruthy();
-    expect(screen.queryByTestId("unsent-strip")).toBeNull();
+    jest.useFakeTimers();
+    try {
+      show();
+      const wait = (ms: number, isConnected?: boolean) => act(() => { if (isConnected !== undefined) mockNet.tell?.({ isConnected }); jest.advanceTimersByTime(ms); });
+      const said = () => screen.queryByText("Нет подключения к интернету");
+      // Пропала на миг, в лифте, — экран из-за этого не дёргается.
+      wait(1000, false);
+      expect(said()).toBeNull();
+      wait(9000, true);
+      expect(said()).toBeNull();
+      // Сеть успела сообщить об этом дважды — ждать заново незачем.
+      wait(1500, false);
+      wait(1500, false);
+      expect(said()).toBeTruthy();
+      expect(screen.queryByTestId("unsent-strip")).toBeNull();
+      // Вернулась — полосы нет сразу.
+      wait(0, true);
+      expect(said()).toBeNull();
+    } finally { jest.useRealTimers(); }
   });
 
   it("уходящее прямо сейчас с экрана «неотправленным» не названо", () => {

@@ -8,7 +8,7 @@
  */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import type { Plan } from "../../api";
 import type { VisitAction } from "../../store/visit-queue";
 import { useLang, useT } from "../../i18n";

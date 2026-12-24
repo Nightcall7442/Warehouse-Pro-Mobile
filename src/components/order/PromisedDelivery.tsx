@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../../store/theme";
 import { Typography, Spacing, Radii, Sizes } from "../../theme";
 import {

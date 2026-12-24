@@ -11,6 +11,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { saveLocation, saveLocations } from "../api";
 import { SecureStore } from "../storage";
+import { noticeGap } from "./track-gap";
 import { kmBetween } from "./way";
 
 const PENDING_KEY = "pending_locations";
@@ -190,7 +191,7 @@ export interface SendResult { state: "sent" | "kept" | "refused"; problem?: unkn
 export async function sendPoints(...points: PendingPoint[]): Promise<SendResult> {
   const mine = new Set(points.map(keyOf));
   const stored = await bufferLocation(...points);
-  await rememberLast(points[points.length - 1]);
+  await rememberLast(points);
   const problem = stored ? await flushPendingLocations() : await deliver(points);
   const refused = [...mine].map(k => refusals.get(k)).find(e => e !== undefined);
   mine.forEach(k => refusals.delete(k));
@@ -243,10 +244,13 @@ async function readLast(ownerId: number): Promise<LastPoint | null> {
   }
 }
 
-async function rememberLast(p: PendingPoint): Promise<void> {
-  const ownerId = p.ownerId ?? (await sessionOwner());
+async function rememberLast(points: PendingPoint[]): Promise<void> {
+  const ownerId = points[0].ownerId ?? (await sessionOwner());
   if (ownerId == null) return;
-  const last: LastPoint = { ownerId, lat: p.lat, lng: p.lng, accuracy: p.accuracy, at: p.recordedAt ?? new Date().toISOString() };
+  const spot = (p: PendingPoint) => ({ lat: p.lat, lng: p.lng, accuracy: p.accuracy, at: p.recordedAt ?? new Date().toISOString() });
+  // Пока прошлая точка не затёрта: не молчал ли телефон всю дорогу между ними.
+  await noticeGap(ownerId, await readLast(ownerId), spot(points[0]));
+  const last: LastPoint = { ownerId, ...spot(points[points.length - 1]) };
   await AsyncStorage.setItem(LAST_KEY, JSON.stringify(last)).catch(() => {});
 }
 

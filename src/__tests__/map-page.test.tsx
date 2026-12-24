@@ -13,7 +13,6 @@
  * снимать и ставить метки заново — «двигаются, а не рисуются»; вклеить имя как
  * есть — «имя с кавычкой»; открывать ссылки внутри — «ссылка с карты».
  */
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("../api", () => ({ API_BASE: "https://www.warehouse-pro.uz" }));
 jest.mock("../lib/outside", () => ({ openMap: jest.fn() }));
 const mockWeb: { props: any; mounted: number; inject: jest.Mock } = { props: null, mounted: 0, inject: jest.fn() };

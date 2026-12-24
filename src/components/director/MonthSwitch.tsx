@@ -1,7 +1,7 @@
 /** Месяц и стрелки вокруг него. Вперёд дальше текущего не пускает, если не разрешили. */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useLang, useT } from "../../i18n";
 import { monthTitle } from "../../lib/months";
 import { useThemeColors } from "../../store/theme";

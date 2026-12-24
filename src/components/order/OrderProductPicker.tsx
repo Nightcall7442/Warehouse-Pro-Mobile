@@ -24,7 +24,7 @@ export function OrderProductPicker({ catalog, failed, onRetry, onPick, colors }:
   onPick: (p: CatalogProduct) => void;
   colors: ThemeColors;
 }) {
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const [search, setSearch] = useState("");
   const found = useMemo(() => {

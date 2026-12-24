@@ -18,7 +18,6 @@ jest.mock("../api", () => ({
 }));
 jest.mock("../backgroundLocation", () => ({ stopBackgroundTracking: jest.fn(async () => {}) }));
 jest.mock("../lib/track-points", () => ({ flushPendingLocations: jest.fn(async () => {}) }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 
 import React from "react";

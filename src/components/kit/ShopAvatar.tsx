@@ -2,7 +2,7 @@
 import React from "react";
 import { Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { shopInitials, shopTile } from "../../lib/shop-avatar";
 import { Typography } from "../../theme";
 import { SecureImage } from "../SecureImage";

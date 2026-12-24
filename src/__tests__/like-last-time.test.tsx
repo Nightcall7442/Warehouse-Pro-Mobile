@@ -63,7 +63,6 @@ jest.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" },
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-camera", () => ({
   CameraView: "CameraView",
@@ -84,7 +83,7 @@ jest.mock("../store/theme", () => {
       successDim: "#e8f8f0", warningDim: "#fdf0e0", dangerDim: "#fde8e8", infoDim: "#e8edf8",
     },
   };
-  return { useThemeColors: () => colors, useThemeStore: () => ({ isDark: false }) };
+  return { useThemeColors: () => colors, useThemeStore: (pick = (s: object): unknown => s) => pick({ isDark: false }) };
 });
 jest.mock("../store/recentShops", () => ({
   getRecentShopIds: jest.fn(async () => []),

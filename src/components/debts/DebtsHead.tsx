@@ -1,7 +1,7 @@
 /** Сколько собрать, у скольких магазинов и сколько висит самый старый долг. */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useT } from "../../i18n";
 import type { DebtTotals } from "../../lib/my-debts";
 import { plural } from "../../lib/plural";

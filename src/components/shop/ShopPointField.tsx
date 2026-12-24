@@ -1,6 +1,6 @@
 import React from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { PressableScale } from "../Animated";
 import { openAppSettings, openLocationSwitch } from "../../lib/outside";
 import { useThemeColors, useThemeStore } from "../../store/theme";
@@ -33,7 +33,7 @@ function troubleWords(trouble: ShopPointTrouble, t: Translate): { text: string; 
 export function ShopPointField({ place, saved, locked }: { place: ReturnType<typeof useShopPoint>; saved?: boolean; locked?: boolean }) {
   const t = useT();
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const { looking, point, trouble } = place;
   const has = point !== null || saved === true;
   const said = trouble ? troubleWords(trouble, t) : null;

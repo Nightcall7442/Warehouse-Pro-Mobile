@@ -15,7 +15,6 @@ jest.mock("../api", () => ({
 }));
 jest.mock("../backgroundLocation", () => ({ stopBackgroundTracking: jest.fn(async () => {}) }));
 jest.mock("../lib/outside", () => ({ callPhone: jest.fn(), openMap: jest.fn() }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 
 import React from "react";

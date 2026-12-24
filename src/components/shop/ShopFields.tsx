@@ -27,7 +27,7 @@ export function ShopFields({ value, onChange, territoryLocked }: {
 }) {
   const t = useT();
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const { data: territories = [] } = useQuery({ queryKey: ["territories"], queryFn: getTerritories });
   const input = (key: ShopText, placeholder: string, more?: TextInputProps) => (
     <TextInput {...more} testID={`shop-${key}`} value={value[key]} onChangeText={v => onChange({ [key]: v })} maxLength={SHOP_LIMITS[key]}

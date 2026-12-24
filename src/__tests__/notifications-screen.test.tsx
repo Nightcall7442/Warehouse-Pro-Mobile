@@ -5,7 +5,6 @@
  * «Всё прочитано»; сбой списка — без кнопки «Повторить»; вернулся к списку —
  * открытое ещё светится непрочитанным, пока не перечитаются все страницы.
  */
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../api", () => ({ getNotifications: jest.fn(), getNotificationCounts: jest.fn(), markNotificationRead: jest.fn(), markAllNotificationsRead: jest.fn() }));
 const mockRouter = { push: jest.fn(), back: jest.fn(), navigate: jest.fn(), dismissTo: jest.fn(), canDismiss: () => true };

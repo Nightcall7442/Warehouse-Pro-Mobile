@@ -6,7 +6,7 @@
  */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useLang, useT } from "../../i18n";
 import { dayLong, dayShort } from "../../lib/dates";
 import { dayDate, shiftDay, weekOf } from "../../lib/team-plans";

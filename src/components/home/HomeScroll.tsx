@@ -9,6 +9,7 @@ import { usePullQueries } from "../../hooks/usePullRefresh";
 import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
 import { useScrollTopOnFocus } from "../../hooks/useScrollTopOnFocus";
 import { Announcements } from "../Announcements";
+import { TrackGapNote } from "../gps/TrackGapNote";
 import { SCREEN_END } from "../kit/sizes";
 import { useScrollBar } from "../../hooks/useScrollBar";
 import { Hello, HomeBar } from "./HomeBar";
@@ -35,6 +36,7 @@ export function HomeScroll({ title, keys, children }: {
         <Hello />
         {/* Объявления платформы — всем ролям, под шапкой (components/Announcements). */}
         <Announcements />
+        <TrackGapNote />
         {children}
       </Animated.ScrollView>
     </View>

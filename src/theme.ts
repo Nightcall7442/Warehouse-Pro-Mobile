@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 // ──────────────────────────────────────────────────────────────────────────────
 // Warehouse Pro — язык оформления v8 (выбор владельца 24.09.2026: «C и D»)
 //
@@ -439,13 +441,15 @@ export const DarkShadowColor = "#000000";
 type Shadow = { offsetX: number; offsetY: number; blurRadius: number; color: string; inset?: boolean };
 type Surface = { boxShadow: Shadow[]; borderWidth?: number; borderColor?: string };
 
-const drop = (y: number, blur: number, a: number): Surface => ({
+const line = (color: string): Surface => ({ boxShadow: [], borderWidth: 1, borderColor: color });
+/** Тени на Android рисуются с девятой версии. На старых белая карточка сливалась с холстом — там её обводит линия. */
+const NO_SHADOWS = Platform.OS === "android" && Number(Platform.Version) < 28;
+const drop = (y: number, blur: number, a: number): Surface => NO_SHADOWS ? line("#dfe6e4") : ({
   boxShadow: [
     { offsetX: 0, offsetY: y, blurRadius: blur, color: `rgba(14,79,73,${a})` },
     { offsetX: 0, offsetY: 1, blurRadius: 2, color: "rgba(14,79,73,0.05)" },
   ],
 });
-const line = (color: string): Surface => ({ boxShadow: [], borderWidth: 1, borderColor: color });
 
 const SOFT = {
   light: {
@@ -571,7 +575,6 @@ export let Gradients: ReturnType<typeof buildGradients> = buildGradients(DarkCol
 // ── Safe bottom padding for Android navigation bar ────────────────────────────
 // On Android, insets.bottom can be 0 with 3-button nav, but the nav bar still
 // takes ~48px. This helper ensures buttons are always above the nav bar.
-import { Platform } from "react-native";
 /**
  * Отступ снизу для содержимого ВНУТРИ модального окна.
  *

@@ -4,7 +4,7 @@
  */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useLang, useT } from "../../i18n";
 import { BUCKETS, type DebtPart, type DebtorTotals } from "../../lib/debtors";
 import { money } from "../../lib/monthly-plan";

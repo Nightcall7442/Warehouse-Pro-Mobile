@@ -1,6 +1,6 @@
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { View, Text, Modal, Platform, Pressable, ScrollView } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../store/theme";
 import { Typography, Spacing, Radii, Sizes, safeBottomPadding } from "../theme";
 import { useT } from "../i18n";

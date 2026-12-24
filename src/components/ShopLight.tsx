@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View, Text } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors, useThemeStore } from "../store/theme";
 import { Typography, Spacing, Radii, soft, type ThemeColors } from "../theme";
 import { useT, useLang } from "../i18n";
@@ -81,7 +81,7 @@ function Figure({ label, value, sub, valueColor }: { label: string; value: React
 /** Сводка светофора — крупный блок карточки магазина. savedAt — ответ не свежий, «на {время}». */
 export function ShopLightCard({ light, savedAt }: { light: ShopLight; savedAt: string | null }) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const lang = useLang();
   const { fill, subtle } = tone(colors, light.color);

@@ -11,7 +11,6 @@ jest.mock("expo-camera", () => ({
   CameraView: (props: never) => { mockCam.props = props; const { useEffect } = require("react"); useEffect(() => () => { mockCam.props = null; }, []); return null; },
   useCameraPermissions: () => [mockAccess.now, mockAccess.request, mockAccess.read],
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../components/SecureImage", () => ({ SecureImage: () => null }));
 jest.mock("../api", () => ({ API_BASE: "https://test.local", getProducts: jest.fn(), findByBarcode: jest.fn() }));

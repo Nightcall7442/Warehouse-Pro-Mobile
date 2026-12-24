@@ -5,7 +5,6 @@
  * товар, найденный сервером по штрих-коду, экран сам же и прятал; категории
  * без связи пропадали.
  */
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../components/SecureImage", () => ({ SecureImage: () => null }));
 jest.mock("../api", () => ({ API_BASE: "https://test.local", getProducts: jest.fn() }));

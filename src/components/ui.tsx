@@ -4,7 +4,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, TouchableOpacityProps, ActivityIndicator, TextInput, ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { Typography, Spacing, Radii, Shadows, Gradients, DarkShadowColor, soft } from "../theme";
 import { readableInk } from "../lib/contrast";
 import { ShimmerSkeleton } from "./Animated";
@@ -27,7 +27,7 @@ interface CardProps {
 
 export function Card({ children, style, onPress, variant = "default", haptic = true }: CardProps) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
 
   const cardStyle: ViewStyle = {
     backgroundColor: variant === "accent" ? colors.brand.primaryDim : colors.bg.card,
@@ -113,7 +113,7 @@ export function Button({
   style, disabled, onPress: _onPress, ...props
 }: ButtonProps) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const isDisabled = disabled || loading;
   const pad = SIZE_PAD[size];
   const shadowColor = isDark ? DarkShadowColor : Shadows.xs.shadowColor;
@@ -252,7 +252,7 @@ interface SearchInputProps {
 export function SearchInput({ value, onChangeText, placeholder, autoFocus }: SearchInputProps) {
   const colors = useThemeColors();
   const t = useT();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const shadowColor = isDark ? DarkShadowColor : Shadows.inner.shadowColor;
   return (
     <View style={{
@@ -331,7 +331,7 @@ export function ScreenHeader({ title, subtitle, right, style }: {
 }) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const shadowColor = isDark ? DarkShadowColor : Shadows.xs.shadowColor;
   return (
     <View style={[{

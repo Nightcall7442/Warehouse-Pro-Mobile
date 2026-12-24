@@ -1,7 +1,7 @@
 /** Части экрана сдачи: состав, исход, оплата и возврат. */
 import React from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useT } from "../../i18n";
 import { qty } from "../../lib/format";
 import { parseAmount } from "../../lib/order-money";
@@ -34,7 +34,7 @@ const reasons = (t: ReturnType<typeof useT>) => [
 
 export function HandoverCard({ title, children, testID }: { title?: string; children: React.ReactNode; testID?: string }) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   return (
     <View testID={testID} style={{ marginHorizontal: 16, marginBottom: 12, padding: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radii.xl, ...soft(isDark).raised }}>
       {title ? <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, color: colors.text.primary, marginBottom: 12 }}>{title}</Text> : null}
@@ -50,7 +50,7 @@ export function FieldLabel({ children }: { children: React.ReactNode }) {
 
 /** Выбранное «выступает», остальное «утоплено»: состояние видно и без цвета. */
 function Choice({ on, label, onPress, children, style }: { on: boolean; label: string; onPress: () => void; children: React.ReactNode; style: object }) {
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   return (
     <PressableScale
       onPress={onPress} haptic="selection" accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: on }}
@@ -190,7 +190,7 @@ export function ReturnCard({ order, whole, reason, onReason, returned, onType, o
 }) {
   const t = useT();
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const step = (item: Handover["items"][number], by: 1 | -1) => (
     <TouchableOpacity
       onPress={() => onStep(item.id, Number(item.quantity), by)} hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}

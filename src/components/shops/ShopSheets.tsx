@@ -1,7 +1,7 @@
 /** Две шторки вкладки «Магазины»: мои рабочие зоны и маршрут по ближайшим. */
 import React, { useMemo, useState } from "react";
 import { View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import type { Shop, Territory } from "../../api";
 import { getEstimatedTime } from "../../hooks/useLocation";
 import { useT } from "../../i18n";

@@ -1,7 +1,7 @@
 /** Заработали или нет: чистая прибыль месяца, рядом выручка и расходы. */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import type { Pnl } from "../../api";
 import { useLang, useT } from "../../i18n";
 import { money, moneyParts } from "../../lib/monthly-plan";

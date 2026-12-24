@@ -1,8 +1,9 @@
 /** Сводка фирмы на главной: подсказки, продажи по дням, открытые и последние заказы. Одна на директора и супервайзера. */
 import React, { useState } from "react";
-import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardActivity, getDashboardStatusBreakdown, getDashboardTrends, type SmartAlert, type StatusBreakdown } from "../../api";
+import { useContentWidth } from "../../hooks/useContentWidth";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { useLang, useT } from "../../i18n";
 import { KpiColors, KpiColorsDark, Radii, Spacing, Typography, soft } from "../../theme";
@@ -29,7 +30,7 @@ const ALERT = {
 export function Alerts({ items }: { items: readonly SmartAlert[] }) {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const card = items.length === 1 ? width - Spacing.lg * 2 : Math.min(320, width - 64);
   return (
     <ScrollView

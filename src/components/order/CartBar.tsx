@@ -1,7 +1,7 @@
 /** Что набрано в заказ и одна дорога — оформить. Стоит внизу каталога и сканера. */
 import React from "react";
 import { Alert, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { router } from "expo-router";
 import { useT } from "../../i18n";
 import { plural } from "../../lib/plural";

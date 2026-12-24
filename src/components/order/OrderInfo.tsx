@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useThemeStore } from "../../store/theme";
 import { View, Text, ScrollView } from "react-native";
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withRepeat } from "react-native-reanimated";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import {
   Typography,
   Spacing,
@@ -71,7 +71,7 @@ export function LoadingState({ colors }: { colors: ThemeColors }) {
 
 /** Pipeline tracker — shows progress or cancelled */
 export function PipelineBanner({ status, holdReason, colors }: { status: string; holdReason?: string | null; colors: ThemeColors }) {
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const lang = useLang();
   // Незнакомое состояние не выдаётся за «Новый»: пропуск виден, неправда нет.

@@ -3,7 +3,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, ViewStyle, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors, useThemeStore } from "../store/theme";
 import { Typography, Spacing, Radii, Shadows, BOTTOM_TAB_HEIGHT, soft } from "../theme";
 import { DarkShadowColor } from "../theme";
@@ -77,7 +77,7 @@ interface PageHeaderProps {
 export function PageHeader({ title, subtitle, showBack, onBack, right, noBorder }: PageHeaderProps) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const sc = isDark ? DarkShadowColor : Shadows.xs.shadowColor;
 
   return (
@@ -209,7 +209,7 @@ interface IconActionProps {
 
 export function IconAction({ icon, onPress, badge, variant = "default", size = 36 }: IconActionProps) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   const bg =
     variant === "primary" ? colors.accent.primary :
     variant === "ghost" ? "transparent" :
@@ -272,7 +272,7 @@ interface CardProps {
 
 export function Card({ children, style, onPress, variant = "default" }: CardProps) {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
 
   const cardStyle: ViewStyle = {
     backgroundColor:

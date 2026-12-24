@@ -3,7 +3,7 @@ import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-nativ
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import type { ShouldStartLoadRequest } from "react-native-webview/lib/WebViewTypes";
 import Constants from "expo-constants";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { MAP_ORIGIN, mapPage, markersJson, type MapMarker } from "../lib/map-page";
 import { openMap } from "../lib/outside";
 import { useThemeColors } from "../store/theme";

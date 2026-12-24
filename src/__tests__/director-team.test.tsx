@@ -20,7 +20,6 @@ jest.mock("expo-router", () => ({
   },
 }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../api", () => ({
   getEmployees: jest.fn(), getAgentDays: jest.fn(), getPlans: jest.fn(), getAgentLocations: jest.fn(), getPlanForecast: jest.fn(),

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Linking } from "react-native";
 import * as Location from "expo-location";
+import { currentFix, type Fix } from "../lib/fix";
 import { tt } from "../i18n";
 
 export interface LocationCoords {
@@ -43,7 +44,7 @@ class Denied extends Error {
   constructor(readonly final: boolean) { super("denied"); }
 }
 
-const coordsOf = (pos: Location.LocationObject): LocationCoords =>
+const coordsOf = (pos: Fix): LocationCoords =>
   ({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy ?? 999 });
 
 async function whereAmI(accuracy: Location.Accuracy, ask: boolean, asked: boolean, onRecent: (at: LocationCoords) => void): Promise<LocationCoords> {
@@ -53,19 +54,10 @@ async function whereAmI(accuracy: Location.Accuracy, ask: boolean, asked: boolea
   if (allowed.status !== "granted") throw new Denied(allowed.canAskAgain === false);
   const recent = await Location.getLastKnownPositionAsync(RECENT).catch(() => null);
   if (recent) onRecent(coordsOf(recent));
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return coordsOf(await Promise.race([
-      Location.getCurrentPositionAsync({ accuracy }),
-      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("no fix")), WAIT_MS); }),
-    ]));
-  } catch (e) {
-    // Под крышей спутников нет, а где был минуту назад — известно: это лучше, чем «не определить».
-    if (recent) return coordsOf(recent);
-    throw e;
-  } finally {
-    clearTimeout(timer);
-  }
+  // Под крышей спутников нет, а где был минуту назад — известно: это лучше, чем «не определить».
+  const at = (await currentFix({ accuracy }, WAIT_MS)) ?? recent;
+  if (!at) throw new Error("no fix");
+  return coordsOf(at);
 }
 
 /**

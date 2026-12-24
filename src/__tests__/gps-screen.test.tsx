@@ -22,7 +22,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
   useFocusEffect: (cb: () => void | (() => void)) => { const { useEffect } = require("react"); useEffect(cb, [cb]); },
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../api", () => ({ saveLocation: jest.fn(), saveLocations: jest.fn() }));
 
@@ -98,7 +97,7 @@ describe("раскрытие стоит перед системным запро
     useTrackStore.setState({ wants: true, status: { on: true, always: true, trouble: null } });
     showScreen(<GpsScreen />);
     flip();
-    await waitFor(() => expect(useTrackStore.getState()).toEqual({ wants: false, status: null }));
+    await waitFor(() => expect(useTrackStore.getState()).toMatchObject({ wants: false, status: null }));
     expect(screen.queryByText(/свёрнут/)).toBeNull();
   });
 });

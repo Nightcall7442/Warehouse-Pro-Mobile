@@ -3,16 +3,17 @@
 // карточке — быстрый заказ одной позиции, как и раньше.
 import React, { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 import { useCatalog } from "../../src/hooks/useCatalog";
+import { useContentWidth } from "../../src/hooks/useContentWidth";
 import { usePullQueries } from "../../src/hooks/usePullRefresh";
 import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
 import {
   View, Text, FlatList, TouchableOpacity,
-  ScrollView, useWindowDimensions,
+  ScrollView,
 } from "react-native";
 import { router } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import type { Product } from "../../src/api";
 import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { useAuthStore } from "../../src/store/auth";
@@ -116,17 +117,17 @@ function ProductCard({
 }
 
 export default function CatalogScreen({ over }: { /** Открыт поверх другого экрана, а не вкладкой: нужна стрелка назад. */ over?: boolean }) {
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   // Вкладку не размонтируют при переключении, поэтому запрос уходит один раз
   // за запуск. Здесь данные этого экрана помечаются устаревшими при возврате
   // на него — подробности в самом хуке.
   useRefreshOnFocus([["products"]]);
-  const { width: SCREEN_W } = useWindowDimensions();
+  const SCREEN_W = useContentWidth();
   const CARD_W = useMemo(() => (SCREEN_W - Spacing.base * 2 - Spacing.md) / 2, [SCREEN_W]);
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const t = useT();
-  const { user } = useAuthStore();
+  const user = useAuthStore(s => s.user);
 
   const [search, setSearch] = useState("");
   const [selectedCat, setSelectedCat] = useState("all");

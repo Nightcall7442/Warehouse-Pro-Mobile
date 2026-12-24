@@ -34,15 +34,35 @@ const THEME_KEY = "app_theme";
  */
 const systemIsDark = () => Appearance.getColorScheme() !== "light";
 
-/** Выбор человека сильнее настройки организации; её «auto» отдаёт решение системе. */
+/** Выбор человека сильнее настройки организации; её «auto» отдаёт решение системе (null). */
+const chosen = (userChoice: "light" | "dark" | null, tenantTheme: TenantTheme): "light" | "dark" | null =>
+  userChoice ?? (tenantTheme === "auto" ? null : tenantTheme);
+
+/**
+ * Тему приложения знает и сам телефон.
+ *
+ * Иначе у тёмного приложения на светлом телефоне белыми оставались вопросы
+ * системы, клавиатура iPhone и полоса с кнопками «назад» и «домой» внизу.
+ */
+let told: "light" | "dark" | "unspecified" = "unspecified";
+function tellPhone(theme: "light" | "dark" | null) {
+  const scheme = theme ?? "unspecified";
+  if (scheme === told) return;
+  told = scheme;
+  // В браузере (стенд) этого нет.
+  Appearance.setColorScheme?.(scheme);
+}
+
 function resolveDark(userChoice: "light" | "dark" | null, tenantTheme: TenantTheme): boolean {
-  if (userChoice) return userChoice === "dark";
-  if (tenantTheme === "light") return false;
-  if (tenantTheme === "dark") return true;
-  return systemIsDark();
+  const theme = chosen(userChoice, tenantTheme);
+  // Сначала сказать, потом спросить: пока телефону велено «тёмная», «как в системе» отвечает «тёмная».
+  tellPhone(theme);
+  return theme ? theme === "dark" : systemIsDark();
 }
 
 let systemWatch: { remove: () => void } | null = null;
+/** Цвет бренда, которым палитра покрашена сейчас. */
+let painted: string | null = null;
 
 export const useThemeStore = create<ThemeState>((set, get) => ({
   isDark: true,
@@ -65,7 +85,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     if (!systemWatch) {
       systemWatch = Appearance.addChangeListener(() => {
         const { userChoice, tenantTheme } = get();
-        if (userChoice || tenantTheme !== "auto") return;
+        if (chosen(userChoice, tenantTheme)) return;
         const isDark = systemIsDark();
         set({ isDark, colors: paletteFor(isDark) });
         updateColors(isDark);
@@ -76,15 +96,19 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   toggleTheme: () => {
     const isDark = !get().isDark;
     const userChoice = isDark ? "dark" : "light";
+    tellPhone(userChoice);
     set({ isDark, userChoice, colors: paletteFor(isDark) });
     updateColors(isDark);
     AsyncStorage.setItem(THEME_KEY, userChoice).catch(() => {});
   },
 
   applyBranding: (tenantTheme, primaryColor) => {
-    setBrandPrimary(primaryColor);
     const isDark = resolveDark(get().userChoice, tenantTheme);
-    // Палитра пересобирается даже при той же теме: цвет бренда мог смениться.
+    // Бренд перечитывают после каждого входа, и почти всегда он прежний: новая
+    // палитра перерисовала бы всё приложение впустую.
+    if (isDark === get().isDark && primaryColor === painted) return set({ tenantTheme });
+    painted = primaryColor;
+    setBrandPrimary(primaryColor);
     set({ tenantTheme, isDark, colors: paletteFor(isDark) });
     updateColors(isDark);
   },

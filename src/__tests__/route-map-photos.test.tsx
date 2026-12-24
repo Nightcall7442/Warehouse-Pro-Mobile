@@ -20,10 +20,9 @@ jest.mock("../store/theme", () => ({
     accent: { primary: "#3b6fe0" },
     status: { success: "#34c473", warning: "#d4973a", danger: "#d45050", info: "#3b6fe0" },
   }),
-  useThemeStore: () => ({ isDark: false }),
+  useThemeStore: (pick = (s: object): unknown => s) => pick({ isDark: false }),
 }));
 
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 
 // Настоящий src/api тянет axios и всё хранилище — картинке нужен только адрес.
 jest.mock("../api", () => ({ API_BASE: "https://warehouse.example" }));

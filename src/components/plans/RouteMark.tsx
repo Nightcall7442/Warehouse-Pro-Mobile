@@ -1,7 +1,7 @@
 /** Точка маршрута: пройдена, следующая, впереди, отложена. */
 import React from "react";
 import { Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../../store/theme";
 import { Typography } from "../../theme";
 import { useWell } from "../kit/tone";

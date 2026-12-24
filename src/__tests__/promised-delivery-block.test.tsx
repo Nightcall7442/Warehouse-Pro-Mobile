@@ -4,7 +4,6 @@
  * «Сегодня» в три часа дня ставило 09:00 этого же дня — заказ сразу становился
  * просроченным. Нарочная поломка: вернуть d.left[0] на TIME_CHOICES[0].
  */
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";

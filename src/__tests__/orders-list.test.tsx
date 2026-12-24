@@ -17,7 +17,6 @@ jest.mock("expo-router", () => ({
 }));
 jest.mock("../api", () => ({ getMyOrders: jest.fn(), createOrder: jest.fn(), createShop: jest.fn() }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 
 import React from "react";
 import { Alert } from "react-native";

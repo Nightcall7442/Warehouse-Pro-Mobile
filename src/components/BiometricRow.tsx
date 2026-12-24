@@ -1,5 +1,5 @@
 import { View, Text, Switch } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { Typography, Spacing, Radii, type ThemeColors } from "../theme";
 import { useT } from "../i18n";
 import { useBiometricAuth } from "../hooks/useBiometricAuth";

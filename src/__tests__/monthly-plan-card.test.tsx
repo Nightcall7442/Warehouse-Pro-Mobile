@@ -24,7 +24,6 @@ jest.mock("react-native-safe-area-context", () => ({
 }));
 
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("../api", () => ({ getMyQuota: jest.fn() }));
 
 import React from "react";

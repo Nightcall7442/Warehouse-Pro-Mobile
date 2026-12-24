@@ -20,7 +20,6 @@ jest.mock("expo-router/react-navigation", () => ({
   useNavigation: () => ({ dispatch: mockGuard.went }),
   usePreventRemove: (dirty: boolean, ask: (e: any) => void) => { mockGuard.dirty = dirty; mockGuard.leave = () => ask({ data: { action: "back" } }); },
 }));
-jest.mock("@expo/vector-icons", () => ({ Feather: "Feather" }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(async () => {}), selectionAsync: jest.fn(async () => {}), notificationAsync: jest.fn(async () => {}),

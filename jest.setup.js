@@ -68,6 +68,7 @@ jest.mock("expo-local-authentication", () => ({
 
 jest.mock("expo-battery", () => ({
   getBatteryLevelAsync: jest.fn(async () => 1),
+  isLowPowerModeEnabledAsync: jest.fn(async () => false),
 }));
 
 /*
@@ -115,6 +116,10 @@ jest.mock("react-native-safe-area-context", () => ({
   SafeAreaProvider: ({ children }) => children,
   SafeAreaView: ({ children }) => children,
 }));
+
+/** Значки: шрифту в jsdom грузиться неоткуда, а проверкам хватает имени значка. */
+jest.mock("@expo/vector-icons/Feather", () => "Feather");
+jest.mock("@expo/vector-icons/Ionicons", () => "Ionicons");
 
 /**
  * Уход с формы с вопросом (useLeaveGuard): навигатора в тестах нет, спрашивать

@@ -1,7 +1,7 @@
 import React from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useQuery } from "@tanstack/react-query";
 import { getCourierKpi } from "../../api";
 import { useT } from "../../i18n";

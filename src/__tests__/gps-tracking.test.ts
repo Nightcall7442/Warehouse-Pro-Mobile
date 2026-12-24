@@ -98,7 +98,7 @@ describe("человек включает сам", () => {
     start.mockClear();
     await keepTracking(7);
     expect(start).not.toHaveBeenCalled();
-    expect(useTrackStore.getState()).toEqual({ wants: false, status: null });
+    expect(useTrackStore.getState()).toMatchObject({ wants: false, status: null });
   });
 
   it("вышел, пока телефон спрашивал разрешение, — за ушедшим не следят", async () => {

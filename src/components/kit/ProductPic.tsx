@@ -1,7 +1,7 @@
 /** Фото товара в строке списка; нет фото — значок упаковки на том же месте. */
 import React from "react";
 import { View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../../store/theme";
 import { Radii } from "../../theme";
 import { SecureImage } from "../SecureImage";

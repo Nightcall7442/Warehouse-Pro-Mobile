@@ -36,6 +36,6 @@ export function outcomeColor(colors: ReturnType<typeof useThemeColors>, result: 
 /** Поле, утопленное в карточку. */
 export function useFieldStyle() {
   const colors = useThemeColors();
-  const { isDark } = useThemeStore();
+  const isDark = useThemeStore(s => s.isDark);
   return { paddingHorizontal: 12, color: colors.text.primary, backgroundColor: colors.bg.input, borderRadius: Radii.lg, ...soft(isDark).inset };
 }
