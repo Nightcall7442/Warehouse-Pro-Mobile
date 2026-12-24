@@ -6,7 +6,7 @@
  * Разбор подтвердил три беды, и все три — в местах, где человек уже потратил
  * время:
  *
- *   • окно правки заказа: ни крестика, ни «Отмена», ни onRequestClose.
+ *   • правка заказа, тогда окном: ни крестика, ни «Отмена», ни onRequestClose.
  *     Единственный выход — нажать мимо панели, и он стирал изменённые
  *     количества. Аппаратная кнопка «назад» не делала вообще ничего: без
  *     обработчика диалог Android поглощает событие;
@@ -102,26 +102,8 @@ describe("из окна есть выход аппаратной кнопкой 
   });
 });
 
-describe("окно правки заказа", () => {
-  const src = fs.readFileSync(
-    path.join(ROOT, "src", "components", "order", "OrderEditModal.tsx"), "utf8",
-  );
-
-  it("количества заполняются один раз, а не на каждый рендер родителя", () => {
-    // Родитель собирает массив items заново на каждом рендере, поэтому
-    // эффект с зависимостью [visible, items] срабатывал на каждую букву в
-    // «Заметках» и молча возвращал количества к исходным.
-    expect(src).toContain("wasVisible");
-    expect(src).toContain("visible && !wasVisible.current");
-  });
-
-  it("есть выход, и он спрашивает при несохранённых правках", () => {
-    // Крестик, «назад», нажатие мимо и бросок вниз общая шторка сводит в onClose.
-    expect(src).toContain("onClose={requestClose}");
-    expect(src).toContain("locked={picking || changed || saving}");
-    expect(src).toContain("Закрыть без сохранения?");
-  });
-
+// Правка заказа теперь страница, а не окно: выход из неё — order-edit-page.test.tsx.
+describe("окна с набранным", () => {
   it("окна назначения и нормы с набранным не уезжают от броска вниз, а спрашивают", () => {
     const plans = (f: string) => fs.readFileSync(path.join(ROOT, "src", "components", "plans", f), "utf8");
     expect(plans("CreatePlanModal.tsx")).toMatch(/locked=\{step === "person" \|\| dirty \|\| assign\.isPending\}/);
@@ -137,7 +119,7 @@ describe("окно правки заказа", () => {
  * экраны (shop-card-screen, delivery-screen); здесь — что формы его не потеряли.
  */
 describe("уход с формы ловит useLeaveGuard", () => {
-  it.each(["app/shop/new.tsx", "src/components/shop/ShopEdit.tsx"])("%s", file => {
+  it.each(["app/shop/new.tsx", "src/components/shop/ShopEdit.tsx", "src/hooks/useOrderEdit.ts", "src/components/order/OrderComments.tsx"])("%s", file => {
     expect(fs.readFileSync(path.join(ROOT, file), "utf8")).toContain("useLeaveGuard(");
   });
 });

@@ -13,7 +13,8 @@ import { formatMoney } from "../../store/branding";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
 import { SecureImage } from "../SecureImage";
-import { Group, IconTile, Row, StatePill, type StateTone } from "../kit/Group";
+import { Group, IconTile, Row, StatePill } from "../kit/Group";
+import type { StateTone } from "../kit/tone";
 import { ShopAvatar } from "../kit/ShopAvatar";
 import { TileRow, type Tile } from "../kit/Tiles";
 

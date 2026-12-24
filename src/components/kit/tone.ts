@@ -12,6 +12,19 @@ export function useTone(tone: Tone): string {
   return (isDark ? KpiColorsDark : KpiColors)[tone];
 }
 
+export type StateTone = "success" | "warning" | "danger" | "info" | "indigo" | "brand" | "muted";
+
+/** Подложка и слово состояния: «Посещён», «Доставлен». */
+export function useStateTone(tone: StateTone): readonly [bg: string, ink: string] {
+  const colors = useThemeColors();
+  const indigo = useTone("indigo");
+  const well = useWell();
+  return tone === "brand" ? [colors.brand.primaryDim, colors.accent.primary]
+    : tone === "muted" ? [well, colors.text.secondary]
+    : tone === "indigo" ? [indigo + "26", indigo]
+    : [colors.status[`${tone}Dim`], colors.status[`${tone}Ink`]];
+}
+
 /**
  * Тихая заливка поверх карточки: номер точки, плашка «План». В светлой теме
  * карточка и bg.elevated одного цвета — белое на белом не видно.

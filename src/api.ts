@@ -495,6 +495,9 @@ export interface Order {
 export interface OrderDetail extends Order {
   /** Уже заплачено по заказу (предоплата). Старый сервер поля не присылает. */
   paidTotal?: string;
+  /** На сколько магазин вернул товара по этому заказу. Нет поля — старый сервер: «осталось» по нему не посчитать. */
+  returnedTotal?: string;
+  paymentMethod?: string | null;
   /** Почему заказ ждёт офиса (status = pending): «скидка 12 % выше порога 10 %». Сервер отдаёт всегда. */
   holdReason?: string | null;
   items: Array<{
@@ -514,17 +517,22 @@ export interface OrderDetail extends Order {
     unit?: string;
     deliveredQuantity?: string | null;
     returnReason?: string | null;
+    photoUrl?: string | null;
   }>;
   notes?: string;
   /** Сумма скидки деньгами, строкой — как и total; процент считается на экране. */
   discount?: string;
   subtotal: string;
-  shop?: { id: number; name: string; address?: string; city?: string; phone?: string; debt?: string; ownerName?: string } | null;
+  shop?: { id: number; name: string; address?: string; city?: string; phone?: string; debt?: string; ownerName?: string; photoUrl?: string | null; gpsLat?: string | null; gpsLng?: string | null } | null;
   /** Прайс-лист заказа; есть — новую строку сервер оценивает только по нему. */
   priceListId?: number | null;
-  agent?: { id: number; name: string } | null;
+  agent?: { id: number; name: string; phone?: string | null } | null;
+  courier?: { id: number; name: string } | null;
   deliveryResult?: string | null;
   deliveryNotes?: string | null;
+  /** Магазин открыл накладную по ссылке и не согласился с доставкой. */
+  shopDisputedAt?: string | null;
+  shopDisputeNote?: string | null;
   /** Обещанный срок или null, если срок магазину не называли. */
   promisedDeliveryAt?: string | null;
   /** Когда довезли — чтобы отличить «вовремя» от «позже обещанного». */

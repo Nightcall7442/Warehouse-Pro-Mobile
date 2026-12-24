@@ -1,6 +1,6 @@
 /** Прогноз плана словами: те же слова и цвета, что у прогноза на сайте. */
 import type { ForecastLine, ForecastTone, PlanForecast } from "../api";
-import type { StateTone } from "../components/kit/Group";
+import type { StateTone } from "../components/kit/tone";
 
 export const FORECAST_TONE: Record<ForecastTone, StateTone> = { green: "success", yellow: "warning", red: "danger", early: "muted", none: "muted" };
 

@@ -85,7 +85,9 @@ describe("safe-area на iPhone", () => {
     expect(LAYOUT).toContain("insets.bottom");
   });
   it("карточка заказа отбивает низ под домашнюю полоску", () => {
-    expect(read("src", "components", "order", "OrderStyles.tsx")).toContain("paddingBottom: Spacing.base + bottomInset + 24");
-    expect(read("app", "order", "[id].tsx")).toContain("makeStyles(colors, insets.top, insets.bottom)");
+    expect(read("src", "components", "order", "OrderPage.tsx")).toContain("paddingBottom: insets.bottom + SCREEN_END");
+    // У правки низ держит общая полоса с кнопкой.
+    expect(read("src", "components", "order", "edit", "OrderEdit.tsx")).toContain("<BottomBar ");
+    expect(read("src", "components", "kit", "BottomBar.tsx")).toContain("insets.bottom");
   });
 });

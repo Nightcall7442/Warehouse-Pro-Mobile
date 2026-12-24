@@ -20,9 +20,9 @@ import { dots } from "../lib/text";
 import { useThemeColors } from "../store/theme";
 import { Radii, Spacing, Typography } from "../theme";
 import { ShimmerSkeleton } from "./Animated";
-import { Group, IconTile, Row, StatePill, type StateTone } from "./kit/Group";
+import { Group, IconTile, Row, StatePill } from "./kit/Group";
 import { MiniButton } from "./kit/MiniButton";
-import { useWell } from "./kit/tone";
+import { useWell, type StateTone } from "./kit/tone";
 
 export function MonthlyPlanCard({ quiet = false }: { /** Нормы нет — ничего не рисовать: у мерчандайзера её обычно и не ставят. */ quiet?: boolean }) {
   const t = useT();

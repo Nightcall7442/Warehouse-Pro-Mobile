@@ -1,6 +1,6 @@
 /** Возвраты словами — теми же, что на сайте: причина, состояние и куда товар денется по умолчанию. */
 import type { Return } from "../api";
-import type { StateTone } from "../components/kit/Group";
+import type { StateTone } from "../components/kit/tone";
 
 type T = (ru: string, uz: string) => string;
 

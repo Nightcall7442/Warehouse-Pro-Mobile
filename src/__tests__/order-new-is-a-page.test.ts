@@ -24,8 +24,9 @@ describe("новый заказ — страница", () => {
     expect(line).not.toContain("presentation");
   });
 
-  it.each(["ShopStep", "GoodsStep", "CheckStep"])("%s: шапка общая и отступает под строку состояния", step => {
-    expect(read(`src/components/order/new/${step}.tsx`).match(/<TopBar /g)).toHaveLength(1);
+  // Шаг товаров — общий с правкой заказа, поэтому стоит на уровень выше.
+  it.each(["new/ShopStep", "GoodsPicker", "new/CheckStep"])("%s: шапка общая и отступает под строку состояния", step => {
+    expect(read(`src/components/order/${step}.tsx`).match(/<TopBar /g)).toHaveLength(1);
     expect(read("src/components/kit/TopBar.tsx")).toContain("paddingTop: insets.top");
   });
 });

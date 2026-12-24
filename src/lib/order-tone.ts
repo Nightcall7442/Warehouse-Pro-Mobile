@@ -1,6 +1,5 @@
 /** Каким цветом показать состояние заказа — тон, а не число: сам цвет даёт тема. */
-import type { StateTone } from "../components/kit/Group";
-import type { Tone } from "../components/kit/tone";
+import type { StateTone, Tone } from "../components/kit/tone";
 
 const PILL: Record<string, StateTone> = {
   new: "info",

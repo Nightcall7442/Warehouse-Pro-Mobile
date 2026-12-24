@@ -121,6 +121,12 @@ jest.mock("react-native-safe-area-context", () => ({
 jest.mock("@expo/vector-icons/Feather", () => "Feather");
 jest.mock("@expo/vector-icons/Ionicons", () => "Ionicons");
 
+/** Заливка главной кнопки: родной вид, в jsdom ему стоять негде. */
+jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
+
+/** Камера: выбор товаров со сканером стоит и в новом заказе, и в правке. Разрешение дано; кому нужен отказ — свой двойник. */
+jest.mock("expo-camera", () => ({ CameraView: "CameraView", useCameraPermissions: () => [{ granted: true }, jest.fn(async () => ({ granted: true }))] }));
+
 /**
  * Уход с формы с вопросом (useLeaveGuard): навигатора в тестах нет, спрашивать
  * некому. Кому вопрос нужен — подставляет своего двойника и зовёт обработчик.

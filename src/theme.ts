@@ -492,20 +492,6 @@ export const soft = (isDark: boolean) => (isDark ? SOFT.dark : SOFT.light);
 export const raisedFaces = (isDark: boolean): readonly [string, string] =>
   isDark ? ["#221f1c", "#221f1c"] : ["#ffffff", "#ffffff"];
 
-// ── Order Status Gradients ──────────────────────────────────────────────────
-// Categorical palette for order-pipeline statuses (needs more distinct hues than
-// the accent/status scale provides — e.g. purple for "shipped"). Theme-agnostic
-// (same in light/dark) to match the web app's order status badges.
-export const OrderStatusGradients: Record<string, readonly [string, string]> = {
-  new: ["#3b82c4", "#3b82c4"],
-  processing: ["#e0a01a", "#e0a01a"],
-  shipped: ["#5b6d8a", "#5b6d8a"],
-  pending: ["#c9713a", "#c9713a"],
-  delivered: ["#2bb673", "#2bb673"],
-  cancelled: ["#e5484d", "#e5484d"],
-  returned: ["#b3261e", "#b3261e"],
-};
-
 // ── KPI Colors ────────────────────────────────────────────────────────────────
 export const KpiColors = {
   indigo: "#3d5a80",

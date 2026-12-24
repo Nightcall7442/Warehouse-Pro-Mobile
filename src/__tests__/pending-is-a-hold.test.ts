@@ -7,26 +7,24 @@
  * вот-вот повезут». Агент обещал магазину «завтра привезут», офис скидку
  * отклонял — заказ отменён, магазин обманут. Причину (holdReason) сервер
  * отдавал всегда, экран не показывал.
+ *
+ * Саму плашку карточки проверяет order-page.test.tsx, строку списка —
+ * orders-list.test.tsx.
  */
 import { readFileSync } from "node:fs";
-import { STATUS_CONFIG } from "../components/order/OrderStyles";
+import { ORDER_PATH, orderStep } from "../lib/order-stage";
 
 describe("pending", () => {
-  it("на диаграмме — шаг 0 и «пауза», не «отгружен»", () => {
-    expect(STATUS_CONFIG.pending.step).toBe(0);
-    expect(STATUS_CONFIG.pending.icon).toBe("pause-circle");
-    expect(STATUS_CONFIG.pending.badgeVariant).toBe("warning");
+  it("в пути заказа его нет: ни один шаг ещё не пройден", () => {
+    expect(orderStep("pending")).toBeNull();
+    expect(ORDER_PATH.map(orderStep)).toEqual([1, 2, 3, 4]);
   });
 
-  it("карточка показывает плашку «Ждёт подтверждения офиса» с причиной с сервера", () => {
-    const info = readFileSync("src/components/order/OrderInfo.tsx", "utf8");
-    expect(info).toContain('if (status === "pending")');
-    expect(info).toContain("Ждёт подтверждения офиса");
-    // Сервер хранит причину по-русски — узбекский экран переводит её сам.
-    expect(info).toContain("{holdReasonText(holdReason, lang) || t(");
-    expect(readFileSync("app/order/[id].tsx", "utf8")).toContain("holdReason={order.holdReason}");
+  it("отменённый и возвращённый тоже никуда не едут", () => {
+    expect(["cancelled", "returned", "archived"].map(orderStep)).toEqual([null, null, null]);
+  });
+
+  it("причина приходит с сервера полем заказа", () => {
     expect(readFileSync("src/api.ts", "utf8")).toContain("holdReason?: string | null;");
   });
-
-  // Строка списка («Ждёт офиса» у задержанного) — orders-list.test.tsx: проверяется сам экран.
 });

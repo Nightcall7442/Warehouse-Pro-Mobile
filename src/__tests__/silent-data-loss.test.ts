@@ -12,8 +12,8 @@ import { join } from "path";
 const root = join(__dirname, "..", "..");
 
 describe("Дробное количество в правке заказа", () => {
-  // Окно разложено на два файла: разбор числа в одном, само поле — в другом.
-  const src = ["OrderEditModal.tsx", "OrderEditRow.tsx"].map(f => readFileSync(join(root, "src", "components", "order", f), "utf8")).join("\n");
+  // Набирают число в общем окне, а считают строки заказа — отдельно от экрана.
+  const src = ["src/components/goods/AmountWindow.tsx", "src/components/goods/AmountControl.tsx", "src/components/order/edit/EditLineCard.tsx", "src/hooks/useOrderEdit.ts", "src/lib/order-edit.ts"].map(f => readFileSync(join(root, f), "utf8")).join("\n");
 
   test("количество не разбирается через parseInt", () => {
     /**
@@ -28,14 +28,7 @@ describe("Дробное количество в правке заказа", () 
     }
   });
 
-  test("поле хранит набранный текст, а не только число", () => {
-    // Без этого дробь не набрать в принципе: поле показывало String(число),
-    // и «12.» превращалось в NaN ещё до того, как наберут цифру после точки.
-    expect(src).toContain("qtyText");
-    expect(src).toMatch(/value=\{item\.qtyText\}/);
-    // Запятая с русской раскладки приводится к точке.
-    expect(src).toMatch(/replace\(",", "\."\)/);
-  });
+  // Что «2,5» и «2.» не теряются в поле — order-edit-page.test.tsx: проверяется само поле.
 
   test("клавиатура позволяет ввести точку", () => {
     expect(src).toMatch(/keyboardType="decimal-pad"/);

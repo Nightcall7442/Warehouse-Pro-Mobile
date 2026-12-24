@@ -46,11 +46,13 @@ interface Props {
   deliveredAt?: string | null;
   /** Показывать ли ряды выбора. Закрытый заказ только показывает срок. */
   editable?: boolean;
+  /** Ряды ещё не открыты: срок переносят редко, и на карточке заказа они ждут нажатия. */
+  onOpen?: () => void;
   disabled?: boolean;
 }
 
 export function PromisedDelivery({
-  value, onChange, status = "new", deliveredAt = null, editable = true, disabled = false,
+  value, onChange, status = "new", deliveredAt = null, editable = true, onOpen, disabled = false,
 }: Props) {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
@@ -89,6 +91,11 @@ export function PromisedDelivery({
     <View style={{ gap: Spacing.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm, minHeight: 32, paddingHorizontal: Spacing.xs }}>
         <Text accessibilityRole="header" style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.lg, color: colors.text.primary }}>{t("Обещанный срок", "Va'da qilingan muddat")}</Text>
+        {onOpen ? (
+          <PressableScale testID="promise-open" onPress={onOpen} haptic="light" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={value ? t("Перенести обещанный срок", "Va'da muddatini ko'chirish") : t("Назвать срок доставки", "Yetkazish muddatini aytish")} style={{ marginLeft: "auto", minHeight: 32, justifyContent: "center" }}>
+            <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.accent.primary }}>{value ? t("Перенести", "Ko'chirish") : t("Назначить", "Belgilash")}</Text>
+          </PressableScale>
+        ) : null}
         {!value && editable ? <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.base, color: colors.text.tertiary }}>{t("необязательно", "ixtiyoriy")}</Text> : null}
       </View>
       {value || !editable ? (

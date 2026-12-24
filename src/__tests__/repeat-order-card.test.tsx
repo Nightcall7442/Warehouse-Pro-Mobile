@@ -72,20 +72,6 @@ jest.mock("expo-camera", () => ({
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock("../store/theme", () => {
-  const colors = {
-    bg: { primary: "#fff", secondary: "#f7f7f7", card: "#fff", elevated: "#f0f0f0", input: "#e0e0e0" },
-    text: { primary: "#000", secondary: "#666", tertiary: "#888", muted: "#999" },
-    border: { default: "#ddd", subtle: "#eee" },
-    brand: { primary: "#3b6fe0", primaryDim: "#e8edf8", primaryLight: "#5b8cf0", ink: "#fff" },
-    accent: { primary: "#3b6fe0", success: "#34c473", warning: "#d4973a", danger: "#d45050", info: "#3b6fe0" },
-    status: {
-      success: "#34c473", warning: "#d4973a", danger: "#d45050", info: "#3b6fe0",
-      successDim: "#e8f8f0", warningDim: "#fdf0e0", dangerDim: "#fde8e8", infoDim: "#e8edf8",
-    },
-  };
-  return { useThemeColors: () => colors, useThemeStore: (pick = (s: object): unknown => s) => pick({ isDark: false }) };
-});
 jest.mock("../store/recentShops", () => ({
   getRecentShopIds: jest.fn(async () => []),
   addRecentShop: jest.fn(async () => {}),
@@ -153,7 +139,7 @@ describe("карточка заказа: «Повторить заказ»", () 
     apiMock.createOrder.mockResolvedValue({ id: 2 });
     const card = renderCard();
 
-    fireEvent.click(await screen.findByText("Повторить заказ"));
+    fireEvent.click(await screen.findByLabelText("Повторить заказ"));
     await waitFor(() => expect(mockRouter.push).toHaveBeenCalledTimes(1));
     expect(apiMock.getRepeatDraft).toHaveBeenCalledWith({ orderId: 1 });
     const { pathname, params } = mockRouter.push.mock.calls[0][0];
@@ -192,11 +178,11 @@ describe("карточка заказа: «Повторить заказ»", () 
     }));
     renderCard();
 
-    fireEvent.click(await screen.findByText("Повторить заказ"));
+    fireEvent.click(await screen.findByLabelText("Повторить заказ"));
     await waitFor(() => expect(useToastStore.getState().toast?.message).toBe("Заказ оформил другой сотрудник"));
     expect(mockRouter.push).not.toHaveBeenCalled();
     // Кнопка снова доступна: повторное нажатие спрашивает ещё раз.
-    fireEvent.click(screen.getByText("Повторить заказ"));
+    fireEvent.click(screen.getByLabelText("Повторить заказ"));
     await waitFor(() => expect(apiMock.getRepeatDraft).toHaveBeenCalledTimes(2));
   }, 15_000);
 
@@ -204,9 +190,9 @@ describe("карточка заказа: «Повторить заказ»", () 
     useAuthStore.setState({ user: { id: 3, name: "Курьер", role: "courier" } as never });
     renderCard();
 
-    expect(await screen.findByText(/Заказ #A-1/)).toBeTruthy();
+    expect(await screen.findByText("Сахар 1 кг")).toBeTruthy();
     await act(async () => { await new Promise(r => setTimeout(r, 20)); });
-    expect(screen.queryByText("Повторить заказ")).toBeNull();
+    expect(screen.queryByLabelText("Повторить заказ")).toBeNull();
   }, 15_000);
 });
 

@@ -29,7 +29,7 @@ const PROFILE = read("app", "(tabs)", "profile.tsx");
 const LAYOUT = read("app", "_layout.tsx");
 const NOTIFICATIONS = read("app", "notifications.tsx");
 const COMMENTS = read("src", "components", "order", "OrderComments.tsx");
-const ORDER = read("app", "order", "[id].tsx");
+const ORDER = read("src", "components", "order", "OrderPage.tsx");
 
 /** Утверждение с объяснением: у Jest `expect` принимает один аргумент. */
 function must(ok: boolean, why: string): void {
@@ -142,17 +142,17 @@ describe("переписка по заказу", () => {
   });
 
   test("блок стоит в карточке заказа", () => {
-    must(ORDER.includes("<OrderComments orderId={Number(id)} />"), "переписки в карточке заказа нет");
+    must(ORDER.includes("<OrderComments orderId={head.id} "), "переписки в карточке заказа нет");
   });
 
   test("ветки ответов видны", () => {
     // Ответ без ветки выглядит новым сообщением ни о чём.
     must(COMMENTS.includes("c.replies"), "ответы показаны вперемешку с корнями");
-    must(COMMENTS.includes("depth * Spacing.lg"), "вложенность ответов не видна");
+    must(COMMENTS.includes("Math.min(depth, 2) * Spacing.xl"), "вложенность ответов не видна");
   });
 
   test("пустое не отправляется", () => {
-    must(COMMENTS.includes("draft.trim().length > 0"), "можно отправить пустое сообщение");
+    must(COMMENTS.includes("const text = draft.trim();") && COMMENTS.includes("disabled={!text || add.isPending}"), "можно отправить пустое сообщение");
   });
 
   test("предел длины тот же, что у сервера", () => {
@@ -160,7 +160,7 @@ describe("переписка по заказу", () => {
       Сервер принимает 2000 знаков. Обрежь мы молча — человек дописал бы
       длинное сообщение и потерял хвост, не узнав об этом.
     */
-    must(COMMENTS.includes("maxLength={2000}"), "предел длины разошёлся с серверным");
+    must(COMMENTS.includes("const LONGEST = 2000;") && COMMENTS.includes("maxLength={LONGEST}"), "предел длины разошёлся с серверным");
   });
 });
 

@@ -8,6 +8,7 @@ import type { NewOrder, PayWay } from "../../../hooks/useNewOrder";
 import { useScrollBar } from "../../../hooks/useScrollBar";
 import { useT } from "../../../i18n";
 import type { CartLine } from "../../../lib/cart";
+import { ORDER_NOTES_MAX } from "../../../lib/order-edit";
 import { plural } from "../../../lib/plural";
 import { lastTimeMap } from "../../../lib/repeat-order";
 import { dots } from "../../../lib/text";
@@ -28,8 +29,6 @@ import { useWell } from "../../kit/tone";
 import { TopBar } from "../../kit/TopBar";
 import { PromisedDelivery } from "../PromisedDelivery";
 import { OrderLineCard } from "./OrderLineCard";
-
-const NOTES_MAX = 500;
 
 /** Товар строки: из каталога магазина, а пока его нет — из самой строки. */
 const productOf = (l: CartLine, known?: Product): Product =>
@@ -92,7 +91,7 @@ export function CheckStep({ order }: { order: NewOrder }) {
 
         <PromisedDelivery value={order.promisedAt} onChange={order.setPromisedAt} />
 
-        <InputField label={t("Примечание", "Izoh")} value={order.notes} onChange={order.setNotes} lines={3} maxLength={NOTES_MAX} placeholder={t("Комментарий к заказу…", "Buyurtmaga izoh…")} testID="order-notes" />
+        <InputField label={t("Примечание", "Izoh")} value={order.notes} onChange={order.setNotes} lines={3} maxLength={ORDER_NOTES_MAX} placeholder={t("Комментарий к заказу…", "Buyurtmaga izoh…")} testID="order-notes" />
 
         {off > 0.004 ? (
           <Group>

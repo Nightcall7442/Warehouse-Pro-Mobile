@@ -175,7 +175,7 @@ describe("переносить можно, пока заказ не закрыт
    ═══════════════════════════════════════════════════════════════════════════ */
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8").replace(/\r\n/g, "\n");
 const NEW = read("src/hooks/useNewOrder.ts");
-const DETAIL = read("app/order/[id].tsx");
+const DETAIL = read("src/components/order/OrderPage.tsx");
 const BLOCK = read("src/components/order/PromisedDelivery.tsx");
 const API = read("src/api.ts");
 
@@ -211,7 +211,8 @@ describe("срок ставит человек", () => {
   it("перенос идёт своей ручкой, а не общей правкой заказа", () => {
     // order.update открыта только офису и заодно правит скидку с оплатой.
     expect(API).toContain('trpcMutation<void>("order.setPromisedDelivery"');
-    expect(DETAIL).toContain("setPromisedDelivery(Number(id), v)");
+    expect(read("src/hooks/useOrderActions.ts")).toContain("mutationFn: (at: string | null) => setPromisedDelivery(id, at)");
+    expect(DETAIL).toContain("onChange={act.promise}");
   });
 
   it("блок стоит на экране заказа, а не только в вебе", () => {
@@ -220,9 +221,12 @@ describe("срок ставит человек", () => {
     const tag = DETAIL.match(/<PromisedDelivery(?![A-Za-z0-9_])/);
     must(tag !== null, "обещанного срока нет на экране заказа");
     const block = DETAIL.slice(tag!.index!, DETAIL.indexOf("/>", tag!.index!));
-    expect(block).toContain("value={order.promisedDeliveryAt ?? null}");
-    expect(block).toContain("deliveredAt={order.deliveredAt ?? null}");
-    expect(block).toContain("editable={acts && canMovePromise(order.status)}");
+    expect(DETAIL).toContain("const promised = full?.promisedDeliveryAt ?? null;");
+    expect(block).toContain("value={promised}");
+    expect(block).toContain("deliveredAt={full.deliveredAt ?? null}");
+    // Чипы — по нажатию «Перенести»; переносят только те, кому сервер разрешит.
+    expect(DETAIL).toContain("const movable = acts && canMovePromise(status);");
+    expect(block).toContain("editable={movable && moving}");
   });
 
   it("пустой срок снимает обещание, а не оставляет прежнее", () => {

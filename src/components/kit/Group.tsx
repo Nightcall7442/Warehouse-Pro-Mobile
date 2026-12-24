@@ -12,7 +12,7 @@ import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
 import { PressableRow, PressableScale, ShimmerSkeleton } from "../Animated";
-import { useTone, useWell, type Tone } from "./tone";
+import { useStateTone, useTone, type StateTone, type Tone } from "./tone";
 
 type IconName = keyof typeof Feather.glyphMap;
 
@@ -26,19 +26,11 @@ export function IconTile({ icon, tone = "brand", size = 40 }: { icon: IconName; 
   );
 }
 
-export type StateTone = "success" | "warning" | "danger" | "info" | "indigo" | "brand" | "muted";
-
 /** Состояние одним словом: «Посещён», «Доставлен». Всегда в одну строку. */
 export function StatePill({ label, tone, solid }: { label: string; tone: StateTone; solid?: boolean }) {
   const colors = useThemeColors();
-  const indigo = useTone("indigo");
-  const well = useWell();
-  const [bg, ink] =
-    solid ? [colors.brand.primary, colors.brand.ink]
-    : tone === "brand" ? [colors.brand.primaryDim, colors.accent.primary]
-    : tone === "muted" ? [well, colors.text.secondary]
-    : tone === "indigo" ? [indigo + "26", indigo]
-    : [colors.status[`${tone}Dim`], colors.status[`${tone}Ink`]];
+  const quiet = useStateTone(tone);
+  const [bg, ink] = solid ? [colors.brand.primary, colors.brand.ink] : quiet;
   return (
     <View style={{ flexShrink: 0, paddingHorizontal: 9, paddingVertical: 4, borderRadius: Radii.full, backgroundColor: bg }}>
       <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontSemibold, fontSize: 12, lineHeight: 16, color: ink }}>{label}</Text>

@@ -10,6 +10,7 @@ import { Text, View, type ViewStyle } from "react-native";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Typography, soft } from "../../theme";
 import { PressableScale } from "../Animated";
+import { useStateTone, type StateTone } from "../kit/tone";
 import { usePlateText } from "./plate-text";
 
 export function Plate({ children, wells }: { children: React.ReactNode; wells?: React.ReactNode }) {
@@ -41,12 +42,13 @@ export function PlateBar({ share, height = 4, color }: { share: number; height?:
 }
 
 /** Состояние словом на плашке. В светлой теме плашка залита цветом — цветной подложке на ней не место. */
-export function PlatePill({ label, tone }: { label: string; tone: "danger" | "warning" | "success" }) {
+export function PlatePill({ label, tone }: { label: string; tone: StateTone }) {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
+  const [bg, ink] = useStateTone(tone);
   return (
-    <View style={{ flexShrink: 0, paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radii.full, backgroundColor: isDark ? colors.status[`${tone}Dim`] : "rgba(255,255,255,0.18)" }}>
-      <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontSemibold, fontSize: 12.5, lineHeight: 16, color: isDark ? colors.status[`${tone}Ink`] : colors.hero.ink }}>{label}</Text>
+    <View style={{ flexShrink: 0, paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radii.full, backgroundColor: isDark ? bg : "rgba(255,255,255,0.18)" }}>
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontSemibold, fontSize: 12.5, lineHeight: 16, color: isDark ? ink : colors.hero.ink }}>{label}</Text>
     </View>
   );
 }

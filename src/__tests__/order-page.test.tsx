@@ -1,145 +1,259 @@
 /**
- * Карточка заказа: кнопки только те, что сработают, правка без потерь,
+ * Карточка заказа: где он и на сколько, кнопки только те, что сработают,
  * загруженное не прячется.
  *
  * Нарочные поломки: показать курьеру действия — падает «курьер только читает»;
- * погасить отказ каталога в пустой список — «каталог не загрузился»; закрыть
- * окно на отказе — «отказ оставляет окно»; спрятать заказ при обрыве —
- * «обновить не удалось»; убрать охрану черновика — «набранное сообщение».
+ * нарисовать удержанному путь — «ждёт офиса»; посчитать «осталось» без
+ * возвратов — «чек»; спрятать заказ при обрыве — «обновить не удалось»; ждать
+ * состав, прежде чем показать известное, — «сразу из списка»; убрать охрану
+ * черновика — «набранное сообщение».
  */
 const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), navigate: jest.fn() };
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => ({ id: "7" }),
-  useFocusEffect: (cb: () => void | (() => void)) => {
-    const { useEffect } = require("react");
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- настоящий зовёт раз на фокус
-    useEffect(() => cb(), []);
-  },
+  useFocusEffect: (cb: () => void | (() => void)) => { const { useEffect } = require("react"); useEffect(() => cb(), [cb]); },
 }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
+jest.mock("../lib/outside", () => ({ callPhone: jest.fn(), openMap: jest.fn() }));
 jest.mock("../api", () => {
   const fns: Record<string, jest.Mock> = {};
   return new Proxy(fns, { get(target, name: string) { if (name === "__esModule") return true; return (target[name] ??= jest.fn(async () => [])); } });
 });
 
 import React from "react";
+import { Share } from "react-native";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { usePreventRemove } from "expo-router/react-navigation";
 import OrderDetailScreen from "../../app/order/[id]";
 import { flat, settle, signIn } from "../__mocks__/screen-doubles";
 import { useLangStore } from "../i18n";
+import { callPhone, openMap } from "../lib/outside";
 import { useToastStore } from "../store/toast";
 
 const api = require("../api") as Record<string, jest.Mock>;
 const refusal = (text: string) => Object.assign(new Error(text), { serverRejected: true, forHumans: true });
+const TEA = { id: 11, productId: 3, productName: "Чай", quantity: "2.00", unitPrice: "500000.00", subtotal: "1000000.00", unit: "pcs" };
 const order = (over: object = {}) => ({
-  id: 7, orderNumber: "ЗК-7", status: "new", total: "950000.00", subtotal: "1000000.00", discount: "50000.00", createdAt: "2026-12-24T06:00:00.000Z", notes: "Позвонить", holdReason: null,
-  shop: { id: 1, name: "Барака", address: "", debt: "0" }, agent: { id: 5, name: "Рустам" },
-  items: [{ id: 11, productId: 3, productName: "Чай", quantity: "2.00", unitPrice: "500000.00", subtotal: "1000000.00", unit: "piece" }], ...over,
+  id: 7, orderNumber: "ЗК-7", status: "new", total: "950000.00", subtotal: "1000000.00", discount: "50000.00", createdAt: "2026-12-24T06:00:00.000Z", notes: "Вход со двора", holdReason: null,
+  shop: { id: 1, name: "Барака", address: "Навоий, 21", city: "Урганч", phone: "+998 91 555 10 00", debt: "192000.00", gpsLat: "41.55", gpsLng: "60.63" }, agent: { id: 5, name: "Рустам", phone: "+998 90 105 22 35" },
+  items: [TEA], ...over,
 });
 let client: QueryClient;
-const open = async (role: string, over: object = {}) => {
+const show = (role: string) => {
   signIn(role);
-  api.getOrderById.mockResolvedValue(order(over));
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const page = render(<QueryClientProvider client={client}><OrderDetailScreen /></QueryClientProvider>);
+  return () => render(<QueryClientProvider client={client}><OrderDetailScreen /></QueryClientProvider>);
+};
+const open = async (role: string, over: object = {}) => {
+  api.getOrderById.mockResolvedValue(order(over));
+  const page = show(role)();
   await screen.findByText("Чай");
   return page;
 };
 const said = () => useToastStore.getState().toast?.message ?? "";
 const guarded = () => (usePreventRemove as jest.Mock).mock.calls.at(-1)?.[0];
+const plate = () => flat(screen.getByTestId("order-plate"));
+const receipt = () => flat(screen.getByTestId("order-receipt"));
 
 beforeEach(() => {
   useLangStore.setState({ lang: "ru" });
   useToastStore.setState({ toast: null });
-  for (const fn of ["getOrderById", "updateOrder", "updateOrderItems", "getProducts", "getOrderComments", "addOrderComment"]) api[fn].mockReset();
-  for (const fn of ["updateOrder", "updateOrderItems", "addOrderComment"]) api[fn].mockResolvedValue(undefined);
-  for (const fn of ["getProducts", "getOrderComments"]) api[fn].mockResolvedValue([]);
+  for (const fn of ["getOrderById", "getOrderComments", "addOrderComment", "getRepeatDraft"]) api[fn].mockReset();
+  api.addOrderComment.mockResolvedValue(undefined);
+  api.getOrderComments.mockResolvedValue([]);
+  for (const fn of [callPhone, openMap] as jest.Mock[]) fn.mockClear();
+  mockRouter.push.mockClear();
 });
 
 describe("кому что можно", () => {
   it("курьер только читает: сервер откажет ему в правке, отмене, сроке и переписке", async () => {
-    await open("courier");
-    for (const label of ["Изменить", "Отменить", "Повторить заказ"]) expect(screen.queryByText(label)).toBeNull();
-    expect(screen.queryByPlaceholderText("Написать по заказу…")).toBeNull();
-    expect(screen.queryByLabelText(/^День доставки/)).toBeNull();
+    await open("courier", { status: "shipped" });
+    for (const id of ["order-change", "order-cancel", "order-repeat", "order-comment", "promise-open", "order-delete"]) expect(screen.queryByTestId(id)).toBeNull();
     // Переписку курьеру не отдают и на чтение — отказ стоял бы на экране.
     expect(api.getOrderComments).not.toHaveBeenCalled();
-    expect(screen.getByText("Срок не называли")).toBeTruthy();
+    // Карточку магазина и его долг — тоже: строка не нажимается, долга в ней нет.
+    fireEvent.click(screen.getByText("Барака"));
+    expect(mockRouter.push).not.toHaveBeenCalled();
+    expect(flat(screen.getByTestId("order-shop"))).not.toContain("Долг");
   });
 
-  it("агент правит, отменяет, переносит и пишет", async () => {
+  it("зато курьеру — позвонить в магазин, доехать до него и найти агента", async () => {
+    await open("courier", { status: "shipped" });
+    fireEvent.click(screen.getByText("Позвонить"));
+    expect(callPhone).toHaveBeenLastCalledWith("+998 91 555 10 00");
+    fireEvent.click(screen.getByText("Маршрут"));
+    expect((openMap as jest.Mock).mock.calls[0][0]).toContain("41.55");
+    fireEvent.click(screen.getByText("Рустам"));
+    expect(callPhone).toHaveBeenLastCalledWith("+998 90 105 22 35");
+  });
+
+  it("агент правит, повторяет, отменяет, переносит и пишет", async () => {
     await open("agent");
-    for (const label of ["Изменить", "Отменить"]) expect(screen.getByText(label)).toBeTruthy();
-    expect(screen.getByPlaceholderText("Написать по заказу…")).toBeTruthy();
+    for (const id of ["order-change", "order-repeat", "order-cancel", "order-comment"]) expect(screen.getByTestId(id)).toBeTruthy();
+    // Дни и часы — по нажатию: срок переносят редко, а два ряда кнопок стояли над товарами всегда.
+    expect(screen.queryByLabelText(/^День доставки/)).toBeNull();
+    fireEvent.click(screen.getByTestId("promise-open"));
     expect(screen.getAllByLabelText(/^День доставки/).length).toBeGreaterThan(5);
+    fireEvent.click(screen.getByText("Барака"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/shop/1");
+    expect(flat(screen.getByTestId("order-shop"))).toContain("Долг192000сум");
+    await settle();
+  });
+
+  it("свой заказ: себе не звонят", async () => {
+    await open("agent", { agent: { id: 1, name: "Тест Тестов", phone: "+998 90 000 00 00" } });
+    fireEvent.click(screen.getByText("Тест Тестов"));
+    expect(callPhone).not.toHaveBeenCalled();
+    await settle();
+  });
+
+  it("поделиться — номером, магазином, суммой и состоянием словами", async () => {
+    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" } as never);
+    await open("agent", { shopName: "Барака" });
+    fireEvent.click(screen.getByTestId("order-share"));
+    expect((share.mock.calls[0][0] as { message: string }).message.replace(/[^\S\n]/g, " ")).toBe("Заказ ЗК-7\nМагазин: Барака\nСумма: 950 000 сум\nСтатус: Новый");
+    share.mockRestore();
+    await settle();
+  });
+
+  it("доставленный не правят: сказано почему, осталось «Повторить»", async () => {
+    await open("agent", { status: "delivered" });
+    for (const id of ["order-change", "order-cancel", "promise-open", "order-delete"]) expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.getByTestId("order-repeat")).toBeTruthy();
+    expect(screen.getByText(/^Состав менять нельзя/)).toBeTruthy();
     await settle();
   });
 });
 
-describe("правка", () => {
-  const edit = async () => fireEvent.click(await screen.findByText("Изменить"));
-  const save = () => fireEvent.click(screen.getByTestId("order-edit-save"));
-  const type = (text: string) => fireEvent.change(screen.getByLabelText("Чай"), { target: { value: text } });
-
-  it("заметку офис правит, не трогая скидку", async () => {
-    await open("operator");
-    await edit();
-    fireEvent.click(screen.getByText("Детали"));
-    fireEvent.change(screen.getByTestId("order-edit-note"), { target: { value: "" } });
-    save();
-    await waitFor(() => expect(api.updateOrder).toHaveBeenCalledWith(7, { notes: "" }));
-    expect(api.updateOrderItems).not.toHaveBeenCalled();
+describe("где заказ", () => {
+  it.each([
+    ["new", {}, "Шаг 1 из 4", "Новый", "Дальше — сборка на складе"],
+    ["processing", {}, "Шаг 2 из 4", "В обработке", "Собирают на складе, дальше — доставка"],
+    ["shipped", { courier: { id: 21, name: "Жамшид" } }, "Шаг 3 из 4", "Отгружен", "Везёт Жамшид"],
+    ["shipped", {}, "Шаг 3 из 4", "Отгружен", "В пути к магазину"],
+    ["delivered", { deliveredAt: "2026-12-23T10:00:00.000Z" }, "Шаг 4 из 4", "Доставлен", "Довезли 23 декабря 2026"],
+  ])("%s: %j", async (status, over, step, word, next) => {
+    await open("agent", { status, ...over });
+    expect(screen.getByLabelText(step)).toBe(screen.getByTestId("order-stages"));
+    expect(plate()).toContain(word.replace(/\s/g, ""));
+    expect(screen.getByTestId("order-stage").textContent).toContain(next);
+    await settle();
   });
 
-  it("сохранилось — окно закрыто, списки и сводки перечитываются", async () => {
-    await open("agent");
-    client.setQueryData(["companyOrders"], []);
-    client.setQueryData(["dashboardKpis"], {});
-    await edit();
-    type("3");
-    save();
-    await waitFor(() => expect(api.updateOrderItems).toHaveBeenCalledWith(7, [{ itemId: 11, quantity: 3 }]));
-    expect(api.updateOrder).not.toHaveBeenCalled();
-    await waitFor(() => expect(said()).toContain("Заказ обновлён"));
-    for (const key of ["companyOrders", "dashboardKpis"]) expect(client.getQueryState([key])?.isInvalidated).toBe(true);
-    expect(api.getOrderById.mock.calls.length).toBeGreaterThan(1);
+  it("ждёт офиса: пути ещё нет, причина названа, обещать агенту нечего", async () => {
+    const held = { status: "pending", holdReason: "Скидка 12% выше порога 10% для полевых сотрудников" };
+    const { unmount } = await open("agent", held);
+    expect(screen.queryByTestId("order-stages")).toBeNull();
+    expect(plate()).toContain("Ждётофиса");
+    expect(screen.getByTestId("order-hold").textContent).toBe(held.holdReason);
+    expect(plate()).toContain("срокдоставкинеобещайте");
+    unmount();
+    // Тому, кто решает, это не говорят — ему дают кнопки.
+    await open("ceo", held);
+    expect(plate()).not.toContain("необещайте");
+    expect(screen.getByTestId("order-approve")).toBeTruthy();
+    await settle();
   });
 
-  it("отказ оставляет окно с набранным, повтор шлёт только то, что не прошло", async () => {
-    await open("operator");
-    await edit();
-    type("30");
-    fireEvent.click(screen.getByText("Детали"));
-    fireEvent.change(screen.getByTestId("order-edit-discount"), { target: { value: "7" } });
-    api.updateOrderItems.mockRejectedValueOnce(refusal("Чай: на складе 12, а в заказе 30"));
-    // Скидка записалась: заказ с сервера приходит уже с ней.
-    api.getOrderById.mockResolvedValue(order({ discount: "70000.00", total: "930000.00" }));
-    save();
-    await waitFor(() => expect(said()).toContain("на складе 12"));
-    expect(api.updateOrder).toHaveBeenCalledWith(7, { discount: "7" });
-    await settle(60);
+  it("отменённый никуда не едет", async () => {
+    await open("agent", { status: "cancelled" });
+    expect(screen.queryByTestId("order-stages")).toBeNull();
+    expect(plate()).toContain("Заказневыполняется");
+    expect(screen.queryByText(/^Состав менять нельзя/)).toBeNull();
+    await settle();
+  });
+});
 
-    fireEvent.click(screen.getByText("Товары"));
-    type("12");
-    save();
-    await waitFor(() => expect(api.updateOrderItems).toHaveBeenLastCalledWith(7, [{ itemId: 11, quantity: 12 }]));
-    expect(api.updateOrder).toHaveBeenCalledTimes(1);
+describe("чек", () => {
+  it("скидка, оплата и возврат — и сколько осталось", async () => {
+    await open("agent", { status: "delivered", paidTotal: "500000.00", returnedTotal: "150000.00" });
+    expect(receipt()).toBe("Сумматоваров1000000сумСкидка5%−50000сумИтого950000сумОплачено−500000сумВернулитоваром−150000сумОсталосьоплатить300000сум");
+    await settle();
   });
 
-  it("каталог не загрузился — повторить можно тут же", async () => {
-    await open("agent");
-    api.getProducts.mockRejectedValueOnce(new Error("Network Error"));
-    await edit();
-    fireEvent.click(screen.getByText("Добавить товар"));
-    expect(await screen.findByText(/Каталог не загрузился/)).toBeTruthy();
-    api.getProducts.mockResolvedValue([{ id: 9, name: "Кофе", unitPrice: "30000.00" }]);
-    fireEvent.click(screen.getByText("Повторить"));
-    fireEvent.click(await screen.findByText("Кофе"));
-    save();
-    await waitFor(() => expect(api.updateOrderItems).toHaveBeenCalledWith(7, [{ productId: 9, quantity: 1 }]));
+  it("оплачен полностью — словами, а не «осталось 0»", async () => {
+    await open("agent", { status: "delivered", discount: "0.00", total: "1000000.00", paidTotal: "1000000.00", returnedTotal: "0.00" });
+    expect(receipt()).toBe("Итого1000000сумОплачено−1000000сумОплаченполностью0сум");
+    await settle();
+  });
+
+  it("старый сервер возвратов не шлёт — «осталось» не считаем: оно просило бы деньги за возвращённое", async () => {
+    await open("agent", { status: "delivered", paidTotal: "500000.00" });
+    expect(receipt()).toContain("Оплачено−500000сум");
+    expect(receipt()).not.toContain("Осталось");
+    await settle();
+  });
+
+  it.each(["cancelled", "returned"])("%s: платить уже не за что", async (status) => {
+    await open("agent", { status, paidTotal: "500000.00", returnedTotal: "0.00" });
+    expect(receipt()).not.toContain("Осталось");
+    await settle();
+  });
+
+  it("отдали не всё: сколько заказали, сколько отдали и почему", async () => {
+    await open("agent", { status: "delivered", items: [{ ...TEA, deliveredQuantity: "1.50", subtotal: "750000.00", returnReason: "Помята упаковка" }] });
+    const line = flat(screen.getByTestId("order-item-11"));
+    expect(line).toBe("Чай2шт750000сумОтдано:1,5шт×500000сумПомятаупаковка");
+    await settle();
+  });
+});
+
+describe("сразу из списка", () => {
+  const row = { id: 7, orderNumber: "ЗК-7", status: "new", total: "950000.00", createdAt: "2026-12-24T06:00:00.000Z", shopId: 1, shopName: "Барака" };
+
+  it("номер, сумма и магазин — ещё до ответа; править можно, когда состав доехал", async () => {
+    let answer: (o: unknown) => void = () => {};
+    api.getOrderById.mockReturnValue(new Promise(r => { answer = r; }));
+    const page = show("agent");
+    client.setQueryData(["myOrders"], [{ ...row, id: 6 }, row]);
+    page();
+    expect(screen.getByText("Заказ ЗК-7")).toBeTruthy();
+    expect(plate()).toContain("950000сум");
+    expect(screen.getByText("Барака")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("order-change"));
+    expect(said()).toBe("Заказ ещё загружается");
+    expect(screen.queryByTestId("order-edit")).toBeNull();
+    await act(async () => { answer(order()); });
+    expect(await screen.findByText("Чай")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("order-change"));
+    expect(await screen.findByTestId("order-edit")).toBeTruthy();
+    await settle();
+  });
+
+  it.each([
+    ["лента компании страницами", ["companyOrders", {}], { pages: [{ data: [], total: 1 }, { data: [row], total: 1 }] }],
+    ["заказы магазина", ["shopOrders", 1], { data: [row], total: 1 }],
+  ])("%s", (_name, key, list) => {
+    api.getOrderById.mockReturnValue(new Promise(() => {}));
+    const page = show("operator");
+    client.setQueryData(key as string[], list);
+    page();
+    expect(screen.getByText("Заказ ЗК-7")).toBeTruthy();
+  });
+
+  it("связи нет: известное на экране, состав можно спросить ещё раз", async () => {
+    api.getOrderById.mockRejectedValue(new Error("Network Error"));
+    const page = show("agent");
+    client.setQueryData(["myOrders"], [row]);
+    page();
+    expect(await screen.findByText("Состав не загрузился")).toBeTruthy();
+    expect(plate()).toContain("950000сум");
+    fireEvent.click(screen.getByTestId("order-change"));
+    expect(said()).toContain("Нет связи");
+    api.getOrderById.mockResolvedValue(order());
+    // «Повторить» — ещё и кнопка повтора заказа, поэтому берём ту, что под словами об обрыве.
+    fireEvent.click(screen.getAllByText("Повторить").at(-1)!);
+    expect(await screen.findByText("Чай")).toBeTruthy();
+    await settle();
+  });
+
+  it("ничего не известно и связи нет — это про связь, а не «заказ не найден»", async () => {
+    api.getOrderById.mockRejectedValue(new Error("Network Error"));
+    show("agent")();
+    expect(await screen.findByText("Заказ не загрузился")).toBeTruthy();
+    expect(screen.queryByText("Заказ не найден")).toBeNull();
   });
 });
 
@@ -172,16 +286,22 @@ describe("что было с заказом", () => {
     await settle();
   });
 
+  it("магазин с доставкой не согласился — видно и это", async () => {
+    await open("agent", { status: "delivered", shopDisputedAt: "2026-12-23T12:00:00.000Z", shopDisputeNote: "Привезли меньше" });
+    expect(flat(screen.getByTestId("order-failures"))).toContain("Магазиннесогласенсдоставкой:Привезлименьше");
+    await settle();
+  });
+
   it("набран без связи — видно, когда дошёл", async () => {
-    const { container } = await open("agent", { receivedAt: "2026-12-25T04:00:00.000Z" });
-    expect(flat(container)).toMatch(/Набранбезсвязи,дошёл25декабря2026,\d\d:\d\d/);
+    await open("agent", { receivedAt: "2026-12-25T04:00:00.000Z" });
+    expect(flat(screen.getByTestId("order-facts"))).toMatch(/Набранбезсвязи,дошёл25декабря2026,\d\d:\d\d/);
     await settle();
   });
 
   it("старый сервер полей не шлёт — лишних строк нет", async () => {
-    const { container } = await open("agent");
+    await open("agent");
     expect(screen.queryByTestId("order-failures")).toBeNull();
-    expect(flat(container)).not.toContain("Набранбезсвязи");
+    expect(flat(screen.getByTestId("order-facts"))).toBe("АгентРустам");
     await settle();
   });
 
@@ -198,7 +318,12 @@ describe("переписка", () => {
     await open("agent");
     await settle();
     expect(guarded()).toBe(false);
-    fireEvent.change(screen.getByPlaceholderText("Написать по заказу…"), { target: { value: "Приеду после обеда" } });
+    // Пробелы — не сообщение: ни держать на странице, ни отправлять их незачем.
+    fireEvent.change(screen.getByTestId("order-comment"), { target: { value: "   " } });
+    expect(guarded()).toBe(false);
+    fireEvent.click(screen.getByLabelText("Отправить сообщение"));
+    expect(api.addOrderComment).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByTestId("order-comment"), { target: { value: "Приеду после обеда " } });
     expect(guarded()).toBe(true);
     fireEvent.click(screen.getByLabelText("Отправить сообщение"));
     await waitFor(() => expect(api.addOrderComment).toHaveBeenCalledWith(7, "Приеду после обеда"));
@@ -208,10 +333,18 @@ describe("переписка", () => {
   it("не ушло — сказано почему, текст на месте", async () => {
     await open("agent");
     api.addOrderComment.mockRejectedValue(refusal("Заказ закрыт для переписки"));
-    const field = screen.getByPlaceholderText("Написать по заказу…") as HTMLTextAreaElement;
+    const field = screen.getByTestId("order-comment") as HTMLTextAreaElement;
     fireEvent.change(field, { target: { value: "Приеду после обеда" } });
     fireEvent.click(screen.getByLabelText("Отправить сообщение"));
     await waitFor(() => expect(said()).toContain("Заказ закрыт для переписки"));
     expect(field.value).toBe("Приеду после обеда");
+  });
+
+  it("ответ виден под тем, на что отвечали", async () => {
+    const at = "2026-12-24T06:30:00.000Z";
+    api.getOrderComments.mockResolvedValue([{ id: 1, orderId: 7, userId: 4, content: "Когда привезти?", parentId: null, createdAt: at, userName: "Севара", replies: [{ id: 2, orderId: 7, userId: 5, content: "Завтра", parentId: 1, createdAt: at, userName: "Рустам" }] }]);
+    await open("agent");
+    await screen.findByText("Завтра");
+    expect(flat(screen.getByTestId("order-comments"))).toMatch(/Севара.*Когдапривезти\?.*Рустам.*Завтра/);
   });
 });

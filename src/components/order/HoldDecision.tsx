@@ -10,7 +10,7 @@ export function HoldDecision({ order }: { order: { id: number; orderNumber: stri
   const t = useT();
   const { approve, decline, sending } = useOrderDecision(order);
   return (
-    <View style={{ flexDirection: "row", gap: Spacing.md, marginBottom: Spacing.base }}>
+    <View style={{ flexDirection: "row", gap: Spacing.md }}>
       <MiniButton grow height={48} tone="solid" icon="check" label={t("Подтвердить", "Tasdiqlash")} onPress={approve} busy={sending === "yes"} disabled={sending !== null} testID="order-approve" />
       <MiniButton grow height={48} tone="quiet" icon="x" label={t("Отклонить", "Rad etish")} onPress={decline} busy={sending === "no"} disabled={sending !== null} testID="order-decline" />
     </View>
