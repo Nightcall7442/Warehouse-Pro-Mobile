@@ -1216,20 +1216,22 @@ export async function getShop(id: number): Promise<Shop | null> {
   }
 }
 
-export async function getShopForSupervisor(id: number): Promise<Shop | null> {
-  try {
-    return await trpcQuery<Shop | null>("agent.getShopByIdSupervisor", { id });
-  } catch (e: unknown) {
-    if (e instanceof Error && e.message.includes("empty json payload")) return null;
-    throw e;
-  }
+/** Только изменённые поля. territoryId: null — вынуть из территории; фото грузится отдельно, uploadShopPhoto. */
+export interface ShopChange {
+  name?: string;
+  ownerName?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  district?: string;
+  notes?: string;
+  territoryId?: number | null;
+  gpsLat?: string;
+  gpsLng?: string;
 }
 
-export async function updateShop(id: number, data: Partial<CreateShopInput>): Promise<void> {
-  // photoUrl is uploaded separately via uploadShopPhoto
-  const { photoUrl, ...rest } = data;
-  void photoUrl;
-  await trpcMutation("agent.updateMyShop", { id, ...rest });
+export async function updateShop(id: number, data: ShopChange): Promise<void> {
+  await trpcMutation("agent.updateMyShop", { id, ...data });
 }
 
 export async function uploadShopPhoto(shopId: number, dataUrl: string): Promise<void> {

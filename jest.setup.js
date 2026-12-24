@@ -107,3 +107,9 @@ jest.mock("react-native-safe-area-context", () => ({
   SafeAreaProvider: ({ children }) => children,
   SafeAreaView: ({ children }) => children,
 }));
+
+/**
+ * Уход с формы с вопросом (useLeaveGuard): навигатора в тестах нет, спрашивать
+ * некому. Кому вопрос нужен — подставляет своего двойника и зовёт обработчик.
+ */
+jest.mock("expo-router/react-navigation", () => ({ useNavigation: () => ({ dispatch: jest.fn() }), usePreventRemove: jest.fn() }));

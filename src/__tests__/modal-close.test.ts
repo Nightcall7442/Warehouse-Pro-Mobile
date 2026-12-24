@@ -122,13 +122,13 @@ describe("окно правки заказа", () => {
   });
 });
 
-describe("анкета нового магазина", () => {
-  it("крестик спрашивает, если что-то заполнено", () => {
-    const src = fs.readFileSync(path.join(ROOT, "app", "shop", "new.tsx"), "utf8");
-    expect(src).toContain("onPress={requestClose}");
-    expect(src).toContain("Выйти без сохранения?");
-    // Снятая у витрины точка GPS считается заполненным: потерять её обиднее
-    // прочего.
-    expect(src).toContain("gpsLat");
+/**
+ * Формы, набранное в которых жалко. Раньше спрашивал только крестик анкеты, а
+ * системная «назад» и смахивание закрывали её молча. Сам вопрос проверяют
+ * экраны (shop-card-screen, delivery-screen); здесь — что формы его не потеряли.
+ */
+describe("уход с формы ловит useLeaveGuard", () => {
+  it.each(["app/shop/new.tsx", "app/shop/[id].tsx"])("%s", file => {
+    expect(fs.readFileSync(path.join(ROOT, file), "utf8")).toContain("useLeaveGuard(");
   });
 });

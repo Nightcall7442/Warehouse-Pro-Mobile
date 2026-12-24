@@ -114,7 +114,8 @@ describe("uploadFile", () => {
 describe("image screens", () => {
   const screens = [
     "app/(tabs)/profile.tsx",
-    "app/shop/new.tsx",
+    // Снимок нового магазина ведёт общий хук.
+    "src/hooks/useNewPhoto.ts",
     "app/shop/[id].tsx",
     "app/merchandiser/visit.tsx",
     "src/hooks/useVisitMark.ts",

@@ -19,3 +19,6 @@ export const RETURN_FIGURES: readonly QueryKey[] = [
   ["returns"], ["companyOrders"], ["order"], ["products"], ["product"], ["stockValue"],
   ["receivablesAging"], ["myDebts"], ["shop"], ["pnl"], ["dashboardKpis"], ["dashboardTrends"], ["smartAlerts"],
 ];
+
+/** Магазин изменили: его имя, телефон и место стоят и в плане, и в выборе магазина для заказа. */
+export const SHOP_FIGURES: readonly QueryKey[] = [["shop"], ["shops"], ["availableShops"], ["allShops"], ["plans"]];

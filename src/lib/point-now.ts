@@ -13,8 +13,9 @@ const RECENT = { maxAge: 3 * 60_000, requiredAccuracy: 200 };
  *
  * ask — спросить разрешение и предложить включить геолокацию. Только по кнопке:
  * системное окно, которого никто не ждал, выглядит как сбой.
+ * recent — сойдёт ли место минутной давности, если нынешнее не нашлось.
  */
-export async function pointNow({ ask, waitMs }: { ask: boolean; waitMs: number }): Promise<PendingPoint | NoPoint> {
+export async function pointNow({ ask, waitMs, recent = true }: { ask: boolean; waitMs: number; recent?: boolean }): Promise<PendingPoint | NoPoint> {
   let { status } = await Location.getForegroundPermissionsAsync();
   if (ask && status !== "granted") ({ status } = await Location.requestForegroundPermissionsAsync());
   if (status !== "granted") return "permission";
@@ -28,7 +29,7 @@ export async function pointNow({ ask, waitMs }: { ask: boolean; waitMs: number }
     batteryPercent(),
   ]);
   clearTimeout(timer);
-  const pos = fresh ?? (await Location.getLastKnownPositionAsync(RECENT).catch(() => null));
+  const pos = fresh ?? (recent ? await Location.getLastKnownPositionAsync(RECENT).catch(() => null) : null);
   if (!pos) return (await Location.hasServicesEnabledAsync().catch(() => true)) ? "lost" : "service";
   return {
     lat: pos.coords.latitude,
