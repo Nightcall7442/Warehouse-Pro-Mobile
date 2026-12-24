@@ -30,17 +30,28 @@ export function Plate({ children, wells }: { children: React.ReactNode; wells?: 
 }
 
 /** Доля дорожкой: сколько пройдено из всего. */
-export function PlateBar({ share, height = 4 }: { share: number; height?: number }) {
+export function PlateBar({ share, height = 4, color }: { share: number; height?: number; color?: string }) {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
   return (
     <View style={{ height, borderRadius: height / 2, backgroundColor: isDark ? colors.border.default : "rgba(255,255,255,0.22)" }}>
-      <View style={{ height, borderRadius: height / 2, width: `${Math.round(Math.max(0, Math.min(1, share)) * 100)}%`, backgroundColor: isDark ? colors.accent.primary : colors.hero.ink }} />
+      <View style={{ height, borderRadius: height / 2, width: `${Math.round(Math.max(0, Math.min(1, share)) * 100)}%`, backgroundColor: color ?? (isDark ? colors.accent.primary : colors.hero.ink) }} />
     </View>
   );
 }
 
-export function PlateWell({ label, value, of, share, onPress }: { label: string; value: string; of?: string; share?: number; /** Некуда идти — окно просто показывает. */ onPress?: () => void }) {
+/** Состояние словом на плашке. В светлой теме плашка залита цветом — цветной подложке на ней не место. */
+export function PlatePill({ label, tone }: { label: string; tone: "danger" | "warning" | "success" }) {
+  const colors = useThemeColors();
+  const isDark = useThemeStore(s => s.isDark);
+  return (
+    <View style={{ flexShrink: 0, paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radii.full, backgroundColor: isDark ? colors.status[`${tone}Dim`] : "rgba(255,255,255,0.18)" }}>
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontSemibold, fontSize: 12.5, lineHeight: 16, color: isDark ? colors.status[`${tone}Ink`] : colors.hero.ink }}>{label}</Text>
+    </View>
+  );
+}
+
+export function PlateWell({ label, value, of, share, onPress, testID }: { label: string; value: string; of?: string; share?: number; /** Некуда идти — окно просто показывает. */ onPress?: () => void; testID?: string }) {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
   const { small, big } = usePlateText();
@@ -57,5 +68,5 @@ export function PlateWell({ label, value, of, share, onPress }: { label: string;
       {share !== undefined ? <View style={{ marginTop: 6 }}><PlateBar share={share} /></View> : null}
     </>
   );
-  return onPress ? <PressableScale onPress={onPress} style={box}>{body}</PressableScale> : <View style={box}>{body}</View>;
+  return onPress ? <PressableScale testID={testID} onPress={onPress} style={box}>{body}</PressableScale> : <View testID={testID} style={box}>{body}</View>;
 }

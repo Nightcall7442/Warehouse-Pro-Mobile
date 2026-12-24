@@ -17,11 +17,13 @@ import { useT } from "../../i18n";
 import { PressableScale } from "../Animated";
 import { TOP_BAR_HEIGHT } from "./sizes";
 
-export function TopBar({ title, subtitle, y, onBack, right, children }: {
+export function TopBar({ title, subtitle, y, revealAt, onBack, right, children }: {
   title: string;
   /** Мелкая строка под заголовком — у экрана, открытого поверх другого. */
   subtitle?: string | null;
   y?: SharedValue<number>;
+  /** Имя стоит крупно на самой странице: в полосе оно проступает, когда то уехало на столько. */
+  revealAt?: number;
   /** Есть — экран открыт поверх другого: стрелка и заголовок обычного размера. */
   onBack?: () => void;
   right?: React.ReactNode;
@@ -38,6 +40,7 @@ export function TopBar({ title, subtitle, y, onBack, right, children }: {
     transform: [{ scale: interpolate(at.get(), [0, 48], [1, 0.75], Extrapolation.CLAMP) }],
   }));
   const line = useAnimatedStyle(() => ({ opacity: interpolate(at.get(), [2, 20], [0, 1], Extrapolation.CLAMP) }));
+  const words = useAnimatedStyle(() => ({ opacity: revealAt === undefined ? 1 : interpolate(at.get(), [revealAt - 8, revealAt + 16], [0, 1], Extrapolation.CLAMP) }));
 
   return (
     <View style={{ paddingTop: insets.top, backgroundColor: colors.bg.primary, zIndex: 2 }}>
@@ -48,16 +51,16 @@ export function TopBar({ title, subtitle, y, onBack, right, children }: {
             <Feather name="arrow-left" size={22} color={colors.text.primary} />
           </PressableScale>
         ) : null}
-        <View style={{ flex: 1, minWidth: 0 }}>
+        <Animated.View aria-hidden={revealAt !== undefined} style={[{ flex: 1, minWidth: 0 }, words]}>
           {onBack ? (
-            <Text accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.3}
+            <Text accessibilityRole={revealAt === undefined ? "header" : undefined} numberOfLines={1} maxFontSizeMultiplier={1.3}
               style={{ fontFamily: Typography.fontBold, fontSize: subtitle ? Typography.size.lg : Typography.size.xl, lineHeight: subtitle ? 22 : undefined, color: colors.text.primary }}>{title}</Text>
           ) : (
             <Animated.Text accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.3}
               style={[{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size["2xl"], lineHeight: 36, letterSpacing: -0.4, color: colors.text.primary, transformOrigin: "0% 50%" }, heading]}>{title}</Animated.Text>
           )}
           {onBack && subtitle ? <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 17, color: colors.text.secondary }}>{subtitle}</Text> : null}
-        </View>
+        </Animated.View>
         {right ? <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>{right}</View> : null}
       </View>
       {children}

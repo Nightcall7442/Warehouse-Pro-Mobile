@@ -10,32 +10,35 @@
  *
  * Нарочные поломки: слать все поля, а не изменённые, — падает «только
  * изменённое»; брать место с любой точностью — «±350 м»; грузить фото, не
- * показав, — «виден сразу»; не спрашивать на системную «назад» — «уход».
+ * показав, — «виден сразу»; не спрашивать на системную «назад» — «уход»;
+ * сравнивать набранное с живой карточкой, а не с той, что открыли, — «офис
+ * поправил».
  */
 const mockRoute: Record<string, string> = {};
 const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn() };
-const mockGuard: { dirty: boolean; leave: (() => void) | null; went: jest.Mock } = { dirty: false, leave: null, went: jest.fn() };
-jest.mock("expo-router", () => ({ get router() { return mockRouter; }, useRouter: () => mockRouter, useLocalSearchParams: () => mockRoute, useFocusEffect: jest.fn() }));
+const mockGuard: { dirty: boolean; leave: (() => void) | null; went: jest.Mock; options: jest.Mock } = { dirty: false, leave: null, went: jest.fn(), options: jest.fn() };
+jest.mock("expo-router", () => ({ get router() { return mockRouter; }, useRouter: () => mockRouter, useLocalSearchParams: () => mockRoute, useFocusEffect: (cb: () => void) => { const { useEffect } = require("react"); useEffect(() => cb(), [cb]); } }));
 jest.mock("expo-router/react-navigation", () => ({
-  useNavigation: () => ({ dispatch: mockGuard.went }),
+  useNavigation: () => ({ dispatch: mockGuard.went, setOptions: mockGuard.options }),
   usePreventRemove: (dirty: boolean, ask: (e: any) => void) => { mockGuard.dirty = dirty; mockGuard.leave = () => ask({ data: { action: "back" } }); },
 }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(async () => {}), selectionAsync: jest.fn(async () => {}), notificationAsync: jest.fn(async () => {}),
-  ImpactFeedbackStyle: {}, NotificationFeedbackType: {},
+  ImpactFeedbackStyle: {}, NotificationFeedbackType: {}, performAndroidHapticsAsync: jest.fn(async () => {}), AndroidHaptics: {},
 }));
 jest.mock("../lib/prepare-photo", () => ({ preparePhoto: jest.fn(async (uri: string) => ({ dataUrl: `data:${uri}` })) }));
 jest.mock("../api", () => ({
   API_BASE: "https://test.local", getShop: jest.fn(), updateShop: jest.fn(), uploadShopPhoto: jest.fn(), uploadFile: jest.fn(), createShop: jest.fn(),
   getTerritories: jest.fn(), getShopLight: jest.fn(async () => null), getShopLights: jest.fn(async () => []),
+  getMyOrders: jest.fn(async () => []), getCompanyOrders: jest.fn(async () => ({ data: [], total: 0 })), getMyDebts: jest.fn(async () => []), getPlans: jest.fn(async () => []),
 }));
 
 import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Alert, Linking } from "react-native";
+import { Alert, BackHandler, Linking, Platform } from "react-native";
 import * as Location from "expo-location";
 import * as Picker from "expo-image-picker";
 import ShopScreen from "../../app/shop/[id]";
@@ -56,6 +59,12 @@ let alert: jest.SpyInstance;
 const show = (node: React.ReactElement) => render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
 const toast = () => useToastStore.getState().toast?.message ?? "";
 const edit = async () => fireEvent.click(await screen.findByTestId("shop-edit"));
+/** Имя крупно на странице; в верхней полосе оно повторяется только после прокрутки. */
+const opened = (name = "Хумо") => screen.findByRole("heading", { name });
+/** Правка закрыта, на экране карточка. */
+const closed = () => waitFor(() => expect(screen.queryByTestId("shop-editing")).toBeNull());
+const arrow = () => fireEvent.click(screen.getAllByLabelText("Назад").at(-1)!);
+const territory = async (name: string) => { fireEvent.click(await screen.findByTestId("shop-territory")); fireEvent.click(screen.getByRole("radio", { name })); await settle(400); };
 const type = (id: string, value: string) => fireEvent.change(screen.getByTestId(`shop-${id}`), { target: { value } });
 const at = (accuracy: number, over = {}) => here.mockResolvedValue({ coords: { latitude: 41.5506, longitude: 60.6317, accuracy }, timestamp: Date.now(), ...over });
 const takePoint = async () => { fireEvent.click(screen.getByTestId("shop-point")); await settle(); };
@@ -106,15 +115,37 @@ describe("кто и что правит", () => {
     show(<ShopScreen />);
     await edit();
     fireEvent.click(screen.getByText("Сохранить"));
-    await waitFor(() => expect(screen.queryByText("Сохранить")).toBeNull());
+    await closed();
     expect(api.updateShop).not.toHaveBeenCalled();
+  });
+
+  it("офис поправил другое поле, пока форма открыта, — своим сохранением его не затираем", async () => {
+    show(<ShopScreen />);
+    await edit();
+    type("phone", "+998901112233");
+    // Пришла свежая карточка: офис сменил адрес и владельца.
+    await act(async () => { client.setQueryData(["shop", "5"], { ...SHOP, address: "Навои, 9", ownerName: "Бахтиёр" }); });
+    expect((screen.getByTestId("shop-address") as HTMLInputElement).value).toBe("Мира, 4");
+    fireEvent.click(screen.getByText("Сохранить"));
+    await waitFor(() => expect(api.updateShop).toHaveBeenCalledWith(5, { phone: "+998901112233" }));
+  });
+
+  it("сохранённое видно на карточке сразу, не дожидаясь ответа на перечитывание", async () => {
+    show(<ShopScreen />);
+    await edit();
+    type("name", "Хумо Плюс");
+    api.getShop.mockReturnValue(new Promise(() => {}));
+    fireEvent.click(screen.getByText("Сохранить"));
+    await closed();
+    expect(await opened("Хумо Плюс")).toBeTruthy();
   });
 
   it("агент: чужую территорию и записанное место не двигает — сказано, кто может", async () => {
     api.getShop.mockResolvedValue({ ...SHOP, gpsLat: "41.5", gpsLng: "60.6" });
     show(<ShopScreen />);
     await edit();
-    expect(await screen.findByText("Центр")).toBeTruthy();
+    expect(await screen.findByLabelText("Территория: Центр")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("shop-territory"));
     expect(screen.queryByText("Север")).toBeNull();
     expect(screen.getByText(/другую территорию может офис/)).toBeTruthy();
     expect(hint()).toMatch(/может офис/);
@@ -126,7 +157,7 @@ describe("кто и что правит", () => {
     signIn("operator");
     show(<ShopScreen />);
     await edit();
-    fireEvent.click(await screen.findByText("Без территории"));
+    await territory("Без территории");
     fireEvent.click(screen.getByText("Сохранить"));
     await waitFor(() => expect(api.updateShop).toHaveBeenCalledWith(5, { territoryId: null }));
   });
@@ -209,7 +240,7 @@ describe("без связи", () => {
     client.setQueryData(["shops"], [SHOP]);
     api.getShop.mockRejectedValue(noNet());
     show(<ShopScreen />);
-    expect(screen.getByText("Хумо")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Хумо" })).toBeTruthy();
     expect(await screen.findByTestId("stale-note")).toBeTruthy();
     // Править нечего: заметок и территории в списке нет, и правка стёрла бы их.
     expect(screen.queryByTestId("shop-edit")).toBeNull();
@@ -219,24 +250,32 @@ describe("без связи", () => {
     await saveOfflineCopy("shops", 7, [SHOP]);
     api.getShop.mockRejectedValue(noNet());
     show(<ShopScreen />);
-    expect(await screen.findByText("Мира, 4")).toBeTruthy();
+    expect(await screen.findByText("Мира, 4, Ургенч")).toBeTruthy();
     expect(await screen.findByTestId("stale-note")).toBeTruthy();
   });
 
   it("сорвалось обновление — загруженное остаётся", async () => {
     show(<ShopScreen />);
-    await screen.findByText("Хумо");
+    await opened();
     api.getShop.mockRejectedValue(noNet());
     await act(async () => { await client.refetchQueries({ queryKey: ["shop"] }); });
     expect(await screen.findByTestId("stale-note")).toBeTruthy();
-    expect(screen.getByText("Мира, 4")).toBeTruthy();
+    expect(screen.getByText("Мира, 4, Ургенч")).toBeTruthy();
   });
 
   it("показать нечего — причина и «Повторить»", async () => {
     api.getShop.mockRejectedValueOnce(noNet());
     show(<ShopScreen />);
     fireEvent.click(await screen.findByText("Повторить"));
-    expect(await screen.findByText("Хумо")).toBeTruthy();
+    expect(await opened()).toBeTruthy();
+  });
+
+  it("магазина больше нет — так и сказано, и есть выход", async () => {
+    api.getShop.mockResolvedValue(null);
+    show(<ShopScreen />);
+    expect(await screen.findByText("Магазин не найден")).toBeTruthy();
+    fireEvent.click(screen.getByText("Назад"));
+    expect(mockRouter.back).toHaveBeenCalled();
   });
 });
 
@@ -244,8 +283,8 @@ describe("фото", () => {
   it("не загрузилось — окно с причиной, «Повторить» шлёт тот же снимок", async () => {
     api.uploadFile.mockRejectedValueOnce(noNet());
     show(<ShopScreen />);
-    await screen.findByText("Хумо");
-    shoot(() => fireEvent.click(screen.getByText("Хумо")));
+    await opened();
+    shoot(() => fireEvent.click(screen.getByTestId("shop-photo")));
     await waitFor(() => expect(alert).toHaveBeenCalledTimes(2));
     const [title, , buttons] = alert.mock.calls[1];
     expect(title).toBe("Фото не загрузилось");
@@ -304,18 +343,48 @@ describe("уход с формы", () => {
     expect(mockGuard.went).toHaveBeenCalledWith("back");
   });
 
-  it("правка карточки: «Отмена» с изменениями спрашивает, и забывает и место, и территорию", async () => {
+  it("правка карточки: стрелка с изменениями спрашивает, и забывает и место, и территорию", async () => {
     signIn("ceo");
     show(<ShopScreen />);
     await edit();
-    fireEvent.click(await screen.findByText("Север"));
+    await territory("Север");
+    expect(screen.getByLabelText("Территория: Север")).toBeTruthy();
     await takePoint();
-    fireEvent.click(screen.getByText("Отмена"));
+    arrow();
     expect(answer(alert, true)).toBe("Отменить правку?");
+    await closed();
     await edit();
-    expect(screen.getByRole("radio", { name: "Центр" }).getAttribute("aria-checked")).toBe("true");
+    expect(await screen.findByLabelText("Территория: Центр")).toBeTruthy();
     expect(screen.queryByText(/Место найдено/)).toBeNull();
-    fireEvent.click(screen.getByText("Отмена"));
+    arrow();
+    await closed();
     expect(alert).toHaveBeenCalledTimes(1);
+  });
+
+  it("«назад» телефона в правке возвращает на карточку, а не закрывает её; смахнуть карточку тоже нельзя", async () => {
+    const os = Platform.OS;
+    const listeners: (() => boolean)[] = [];
+    const heard = jest.spyOn(BackHandler, "addEventListener").mockImplementation((_e, fn) => {
+      listeners.push(fn as () => boolean);
+      return { remove: () => { listeners.splice(listeners.indexOf(fn as () => boolean), 1); } };
+    });
+    Platform.OS = "android";
+    try {
+      show(<ShopScreen />);
+      await opened();
+      expect(listeners).toHaveLength(0);
+      expect(mockGuard.options).toHaveBeenLastCalledWith({ gestureEnabled: true });
+      await edit();
+      expect(mockGuard.options).toHaveBeenLastCalledWith({ gestureEnabled: false });
+      // Карточка под правкой жива: вернулся — она там, где её оставили.
+      expect(screen.getByTestId("shop-page")).toBeTruthy();
+      let taken = false;
+      act(() => { taken = listeners.at(-1)?.() ?? false; });
+      expect(taken).toBe(true);
+      await closed();
+      expect(listeners).toHaveLength(0);
+      expect(mockGuard.options).toHaveBeenLastCalledWith({ gestureEnabled: true });
+      expect(mockRouter.back).not.toHaveBeenCalled();
+    } finally { Platform.OS = os; heard.mockRestore(); }
   });
 });

@@ -485,6 +485,7 @@ export interface CreatedOrder {
 export interface Order {
   id: number;
   orderNumber: string;
+  shopId?: number;
   shopName?: string;
   total: string;
   status: "new" | "processing" | "shipped" | "pending" | "delivered" | "cancelled" | "returned";
@@ -2059,6 +2060,8 @@ export async function getCompanyOrders(input: {
   /** Доставлены, а деньги офис ещё не принял. */
   awaitingMoney?: boolean;
   agentIds?: number[];
+  /** Заказы одного магазина — в его карточке. */
+  shopId?: number;
   dateFrom?: string;
   dateTo?: string;
 }): Promise<{ data: CompanyOrder[]; total: number }> {

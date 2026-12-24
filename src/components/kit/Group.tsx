@@ -158,6 +158,8 @@ export interface RowProps {
   dim?: boolean;
   /** Нажатие отмечает строку: чтение с экрана скажет, отмечена ли она. */
   checked?: boolean;
+  /** Отметить можно только одну из строк. */
+  radio?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
   testID?: string;
@@ -165,7 +167,7 @@ export interface RowProps {
 }
 
 /** Строка: слева знак, посередине имя и пояснение, справа число или состояние. */
-export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value, valueColor, side, action, actionWidth = 40, before, below, chevron, dim, checked, onPress, onLongPress, testID, accessibilityLabel }: RowProps) {
+export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value, valueColor, side, action, actionWidth = 40, before, below, chevron, dim, checked, radio, onPress, onLongPress, testID, accessibilityLabel }: RowProps) {
   const colors = useThemeColors();
   const said = note ? <Text numberOfLines={note.lines ?? 1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: note.color, marginTop: note.wide ? Spacing.xs : 0 }}>{note.text}</Text> : null;
   const body = (
@@ -192,7 +194,7 @@ export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value
   );
   const pad: ViewStyle = { paddingLeft: before ? 0 : Spacing.lg, paddingVertical: 11, paddingRight: action ? Spacing.lg + actionWidth + Spacing.md : Spacing.lg };
   const row = onPress
-    ? <PressableRow testID={testID} onPress={onPress} onLongPress={onLongPress} accessibilityLabel={accessibilityLabel} accessibilityRole={checked === undefined ? "button" : "checkbox"} accessibilityState={checked === undefined ? undefined : { checked }} style={pad}>{body}</PressableRow>
+    ? <PressableRow testID={testID} onPress={onPress} onLongPress={onLongPress} accessibilityLabel={accessibilityLabel} accessibilityRole={checked === undefined ? "button" : radio ? "radio" : "checkbox"} accessibilityState={checked === undefined ? undefined : { checked }} style={pad}>{body}</PressableRow>
     : <View testID={testID} style={pad}>{body}</View>;
   if (before) return <View style={{ flexDirection: "row" }}>{before}<View style={{ flex: 1, minWidth: 0 }}>{row}</View></View>;
   if (!action) return row;

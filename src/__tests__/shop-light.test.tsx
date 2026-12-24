@@ -12,9 +12,10 @@
  * ── Что проверяется ─────────────────────────────────────────────────────────
  *
  *  1. Блок карточки: цвет → подпись («Грузить рискованно» / «Обратите
- *     внимание» / «Всё в порядке»), причины словами из контракта веба,
- *     плитки (просрочено, лимит, средний чек, с прошлого заказа, последний
- *     визит без заказа), пометка «стоп отгрузки»; узбекский — по-узбекски.
+ *     внимание» / «Всё в порядке»), причины словами из контракта веба, строки
+ *     (с прошлого заказа, средний чек, последний визит без заказа), пометка
+ *     «стоп отгрузки»; узбекский — по-узбекски. Просрочка и лимит — на
+ *     плашке долга, её проверяет shop-page.
  *  2. Список магазинов агента: светофоры ВСЕХ строк одним запросом
  *     shop.lights (не по запросу на строку), точка у названия нужного цвета;
  *     у супервайзера запроса нет.
@@ -42,6 +43,9 @@ jest.mock("../api", () => ({
   getShop: jest.fn(),
   getShopForSupervisor: jest.fn(),
   getTerritories: jest.fn(async () => []),
+  getMyOrders: jest.fn(async () => []),
+  getMyDebts: jest.fn(async () => []),
+  getPlans: jest.fn(async () => []),
 }));
 jest.mock("../storage", () => ({
   SecureStore: { getItemAsync: jest.fn(async () => null), setItemAsync: jest.fn(async () => {}), deleteItemAsync: jest.fn(async () => {}) },
@@ -115,36 +119,40 @@ beforeEach(async () => {
   for (const k of Object.keys(mockRoute)) delete mockRoute[k];
 });
 
-describe("1. блок карточки: цвет, причины, плитки", () => {
-  it("красный: подпись, обе причины словами контракта, «стоп отгрузки», просрочка и лимит", () => {
+describe("1. блок карточки: цвет, причины, строки", () => {
+  it("красный: подпись, обе причины словами контракта, «стоп отгрузки»", () => {
     render(<ShopLightCard light={RED} savedAt={null} />);
     expect(screen.getByTestId("shop-light-red")).toBeTruthy();
-    expect(getComputedStyle(screen.getByText("Грузить рискованно")).color).toBe(rgb(status().danger));
+    expect(getComputedStyle(screen.getByText("Грузить рискованно")).color).toBe(rgb(status().dangerInk));
     expect(screen.getByText(`Просрочено ${m(800_000)}, самый старый — 40 дн.`)).toBeTruthy();
     expect(screen.getByText(`Долг ${m(1_200_000)} больше лимита ${m(1_000_000)}`)).toBeTruthy();
     expect(screen.getByText("Новый заказ встанет на проверку офиса — включена «стоп отгрузки».")).toBeTruthy();
-    expect(screen.getByText("самый старый — 40 дн.")).toBeTruthy();
-    expect(screen.getByText("занято 120%")).toBeTruthy();
     expect(screen.queryByTestId("shop-light-stamp")).toBeNull();
   });
 
   it("жёлтый: пауза в заказах, обычный ритм, последний визит без заказа с датой", () => {
     render(<ShopLightCard light={YELLOW} savedAt={null} />);
     expect(screen.getByTestId("shop-light-yellow")).toBeTruthy();
-    expect(getComputedStyle(screen.getByText("Обратите внимание")).color).toBe(rgb(status().warning));
+    expect(getComputedStyle(screen.getByText("Обратите внимание")).color).toBe(rgb(status().warningInk));
     expect(screen.getByText("Не заказывает 55 дн., обычно — раз в 7 дн.")).toBeTruthy();
-    expect(screen.getByText("55 дн.")).toBeTruthy();
-    expect(screen.getByText("обычно раз в 7 дн.")).toBeTruthy();
+    expect(screen.getByText("55 дней")).toBeTruthy();
+    expect(screen.getByText("обычно раз в 7 дней")).toBeTruthy();
     expect(screen.getByText("Есть остаток")).toBeTruthy();
     expect(screen.getByText("01.10.2026")).toBeTruthy();
-    expect(screen.getByText("без лимита")).toBeTruthy();
     expect(screen.getByText(m(420000))).toBeTruthy();
+    expect(screen.getByText("6 заказов за 90 дней")).toBeTruthy();
+  });
+
+  it("берут каждый день — «обычно раз в день», а не «раз в 1 день»", () => {
+    render(<ShopLightCard light={light({ daysSinceOrder: 1, usualIntervalDays: 1 })} savedAt={null} />);
+    expect(screen.getByText("1 день")).toBeTruthy();
+    expect(screen.getByText("обычно раз в день")).toBeTruthy();
   });
 
   it("зелёный: «Всё в порядке» и строка-объяснение; «стоп отгрузки» не пугает зря", () => {
     render(<ShopLightCard light={light({ holdsOrders: true })} savedAt={null} />);
     expect(screen.getByTestId("shop-light-green")).toBeTruthy();
-    expect(getComputedStyle(screen.getByText("Всё в порядке")).color).toBe(rgb(status().success));
+    expect(getComputedStyle(screen.getByText("Всё в порядке")).color).toBe(rgb(status().successInk));
     expect(screen.getByText("Долг в норме, заказывает в своём ритме")).toBeTruthy();
     expect(screen.queryByText(/стоп отгрузки/)).toBeNull();
     expect(screen.getByText("не было")).toBeTruthy();
@@ -225,7 +233,7 @@ describe("3. карточка магазина без связи", () => {
     apiMock.getShop.mockResolvedValue({ ...shop(id, "Нур"), city: "Urgench" });
     const ShopDetail = require("../../app/shop/[id]").default;
     show(<ShopDetail />);
-    await screen.findByText("Нур");
+    await screen.findByRole("heading", { name: "Нур" });
   };
 
   it("со связью — свежий светофор без пометки, и он отложен на диск", async () => {

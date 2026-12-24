@@ -1,72 +1,57 @@
-import React from "react";
-import { Text, TextInput, TouchableOpacity, View, type TextInputProps } from "react-native";
+import React, { useRef } from "react";
+import { View, type TextInput } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { getTerritories } from "../../api";
 import { SHOP_LIMITS, type ShopForm, type ShopText } from "../../lib/shop-input";
-import { useThemeColors, useThemeStore } from "../../store/theme";
-import { Radii, Typography, soft } from "../../theme";
+import { Spacing } from "../../theme";
 import { useT } from "../../i18n";
+import { ChoiceField } from "../kit/ChoiceField";
+import { SectionHead } from "../kit/Group";
+import { InputField } from "../kit/InputField";
 
-export function Field({ label, children, note }: { label: string; children: React.ReactNode; note?: string }) {
-  const colors = useThemeColors();
-  return (
-    <View style={{ marginBottom: 14 }}>
-      <Text style={{ fontFamily: Typography.fontMedium, fontSize: 12, color: colors.text.secondary, marginBottom: 6 }}>{label}</Text>
-      {children}
-      {note ? <Text style={{ marginTop: 6, fontFamily: Typography.fontRegular, fontSize: 12, color: colors.text.secondary }}>{note}</Text> : null}
-    </View>
-  );
-}
+const NONE = "none";
+/** По этому порядку ведёт «Далее» на клавиатуре. */
+const ORDER: readonly ShopText[] = ["name", "ownerName", "phone", "city", "district", "address"];
 
 /** Поля магазина — одни и те же, когда его заводят и когда правят. */
-export function ShopFields({ value, onChange, territoryLocked }: {
+export function ShopFields({ value, onChange, territoryLocked, point, nameHint }: {
   value: ShopForm;
   onChange: (patch: Partial<ShopForm>) => void;
   /** Магазин уже в чьей-то территории: переложить его может только офис. */
   territoryLocked?: boolean;
+  /** Место на карте — рядом с адресом. */
+  point: React.ReactNode;
+  nameHint?: string | null;
 }) {
   const t = useT();
-  const colors = useThemeColors();
-  const isDark = useThemeStore(s => s.isDark);
   const { data: territories = [] } = useQuery({ queryKey: ["territories"], queryFn: getTerritories });
-  const input = (key: ShopText, placeholder: string, more?: TextInputProps) => (
-    <TextInput {...more} testID={`shop-${key}`} value={value[key]} onChangeText={v => onChange({ [key]: v })} maxLength={SHOP_LIMITS[key]}
-      placeholder={placeholder} placeholderTextColor={colors.text.tertiary}
-      style={[{ backgroundColor: colors.bg.input, ...soft(isDark).inset, borderRadius: Radii.md, padding: 12, fontFamily: Typography.fontRegular, fontSize: Typography.size.base, color: colors.text.primary }, more?.multiline ? { minHeight: 80, textAlignVertical: "top" } : null]} />
-  );
-  const chip = (id: number | null, name: string, color?: string | null) => {
-    const on = value.territoryId === id;
-    return (
-      <TouchableOpacity key={id ?? "none"} onPress={() => onChange({ territoryId: id })} accessibilityRole="radio" aria-checked={on}
-        style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: Radii.md, ...(on ? soft(isDark).raisedSm : soft(isDark).inset), backgroundColor: on ? colors.brand.primaryDim : colors.bg.input }}>
-        {id === null ? null : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color || colors.accent.primary }} />}
-        <Text style={{ fontFamily: Typography.fontMedium, fontSize: 13, color: on ? colors.accent.primary : colors.text.secondary }}>{name}</Text>
-      </TouchableOpacity>
-    );
-  };
+  const refs = useRef<Partial<Record<ShopText, TextInput | null>>>({});
+  const next = (key: ShopText) => { refs.current[ORDER[ORDER.indexOf(key) + 1]]?.focus(); };
+  const text = (key: ShopText) => ({
+    testID: `shop-${key}`, value: value[key], onChange: (v: string) => onChange({ [key]: v }), maxLength: SHOP_LIMITS[key], words: true,
+  });
+
   return (
-    <>
-      <Field label={t("Название магазина *", "Do'kon nomi *")}>{input("name", t("Продукты 24", "Oziq-ovqat 24"))}</Field>
-      <Field label={t("Владелец", "Egasi")}>{input("ownerName", t("Имя владельца", "Egasining ismi"))}</Field>
-      <Field label={t("Телефон", "Telefon")}>{input("phone", "+998901234567", { keyboardType: "phone-pad" })}</Field>
-      <View style={{ flexDirection: "row", gap: 10 }}>
-        <View style={{ flex: 1 }}><Field label={t("Город", "Shahar")}>{input("city", t("Ургенч", "Urganch"))}</Field></View>
-        <View style={{ flex: 1 }}><Field label={t("Район", "Tuman")}>{input("district", t("Центр", "Markaz"))}</Field></View>
+    <View style={{ gap: Spacing.base }}>
+      <InputField {...text("name")} label={t("Название магазина", "Do'kon nomi")} placeholder={t("Продукты 24", "Oziq-ovqat 24")} hint={nameHint} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => next("name")} />
+      <InputField {...text("ownerName")} label={t("Владелец", "Egasi")} placeholder={t("Имя владельца", "Egasining ismi")} autoCapitalize="words" inputRef={el => { refs.current.ownerName = el; }} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => next("ownerName")} />
+      <InputField {...text("phone")} label={t("Телефон", "Telefon")} placeholder="+998901234567" keyboardType="phone-pad" inputRef={el => { refs.current.phone = el; }} />
+
+      <SectionHead title={t("Где находится", "Qayerda joylashgan")} style={{ marginTop: Spacing.sm, marginBottom: -Spacing.xs, paddingHorizontal: 0 }} />
+      <View style={{ flexDirection: "row", gap: Spacing.md }}>
+        <View style={{ flex: 1 }}><InputField {...text("city")} label={t("Город", "Shahar")} placeholder={t("Ургенч", "Urganch")} inputRef={el => { refs.current.city = el; }} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => next("city")} /></View>
+        <View style={{ flex: 1 }}><InputField {...text("district")} label={t("Район", "Tuman")} placeholder={t("Центр", "Markaz")} inputRef={el => { refs.current.district = el; }} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => next("district")} /></View>
       </View>
-      <Field label={t("Адрес", "Manzil")}>{input("address", t("ул. Ал-Хорезми, 12", "Al-Xorazmiy ko'chasi, 12"))}</Field>
-      {territoryLocked ? (
-        <Field label={t("Территория", "Territoriya")} note={t("Перенести магазин в другую территорию может офис", "Do'konni boshqa hududga ofis ko'chira oladi")}>
-          <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.base, color: colors.text.primary }}>{territories.find(x => x.id === value.territoryId)?.name ?? "—"}</Text>
-        </Field>
-      ) : territories.length > 0 ? (
-        <Field label={t("Территория", "Territoriya")}>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {chip(null, t("Без территории", "Territoriyasiz"))}
-            {territories.map(x => chip(x.id, x.name, x.color))}
-          </View>
-        </Field>
+      <InputField {...text("address")} label={t("Адрес", "Manzil")} placeholder={t("ул. Ал-Хорезми, 12", "Al-Xorazmiy ko'chasi, 12")} inputRef={el => { refs.current.address = el; }} returnKeyType="done" />
+      {point}
+      {territoryLocked || territories.length > 0 ? (
+        <ChoiceField testID="shop-territory" label={t("Территория", "Hudud")} locked={territoryLocked}
+          items={[{ key: NONE, label: t("Без территории", "Hududsiz") }, ...territories.map(x => ({ key: String(x.id), label: x.name, color: x.color }))]}
+          value={value.territoryId === null ? NONE : String(value.territoryId)} onChange={key => onChange({ territoryId: key === NONE ? null : Number(key) })}
+          hint={territoryLocked ? t("Перенести магазин в другую территорию может офис", "Do'konni boshqa hududga ofis ko'chira oladi") : null} />
       ) : null}
-      <Field label={t("Заметки", "Izoh")}>{input("notes", t("Дополнительная информация…", "Qo'shimcha ma'lumot…"), { multiline: true })}</Field>
-    </>
+
+      <InputField {...text("notes")} label={t("Заметки", "Izoh")} placeholder={t("Вход со двора, часы приёма товара…", "Hovlidan kirish, tovar qabul qilish vaqti…")} lines={3} />
+    </View>
   );
 }

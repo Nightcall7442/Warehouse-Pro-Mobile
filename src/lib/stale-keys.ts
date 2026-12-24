@@ -9,7 +9,7 @@ import type { LaneName } from "./send-lane";
 
 /** Заказ создан, подтверждён, отменён, доставлен — всё, что считается по заказам. */
 export const ORDER_FIGURES: readonly QueryKey[] = [
-  ["myOrders"], ["companyOrders"], ["orderCounts"],
+  ["myOrders"], ["companyOrders"], ["shopOrders"], ["orderCounts"],
   ["dashboardKpis"], ["dashboardTrends"], ["dashboardStatus"], ["dashboardActivity"], ["revenueTrend"],
   ["planForecast"], ["teamDay"], ["teamAgents"], ["myQuota"], ["agentKpi"],
   ["receivablesAging"], ["myDebts"], ["pnl"], ["smartAlerts"],

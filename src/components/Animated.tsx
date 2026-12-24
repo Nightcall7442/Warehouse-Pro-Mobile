@@ -113,6 +113,7 @@ export function PressableRow({
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ ...accessibilityState, disabled }}
+      aria-checked={accessibilityState?.checked}
       style={[
         style,
         {

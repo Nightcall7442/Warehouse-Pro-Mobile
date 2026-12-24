@@ -4,10 +4,14 @@ import { Text, TextInput, View, type TextInputProps } from "react-native";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
 
-type Passed = Pick<TextInputProps, "keyboardType" | "placeholder" | "maxLength" | "autoFocus" | "testID" | "editable" | "returnKeyType" | "selectTextOnFocus">;
+type Passed = Pick<TextInputProps, "keyboardType" | "placeholder" | "maxLength" | "autoFocus" | "testID" | "editable" | "returnKeyType" | "selectTextOnFocus" | "autoCapitalize" | "onSubmitEditing" | "submitBehavior">;
 
-export function InputField({ label, value, onChange, unit, hint, error, lines = 1, ...rest }: Passed & {
+export function InputField({ label, value, onChange, unit, hint, error, lines = 1, words, inputRef, ...rest }: Passed & {
   label: string; value: string; onChange: (text: string) => void;
+  /** В строку пишут слова, а не число: обычным начертанием и помельче. */
+  words?: boolean;
+  /** Чтобы «Далее» на клавиатуре вело в это поле. */
+  inputRef?: React.Ref<TextInput>;
   unit?: string; hint?: string | null; error?: string | null;
   /** Больше одной — поле для текста, а не для числа. */
   lines?: number;
@@ -20,10 +24,10 @@ export function InputField({ label, value, onChange, unit, hint, error, lines = 
     <View style={{ gap: 6 }}>
       <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary }}>{label}</Text>
       <View style={{ flexDirection: "row", alignItems: "center", minHeight: 50, paddingHorizontal: Spacing.base, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: colors.bg.input, ...soft(isDark).inset }}>
-        <TextInput {...rest} value={value} onChangeText={onChange} multiline={text} numberOfLines={text ? lines : undefined} textAlignVertical={text ? "top" : "center"} accessibilityLabel={label} placeholderTextColor={colors.text.tertiary} selectionColor={colors.accent.primary} maxFontSizeMultiplier={1.3}
+        <TextInput {...rest} ref={inputRef} value={value} onChangeText={onChange} multiline={text} numberOfLines={text ? lines : undefined} textAlignVertical={text ? "top" : "center"} accessibilityLabel={label} placeholderTextColor={colors.text.tertiary} selectionColor={colors.accent.primary} maxFontSizeMultiplier={1.3}
           style={{
             flex: 1, minWidth: 0, minHeight: text ? 14 + lines * 21 + 14 : 50, paddingVertical: text ? 14 : 0, color: colors.text.primary,
-            ...(text ? { fontFamily: Typography.fontMedium, fontSize: Typography.size.md, lineHeight: 21 } : { fontFamily: Typography.fontSemibold, fontSize: Typography.size.lg, fontVariant: ["tabular-nums"] }),
+            ...(text ? { fontFamily: Typography.fontMedium, fontSize: Typography.size.md, lineHeight: 21 } : words ? { fontFamily: Typography.fontMedium, fontSize: 16 } : { fontFamily: Typography.fontSemibold, fontSize: Typography.size.lg, fontVariant: ["tabular-nums"] }),
           }} />
         {unit ? <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.md, color: colors.text.tertiary }}>{unit}</Text> : null}
       </View>

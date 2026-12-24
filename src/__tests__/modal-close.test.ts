@@ -137,7 +137,7 @@ describe("окно правки заказа", () => {
  * экраны (shop-card-screen, delivery-screen); здесь — что формы его не потеряли.
  */
 describe("уход с формы ловит useLeaveGuard", () => {
-  it.each(["app/shop/new.tsx", "app/shop/[id].tsx"])("%s", file => {
+  it.each(["app/shop/new.tsx", "src/components/shop/ShopEdit.tsx"])("%s", file => {
     expect(fs.readFileSync(path.join(ROOT, file), "utf8")).toContain("useLeaveGuard(");
   });
 });

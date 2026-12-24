@@ -3,7 +3,6 @@ import React, { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import Feather from "@expo/vector-icons/Feather";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Product } from "../../../api";
 import type { NewOrder, PayWay } from "../../../hooks/useNewOrder";
 import { useScrollBar } from "../../../hooks/useScrollBar";
@@ -15,10 +14,11 @@ import { dots } from "../../../lib/text";
 import { formatQty } from "../../../lib/units";
 import { formatMoney } from "../../../store/branding";
 import { useThemeColors } from "../../../store/theme";
-import { Radii, Spacing, Typography, safeBottomPadding } from "../../../theme";
+import { Radii, Spacing, Typography } from "../../../theme";
 import { PressableScale } from "../../Animated";
 import { SumLine } from "../../director/SumLine";
 import { AmountWindow } from "../../goods/AmountWindow";
+import { BottomBar } from "../../kit/BottomBar";
 import { EmptyNote } from "../../kit/EmptyNote";
 import { Group, IconTile, Row, SectionHead } from "../../kit/Group";
 import { InputField } from "../../kit/InputField";
@@ -40,7 +40,6 @@ export function CheckStep({ order }: { order: NewOrder }) {
   const { products } = order.catalog;
   const t = useT();
   const colors = useThemeColors();
-  const insets = useSafeAreaInsets();
   const { y, onScroll } = useScrollBar();
   const [typing, setTyping] = useState<{ id: number; discount: boolean } | null>(null);
   const onType = useCallback((id: number, discount: boolean) => setTyping({ id, discount }), []);
@@ -106,7 +105,7 @@ export function CheckStep({ order }: { order: NewOrder }) {
         ) : null}
       </Animated.ScrollView>
 
-      <View style={{ gap: Spacing.md, paddingTop: Spacing.md, paddingHorizontal: Spacing.lg, paddingBottom: safeBottomPadding(insets.bottom, Spacing.md), borderTopWidth: 1, borderTopColor: colors.border.default, backgroundColor: colors.bg.secondary }}>
+      <BottomBar above={<>
         {lines.length > 0 ? (
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: Spacing.md }}>
             <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: Typography.fontMedium, fontSize: Typography.size.base, color: colors.text.secondary }}>{dots(count, units > 0 && t(`${formatQty(units)} ед.`, `${formatQty(units)} birlik`))}</Text>
@@ -119,10 +118,9 @@ export function CheckStep({ order }: { order: NewOrder }) {
             <Text testID="order-blocked" accessibilityLiveRegion="polite" style={{ flex: 1, fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.primary }}>{blocked}</Text>
           </View>
         ) : null}
-        <View style={{ flexDirection: "row" }}>
-          <MiniButton testID="order-submit" tone="solid" grow height={52} busy={sending} disabled={blocked !== null} style={blocked ? { opacity: 0.45 } : undefined} label={t("Подтвердить заказ", "Buyurtmani tasdiqlash")} onPress={() => { void order.submit(); }} />
-        </View>
-      </View>
+      </>}>
+        <MiniButton testID="order-submit" tone="solid" grow height={52} busy={sending} disabled={blocked !== null} style={blocked ? { opacity: 0.45 } : undefined} label={t("Подтвердить заказ", "Buyurtmani tasdiqlash")} onPress={() => { void order.submit(); }} />
+      </BottomBar>
 
       <AmountWindow
         product={line ? productOf(line, byId.get(line.productId)) : null} value={Number(line?.quantity) || 0} discount={line?.discount ?? "0"} toDiscount={typing?.discount}

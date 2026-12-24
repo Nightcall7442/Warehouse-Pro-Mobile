@@ -11,7 +11,7 @@ import { KeyboardSpace } from "../../src/components/KeyboardSpace";
 import { CheckStep } from "../../src/components/order/new/CheckStep";
 import { GoodsStep } from "../../src/components/order/new/GoodsStep";
 import { ShopStep } from "../../src/components/order/new/ShopStep";
-import { StepLayer } from "../../src/components/order/new/StepLayer";
+import { StepLayer } from "../../src/components/kit/StepLayer";
 import { useNewOrder } from "../../src/hooks/useNewOrder";
 import { useThemeColors } from "../../src/store/theme";
 

@@ -1,12 +1,14 @@
 import React from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { PressableScale } from "../Animated";
 import { openAppSettings, openLocationSwitch } from "../../lib/outside";
 import { useThemeColors, useThemeStore } from "../../store/theme";
-import { Radii, Typography, soft } from "../../theme";
+import { Radii, Spacing, Typography, soft } from "../../theme";
 import { useT } from "../../i18n";
 import type { ShopPointTrouble, useShopPoint } from "../../hooks/useShopPoint";
+import { IconTile } from "../kit/Group";
+import { MiniButton } from "../kit/MiniButton";
 
 type Translate = (ru: string, uz: string) => string;
 
@@ -41,26 +43,27 @@ export function ShopPointField({ place, saved, locked }: { place: ReturnType<typ
     said ? said.text
     : looking ? t("Ищем место — до двадцати секунд", "Joy qidirilmoqda — yigirma soniyagacha")
     : point ? t("Сохранится вместе с карточкой", "Kartochka bilan birga saqlanadi")
-    : locked ? t("Изменить их может офис", "Ularni ofis o'zgartira oladi")
+    : locked ? t("Изменить его может офис", "Uni ofis o'zgartira oladi")
     : saved ? t("Чтобы записать заново, нажмите, стоя у магазина", "Qayta yozish uchun do'kon oldida turib bosing")
     : t("Нажмите, стоя у магазина: по этому месту прокладывают путь и проверяют визиты", "Do'kon oldida turib bosing: shu joy bo'yicha yo'l topiladi va tashriflar tekshiriladi");
+  const small = { fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18 } as const;
   return (
-    <View>
+    <View style={{ gap: 6 }}>
+      <Text style={[small, { color: colors.text.secondary }]}>{t("Место на карте", "Xaritadagi joyi")}</Text>
       <PressableScale onPress={() => { void place.take(); }} disabled={looking || locked} haptic="light" accessibilityRole="button" testID="shop-point"
-        style={{ backgroundColor: has ? colors.status.successDim : colors.bg.input, ...(has ? soft(isDark).raisedSm : soft(isDark).inset), borderRadius: Radii.md, minHeight: 44, paddingHorizontal: 12, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 8 }}>
-        {looking ? <ActivityIndicator size="small" color={colors.accent.primary} /> : <Feather name={has ? "check-circle" : "crosshair"} size={16} color={has ? colors.status.success : colors.accent.primary} />}
-        <Text style={{ flex: 1, fontFamily: Typography.fontMedium, fontSize: 13, color: colors.text.primary }}>
+        style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: 58, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: has ? colors.status.successDim : colors.bg.input, ...(has ? null : soft(isDark).inset) }}>
+        {looking
+          ? <View style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}><ActivityIndicator size="small" color={colors.accent.primary} /></View>
+          : <IconTile icon={has ? "check" : "crosshair"} tone={has ? "green" : "brand"} size={36} />}
+        <Text style={{ flex: 1, fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, lineHeight: 20, color: colors.text.primary }}>
           {point ? t(`Место найдено, точность ±${Math.round(point.accuracy)} м`, `Joy topildi, aniqlik ±${Math.round(point.accuracy)} m`)
-            : saved ? t("Координаты записаны", "Koordinatalar yozilgan")
+            : saved ? t("Место записано", "Joyi yozilgan")
             : t("Определить местоположение", "Joylashuvni aniqlash")}
         </Text>
+        {locked ? <Feather name="lock" size={16} color={colors.text.tertiary} /> : null}
       </PressableScale>
-      <Text testID="shop-point-hint" style={{ marginTop: 6, fontFamily: Typography.fontRegular, fontSize: 12, lineHeight: 17, color: said ? colors.status.dangerInk : colors.text.secondary }}>{hint}</Text>
-      {said?.fix ? (
-        <Pressable onPress={said.fix.run} accessibilityRole="button" style={{ minHeight: 44, alignSelf: "flex-start", justifyContent: "center" }}>
-          <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.sm, color: colors.accent.primary }}>{said.fix.label}</Text>
-        </Pressable>
-      ) : null}
+      <Text testID="shop-point-hint" accessibilityLiveRegion="polite" style={[small, { color: said ? colors.status.dangerInk : colors.text.secondary }]}>{hint}</Text>
+      {said?.fix ? <MiniButton label={said.fix.label} height={44} onPress={said.fix.run} style={{ alignSelf: "flex-start" }} /> : null}
     </View>
   );
 }

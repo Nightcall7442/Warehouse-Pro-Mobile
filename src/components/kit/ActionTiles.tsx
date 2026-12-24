@@ -1,0 +1,38 @@
+/** Главные действия карточки — плитками в ряд, до них дотягивается большой палец. Главное одно, залито цветом. */
+import React from "react";
+import { Text, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import { useThemeColors, useThemeStore } from "../../store/theme";
+import { Radii, Spacing, Typography, soft } from "../../theme";
+import { PressableScale } from "../Animated";
+
+export interface ActionTile {
+  key: string;
+  icon: keyof typeof Feather.glyphMap;
+  label: string;
+  onPress: () => void;
+  main?: boolean;
+  /** Слово на плитке короткое — чтение с экрана скажет целиком. */
+  said?: string;
+  testID?: string;
+}
+
+export function ActionTiles({ items }: { items: readonly ActionTile[] }) {
+  const colors = useThemeColors();
+  const isDark = useThemeStore(s => s.isDark);
+  if (items.length === 0) return null;
+  return (
+    <View style={{ flexDirection: "row", gap: 6 }}>
+      {items.map(i => {
+        const ink = i.main ? colors.brand.ctaInk : colors.text.primary;
+        return (
+          <PressableScale key={i.key} testID={i.testID} onPress={i.onPress} haptic={i.main ? "medium" : "light"} accessibilityLabel={i.said ?? i.label}
+            style={{ flex: 1, minHeight: 76, alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 2, paddingVertical: Spacing.md, borderRadius: Radii.xl, borderCurve: "continuous", backgroundColor: i.main ? colors.brand.cta : colors.bg.card, ...soft(isDark).raisedSm }}>
+            <Feather name={i.icon} size={21} color={ink} />
+            <Text numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: Typography.fontSemibold, fontSize: 12.5, lineHeight: 17, color: ink }}>{i.label}</Text>
+          </PressableScale>
+        );
+      })}
+    </View>
+  );
+}

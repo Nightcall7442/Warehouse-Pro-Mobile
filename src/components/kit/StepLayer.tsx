@@ -1,5 +1,6 @@
 /**
- * Шаг заказа — как страница поверх предыдущей.
+ * Шаг внутри экрана — как страница поверх предыдущей: товары заказа поверх
+ * выбора магазина, правка поверх карточки.
  *
  * Пройденные шаги остаются под ним: вернулся со сводки к товарам — список
  * стоит там, где его оставили, а не прыгает к началу, как перезагруженная
@@ -8,8 +9,8 @@
 import React from "react";
 import { View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
-import { APPEAR_MS, CSS_EASE_OUT } from "../../../lib/motion";
-import { useThemeColors } from "../../../store/theme";
+import { APPEAR_MS, CSS_EASE_OUT } from "../../lib/motion";
+import { useThemeColors } from "../../store/theme";
 
 const FORWARD = { from: { opacity: 0, transform: [{ translateX: 40 }] }, to: { opacity: 1, transform: [{ translateX: 0 }] } };
 const BACK = { from: { opacity: 0.4, transform: [{ translateX: -24 }] }, to: { opacity: 1, transform: [{ translateX: 0 }] } };
