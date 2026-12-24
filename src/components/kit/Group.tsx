@@ -148,11 +148,16 @@ export interface RowProps {
   action?: React.ReactNode;
   /** Сколько места она занимает. */
   actionWidth?: number;
+  /** Кнопка слева, отдельно от строки: отметить группу, не раскрывая её (CheckColumn). */
+  before?: React.ReactNode;
   /** Под строками во всю ширину. */
   below?: React.ReactNode;
-  chevron?: boolean;
+  /** Вправо — откроется другой экран; вниз и вверх — раскроется здесь же. */
+  chevron?: boolean | "down" | "up";
   /** Дело сделано: имя тише, состояние видно как раньше. */
   dim?: boolean;
+  /** Нажатие отмечает строку: чтение с экрана скажет, отмечена ли она. */
+  checked?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
   testID?: string;
@@ -160,7 +165,7 @@ export interface RowProps {
 }
 
 /** Строка: слева знак, посередине имя и пояснение, справа число или состояние. */
-export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value, valueColor, side, action, actionWidth = 40, below, chevron, dim, onPress, onLongPress, testID, accessibilityLabel }: RowProps) {
+export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value, valueColor, side, action, actionWidth = 40, before, below, chevron, dim, checked, onPress, onLongPress, testID, accessibilityLabel }: RowProps) {
   const colors = useThemeColors();
   const said = note ? <Text numberOfLines={note.lines ?? 1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: note.color, marginTop: note.wide ? Spacing.xs : 0 }}>{note.text}</Text> : null;
   const body = (
@@ -179,16 +184,17 @@ export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value
             {side}
           </View>
         ) : null}
-        {chevron ? <Feather name="chevron-right" size={18} color={colors.text.tertiary} style={{ marginLeft: -4 }} /> : null}
+        {chevron ? <Feather name={chevron === true ? "chevron-right" : `chevron-${chevron}`} size={18} color={colors.text.tertiary} style={{ marginLeft: -4 }} /> : null}
       </View>
       {note?.wide ? said : null}
       {below}
     </>
   );
-  const pad: ViewStyle = { paddingHorizontal: Spacing.lg, paddingVertical: 11, paddingRight: action ? Spacing.lg + actionWidth + Spacing.md : Spacing.lg };
+  const pad: ViewStyle = { paddingLeft: before ? 0 : Spacing.lg, paddingVertical: 11, paddingRight: action ? Spacing.lg + actionWidth + Spacing.md : Spacing.lg };
   const row = onPress
-    ? <PressableRow testID={testID} onPress={onPress} onLongPress={onLongPress} accessibilityLabel={accessibilityLabel} style={pad}>{body}</PressableRow>
+    ? <PressableRow testID={testID} onPress={onPress} onLongPress={onLongPress} accessibilityLabel={accessibilityLabel} accessibilityRole={checked === undefined ? "button" : "checkbox"} accessibilityState={checked === undefined ? undefined : { checked }} style={pad}>{body}</PressableRow>
     : <View testID={testID} style={pad}>{body}</View>;
+  if (before) return <View style={{ flexDirection: "row" }}>{before}<View style={{ flex: 1, minWidth: 0 }}>{row}</View></View>;
   if (!action) return row;
   return (
     <View>

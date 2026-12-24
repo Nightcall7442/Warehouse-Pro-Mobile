@@ -35,6 +35,9 @@ export const SALE_FIGURES: readonly QueryKey[] = [...DELIVERY_FIGURES, ["van"]];
 /** Визит отмечен или отложен. */
 export const VISIT_FIGURES: readonly QueryKey[] = [["plans"], ["supervisorPlans"], ["myQuota"], ["agentKpi"], ["teamDay"], ["shopLight"], ["shopLights"]];
 
+/** Норму поставили, изменили или сняли. */
+export const NORM_FIGURES: readonly QueryKey[] = [["salesTargetSummary"], ["planForecast"], ["myQuota"], ["teamAgents"]];
+
 /** Ушло с телефона из очереди — экраны перечитывают своё. */
 export const SENT_FIGURES: Record<LaneName, readonly QueryKey[]> = {
   // plans: визит узнаёт о заказе, и «Готово» не спрашивает, почему без него.

@@ -48,11 +48,12 @@ function tabScreenFiles(): string[] {
   // компонентах — на них правило про таб-бар распространяется так же.
   //
   // А вот окна и шторки исключены: они лежат ПОВЕРХ вкладки, таб-бара под
-  // ними нет, а системный отступ им даёт общая шторка BottomSheet — это
+  // ними нет, а системный отступ им даёт общая шторка kit/Sheet — это
   // проверяется отдельно ниже. Требовать insets в каждом окне значило бы
   // требовать двойной отступ.
   walk(path.join(ROOT, "src", "components", "plans"));
-  return out.filter(f => !/Modal.tsx$/.test(f));
+  // PeopleList — содержимое такого окна, на экране сам не стоит.
+  return out.filter(f => !/(Modal|Window|PeopleList)\.tsx$/.test(f));
 }
 
 interface BottomPadding {
@@ -125,16 +126,15 @@ describe("отступ снизу считается от системной п�
 
 describe("общая нижняя шторка", () => {
   it("сама учитывает системную панель — окнам на ней это делать не нужно", () => {
-    // Шторка прижата к нижнему краю экрана (position absolute, bottom 0).
-    // Без отступа её нижняя часть — а это как раз кнопки «Создать» и
-    // «Отмена» — уходит под полосу жестов Android.
-    const src = fs.readFileSync(
-      path.join(ROOT, "src", "components", "plans", "PlanHelpers.tsx"), "utf8",
-    );
-    const at = src.indexOf("maxHeight: \"86%\"");
-    expect(at).toBeGreaterThan(0);
-    const sheet = src.slice(at, at + 900);
-    expect(sheet).toContain("paddingBottom: insets.bottom");
+    // Шторка прижата к нижнему краю экрана. Без отступа её нижняя часть — а
+    // это как раз «Сохранить» и «Назначить» — уходит под полосу жестов Android.
+    // Своей шторки у планов больше нет: все окна стоят на общей.
+    const src = fs.readFileSync(path.join(ROOT, "src", "components", "kit", "Sheet.tsx"), "utf8");
+    expect(src).toMatch(/const bottom = [^\n]*safeBottomPadding\(insets\.bottom/);
+    for (const f of ["CreatePlanModal.tsx", "VisitWindow.tsx", "NormWindow.tsx"]) {
+      const own = fs.readFileSync(path.join(ROOT, "src", "components", "plans", f), "utf8");
+      expect([f, own.includes("<Sheet"), own.includes("<Modal")]).toEqual([f, true, false]);
+    }
   });
 });
 

@@ -1,0 +1,27 @@
+/** Поле с подписью, единицей справа и строкой под ним: что получилось или что не так. */
+import React from "react";
+import { Text, TextInput, View, type TextInputProps } from "react-native";
+import { useThemeColors, useThemeStore } from "../../store/theme";
+import { Radii, Spacing, Typography, soft } from "../../theme";
+
+type Passed = Pick<TextInputProps, "keyboardType" | "placeholder" | "maxLength" | "autoFocus" | "testID" | "editable" | "returnKeyType">;
+
+export function InputField({ label, value, onChange, unit, hint, error, ...rest }: Passed & {
+  label: string; value: string; onChange: (text: string) => void;
+  unit?: string; hint?: string | null; error?: string | null;
+}) {
+  const colors = useThemeColors();
+  const isDark = useThemeStore(s => s.isDark);
+  const said = error ?? hint;
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary }}>{label}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", minHeight: 50, paddingHorizontal: Spacing.base, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: colors.bg.input, ...soft(isDark).inset }}>
+        <TextInput {...rest} value={value} onChangeText={onChange} accessibilityLabel={label} placeholderTextColor={colors.text.tertiary} selectionColor={colors.accent.primary} maxFontSizeMultiplier={1.3}
+          style={{ flex: 1, minWidth: 0, minHeight: 50, paddingVertical: 0, fontFamily: Typography.fontSemibold, fontSize: Typography.size.lg, color: colors.text.primary, fontVariant: ["tabular-nums"] }} />
+        {unit ? <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.md, color: colors.text.tertiary }}>{unit}</Text> : null}
+      </View>
+      {said ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: error ? colors.status.dangerInk : colors.text.secondary }}>{said}</Text> : null}
+    </View>
+  );
+}

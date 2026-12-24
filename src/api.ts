@@ -834,8 +834,30 @@ export async function createPlans(input: {
   shopIds: number[];
   planDate: string;
   notes?: string;
-}): Promise<{ created: number; skipped: number; notFound: number }> {
-  return trpcMutation<{ created: number; skipped: number; notFound: number }>("agent.createPlans", input);
+}): Promise<{ created: number; skipped: number; notFound: number; /** Магазин в архиве: визит туда не ставится. */ closed?: number }> {
+  return trpcMutation("agent.createPlans", input);
+}
+
+/** Другой день и/или другой сотрудник. Едут только запланированные с сегодняшнего дня; там уже стоит такой же — skipped. */
+export async function movePlans(input: { planIds: number[]; agentId?: number; planDate?: string }): Promise<{ moved: number; skipped: number }> {
+  return trpcMutation("agent.movePlans", input);
+}
+
+/** Снять назначенное по ошибке; отмеченные и прошедшие остаются (kept). */
+export async function removePlans(planIds: number[]): Promise<{ removed: number; kept: number }> {
+  return trpcMutation("agent.removePlans", { planIds });
+}
+
+/** Кому назначают визиты. Роль нет у прежнего сервера: там были одни агенты. */
+export interface Visitor { id: number; name: string; role?: string }
+
+export async function getVisitors(): Promise<Visitor[]> {
+  try {
+    return await trpcQuery<Visitor[]>("agent.listVisitors");
+  } catch (e) {
+    if ((e as { response?: { status?: number } }).response?.status !== 404) throw e;
+    return getAgentsList();
+  }
 }
 
 // ── Supervisor: list agents (for the "assign plan" picker) ──────────────────
@@ -852,8 +874,10 @@ export async function getAgentsList(): Promise<AgentSummary[]> {
 export interface ShopSummary {
   id: number;
   name: string;
-  city?: string;
-  district?: string;
+  city?: string | null;
+  district?: string | null;
+  address?: string | null;
+  territoryName?: string | null;
 }
 
 export async function getAllShops(): Promise<ShopSummary[]> {
@@ -1513,14 +1537,25 @@ export async function getSalesTargets(filters?: { periodType?: "daily" | "weekly
   return trpcQuery<SalesTarget[]>("salesTarget.list", filters);
 }
 
-export async function getSalesTargetSummary(): Promise<Array<{
+/** Норма человека на месяц и сколько из неё сделано. */
+export interface NormRow {
   userId: number;
   userName: string | null;
   targetAmount: string;
   actualAmount: string;
   revenueCompletion: number;
-}>> {
-  return trpcQuery("salesTarget.summary");
+  /** С какого числа действует: не поставили новую — работает прошлая. */
+  since?: string;
+  /** null — такой нормы нет. */
+  orderCountTarget?: number | null;
+  visitTarget?: string | null;
+  actualOrderCount?: number;
+  actualVisitPct?: string;
+}
+
+/** month — «2026-12»; без него — этот. */
+export async function getSalesTargetSummary(month?: string): Promise<NormRow[]> {
+  return trpcQuery("salesTarget.summary", month ? { month } : undefined);
 }
 
 // ── Commissions ───────────────────────────────────────────────────────────────
@@ -1566,8 +1601,9 @@ export interface CreateSalesTargetInput {
   periodStart: string;
   periodEnd: string;
   targetAmount: number;
-  orderCountTarget?: number;
-  visitTarget?: number;
+  /** Нет — не трогать; null — снять. */
+  orderCountTarget?: number | null;
+  visitTarget?: number | null;
   notes?: string;
 }
 

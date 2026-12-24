@@ -1,4 +1,4 @@
-/** Месяц и стрелки вокруг него. Вперёд дальше текущего не пускает. */
+/** Месяц и стрелки вокруг него. Вперёд дальше текущего не пускает, если не разрешили. */
 import React from "react";
 import { Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -11,7 +11,7 @@ import { PressableScale } from "../Animated";
 /** Дальше трёх лет сервер зарплату не считает. */
 const FAR = 36;
 
-export function MonthSwitch({ back, onChange }: { back: number; onChange: (back: number) => void }) {
+export function MonthSwitch({ back, onChange, ahead = 0 }: { back: number; onChange: (back: number) => void; /** На сколько месяцев вперёд можно: норму ставят заранее. */ ahead?: number }) {
   const t = useT();
   const lang = useLang();
   const colors = useThemeColors();
@@ -25,7 +25,7 @@ export function MonthSwitch({ back, onChange }: { back: number; onChange: (back:
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
       {arrow("chevron-left", t("Прошлый месяц", "Oldingi oy"), back + 1, back >= FAR)}
       <Text accessibilityLiveRegion="polite" numberOfLines={1} style={{ flex: 1, textAlign: "center", fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>{monthTitle(back, lang)}</Text>
-      {arrow("chevron-right", t("Следующий месяц", "Keyingi oy"), back - 1, back <= 0)}
+      {arrow("chevron-right", t("Следующий месяц", "Keyingi oy"), back - 1, back <= -ahead)}
     </View>
   );
 }

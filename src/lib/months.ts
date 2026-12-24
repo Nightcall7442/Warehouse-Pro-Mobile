@@ -11,6 +11,13 @@ export function monthSpan(back: number, now = new Date()): { from: string; to: s
   return { from: dayKey(first), to: dayKey(last) };
 }
 
+/** Месяц целиком: норму ставят на него весь, а не по сегодня. back меньше нуля — вперёд. */
+export function wholeMonth(back: number, now = new Date()): { key: string; from: string; to: string } {
+  const first = monthStart(back, now);
+  const from = dayKey(first);
+  return { key: from.slice(0, 7), from, to: dayKey(new Date(first.getFullYear(), first.getMonth() + 1, 0)) };
+}
+
 /** «декабрь», а прошлый год — «ноябрь 2025». */
 export function monthTitle(back: number, lang: string, now = new Date()): string {
   const at = monthStart(back, now);

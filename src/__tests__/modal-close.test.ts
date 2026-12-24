@@ -120,6 +120,14 @@ describe("окно правки заказа", () => {
     expect(src).toContain("locked={picking || changed || saving}");
     expect(src).toContain("Закрыть без сохранения?");
   });
+
+  it("окна назначения и нормы с набранным не уезжают от броска вниз, а спрашивают", () => {
+    const plans = (f: string) => fs.readFileSync(path.join(ROOT, "src", "components", "plans", f), "utf8");
+    expect(plans("CreatePlanModal.tsx")).toMatch(/locked=\{step === "person" \|\| dirty \|\| assign\.isPending\}/);
+    expect(plans("NormWindow.tsx")).toMatch(/locked=\{dirty \|\| save\.isPending\}/);
+    // На внутреннем шаге бросок увёл бы шторку, а окно осталось бы открытым — невидимым.
+    expect(plans("VisitWindow.tsx")).toContain("locked={step !== job.step}");
+  });
 });
 
 /**

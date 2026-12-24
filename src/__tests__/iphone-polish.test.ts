@@ -52,8 +52,8 @@ describe("панель вкладок", () => {
     // Не вкладка: открытая вкладкой поверх чужого экрана, она заводила бы вторую панель.
     expect(read("app", "team", "norms.tsx")).toContain('from "../(tabs)/targets"');
     const targets = strip(read("app", "(tabs)", "targets.tsx"));
-    expect(targets).toContain("router.back()");
-    expect(targets).toContain('<Feather name="arrow-left"');
+    // Стрелку рисует общая полоса, когда ей сказали, куда возвращаться.
+    expect(targets).toMatch(/<TopBar [^>]*onBack=\{\(\) => router\.back\(\)\}/);
   });
   it("экраны со своей шапкой не получают вторую от навигатора; у gps — заголовок, а не имя маршрута", () => {
     for (const name of ["orders", "gps", "barcode", "tracking"]) {

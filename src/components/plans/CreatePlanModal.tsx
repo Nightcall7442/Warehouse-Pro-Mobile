@@ -1,257 +1,208 @@
-import { useState, useMemo } from "react";
-import { View, Text, ScrollView, TextInput } from "react-native";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import {
-  createPlans,
-  getAgentsList,
-  getAllShops,
-  ShopSummary,
-} from "../../api";
-import { notify } from "../../store/toast";
+/**
+ * Назначить визиты: кому, на какой день, в какие магазины.
+ *
+ * Можно было назначить только всю территорию разом и только агенту: один
+ * магазин или мерчандайзера с телефона не поставить. Не загрузившийся список
+ * выглядел как «Нет магазинов», а закрытое мимоходом окно теряло выбор молча.
+ */
+import React, { useCallback, useMemo, useState } from "react";
+import { Alert, FlatList, TextInput, View } from "react-native";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createPlans, getAllShops, getPlans, type ShopSummary } from "../../api";
+import { useLang, useT } from "../../i18n";
+import { assignRows, findShops, plannedShops, shopAreas, type AssignRow, type ShopArea } from "../../lib/assign-shops";
+import { errorText } from "../../lib/error-text";
+import { dayMonth } from "../../lib/dates";
+import { plural } from "../../lib/plural";
+import { VISIT_FIGURES } from "../../lib/stale-keys";
+import { dayDate, shiftDay } from "../../lib/team-plans";
+import { dots } from "../../lib/text";
 import { useThemeColors, useThemeStore } from "../../store/theme";
-import { Typography, Spacing, Radii, soft } from "../../theme";
-import { Button } from "../ui";
-import { ShimmerSkeleton } from "../Animated";
-import { BottomSheet, SelectRow, FieldLabel } from "./PlanHelpers";
-import { useT } from "../../i18n";
+import { notify } from "../../store/toast";
+import { Radii, Spacing, Typography, soft } from "../../theme";
+import { PersonFace } from "../director/PersonFace";
+import { CheckColumn, CheckMark } from "../kit/CheckMark";
+import { EmptyNote } from "../kit/EmptyNote";
+import { Group, GroupedCell, IconTile, Row, RowsSkeleton } from "../kit/Group";
+import { MiniButton } from "../kit/MiniButton";
+import { SearchField } from "../kit/SearchField";
+import { Sheet } from "../kit/Sheet";
+import { DayChips } from "./DayChips";
+import { PeopleList } from "./PeopleList";
 
-export function CreatePlanModal({
-  visible,
-  date,
-  onClose,
-  onCreated,
-}: {
+/** Больше за один раз сервер не берёт. */
+const MAX_SHOPS = 500;
+const NOTE_MAX = 500;
+
+export function CreatePlanModal({ visible, day, today, person, onClose, onCreated }: {
   visible: boolean;
-  date: string;
+  /** День, открытый на экране; прошедший — назначаем на сегодня. */
+  day: string; today: string;
+  person: { id: number; name: string } | null;
   onClose: () => void;
-  onCreated: (agentId?: number) => void;
+  onCreated: (day: string, personId: number) => void;
 }) {
-  const colors = useThemeColors();
-  const { isDark } = useThemeStore();
-  const [agentId, setAgentId] = useState<number | null>(null);
-  const [selectedTerritory, setSelectedTerritory] = useState<string | null>(null);
-  const [notes, setNotes] = useState("");
   const t = useT();
+  const lang = useLang();
+  const colors = useThemeColors();
+  const isDark = useThemeStore(s => s.isDark);
+  const qc = useQueryClient();
+  const [step, setStep] = useState<"shops" | "person">("shops");
+  const [who, setWho] = useState(person);
+  const [on, setOn] = useState(day < today ? today : day);
+  const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const [search, setSearch] = useState("");
+  const [note, setNote] = useState("");
 
-  const { data: agents, isLoading: agentsLoading } = useQuery({
-    queryKey: ["agentsList"],
-    queryFn: getAgentsList,
-    enabled: visible,
-  });
-  const { data: allShops, isLoading: shopsLoading } = useQuery({
-    queryKey: ["allShops"],
-    queryFn: getAllShops,
-    enabled: visible,
-  });
+  const shops = useQuery({ queryKey: ["allShops"], queryFn: getAllShops, staleTime: 5 * 60_000, retry: false, enabled: visible });
+  // Тот же ключ, что у экрана: на его день второго запроса не будет.
+  const plans = useQuery({ queryKey: ["supervisorPlans", on, null], queryFn: () => getPlans(undefined, on), retry: false, enabled: visible });
+  const planned = useMemo(() => plannedShops(plans.data), [plans.data]);
+  const load = useMemo(() => {
+    if (!plans.data) return undefined;
+    const n = new Map<number, number>();
+    for (const p of plans.data) if (p.agentId !== undefined) n.set(p.agentId, (n.get(p.agentId) ?? 0) + 1);
+    return n;
+  }, [plans.data]);
 
-  const territories = useMemo(() => {
-    if (!allShops) return [];
-    const map = new Map<string, ShopSummary[]>();
-    for (const shop of allShops) {
-      const territory = shop.district || shop.city || t("Без территории", "Territoriyasiz");
-      if (!map.has(territory)) map.set(territory, []);
-      map.get(territory)!.push(shop);
-    }
-    return Array.from(map.entries())
-      .sort(([a], [b]) => a.localeCompare(b, "ru"))
-      .map(([territory, shops]) => ({ territory, shops, count: shops.length }));
-  }, [allShops, t]);
+  const areas = useMemo(() => shopAreas(shops.data ?? []), [shops.data]);
+  const found = useMemo(() => findShops(areas, search), [areas, search]);
+  const rows = useMemo(() => assignRows(found, search.trim() || areas.length === 1 ? "all" : opened), [found, search, areas.length, opened]);
+  // Уже стоит у этого человека — второй раз не назначить; у другого — можно, но видно.
+  const taken = useCallback((shopId: number) => who !== null && !!planned.get(shopId)?.some(p => p.agentId === who.id), [planned, who]);
+  const chosen = useMemo(() => [...picked].filter(id => !taken(id)), [picked, taken]);
 
-  const selectedShops = useMemo(() => {
-    if (!selectedTerritory) return [];
-    return territories.find(terr => terr.territory === selectedTerritory)?.shops ?? [];
-  }, [territories, selectedTerritory]);
+  const pick = useCallback((ids: readonly number[]) => setPicked(before => {
+    const next = new Set(before);
+    const all = ids.every(id => next.has(id));
+    for (const id of ids) if (all) next.delete(id); else next.add(id);
+    return next;
+  }), []);
+  const toggleArea = useCallback((key: string) => setOpened(before => {
+    const next = new Set(before);
+    if (!next.delete(key)) next.add(key);
+    return next;
+  }), []);
 
-  const mutation = useMutation({
-    mutationFn: async () => {
-      if (!agentId || !selectedShops.length) return;
-      // Один запрос на территорию вместо цикла по магазинам: см. createPlans.
-      return createPlans({
-        agentId,
-        shopIds: selectedShops.map(shop => shop.id),
-        planDate: date,
-        notes: notes || undefined,
-      });
+  const assign = useMutation({
+    mutationFn: () => createPlans({ agentId: who!.id, shopIds: chosen, planDate: on, notes: note.trim() || undefined }),
+    onSuccess: ({ created, skipped, closed = 0 }) => {
+      const text = dots(t(`Создано визитов: ${created}`, `Yaratildi: ${created} ta tashrif`), skipped > 0 && t(`уже были: ${skipped}`, `allaqachon bor edi: ${skipped}`), closed > 0 && t(`магазины в архиве: ${closed}`, `arxivdagi do'konlar: ${closed}`));
+      if (created > 0) notify.success(text); else notify.info(text);
+      onCreated(on, who!.id);
+      onClose();
     },
-    onSuccess: (result) => {
-      // Показываем, что записалось на самом деле. Раньше здесь стояло число
-      // выбранных магазинов — оно оставалось верным, только пока ни один из них
-      // не был назначен ранее.
-      notify.success(
-        result && result.skipped > 0
-          ? t(`Создано ${result.created}, уже были: ${result.skipped}`, `Yaratildi: ${result.created}, avval bor edi: ${result.skipped}`)
-          : t(`Создано ${result?.created ?? 0} планов`, `${result?.created ?? 0} ta reja yaratildi`),
-      );
-      const createdAgent = agentId ?? undefined;
-      reset();
-      onCreated(createdAgent);
-    },
-    onError: (e: Error) => notify.error(e.message ?? t("Не удалось создать планы", "Rejalarni yaratib bo'lmadi")),
+    onError: e => notify.error(errorText(e)),
+    onSettled: () => { for (const queryKey of VISIT_FIGURES) void qc.invalidateQueries({ queryKey }); },
   });
 
-  function reset() {
-    setAgentId(null);
-    setSelectedTerritory(null);
-    setNotes("");
-    onClose();
-  }
+  const dirty = picked.size > 0 || note.trim() !== "";
+  const close = () => {
+    if (step === "person") { setStep("shops"); return; }
+    if (assign.isPending) return;
+    if (!dirty) { onClose(); return; }
+    Alert.alert(t("Закрыть, не назначив?", "Belgilamasdan yopilsinmi?"), t("Выбранные магазины и заметка пропадут.", "Tanlangan do'konlar va izoh yo'qoladi."), [
+      { text: t("Остаться", "Qolish"), style: "cancel" },
+      { text: t("Закрыть", "Yopish"), style: "destructive", onPress: onClose },
+    ]);
+  };
+
+  const count = chosen.length;
+  // День — на самой кнопке: чужой день в ленте легко не заметить.
+  const when = on === today ? t("сегодня", "Bugunga") : on === shiftDay(today, 1) ? t("завтра", "Ertaga") : t(dayMonth(dayDate(on), lang), `${dayMonth(dayDate(on), lang)}ga`);
+  const ready = who !== null && count > 0 && count <= MAX_SHOPS;
+  const label = !who ? t("Выберите сотрудника", "Xodimni tanlang")
+    : count === 0 ? t("Выберите магазины", "Do'konlarni tanlang")
+    : count > MAX_SHOPS ? t(`За раз — не больше ${MAX_SHOPS}`, `Bir martada ${MAX_SHOPS} tadan ko'p emas`)
+    : t(`Назначить ${count} ${plural(count, "визит", "визита", "визитов")} на ${when}`, `${when} ${count} ta tashrif belgilash`);
+
+  const renderItem = useCallback(({ item }: { item: AssignRow }) => item.type === "area"
+    ? <AreaCell row={item} picked={picked} taken={taken} onPick={pick} onToggle={search.trim() || areas.length === 1 ? undefined : toggleArea} />
+    : <ShopCell shop={item.shop} last={item.last} on={picked.has(item.shop.id)} taken={taken(item.shop.id)} others={(planned.get(item.shop.id) ?? []).filter(p => p.agentId !== who?.id).map(p => p.name).filter(Boolean).join(", ")} onPick={pick} />,
+  [areas.length, pick, picked, planned, search, taken, toggleArea, who]);
 
   return (
-    <BottomSheet visible={visible} onClose={reset} title={t("Новый план визита", "Yangi tashrif rejasi")} colors={colors}>
-      {/* Под полем примечания стоит «Создать план»: без этого первое
-          касание кнопки уходило на закрытие клавиатуры. */}
-      <ScrollView
-        contentContainerStyle={{ paddingHorizontal: Spacing.base, paddingBottom: Spacing.lg }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <FieldLabel colors={colors}>{t("Агент *", "Agent *")}</FieldLabel>
-        {agentsLoading ? (
-          <View style={{ gap: Spacing.sm }}>
-            {[1, 2].map(i => (
-              <ShimmerSkeleton key={i} height={64} radius={Radii.xl} />
-            ))}
-          </View>
-        ) : (agents ?? []).length === 0 ? (
-          <Text
-            style={{
-              fontFamily: Typography.fontRegular,
-              fontSize: Typography.size.sm,
-              color: colors.text.tertiary,
-            }}
-          >
-            {t("Нет активных агентов", "Faol agentlar yo'q")}
-          </Text>
-        ) : (
-          agents!.map(a => (
-            <SelectRow
-              key={a.id}
-              label={a.name}
-              icon="user"
-              selected={agentId === a.id}
-              colors={colors}
-              isDark={isDark}
-              onPress={() => setAgentId(a.id)}
+    <Sheet
+      testID="assign-window" visible={visible} onClose={close} tall scroll={false} locked={step === "person" || dirty || assign.isPending}
+      title={step === "person" ? t("Кому назначить", "Kimga belgilansin") : t("Назначить визиты", "Tashrif belgilash")}
+      footer={step === "person" ? null : (
+        <View style={{ gap: Spacing.sm }}>
+          {picked.size > 0 ? (
+            <TextInput
+              testID="assign-note" value={note} onChangeText={setNote} maxLength={NOTE_MAX} placeholder={t("Заметка к визитам — необязательно", "Tashriflarga izoh — ixtiyoriy")} placeholderTextColor={colors.text.tertiary} maxFontSizeMultiplier={1.3}
+              style={{ minHeight: 46, paddingHorizontal: Spacing.base, borderRadius: Radii.md, backgroundColor: colors.bg.input, ...soft(isDark).inset, fontFamily: Typography.fontRegular, fontSize: Typography.size.md, color: colors.text.primary }}
             />
-          ))
-        )}
-
-        <FieldLabel colors={colors}>{t("Территория *", "Territoriya *")}</FieldLabel>
-        {shopsLoading ? (
-          <View style={{ gap: Spacing.sm }}>
-            {[1, 2, 3].map(i => (
-              <ShimmerSkeleton key={i} height={64} radius={Radii.xl} />
-            ))}
-          </View>
-        ) : territories.length === 0 ? (
-          <Text
-            style={{
-              fontFamily: Typography.fontRegular,
-              fontSize: Typography.size.sm,
-              color: colors.text.tertiary,
-            }}
-          >
-            {t("Нет магазинов", "Do'konlar yo'q")}
-          </Text>
-        ) : (
-          territories.map(terr => (
-            <SelectRow
-              key={terr.territory}
-              label={terr.territory}
-              sublabel={t(`${terr.count} магазинов`, `${terr.count} ta do'kon`)}
-              icon="map-pin"
-              selected={selectedTerritory === terr.territory}
-              colors={colors}
-              isDark={isDark}
-              onPress={() => setSelectedTerritory(terr.territory)}
+          ) : null}
+          <MiniButton testID="assign-save" height={50} tone="solid" label={label} disabled={!ready} busy={assign.isPending} onPress={() => assign.mutate()} />
+        </View>
+      )}
+    >
+      {step === "person" ? <PeopleList value={who?.id ?? null} load={load} onPick={p => { setWho(p); setStep("shops"); }} /> : (
+        <View style={{ flex: 1, gap: Spacing.md }}>
+          <Group style={{ marginHorizontal: Spacing.lg }}>
+            <Row
+              testID="assign-who" chevron onPress={() => setStep("person")} lead={who ? <PersonFace id={who.id} name={who.name} size={40} /> : <IconTile icon="user" size={40} />}
+              title={who?.name ?? t("Кому назначить", "Kimga belgilansin")}
+              subtitle={who ? (load ? t(`${load.get(who.id) ?? 0} ${plural(load.get(who.id) ?? 0, "визит", "визита", "визитов")} на этот день уже есть`, `shu kunga ${load.get(who.id) ?? 0} ta tashrif bor`) : null) : t("Агент или мерчандайзер", "Agent yoki merchandayzer")}
             />
-          ))
-        )}
-
-        {selectedShops.length > 0 && (
-          <View
-            style={{
-              backgroundColor: colors.brand.primaryDim,
-              borderRadius: Radii.lg,
-              padding: Spacing.md,
-              marginTop: Spacing.sm,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: Typography.fontSemibold,
-                fontSize: Typography.size.xs,
-                color: colors.accent.primary,
-                marginBottom: 4,
-              }}
-            >
-              {t("БУДУТ НАЗНАЧЕНЫ", "TAYINLANADI")}
-            </Text>
-            {selectedShops.slice(0, 5).map(s => (
-              <Text
-                key={s.id}
-                style={{
-                  fontFamily: Typography.fontRegular,
-                  fontSize: Typography.size.sm,
-                  color: colors.text.secondary,
-                }}
-              >
-                • {s.name}
-              </Text>
-            ))}
-            {selectedShops.length > 5 && (
-              <Text
-                style={{
-                  fontFamily: Typography.fontRegular,
-                  fontSize: Typography.size.xs,
-                  color: colors.text.tertiary,
-                  marginTop: 2,
-                }}
-              >
-                {t(`...и ещё ${selectedShops.length - 5}`, `...va yana ${selectedShops.length - 5}`)}
-              </Text>
+          </Group>
+          <DayChips value={on} today={today} around={day} onChange={setOn} />
+          <View style={{ flex: 1 }}>
+            <SearchField value={search} onChange={setSearch} placeholder={t("Магазин, адрес, территория", "Do'kon, manzil, hudud")} testID="assign-search" />
+            {!shops.data ? (
+              shops.isError
+                ? <EmptyNote compact icon="wifi-off" tone="amber" title={t("Магазины не загрузились", "Do'konlar yuklanmadi")} text={errorText(shops.error)} action={t("Повторить", "Qayta urinish")} onAction={() => { void shops.refetch(); }} />
+                : <View style={{ paddingHorizontal: Spacing.lg }}><RowsSkeleton count={5} lead={24} /></View>
+            ) : (
+              <FlatList
+                data={rows} keyExtractor={r => r.key} renderItem={renderItem} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md }}
+                keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} initialNumToRender={14}
+                ListEmptyComponent={<EmptyNote compact icon="shopping-bag" title={shops.data.length === 0 ? t("Магазинов пока нет", "Hali do'kon yo'q") : t("Ничего не нашлось", "Hech narsa topilmadi")} />}
+              />
             )}
           </View>
-        )}
-
-        <FieldLabel colors={colors}>{t("Примечания", "Izohlar")}</FieldLabel>
-        <TextInput
-          value={notes}
-          onChangeText={setNotes}
-          placeholder={t("Для всех магазинов территории…", "Territoriyadagi barcha do'konlar uchun…")}
-          placeholderTextColor={colors.text.muted}
-          multiline
-          style={{
-            backgroundColor: colors.bg.input,
-            borderRadius: Radii.lg, ...soft(isDark).inset,
-            padding: Spacing.md,
-            fontFamily: Typography.fontRegular,
-            fontSize: Typography.size.base,
-            color: colors.text.primary,
-            minHeight: 64,
-            textAlignVertical: "top",
-          }}
-        />
-
-        <View style={{ marginTop: Spacing.xl }}>
-          <Button
-            variant="primary"
-            size="lg"
-            fullWidth
-            loading={mutation.isPending}
-            disabled={!agentId || !selectedTerritory}
-            onPress={() => {
-              if (!agentId || !selectedTerritory) {
-                notify.error(t("Выберите агента и территорию", "Agent va territoriya tanlang"));
-                return;
-              }
-              mutation.mutate();
-            }}
-          >
-            {t(`Создать план (${selectedShops.length})`, `Reja yaratish (${selectedShops.length})`)}
-          </Button>
         </View>
-      </ScrollView>
-    </BottomSheet>
+      )}
+    </Sheet>
   );
 }
+
+const AreaCell = React.memo(function AreaCell({ row, picked, taken, onPick, onToggle }: {
+  row: Extract<AssignRow, { type: "area" }>; picked: ReadonlySet<number>; taken: (shopId: number) => boolean; onPick: (ids: readonly number[]) => void;
+  /** Нет — раскрыто поиском, сворачивать нечего. */
+  onToggle?: (key: string) => void;
+}) {
+  const t = useT();
+  const area: ShopArea = row.area;
+  const free = area.shops.filter(s => !taken(s.id)).map(s => s.id);
+  const chosen = free.filter(id => picked.has(id)).length;
+  const name = area.name ?? t("Без территории", "Hududsiz");
+  const n = area.shops.length;
+  return (
+    <GroupedCell first={row.first} last={row.last}>
+      <Row
+        testID={`area-${area.key}`} title={name} onPress={() => { if (onToggle) onToggle(area.key); else onPick(free); }}
+        subtitle={dots(t(`${n} ${plural(n, "магазин", "магазина", "магазинов")}`, `${n} ta do'kon`), chosen > 0 && t(`выбрано ${chosen}`, `${chosen} ta tanlandi`))}
+        before={<CheckColumn on={free.length > 0 && chosen === free.length} some={chosen > 0} off={free.length === 0} onPress={() => onPick(free)} label={t(`Вся территория: ${name}`, `Butun hudud: ${name}`)} testID={`area-all-${area.key}`} />}
+        chevron={!onToggle ? undefined : row.open ? "up" : "down"}
+      />
+    </GroupedCell>
+  );
+});
+
+const ShopCell = React.memo(function ShopCell({ shop, last, on, taken, others, onPick }: { shop: ShopSummary; last: boolean; on: boolean; taken: boolean; /** У кого ещё стоит. */ others: string; onPick: (ids: readonly number[]) => void }) {
+  const t = useT();
+  const colors = useThemeColors();
+  return (
+    <GroupedCell first={false} last={last}>
+      <View style={{ paddingLeft: Spacing.sm }}>
+        <Row
+          testID={`shop-${shop.id}`} title={shop.name} dim={taken} subtitle={shop.address || shop.district || shop.city} onPress={() => { if (!taken) onPick([shop.id]); }} checked={on || taken}
+          lead={<CheckMark on={on || taken} off={taken} />}
+          note={taken ? { text: t("уже в плане на этот день", "shu kunga rejada bor"), color: colors.text.tertiary } : others ? { text: t(`в плане: ${others}`, `rejada: ${others}`), color: colors.status.warningInk } : undefined}
+        />
+      </View>
+    </GroupedCell>
+  );
+});
