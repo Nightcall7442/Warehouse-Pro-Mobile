@@ -172,7 +172,14 @@ describe("метки", () => {
     const { words, look } = page.marks()[0];
     expect(words.balloonContentHeader).toBe("<b>&lt;img src=x onerror=alert(1)&gt; &quot;Ali&quot; &amp; Co</b>");
     expect(words.balloonContentBody).toBe("&lt;b&gt;");
-    expect(decodeURIComponent(look.iconImageHref)).toContain(">&lt;</text>");
+    // На метке — только буквы имени: скобке взяться неоткуда.
+    expect(decodeURIComponent(look.iconImageHref)).toContain(">IS</text>");
+  });
+
+  it("карту раскрыли во весь экран — она подстраивается сама; кнопки «где я» нет", () => {
+    const page = mapPage("key", HERE, 11);
+    expect(page).toContain('{ autoFitToViewport: "always" }');
+    expect(page).not.toContain("geolocationControl");
   });
 
   it("нажатие на метку называет человека", () => {

@@ -7,6 +7,7 @@
  * метка заводится один раз, дальше меняется только то, что изменилось.
  */
 import { API_BASE } from "../api";
+import { shopInitials } from "./shop-avatar";
 
 /**
  * Адрес страницы. Своего у неё нет, а ключ Яндекс Карт отдаёт карту только
@@ -39,10 +40,11 @@ function pin(m: MapMarker): string {
       `<animate attributeName="r" from="16" to="23" dur="1.8s" repeatCount="indefinite"/>` +
       `<animate attributeName="opacity" from="0.5" to="0" dur="1.8s" repeatCount="indefinite"/></circle>`
     : "";
+  // Две буквы, как в списке: по одной «Мадину» от «Музаффара» не отличить.
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">${pulse}` +
     `<circle cx="20" cy="20" r="16" fill="${m.color}" stroke="white" stroke-width="3"/>` +
-    `<text x="20" y="25" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="700" font-size="15">${esc(m.label.charAt(0).toUpperCase())}</text></svg>`
+    `<text x="20" y="24.5" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="700" font-size="13">${esc(shopInitials(m.label))}</text></svg>`
   );
 }
 
@@ -137,7 +139,9 @@ export function mapPage(key: string, center: { lat: number; lng: number }, zoom:
     }
 
     if (window.ymaps) ymaps.ready(function () {
-      map = new ymaps.Map("map", { center: [${center.lat}, ${center.lng}], zoom: ${zoom}, controls: ["zoomControl", "geolocationControl"] });
+      // Карту раскрывают во весь экран — за размером она следит сама. Кнопки «где я» нет:
+      // места телефона страница не знает и ставила бы человека туда, где стоит его провайдер.
+      map = new ymaps.Map("map", { center: [${center.lat}, ${center.lng}], zoom: ${zoom}, controls: ["zoomControl"] }, { autoFitToViewport: "always" });
       opened = true;
       post({ type: "mapReady" });
       renderMarkers();
