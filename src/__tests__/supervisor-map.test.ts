@@ -84,14 +84,6 @@ describe("ключ карты", () => {
     const line = src.split("\n").find(l => l.includes("const YANDEX_API_KEY")) ?? "";
     expect(line).toContain("configuredKey");
   });
-
-  it("незагрузившаяся карта объясняется словами", () => {
-    // Пустой прямоугольник не отличить от сломанного экрана: отклонённый ключ
-    // и пропавшая сеть выглядят одинаково, если ничего не сказать.
-    expect(src).toContain('report(\'script\')');
-    expect(src).toContain('data.type === "mapError"');
-    expect(src).toContain("Карта не открылась");
-  });
 });
 
 describe("мерчендайзер доходит до своей работы", () => {

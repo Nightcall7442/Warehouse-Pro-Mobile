@@ -1,5 +1,5 @@
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { View, Text, Modal, Pressable, ScrollView } from "react-native";
+import { View, Text, Modal, Platform, Pressable, ScrollView } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useThemeColors } from "../store/theme";
 import { Typography, Spacing, Radii, Sizes, safeBottomPadding } from "../theme";
@@ -93,7 +93,14 @@ export function LocationDisclosure({ visible, onAccept, onDecline }: Props) {
               )}
               {line(
                 "clock",
-                t("Точка снимается при перемещении, не чаще одного раза в две минуты. Пока вы стоите на месте, не записывается ничего.", "Nuqta harakatlanganda olinadi, ikki daqiqada bir martadan ko'p emas. Bir joyda tursangiz, hech narsa yozilmaydi."),
+                // На каждом телефоне — своя правда: iPhone у стоящего молчит, Android отмечает его раз в десять минут.
+                Platform.OS === "ios"
+                  ? t("Точка снимается при перемещении, не чаще одного раза в две минуты. Пока вы стоите на месте, не записывается ничего.", "Nuqta harakatlanganda olinadi, ikki daqiqada bir martadan ko'p emas. Bir joyda tursangiz, hech narsa yozilmaydi.")
+                  : t("В пути точка снимается не чаще одного раза в две минуты, на месте — примерно раз в десять минут.", "Yo'lda nuqta ikki daqiqada bir martadan ko'p olinmaydi, joyida turganda — taxminan o'n daqiqada bir."),
+              )}
+              {line(
+                "check-circle",
+                t("Когда вы отмечаете визит, точка ставится отдельно — и при выключенном слежении.", "Tashrifni belgilaganingizda nuqta alohida qo'yiladi — kuzatuv o'chiq bo'lsa ham."),
               )}
               {line(
                 "eye",
@@ -105,7 +112,7 @@ export function LocationDisclosure({ visible, onAccept, onDecline }: Props) {
               )}
               {line(
                 "toggle-left",
-                t("Выключить можно в любой момент этим же переключателем: запись прекращается сразу.", "Istalgan vaqtda shu tugma bilan o'chirish mumkin: yozish darhol to'xtaydi."),
+                t("Слежение остаётся включённым и после перезагрузки телефона, и когда вы войдёте снова. Выключить можно в любой момент этим же переключателем: запись прекращается сразу.", "Kuzatuv telefon qayta yoqilganda ham, qayta kirganingizda ham yoqilgan bo'lib qoladi. Istalgan vaqtda shu tugma bilan o'chirish mumkin: yozish darhol to'xtaydi."),
               )}
             </View>
 

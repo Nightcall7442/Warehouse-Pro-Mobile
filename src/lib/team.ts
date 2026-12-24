@@ -1,18 +1,22 @@
 /** Команда глазами директора: день каждого агента, собранный из четырёх ответов сервера. */
 import type { AgentDay, AgentLocation, Employee, Plan } from "../api";
+import { moment } from "./dates";
 
-/** Точка свежее десяти минут — человек на связи: телефон шлёт её чаще. */
-const ONLINE_MS = 10 * 60_000;
+/**
+ * Точка свежее пятнадцати минут — человек на связи. Столько же на сайте и у
+ * бота: там, где агент работает через браузер, точка уходит раз в десять минут,
+ * и при окне в те же десять он мигал — «пропал» и тут же «на связи».
+ */
+const ONLINE_MS = 15 * 60_000;
 
 export interface Seen { at: string; online: boolean; battery: number | null }
 
 /** Когда телефон человека отзывался в последний раз. */
 export function seenOf(point: AgentLocation | undefined, now = Date.now()): Seen | null {
   if (!point) return null;
-  const at = point.at ?? point.createdAt;
-  const ms = Date.parse(at);
-  if (!Number.isFinite(ms)) return null;
-  return { at, online: now - ms < ONLINE_MS, battery: point.batteryLevel ?? null };
+  const at = moment(point.at ?? point.createdAt);
+  if (!at) return null;
+  return { at: at.toISOString(), online: now - at.getTime() < ONLINE_MS, battery: point.batteryLevel ?? null };
 }
 
 export interface AgentToday {

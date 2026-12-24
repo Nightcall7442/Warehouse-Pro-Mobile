@@ -39,9 +39,7 @@ jest.mock("../api", () => ({
   getMe: jest.fn(), login: jest.fn(), logout: jest.fn(),
 }));
 jest.mock("../backgroundLocation", () => ({
-  startBackgroundTracking: jest.fn(async () => ({ success: true })),
   stopBackgroundTracking: jest.fn(async () => {}),
-  isBackgroundTrackingActive: jest.fn(async () => false),
   bufferLocation: jest.fn(async () => {}),
   flushPendingLocations: jest.fn(async () => {}),
 }));
@@ -209,19 +207,12 @@ describe("заряд", () => {
     expect(await batteryPercent()).toBeUndefined();
   });
 
-  it("все три места читают заряд через одну дверь", () => {
-    for (const f of ["src/backgroundLocation.ts", "src/lib/visit-ping.ts", "app/(tabs)/gps.tsx"]) {
+  it("оба места читают заряд через одну дверь", () => {
+    // Вторая — и для кнопки на экране «GPS», и для отметки визита.
+    for (const f of ["src/backgroundLocation.ts", "src/lib/point-now.ts"]) {
       const src = readFileSync(f, "utf8");
       expect(src).toContain("batteryPercent()");
       expect(src).not.toContain("getBatteryLevelAsync");
     }
-  });
-});
-
-describe("экран GPS не трогает задачу до восстановления флага", () => {
-  it("stop и запись флага — только после чтения с диска", () => {
-    const src = readFileSync("app/(tabs)/gps.tsx", "utf8");
-    expect(src).toContain("if (hydrated.current) stopBackgroundTracking();");
-    expect(src).toContain("if (hydrated.current) AsyncStorage.setItem(AUTO_TRACK_KEY, String(autoTrack));");
   });
 });

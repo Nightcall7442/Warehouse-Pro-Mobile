@@ -87,30 +87,19 @@ describe("постоянный опрос — только на открытом
 });
 
 describe("точку снимает кто-то один", () => {
-  const GPS = strip(read("app/(tabs)/gps.tsx"));
-
-  it("свой таймер включается, только если система следить отказалась", () => {
+  it("на экране своего таймера съёмки нет", () => {
     /*
-      Работали оба сразу: системная задача отдаёт точку при сдвиге на 50
-      метров, а таймер раз в пять минут будил приёмник НЕЗАВИСИМО от того,
-      двигался человек или нет. Агент в магазине, на обеде или в пробке —
-      телефон всё равно снимает ту же самую точку.
+      Работали оба сразу: системная задача и таймер экрана раз в пять минут.
+      Таймер будил приёмник НЕЗАВИСИМО от того, двигался человек или нет.
+      Запасная съёмка живёт рядом с задачей и включается, только когда система
+      следить отказалась, — это проверяет gps-tracking.test.
     */
-    const at = GPS.indexOf("startBackgroundTracking().then");
-    must(at > -1, "запуск системной задачи не найден");
-    const block = GPS.slice(at, GPS.indexOf("});", at));
-    expect(block).toContain('if (result.success) { setTrackNotice(""); return; }');
-    expect(block).toContain("setInterval(locate, FALLBACK_TRACK_MS)");
-  });
-
-  it("таймер не заводится рядом с системной задачей", () => {
-    // Вне ветки «система отказалась» setInterval быть не должно.
-    const timers = [...GPS.matchAll(/setInterval\(/g)];
-    must(timers.length === 1, `таймеров ${timers.length}, ожидался один — запасной`);
+    const offenders = ["app/(tabs)/gps.tsx", "src/hooks/useGps.ts"].filter(f => /setInterval\([^)]*(share|pointNow|sendVisitPing|locate)/.test(strip(read(f))));
+    must(offenders.length === 0, "экран снимает точки сам:\n  " + offenders.join("\n  "));
   });
 
   it("запасной опрос назван и не чаще пяти минут", () => {
-    const m = GPS.match(/FALLBACK_TRACK_MS = (\d+) \* 60 \* 1000/);
+    const m = strip(read("src/backgroundLocation.ts")).match(/SPARE_MS = (\d+) \* 60_000/);
     must(m !== null, "величина запасного опроса не названа");
     must(Number(m![1]) >= 5, `запасной опрос раз в ${m![1]} мин — чаще, чем нужно`);
   });
@@ -179,11 +168,6 @@ describe("бесконечные анимации останавливаются
       if (!stops) offenders.push(f.path);
     }
     must(offenders.length === 0, "вечная анимация без остановки:\n  " + offenders.join("\n  "));
-  });
-
-  it("крутилка GPS останавливается, когда съёмка кончилась", () => {
-    const GPS = strip(read("app/(tabs)/gps.tsx"));
-    expect(GPS).toContain("cancelAnimation(spin)");
   });
 });
 

@@ -26,12 +26,33 @@ api.interceptors.request.use(async (config) => {
   // помечает это data.lang (см. lib/error-text.ts). Берётся в момент запроса:
   // язык переключают без перезапуска. Старый сервер заголовок не читает.
   config.headers["x-lang"] = currentLang();
+  let token: string | null;
   try {
-    const token = await SecureStore.getItemAsync("session_token");
-    if (token) config.headers["Authorization"] = `Bearer ${token}`;
-  } catch { /* token not found */ }
+    token = await SecureStore.getItemAsync("session_token");
+  } catch {
+    // Ключ не прочитался — у iPhone с погашенным экраном хранилище заперто. Без
+    // ключа сервер ответил бы «не вошёл», и человека выбрасывало из приложения,
+    // пока телефон лежал в кармане. Не отправляем: это как «нет связи».
+    throw Object.assign(new Error("Network Error"), { config });
+  }
+  if (token) config.headers["Authorization"] = `Bearer ${token}`;
   return config;
 });
+
+/**
+ * Отказано тому ключу, с которым человек сейчас вошёл?
+ *
+ * Запрос мог уйти со старым: пароль только что сменили, ключ продлили, человек
+ * вошёл заново. Ответ на него не про нынешний вход, а выбрасывало из программы.
+ */
+async function isCurrentKeyRefused(config: { headers?: Record<string, unknown> } | undefined): Promise<boolean> {
+  try {
+    const token = await SecureStore.getItemAsync("session_token");
+    return !token || config?.headers?.Authorization === `Bearer ${token}`;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Отказ, который человек вызвал сам, а не «сессия кончилась».
@@ -79,7 +100,7 @@ api.interceptors.response.use(
       (err as Error & { trpcMessage?: string; trpcData?: unknown }).trpcMessage = trpcMsg;
       (err as Error & { trpcMessage?: string; trpcData?: unknown }).trpcData = trpcData;
     }
-    if (status === 401 && !isSelfInflicted401(url)) {
+    if (status === 401 && !isSelfInflicted401(url) && (await isCurrentKeyRefused(err?.config))) {
       await SecureStore.deleteItemAsync("session_token").catch(() => {});
       // Фоновый GPS останавливается здесь же, а не только в logout():
       // см. endSessionLocally в store/auth.ts.
@@ -189,7 +210,7 @@ async function trpcMutation<T>(
     if (__DEV__) console.log(`[tRPC POST ${procedure}] status=${res.status}`, JSON.stringify(res.data)?.slice(0, 300));
     return unwrap<T>(res.data);
   } catch (err: unknown) {
-    const e = err as Error & { trpcMessage?: string; response?: unknown };
+    const e = err as Error & { trpcMessage?: string; trpcData?: unknown; response?: unknown };
     if (e.trpcMessage) {
       // Swap in the human-readable tRPC message, but mark that this came back
       // as a tRPC error envelope — meaning the server received the request and
@@ -203,10 +224,13 @@ async function trpcMutation<T>(
       // Русские слова сервера проходят без изменений.
       const wrapped = new Error(errorText(e)) as Error & {
         response?: unknown;
+        trpcData?: unknown;
         serverRejected?: boolean;
         forHumans?: boolean;
       };
       wrapped.response = e.response;
+      // По data.failure очередь отличает минутный сбой сервера от отказа.
+      wrapped.trpcData = e.trpcData;
       wrapped.serverRejected = true;
       wrapped.forHumans = true;
       throw wrapped;
@@ -554,7 +578,11 @@ export async function login(
 }
 
 export async function logout(): Promise<void> {
+  const token = await SecureStore.getItemAsync("session_token").catch(() => null);
   await SecureStore.deleteItemAsync("session_token").catch(() => {});
+  // Ключ гасится и на сервере, иначе он живёт ещё месяц — у того, кто его
+  // скопировал. Ответа не ждём: выйти можно и без связи.
+  if (token) void axios.post(`${API_BASE}/api/logout`, {}, { timeout: 5_000, headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
 }
 
 interface MeResponse extends Omit<User, "tenant"> {
@@ -655,6 +683,29 @@ export async function saveLocation(
   });
 }
 
+/**
+ * Накопленные точки — пачкой, до двухсот за раз.
+ *
+ * sentAt — который час на телефоне: по нему сервер видит сбитые часы и
+ * поправляет время точек. Раньше у телефона, спешащего на десять минут, день
+ * без связи ложился на карту одной секундой.
+ */
+export async function saveLocations(
+  points: readonly { lat: number; lng: number; accuracy?: number; batteryLevel?: number; recordedAt?: string; mocked?: boolean }[],
+): Promise<void> {
+  await trpcMutation("agent.saveLocations", {
+    points: points.map(p => ({
+      lat: String(p.lat),
+      lng: String(p.lng),
+      accuracy: p.accuracy !== undefined ? String(p.accuracy) : undefined,
+      batteryLevel: p.batteryLevel,
+      recordedAt: p.recordedAt,
+      mocked: p.mocked === true ? true : undefined,
+    })),
+    sentAt: new Date().toISOString(),
+  });
+}
+
 // ── Visit Photo Proof ────────────────────────────────────────────────────────
 export async function saveVisitPhoto(
   planId: number,
@@ -732,6 +783,8 @@ export interface AgentLocation {
    * копились без связи, приходят пачкой и все выглядели бы «только что».
    */
   at?: string;
+  /** Система телефона пометила координаты подменёнными. */
+  mocked?: boolean;
 }
 
 export async function getAgentLocations(): Promise<AgentLocation[]> {
@@ -1240,8 +1293,10 @@ export async function updateProfile(input: UpdateProfileInput): Promise<void> {
   await trpcMutation("user.updateMe", input);
 }
 
+/** После смены пароля прежний ключ входа не действует — сервер сразу отдаёт новый. Раньше на этом выбрасывало из программы. */
 export async function changePassword(input: { currentPassword: string; newPassword: string }): Promise<void> {
-  await trpcMutation("user.changePassword", input);
+  const res = await trpcMutation<{ success: boolean; token?: string } | null>("user.changePassword", input);
+  if (res?.token) await SecureStore.setItemAsync("session_token", res.token);
 }
 
 export interface TenantBranding {

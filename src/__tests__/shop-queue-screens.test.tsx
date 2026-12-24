@@ -23,10 +23,9 @@ jest.mock("../api", () => ({
   getMyOrders: jest.fn(async () => []),
 }));
 jest.mock("../backgroundLocation", () => ({
+  keepTracking: jest.fn(async () => undefined),
   flushPendingLocations: jest.fn(async () => {}),
-  startBackgroundTracking: jest.fn(async () => ({ success: true })),
   stopBackgroundTracking: jest.fn(async () => {}),
-  isBackgroundTrackingActive: jest.fn(async () => false),
 }));
 jest.mock("expo-router", () => ({
   // Геттер: фабрика заглушки выполняется раньше, чем объявлен mockRouter.

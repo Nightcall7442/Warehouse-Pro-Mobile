@@ -49,9 +49,7 @@ jest.mock("../api", () => ({
   getRepeatDraft: jest.fn(async () => null),
 }));
 jest.mock("../backgroundLocation", () => ({
-  startBackgroundTracking: jest.fn(async () => ({ success: true })),
   stopBackgroundTracking: jest.fn(async () => {}),
-  isBackgroundTrackingActive: jest.fn(async () => false),
 }));
 jest.mock("../store/recentShops", () => ({
   getRecentShopIds: jest.fn(async () => []),

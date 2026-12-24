@@ -1,8 +1,17 @@
-import React, { useEffect, useRef, useState, useCallback, useImperativeHandle } from "react";
-import { View, Text, Platform } from "react-native";
+import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
+import type { ShouldStartLoadRequest } from "react-native-webview/lib/WebViewTypes";
 import Constants from "expo-constants";
+import { Feather } from "@expo/vector-icons";
+import { MAP_ORIGIN, mapPage, markersJson, type MapMarker } from "../lib/map-page";
+import { openMap } from "../lib/outside";
+import { useThemeColors } from "../store/theme";
+import { Radii, Spacing, Typography } from "../theme";
+import { PressableScale } from "./Animated";
 import { useT } from "../i18n";
+
+export type { MapMarker };
 
 /**
  * The map key, from whichever source actually has one.
@@ -31,158 +40,17 @@ const FALLBACK_KEY = "dd072e98-24e7-4b2e-b328-2989bd981fa5";
 const looksLikePlaceholder = /^(YOUR_|CHANGE|<|xxx)/i.test(configuredKey);
 const YANDEX_API_KEY = !configuredKey || looksLikePlaceholder ? FALLBACK_KEY : configuredKey;
 
-export interface MapMarker {
-  id: number;
-  lat: number;
-  lng: number;
-  label: string;
-  color: string;
-  online?: boolean;
-  batteryLevel?: number | null;
-}
+/** Середина Ташкента — пока неизвестно, где люди. */
+const TASHKENT = { lat: 41.2995, lng: 69.2401 };
 
 interface YandexMapViewProps {
   markers: MapMarker[];
   center?: { lat: number; lng: number };
   zoom?: number;
+  /** На ком открыть карту; дальше приближение принадлежит человеку. */
+  focusId?: number;
   onMarkerPress?: (id: number) => void;
   style?: object;
-}
-
-function batteryDotColor(level: number): string {
-  if (level < 20) return "#d45050";
-  if (level < 50) return "#d4973a";
-  return "#34c473";
-}
-
-function buildMarkerSvg(m: MapMarker): string {
-  const initial = m.label.charAt(0).toUpperCase();
-  const pulse = m.online
-    ? `<circle cx="20" cy="20" r="16" fill="none" stroke="${m.color}" stroke-width="1.5" opacity="0.5">
-         <animate attributeName="r" from="16" to="23" dur="1.8s" repeatCount="indefinite"/>
-         <animate attributeName="opacity" from="0.5" to="0" dur="1.8s" repeatCount="indefinite"/>
-       </circle>`
-    : "";
-  const batteryBadge =
-    m.batteryLevel != null && m.batteryLevel < 20
-      ? `<circle cx="32" cy="8" r="6" fill="${batteryDotColor(m.batteryLevel)}" stroke="white" stroke-width="1.5"/>`
-      : "";
-
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">` +
-    pulse +
-    `<circle cx="20" cy="20" r="16" fill="${m.color}" stroke="white" stroke-width="3"/>` +
-    `<text x="20" y="25" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="700" font-size="15">${initial}</text>` +
-    batteryBadge +
-    `</svg>`
-  );
-}
-
-/**
- * Страница карты. Строится ОДИН раз, без меток.
- *
- * Раньше html пересобирался на каждую новую выдачу getAgentLocations — то есть
- * каждые несколько секунд, стоило хоть одному агенту сдвинуться, — и WebView
- * получал новый source и перезагружался: заново тянул api-maps.yandex.ru,
- * заново создавал плейсмарки, заново звал setBounds. Супервайзер, приблизивший
- * карту к нужному кварталу, терял и масштаб, и позицию, и открытый балун.
- * Теперь метки приезжают через updateMarkers() поверх живой карты.
- */
-function buildHtml(center: { lat: number; lng: number }, zoom: number): string {
-  return `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <style>
-    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
-  </style>
-  <script src="https://api-maps.yandex.ru/2.1/?apikey=${YANDEX_API_KEY}&lang=ru_RU"
-          onerror="report('script')"></script>
-  <script>
-    // Скрипт карт не загрузился (нет сети или ключ отклонён) — экран должен
-    // сказать это словами, а не остаться белым прямоугольником.
-    function report(reason) {
-      if (window.ReactNativeWebView) {
-        window.ReactNativeWebView.postMessage(JSON.stringify({ type: "mapError", reason: reason }));
-      }
-    }
-    var readyFired = false;
-    setTimeout(function () { if (!readyFired) report("timeout"); }, 12000);
-  </script>
-  <script>
-    var markers = [];
-    var map;
-    var pendingMarkers = null;
-    var didFit = false;
-
-    function renderMarkers() {
-      map.geoObjects.removeAll();
-
-      markers.forEach(function(m) {
-        var placemark = new ymaps.Placemark([m.lat, m.lng], {
-          balloonContentHeader: '<b>' + m.label + '</b>',
-          balloonContentBody: m.batteryLevel != null ? ('🔋 ' + m.batteryLevel + '%') : '',
-          hintContent: m.label,
-        }, {
-          iconLayout: "default#imageWithContent",
-          iconImageHref: "data:image/svg+xml," + encodeURIComponent(m.svg),
-          iconImageSize: [40, 40],
-          iconImageOffset: [-20, -20],
-          balloonPanelMaxMapArea: 0,
-        });
-
-        placemark.events.add("click", function() {
-          window.ReactNativeWebView.postMessage(JSON.stringify({ type: "markerClick", id: m.id }));
-        });
-
-        map.geoObjects.add(placemark);
-      });
-
-      // Подгон вида — только когда метки пришли впервые. Делать это на каждой
-      // выдаче значило бы отменять любое приближение супервайзера примерно
-      // раз в несколько секунд; дальше вид меняет он сам или кнопка «Все».
-      if (!didFit && markers.length > 0) {
-        didFit = true;
-        fitAll();
-      }
-    }
-
-    function updateMarkers(json) {
-      // Разбор здесь, а не вклейка снаружи: имя агента — чужой текст, и
-      // разделители строк U+2028/U+2029 в нём ломали бы инъекцию целиком.
-      markers = JSON.parse(json) || [];
-      if (!map) { pendingMarkers = markers; return; }
-      renderMarkers();
-    }
-
-    ymaps.ready(function() {
-      map = new ymaps.Map("map", {
-        center: [${center.lat}, ${center.lng}],
-        zoom: ${zoom},
-        controls: ["zoomControl", "geolocationControl"]
-      });
-
-      if (pendingMarkers) { pendingMarkers = null; renderMarkers(); }
-    });
-
-    function centerOn(lat, lng, zoom) {
-      if (map) map.setCenter([lat, lng], zoom || 15);
-    }
-
-    function fitAll() {
-      if (map && markers.length > 1) {
-        map.setBounds(map.geoObjects.getBounds(), { checkZoomRange: true, zoomMargin: 40 });
-      } else if (map && markers.length === 1) {
-        map.setCenter([markers[0].lat, markers[0].lng], 14);
-      }
-    }
-  </script>
-</head>
-<body>
-  <div id="map"></div>
-</body>
-</html>`;
 }
 
 /*
@@ -191,7 +59,7 @@ function buildHtml(center: { lat: number; lng: number }, zoom: number): string {
   показывала вместо карты «React Native WebView does not support this
   platform». Там та же страница — в iframe srcDoc, с тем же мостом:
   ReactNativeWebView.postMessage уходит родителю через parent.postMessage,
-  а injectJavaScript выполняется в окне iframe. Экран трекинга, кнопка «Все»
+  а injectJavaScript выполняется в окне iframe. Экран слежения, кнопка «Все»
   и нажатие на метку работают без правок. srcDoc без sandbox — того же
   источника, что и страница, поэтому окно iframe доступно.
 */
@@ -225,118 +93,101 @@ const WebFrame = React.forwardRef<Injectable, { html: string; onMessage: (e: Web
   },
 );
 
+/** Сама страница карты и ничего больше; ссылки с неё открываются снаружи — в этом окошке обратно было бы не вернуться. */
+function staysInside({ url, isTopFrame }: ShouldStartLoadRequest): boolean {
+  if (isTopFrame === false || url.startsWith("about:") || url.replace(/\/$/, "") === MAP_ORIGIN.replace(/\/$/, "")) return true;
+  openMap(url);
+  return false;
+}
+
 const YandexMapView = React.forwardRef<WebView, YandexMapViewProps>(function YandexMapView(
-  { markers, center, zoom = 11, onMarkerPress, style },
+  { markers, center, zoom = 11, focusId, onMarkerPress, style },
   ref
 ) {
   const webRef = useRef<WebView>(null);
   const t = useT();
+  const colors = useThemeColors();
   useImperativeHandle(ref, () => webRef.current as WebView);
 
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  /** Новая попытка — новая страница: старая уже не загрузит карты сама. */
+  const [attempt, setAttempt] = useState(0);
 
-  const handleMessage = useCallback(
-    (event: WebViewMessageEvent) => {
-      try {
-        const data = JSON.parse(event.nativeEvent.data);
-        if (data.type === "markerClick" && onMarkerPress) {
-          onMarkerPress(data.id);
-        }
-        if (data.type === "mapError") setLoadError(String(data.reason ?? "unknown"));
-      } catch {
-        /* ignore */
-      }
-    },
-    [onMarkerPress]
-  );
+  // Страница собирается один раз, по первому известному виду: center и zoom
+  // пересчитываются из каждого ответа, и карта перезагружалась бы под руками у
+  // человека. Объект source тоже один: новый с тем же html Android считает новым.
+  const [source] = useState(() => ({ html: mapPage(YANDEX_API_KEY, center ?? markers[0] ?? TASHKENT, zoom, focusId), baseUrl: MAP_ORIGIN }));
 
-  // Страница собирается один раз, по первому известному виду: и center, и zoom
-  // на экране трекинга пересчитываются из выдачи локаций, поэтому реагировать на
-  // их изменение — это и есть та самая перезагрузка карты под руками у человека.
-  const htmlRef = useRef<string | null>(null);
-  if (htmlRef.current === null) {
-    const c =
-      center ||
-      (markers.length > 0
-        ? {
-            lat: markers.reduce((s, m) => s + m.lat, 0) / markers.length,
-            lng: markers.reduce((s, m) => s + m.lng, 0) / markers.length,
-          }
-        : { lat: 41.2995, lng: 69.2401 });
-    htmlRef.current = buildHtml(c, zoom);
-  }
-  // Объект source тоже должен быть стабильным: новый объект с тем же html
-  // на Android всё равно считается новым источником и перезагружает страницу.
-  const source = React.useMemo(() => ({ html: htmlRef.current as string }), []);
-
-  // Метки доезжают до уже загруженной страницы инъекцией. Пока страница не
-  // готова, последняя выдача лежит здесь и уйдёт в onLoadEnd — иначе первая
-  // порция агентов терялась бы при холодном открытии экрана.
-  const markersJsRef = useRef<string | null>(null);
-  const loadedRef = useRef(false);
-
+  // Метки приезжают вставкой в уже открытую страницу; пока она не загрузилась,
+  // последняя выдача ждёт здесь и уходит в onLoadEnd.
+  const json = useMemo(() => markersJson(markers), [markers]);
+  const latest = useRef(json);
+  const loaded = useRef(false);
+  const push = useCallback(() => {
+    webRef.current?.injectJavaScript(`updateMarkers(${JSON.stringify(latest.current)}); true;`);
+  }, []);
   useEffect(() => {
-    const json = JSON.stringify(markers.map(m => ({ ...m, svg: buildMarkerSvg(m) })));
-    if (json === markersJsRef.current) return;
-    markersJsRef.current = json;
-    if (loadedRef.current) {
-      webRef.current?.injectJavaScript(`updateMarkers(${JSON.stringify(json)}); true;`);
-    }
-  }, [markers]);
+    if (json === latest.current) return;
+    latest.current = json;
+    if (loaded.current) push();
+  }, [json, push]);
+  const onLoadEnd = useCallback(() => { loaded.current = true; push(); }, [push]);
 
-  const handleLoadEnd = useCallback(() => {
-    loadedRef.current = true;
-    if (markersJsRef.current) {
-      webRef.current?.injectJavaScript(`updateMarkers(${JSON.stringify(markersJsRef.current)}); true;`);
-    }
+  const reopen = useCallback(() => {
+    loaded.current = false;
+    setState("loading");
+    setAttempt(n => n + 1);
   }, []);
 
-  // A map with no key renders as a blank rectangle, which reads as a broken
-  // screen rather than as a missing setting. Say which it is.
-  if (!YANDEX_API_KEY) {
-    return (
-      <View style={[{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }, style]}>
-        <Text style={{ textAlign: "center", fontSize: 13, opacity: 0.7 }}>
-          {t("Карта недоступна: не задан ключ Яндекс.Карт. Его нужно передать сборке как EXPO_PUBLIC_YANDEX_MAPS_API_KEY.", "Xarita mavjud emas: Yandex.Xarita kaliti berilmagan. Uni yig'ishga EXPO_PUBLIC_YANDEX_MAPS_API_KEY sifatida berish kerak.")}
-        </Text>
-      </View>
-    );
-  }
-
-  // Не загрузившаяся карта — белый прямоугольник, и по нему не отличить
-  // отклонённый ключ от пропавшей сети. Говорим словами, что случилось.
-  if (loadError) {
-    return (
-      <View style={[{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }, style]}>
-        <Text style={{ textAlign: "center", fontSize: 13, opacity: 0.7 }}>
-          {loadError === "timeout"
-            ? t("Карта не открылась: нет связи с Яндекс.Картами. Проверьте интернет и потяните экран вниз.", "Xarita ochilmadi: Yandex.Xarita bilan aloqa yo'q. Internetni tekshiring va ekranni pastga torting.")
-            : t("Карта не открылась: ключ Яндекс.Карт отклонён. Задайте свой ключ переменной EXPO_PUBLIC_YANDEX_MAPS_API_KEY при сборке.", "Xarita ochilmadi: Yandex.Xarita kaliti rad etildi. Yig'ishda EXPO_PUBLIC_YANDEX_MAPS_API_KEY o'zgaruvchisi bilan o'z kalitingizni bering.")}
-        </Text>
-      </View>
-    );
-  }
-
-  if (Platform.OS === "web") {
-    return (
-      <View style={[{ flex: 1 }, style]}>
-        <WebFrame ref={webRef as unknown as React.Ref<Injectable>} html={source.html} onMessage={handleMessage} onLoadEnd={handleLoadEnd} />
-      </View>
-    );
-  }
+  const onMessage = useCallback((event: WebViewMessageEvent) => {
+    let data: { type?: string; id?: number };
+    try { data = JSON.parse(event.nativeEvent.data); } catch { return; }
+    if (data.type === "markerClick" && typeof data.id === "number") onMarkerPress?.(data.id);
+    // Карта могла открыться и позже, чем её ждали, — тогда сообщение о сбое уходит.
+    if (data.type === "mapReady") setState("ready");
+    if (data.type === "mapError") setState(was => (was === "ready" ? was : "failed"));
+  }, [onMarkerPress]);
 
   return (
-    <WebView
-      ref={webRef}
-      source={source}
-      style={[{ flex: 1 }, style]}
-      javaScriptEnabled
-      allowsInlineMediaPlayback
-      scrollEnabled={false}
-      onMessage={handleMessage}
-      onLoadEnd={handleLoadEnd}
-      originWhitelist={["about:srcdoc", "https://yandex.ru", "https://*.yandex.ru", "https://yastatic.net"]}
-    />
+    <View style={[{ flex: 1 }, style]}>
+      {Platform.OS === "web" ? (
+        <WebFrame key={attempt} ref={webRef as unknown as React.Ref<Injectable>} html={source.html} onMessage={onMessage} onLoadEnd={onLoadEnd} />
+      ) : (
+        <WebView
+          key={attempt}
+          ref={webRef}
+          source={source}
+          style={{ flex: 1, backgroundColor: "transparent" }}
+          javaScriptEnabled
+          allowsInlineMediaPlayback
+          scrollEnabled={false}
+          onMessage={onMessage}
+          onLoadEnd={onLoadEnd}
+          // Телефону не хватило памяти, и он выгрузил страницу: без этого на
+          // месте карты до закрытия приложения оставался белый прямоугольник.
+          onRenderProcessGone={reopen}
+          onContentProcessDidTerminate={reopen}
+          originWhitelist={["*"]}
+          onShouldStartLoadWithRequest={staysInside}
+        />
+      )}
+      {state === "loading" && (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
+          <ActivityIndicator color={colors.accent.primary} />
+        </View>
+      )}
+      {state === "failed" && (
+        <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", gap: Spacing.md, padding: Spacing.xl, backgroundColor: colors.bg.elevated }]}>
+          <Feather name="map" size={26} color={colors.text.muted} />
+          <Text style={{ textAlign: "center", fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 19, color: colors.text.secondary }}>
+            {t("Карта не открылась: нет связи с Яндекс Картами. Список людей ниже работает и без неё.", "Xarita ochilmadi: Yandex Xarita bilan aloqa yo'q. Pastdagi ro'yxat usiz ham ishlaydi.")}
+          </Text>
+          <PressableScale onPress={reopen} haptic="light" style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: Spacing.xl, borderRadius: Radii.full, backgroundColor: colors.brand.primary }}>
+            <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.brand.ink }}>{t("Повторить", "Qayta urinish")}</Text>
+          </PressableScale>
+        </View>
+      )}
+    </View>
   );
 });
 

@@ -1,52 +1,87 @@
-// Warehouse Pro — GPS v2 (cold palette, Card, Badge, FadeInItem)
-import { useState, useEffect, useRef } from "react";
-import { View, Text, Switch, ScrollView, RefreshControl, Pressable } from "react-native";
+// Warehouse Pro — «Геолокация»: отправить, где я, и включить слежение
+import { useState } from "react";
+import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, cancelAnimation } from "react-native-reanimated";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Location from "expo-location";
-import { batteryPercent } from "../../src/lib/battery";
-import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
-import { saveLocation } from "../../src/api";
-import { Card, Button, Badge } from "../../src/components/ui";
-import { Typography, Spacing, Radii, Gradients, ThemeColors, soft } from "../../src/theme";
-import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Badge, Button, Card } from "../../src/components/ui";
 import { LocationDisclosure } from "../../src/components/LocationDisclosure";
-import { FadeInItem } from "../../src/components/Animated";
-import { startBackgroundTracking, stopBackgroundTracking, bufferLocation } from "../../src/backgroundLocation";
-import { useT, useLang } from "../../src/i18n";
+import { Typography, Spacing, Radii, soft } from "../../src/theme";
+import { useThemeColors, useThemeStore } from "../../src/store/theme";
+import type { TrackStatus } from "../../src/store/tracking";
+import { useGps, type Shared } from "../../src/hooks/useGps";
+import { usePullRefresh } from "../../src/hooks/usePullRefresh";
+import { clock, dayKey, dayMonth } from "../../src/lib/dates";
+import { errorText } from "../../src/lib/error-text";
+import { haptic } from "../../src/lib/haptics";
+import { openAppSettings, openLocationSwitch } from "../../src/lib/outside";
+import { plural } from "../../src/lib/plural";
+import { useLang, useT } from "../../src/i18n";
 
-/**
- * Запасной опрос — только для телефонов, где не дали фоновую геолокацию.
- *
- * Пять минут, а не две: это принудительная съёмка, она идёт даже когда агент
- * никуда не двигался, и каждая такая съёмка стоит батареи. Там, где система
- * следит сама, этот таймер не запускается вовсе.
- */
-const FALLBACK_TRACK_MS = 5 * 60 * 1000;
+type Translate = (ru: string, uz: string) => string;
+/** Одно состояние словами и дорога туда, где его исправляют. */
+interface Said { tone: "success" | "warning" | "danger" | "default"; title: string; text?: string; fix?: { label: string; run: () => void } }
 
-type GpsState = "idle" | "locating" | "success" | "error";
+const toSettings = (t: Translate) => ({ label: t("Открыть настройки", "Sozlamalarni ochish"), run: openAppSettings });
+const toSwitch = (t: Translate) => ({ label: t("Включить геолокацию", "Geolokatsiyani yoqish"), run: () => { void openLocationSwitch(); } });
 
-function AccuracyBar({ accuracy, colors }: { accuracy: number; colors: ThemeColors }) {
+/** Что вышло из «Поделиться». Виноватым называется тот, кто виноват: раньше на сломанную сеть отвечали «проверьте GPS». */
+function sharedWords(shared: Shared, t: Translate): Said {
+  switch (shared.state) {
+    case "idle": return { tone: "default", title: t("Нажмите кнопку, чтобы отправить, где вы сейчас", "Hozir qayerdaligingizni yuborish uchun tugmani bosing") };
+    case "looking": return { tone: "default", title: t("Определяем местоположение…", "Joylashuv aniqlanmoqda…") };
+    case "sent": return { tone: "success", title: t("Геолокация отправлена", "Joylashuv yuborildi") };
+    case "kept": return {
+      tone: "warning", title: t("Точка сохранена в телефоне и уйдёт сама", "Nuqta telefonda saqlandi va o'zi ketadi"),
+      text: shared.problem ? errorText(shared.problem) : t("Сначала уходят накопленные, эта — следом за ними.", "Avval to'planganlari ketadi, bu — ulardan keyin."),
+    };
+    case "refused": return { tone: "danger", title: t("Сервер не принял точку", "Server nuqtani qabul qilmadi"), text: errorText(shared.problem) };
+    case "none": break;
+  }
+  if (shared.why === "permission") return { tone: "danger", title: t("Доступ к геолокации запрещён", "Joylashuvga ruxsat yo'q"), text: t("Разрешите его в настройках телефона.", "Telefon sozlamalarida ruxsat bering."), fix: toSettings(t) };
+  if (shared.why === "service") return { tone: "danger", title: t("Геолокация выключена в самом телефоне", "Geolokatsiya telefonning o'zida o'chirilgan"), fix: toSwitch(t) };
+  return { tone: "danger", title: t("Не удалось определить местоположение", "Joylashuv aniqlanmadi"), text: t("Под крышей телефон часто не видит спутники — выйдите наружу и попробуйте ещё раз.", "Tom ostida telefon ko'pincha sun'iy yo'ldoshlarni ko'rmaydi — tashqariga chiqib, qayta urinib ko'ring.") };
+}
+
+/** Как слежение идёт на самом деле, а не как стоит переключатель. */
+function trackWords(status: TrackStatus | null, t: Translate): Said {
+  if (!status) return { tone: "default", title: t("Включаем…", "Yoqilmoqda…") };
+  switch (status.trouble) {
+    case "permission": return { tone: "danger", title: t("Слежение стоит", "Kuzatuv to'xtagan"), text: t("Телефон не разрешает программе знать, где вы.", "Telefon dasturga qayerdaligingizni bilishga ruxsat bermayapti."), fix: toSettings(t) };
+    case "service": return { tone: "danger", title: t("Слежение стоит", "Kuzatuv to'xtagan"), text: t("Геолокация выключена в самом телефоне.", "Geolokatsiya telefonning o'zida o'chirilgan."), fix: toSwitch(t) };
+    case "expo_go": return { tone: "warning", title: t("Слежение только при открытой программе", "Kuzatuv faqat dastur ochiqligida"), text: t("В Expo Go на iPhone точки уходят раз в пять минут, пока программа открыта. В установленном приложении слежение работает и в фоне.", "iPhone'dagi Expo Go'da nuqtalar dastur ochiq paytda besh daqiqada bir ketadi. O'rnatilgan ilovada kuzatuv fonda ham ishlaydi.") };
+    case "failed": return { tone: "warning", title: t("Слежение только при открытой программе", "Kuzatuv faqat dastur ochiqligida"), text: t("Телефон не дал следить в фоне — точка уходит раз в пять минут, пока программа открыта.", "Telefon fonda kuzatishga ruxsat bermadi — nuqta dastur ochiq paytda besh daqiqada bir ketadi.") };
+  }
+  if (!status.always) return { tone: "warning", title: t("Слежение идёт, пока программу не закрыли", "Kuzatuv dastur yopilguncha ishlaydi"), text: t("Чтобы след не прерывался, выберите в настройках «Разрешить всегда».", "Yo'l uzilmasligi uchun sozlamalarda «Har doim ruxsat»ni tanlang."), fix: toSettings(t) };
+  return { tone: "success", title: t("Слежение работает", "Kuzatuv ishlayapti") };
+}
+
+function Accuracy({ metres }: { metres: number }) {
   const t = useT();
-  const level = accuracy < 10 ? 4 : accuracy < 50 ? 3 : accuracy < 200 ? 2 : 1;
-  const color = level === 4 ? colors.status.success : level === 3 ? colors.status.info : level === 2 ? colors.status.warning : colors.status.danger;
+  const colors = useThemeColors();
+  const [level, color, word] =
+    metres < 10 ? [4, colors.status.success, t("отличная", "a'lo")] as const
+    : metres < 50 ? [3, colors.status.info, t("хорошая", "yaxshi")] as const
+    : metres < 200 ? [2, colors.status.warning, t("средняя", "o'rtacha")] as const
+    : [1, colors.status.danger, t("слабая", "past")] as const;
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-      {[1, 2, 3, 4].map(i => (
-        <View key={i} style={{ width: 6, height: 12, borderRadius: 3, backgroundColor: i <= level ? color : colors.bg.elevated }} />
-      ))}
-      <Text style={{ fontSize: Typography.size.xs, marginLeft: 4, fontFamily: Typography.fontMedium, color }}>
-        {accuracy < 10 ? t("Отличный", "A'lo") : accuracy < 50 ? t("Хороший", "Yaxshi") : accuracy < 200 ? t("Нормальный", "O'rtacha") : t("Слабый", "Kuchsiz")} {t("сигнал", "signal")}
+      {[1, 2, 3, 4].map(i => <View key={i} style={{ width: 6, height: 12, borderRadius: 3, backgroundColor: i <= level ? color : colors.bg.elevated }} />)}
+      <Text style={{ marginLeft: 4, fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.secondary }}>
+        {t(`точность ${word}, ±${Math.round(metres)} м`, `aniqlik ${word}, ±${Math.round(metres)} m`)}
       </Text>
     </View>
   );
 }
 
-const AUTO_TRACK_KEY = "gps_auto_track";
+function FixButton({ fix }: { fix: NonNullable<Said["fix"]> }) {
+  const colors = useThemeColors();
+  return (
+    <Pressable onPress={fix.run} accessibilityRole="button" style={{ minHeight: 44, alignSelf: "flex-start", justifyContent: "center" }}>
+      <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.accent.primary }}>{fix.label}</Text>
+    </Pressable>
+  );
+}
 
 export default function GpsScreen() {
   const router = useRouter();
@@ -55,213 +90,16 @@ export default function GpsScreen() {
   const t = useT();
   const lang = useLang();
   const insets = useSafeAreaInsets();
-  const [state, setState] = useState<GpsState>("idle");
-  const [coords, setCoords] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
-  // Код ошибки, а не текст: слово подбирается при отрисовке на текущем языке,
-  // и locate() не зависит от t — иначе смена языка перезапускала бы слежение.
-  const [error, setError] = useState<"" | "permission" | "gps" | "offline">("");
-  const [autoTrack, setAutoTrack] = useState(false);
-  // Фоновое слежение не дали — почему: показывается под переключателем.
-  // Хранится причина, а не текст: слово подбирается при отрисовке на текущем языке.
-  const [trackNotice, setTrackNotice] = useState("");
+  const { wants, status, shared, waiting, lastAt, share, turn } = useGps();
+  const { control } = usePullRefresh(share);
   const [askConsent, setAskConsent] = useState(false);
-  const [lastSent, setLastSent] = useState<Date | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const isLocating = useRef(false);
-  const spin = useSharedValue(0);
 
-  /*
-    Восстановление после перезапуска — только если разрешение ещё живо.
-
-    Прежде трекинг включался по сохранённому признаку безоговорочно. Если
-    человек тем временем отозвал доступ к геолокации в настройках телефона,
-    приложение при следующем запуске молча просило разрешение снова —
-    системным окном, без всякого разъяснения. Это ровно тот случай, который
-    правило Google и запрещает: окно говорит «разрешить доступ», а о том, что
-    след увидит начальник, не говорит ничего.
-
-    Теперь так: разрешение на месте — продолжаем молча, человек согласие уже
-    давал. Разрешения нет — трекинг остаётся выключенным, и когда человек
-    включит его сам, он снова увидит раскрытие.
-  */
-  // Пока флаг не дочитан с диска, ни писать его, ни трогать задачу нельзя:
-  // первый рендер видел autoTrack=false, снимал системную задачу и записывал
-  // «false», а через сотни миллисекунд восстановление включало всё заново.
-  // Убитый в этом окне процесс оставлял слежение выключенным молча.
-  const hydrated = useRef(false);
-  useEffect(() => {
-    AsyncStorage.getItem(AUTO_TRACK_KEY).then(async v => {
-      const granted = v === "true" && (await Location.getBackgroundPermissionsAsync()).status === "granted";
-      hydrated.current = true;
-      if (granted) setAutoTrack(true);
-    });
-  }, []);
-
-  useEffect(() => { if (hydrated.current) AsyncStorage.setItem(AUTO_TRACK_KEY, String(autoTrack)); }, [autoTrack]);
-
-  const locate = async () => {
-    if (isLocating.current) return;
-    isLocating.current = true;
-    setState("locating");
-    setError("");
-
-    let { status } = await Location.getForegroundPermissionsAsync();
-    if (status === "undetermined") ({ status } = await Location.requestForegroundPermissionsAsync());
-    if (status !== "granted") {
-      setError("permission");
-      setState("error");
-      isLocating.current = false;
-      return;
-    }
-
-    /**
-     * Снять точку и отправить — это два разных дела, и падают они по разным
-     * причинам.
-     *
-     * Раньше оба были под одним catch с текстом «Не удалось определить
-     * местоположение. Проверьте GPS». Координаты к тому мигу уже получены и
-     * показаны на экране, а виноватой названа спутниковая связь: агент лез
-     * чинить GPS, когда сломана сеть.
-     *
-     * Хуже: снятая точка при обрыве связи пропадала совсем. Рядом лежит
-     * буфер, сделанный для фоновых точек ровно на этот случай, — им и
-     * пользуемся. Дыру в маршруте потом нечем восстановить.
-     */
-    try {
-      let c: { lat: number; lng: number; accuracy: number; mocked: boolean };
-      let batteryPct: number | undefined;
-
-      try {
-        const [pos, battery] = await Promise.all([
-          Promise.race([
-            Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
-            new Promise<never>((_, reject) => setTimeout(() => reject(new Error("GPS timeout")), 15_000)),
-          ]),
-          batteryPercent(),
-        ]);
-        c = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy ?? 999, mocked: pos.mocked === true };
-        batteryPct = battery;
-      } catch {
-        // Вот здесь виноват действительно GPS: координат нет.
-        setError("gps");
-        setState("error");
-        setLastSent(null);
-        return;
-      }
-
-      setCoords(c);
-
-      try {
-        await saveLocation(c.lat, c.lng, c.accuracy, batteryPct, undefined, c.mocked);
-        setState("success");
-        setLastSent(new Date());
-      } catch {
-        // Координаты есть, не дошла отправка. Точку в буфер, а не в мусор.
-        await bufferLocation({
-          lat: c.lat,
-          lng: c.lng,
-          accuracy: c.accuracy,
-          batteryLevel: batteryPct,
-          recordedAt: new Date().toISOString(),
-          mocked: c.mocked,
-        });
-        setError("offline");
-        setState("error");
-        setLastSent(null);
-      }
-    } finally {
-      isLocating.current = false;
-    }
-  };
-
-  /* ═════════════════════════════════════════════════════════════════════════
-     Точку снимает КТО-ТО ОДИН.
-
-     ── Что было ─────────────────────────────────────────────────────────────
-
-     При включённом трекинге работали сразу два источника:
-
-       • системная задача (backgroundLocation): отдаёт точку, когда агент
-         сдвинулся на 50 метров, и не чаще раза в две минуты;
-       • свой таймер в экране: раз в пять минут будил приёмник НЕЗАВИСИМО от
-         того, двигался человек или нет.
-
-     Второй и сажал батарею. Агент сидит в магазине, обедает или стоит в
-     пробке — телефон всё равно каждые пять минут берёт свежую точку, ту же
-     самую, что и в прошлый раз. Система в это время уже знает, где телефон,
-     и отдала бы это даром.
-
-     ── Как теперь ───────────────────────────────────────────────────────────
-
-     Если системная задача запустилась — своего таймера нет вовсе: она
-     работает и когда приложение свёрнуто, и когда открыто. Таймер остаётся
-     ЗАПАСНЫМ ходом и включается только там, где разрешения на фоновую
-     геолокацию не дали: без него у такого агента следа не будет совсем.
-     ═════════════════════════════════════════════════════════════════════════ */
-  useEffect(() => {
-    if (!autoTrack) {
-      if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
-      if (hydrated.current) stopBackgroundTracking();
-      // Пометка про «только на экране» без слежения не нужна — снять в
-      // продолжении, а не синхронно (см. ниже).
-      void Promise.resolve().then(() => setTrackNotice(""));
-      return;
-    }
-
-    let cancelled = false;
-    // Первую точку — сразу: человек включил трекинг и должен увидеть, что он
-    // работает, а не ждать первого шага или пяти минут.
-    void locate();
-
-    // Пометка ставится в продолжении промиса, не синхронно в эффекте:
-    // синхронный setState здесь — лишний рендер, и линтер его не пропускает.
-    startBackgroundTracking().then(result => {
-      if (cancelled) return;
-      if (result.success) { setTrackNotice(""); return; }
-      if (__DEV__) console.log("Background location not started:", result.reason);
-      setTrackNotice(result.reason || "failed");
-      // Запасной ход — только когда система следить отказалась.
-      intervalRef.current = setInterval(locate, FALLBACK_TRACK_MS);
-    });
-
-    return () => {
-      cancelled = true;
-      if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
-    };
-  }, [autoTrack]);
-
-  useEffect(() => {
-    if (state === "locating") spin.value = withRepeat(withTiming(1, { duration: 1000 }), -1, false);
-    else cancelAnimation(spin);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
-
-  const errorText = error === "permission"
-    ? t("Доступ к геолокации запрещён. Разрешите в настройках.", "Joylashuvga ruxsat yo'q. Sozlamalardan ruxsat bering.")
-    : error === "gps"
-      ? t("Не удалось определить местоположение. Проверьте, включён ли GPS.", "Joylashuv aniqlanmadi. GPS yoqilganini tekshiring.")
-      : error === "offline"
-        ? t("Точка снята, но не отправлена — нет связи. Она сохранена и уйдёт сама, когда связь появится.", "Nuqta olindi, lekin yuborilmadi — aloqa yo'q. U saqlandi va aloqa paydo bo'lganda o'zi ketadi.")
-        : "";
-
-  const trackNoticeText = !trackNotice ? ""
-    : trackNotice === "background_unavailable_in_expo_go"
-      ? t("В Expo Go на iPhone фоновое слежение недоступно — точки уходят, пока экран открыт. В установленном приложении работает в фоне.", "iPhone'da Expo Go'da fon kuzatuvi ishlamaydi — nuqtalar ekran ochiq paytda ketadi. O'rnatilgan ilovada fonda ishlaydi.")
-      : trackNotice === "background_permission_denied"
-        ? t("Фоновая геолокация не разрешена — точки уходят, пока экран открыт. Разрешите «Всегда» в настройках.", "Fonda joylashuvga ruxsat yo'q — nuqtalar ekran ochiq paytda ketadi. Sozlamalarda «Har doim»ga ruxsat bering.")
-        : t("Фоновое слежение не запустилось — точки уходят, пока экран открыт.", "Fon kuzatuvi ishga tushmadi — nuqtalar ekran ochiq paytda ketadi.");
-
-  const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value * 360}deg` }] }));
-
-  const handleRefresh = async () => { setRefreshing(true); await locate(); setRefreshing(false); };
-
-  const statusMeta = {
-    idle: { icon: "navigation" as const, gradient: true, text: t("Нажмите кнопку, чтобы поделиться геолокацией", "Joylashuvni yuborish uchun tugmani bosing"), color: colors.text.secondary },
-    locating: { icon: "loader" as const, gradient: true, text: t("Определяем местоположение…", "Joylashuv aniqlanmoqda…"), color: colors.text.secondary },
-    success: { icon: "check" as const, gradient: false, text: t("Геолокация успешно отправлена", "Joylashuv yuborildi"), color: colors.status.success },
-    error: { icon: "alert-triangle" as const, gradient: false, text: errorText, color: colors.status.danger },
-  }[state];
+  const looking = shared.state === "looking";
+  const said = sharedWords(shared, t);
+  const track = trackWords(status, t);
+  const ink = said.tone === "default" ? colors.text.secondary : colors.status[`${said.tone}Ink`];
+  const at = lastAt === null ? null : new Date(lastAt);
+  const lastWords = at && (dayKey(at) === dayKey(new Date()) ? clock(at.toISOString()) : `${dayMonth(at, lang)}, ${clock(at.toISOString())}`);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
@@ -273,68 +111,42 @@ export default function GpsScreen() {
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xxl, color: colors.text.primary }}>{t("Геолокация", "Geolokatsiya")}</Text>
-          <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.secondary, marginTop: 2 }}>{t("координаты уходят сами при визите", "koordinatalar tashrifda o'zi ketadi")}</Text>
+          <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.secondary, marginTop: 2 }}>{t("при визите точка уходит сама", "tashrifda nuqta o'zi ketadi")}</Text>
         </View>
       </View>
-    <ScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={{ padding: Spacing.base, paddingBottom: insets.bottom + 100, gap: Spacing.sm }}
-      showsVerticalScrollIndicator={false}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent.primary} />}
-    >
-      {/* Status card */}
-      <FadeInItem delay={0}>
-        <Card style={{ alignItems: "center", paddingVertical: Spacing["2xl"] }}>
-          {statusMeta.gradient ? (
-            <LinearGradient colors={Gradients.primarySoft} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 84, height: 84, borderRadius: Radii.full, alignItems: "center", justifyContent: "center", marginBottom: Spacing.md }}>
-              <Animated.View style={state === "locating" ? spinStyle : undefined}>
-                <Feather name={statusMeta.icon} size={32} color={colors.brand.primaryLight} />
-              </Animated.View>
-            </LinearGradient>
-          ) : (
-            <View style={{ width: 84, height: 84, borderRadius: Radii.full, alignItems: "center", justifyContent: "center", marginBottom: Spacing.md, backgroundColor: state === "success" ? colors.status.successDim : colors.status.dangerDim }}>
-              <Feather name={statusMeta.icon} size={32} color={statusMeta.color} />
-            </View>
-          )}
-          <Text style={{ fontSize: Typography.size.base, fontFamily: Typography.fontMedium, textAlign: "center", lineHeight: 22, paddingHorizontal: Spacing.base, color: statusMeta.color }}>{statusMeta.text}</Text>
 
-          {coords && state === "success" && (
-            <View style={{ marginTop: Spacing.md, alignItems: "center", gap: Spacing.sm }}>
-              <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontMono, color: colors.text.secondary, letterSpacing: 0.5 }}>{coords.lat.toFixed(6)}, {coords.lng.toFixed(6)}</Text>
-              <AccuracyBar accuracy={coords.accuracy} colors={colors} />
-            </View>
-          )}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: Spacing.base, paddingBottom: insets.bottom + 100, gap: Spacing.sm }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={control}
+      >
+        <Card style={{ alignItems: "center", paddingVertical: Spacing["2xl"], gap: Spacing.sm }}>
+          <View style={{ width: 84, height: 84, borderRadius: Radii.full, alignItems: "center", justifyContent: "center", marginBottom: Spacing.xs, backgroundColor: said.tone === "default" ? colors.brand.primaryDim : colors.status[`${said.tone}Dim`] }}>
+            {looking ? <ActivityIndicator size="large" color={colors.accent.primary} />
+              : <Feather name={said.tone === "success" ? "check" : said.tone === "default" ? "navigation" : said.tone === "warning" ? "clock" : "alert-triangle"} size={32} color={said.tone === "default" ? colors.accent.primary : ink} />}
+          </View>
+          <Text testID="gps-said" style={{ textAlign: "center", fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, lineHeight: 22, color: ink }}>{said.title}</Text>
+          {said.text ? <Text style={{ textAlign: "center", fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 19, color: colors.text.secondary }}>{said.text}</Text> : null}
+          {"point" in shared ? <Accuracy metres={shared.point.accuracy} /> : null}
+          {said.fix ? <View style={{ alignSelf: "center" }}><FixButton fix={said.fix} /></View> : null}
         </Card>
-      </FadeInItem>
 
-      {/* Manual share button */}
-      <FadeInItem delay={40}>
-        <Button variant="primary" size="lg" fullWidth icon={state === "locating" ? undefined : "map-pin"} loading={state === "locating"} onPress={locate} disabled={state === "locating"}>
-          {state === "locating" ? t("Определяем…", "Aniqlanmoqda…") : t("Поделиться геолокацией", "Joylashuvni yuborish")}
+        <Button variant="primary" size="lg" fullWidth icon={looking ? undefined : "map-pin"} loading={looking} onPress={share} disabled={looking}>
+          {looking ? t("Определяем…", "Aniqlanmoqda…") : t("Поделиться геолокацией", "Joylashuvni yuborish")}
         </Button>
-      </FadeInItem>
 
-      {/* Auto-tracking toggle */}
-      <FadeInItem delay={80}>
         <Card>
           <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md }}>
             <View style={{ width: 40, height: 40, borderRadius: Radii.md, backgroundColor: colors.brand.primaryDim, alignItems: "center", justifyContent: "center" }}>
-              <Feather name="repeat" size={18} color={colors.brand.primaryLight} />
+              <Feather name="repeat" size={18} color={colors.accent.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: Typography.size.base, fontFamily: Typography.fontSemibold, color: colors.text.primary }}>{t("Авто-слежение", "Avto-kuzatuv")}</Text>
-              {/*
-                Подпись говорит, как оно работает НА САМОМ ДЕЛЕ.
-
-                «Каждые 2 минуты» было неправдой в обе стороны: стоящий на
-                месте агент слал точку раз в пять минут своим таймером, а
-                идущий — по сдвигу на 50 метров. И главное, из «каждые две
-                минуты» человек делает вывод, что телефон всё время что-то
-                считает, — а он молчит, пока агент не двинулся. Это и есть
-                причина, по которой батарея не садится.
-              */}
-              <Text style={{ fontSize: Typography.size.sm, color: colors.text.muted, marginTop: 2 }}>
-                {t("Отправка при перемещении, не чаще раза в 2 минуты", "Harakatlanganda yuboriladi, 2 daqiqada bir martadan ko'p emas")}
+              <Text style={{ fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.tertiary, marginTop: 2 }}>
+                {Platform.OS === "ios"
+                  ? t("точка, когда вы перемещаетесь, не чаще раза в 2 минуты", "siz harakatlanganda nuqta, 2 daqiqada bir martadan ko'p emas")
+                  : t("в пути — точка раз в 2 минуты, на месте — раз в 10", "yo'lda — 2 daqiqada bir nuqta, joyida — 10 daqiqada")}
               </Text>
             </View>
             {/*
@@ -344,72 +156,63 @@ export default function GpsScreen() {
               разрешения, и согласие отдельным действием. Системное окно
               говорит «разрешить доступ к местоположению» и НЕ говорит, что
               след увидит начальник, — а человек соглашается именно на это.
-
-              Выключение спрашивать не о чем: отказаться от слежки можно без
-              объяснений и мгновенно.
+              Отказаться от слежки можно без объяснений и мгновенно.
             */}
             <Switch
-              value={autoTrack}
+              testID="gps-track"
+              value={wants === true}
+              disabled={wants === null}
               onValueChange={v => {
-                Haptics.selectionAsync();
+                haptic("selection");
                 if (v) setAskConsent(true);
-                else setAutoTrack(false);
+                else void turn(false);
               }}
               trackColor={{ false: colors.bg.elevated, true: colors.brand.primary }}
-              thumbColor="#fff"
+              thumbColor="#ffffff"
             />
           </View>
-          {autoTrack && (
+          {wants ? (
             <View style={{ marginTop: Spacing.md, paddingTop: Spacing.md, borderTopWidth: 1, borderTopColor: colors.border.subtle, gap: 8 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Badge variant={trackNotice ? "warning" : "success"}>{trackNoticeText ? t("Слежение только на экране", "Kuzatuv faqat ekranda") : t("Авто-слежение активно", "Avto-kuzatuv yoqilgan")}</Badge>
-              </View>
-              {trackNoticeText ? (
-                <Text testID="track-notice" style={{ fontSize: Typography.size.xs, color: colors.text.secondary, lineHeight: 16 }}>{trackNoticeText}</Text>
-              ) : null}
+              <Badge variant={track.tone}>{track.title}</Badge>
+              {track.text ? <Text testID="track-notice" style={{ fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary }}>{track.text}</Text> : null}
+              {track.fix ? <FixButton fix={track.fix} /> : null}
             </View>
-          )}
+          ) : null}
         </Card>
-      </FadeInItem>
+
+        {lastWords || waiting > 0 ? (
+          <Card style={{ gap: Spacing.sm }}>
+            {lastWords ? (
+              <View style={{ flexDirection: "row", justifyContent: "space-between", gap: Spacing.md }}>
+                <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.base, color: colors.text.secondary }}>{t("Последняя точка", "Oxirgi nuqta")}</Text>
+                <Text testID="gps-last" style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{lastWords}</Text>
+              </View>
+            ) : null}
+            {waiting > 0 ? (
+              <Text testID="gps-waiting" style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 19, color: colors.status.warningInk }}>
+                {t(`Не отправлено: ${waiting} ${plural(waiting, "точка", "точки", "точек")}. Отправится само, когда появится связь.`, `Yuborilmagan: ${waiting} ta nuqta. Aloqa paydo bo'lganda o'zi ketadi.`)}
+              </Text>
+            ) : null}
+          </Card>
+        ) : null}
+
+        <Card variant="accent">
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
+            <Feather name="info" size={15} color={colors.accent.primary} />
+            <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: colors.text.primary }}>{t("Кто это видит", "Buni kim ko'radi")}</Text>
+          </View>
+          <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.secondary, lineHeight: 20 }}>
+            {t("Точки видят супервайзер и руководитель на карте. По ним подтверждаются визиты: были ли вы у магазина.", "Nuqtalarni supervayzer va rahbar xaritada ko'radi. Ular bilan tashriflar tasdiqlanadi: do'kon oldida bo'lganmisiz.")}
+          </Text>
+        </Card>
+      </ScrollView>
 
       <LocationDisclosure
         visible={askConsent}
-        onAccept={() => { setAskConsent(false); setAutoTrack(true); }}
-        /* Отказ ничего не включает и ни к чему не ведёт: трекинг остаётся
-           выключенным, экран работает как работал. */
+        onAccept={() => { setAskConsent(false); void turn(true); }}
+        // Отказ ничего не включает и ни к чему не ведёт.
         onDecline={() => setAskConsent(false)}
       />
-
-      {/* Last sent */}
-      {lastSent && (
-        <FadeInItem delay={100}>
-          <Card style={{ alignItems: "center", paddingVertical: Spacing.lg }}>
-            <Text style={{ fontSize: Typography.size.xs, fontFamily: Typography.fontBold, color: colors.text.muted, letterSpacing: 1.5, marginBottom: 4 }}>{t("ПОСЛЕДНЯЯ ОТПРАВКА", "OXIRGI YUBORISH")}</Text>
-            <Text style={{ fontSize: Typography.size["2xl"], color: colors.text.primary, fontVariant: ["tabular-nums"], fontFamily: Typography.fontMono }}>
-              {lastSent.toLocaleTimeString(lang === "uz" ? "uz-Latn-UZ" : "ru", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-            </Text>
-            {coords && (
-              <Text style={{ fontSize: Typography.size.xs, color: colors.text.muted, marginTop: 4, fontFamily: Typography.fontMono }}>
-                {coords.lat.toFixed(5)}° N, {coords.lng.toFixed(5)}° E · ±{Math.round(coords.accuracy)} {t("м", "m")}
-              </Text>
-            )}
-          </Card>
-        </FadeInItem>
-      )}
-
-      {/* Info */}
-      <FadeInItem delay={120}>
-        <Card variant="accent">
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
-            <Feather name="info" size={15} color={colors.brand.primaryLight} />
-            <Text style={{ fontSize: Typography.size.sm, fontFamily: Typography.fontSemibold, color: colors.text.primary }}>{t("Как это работает", "Bu qanday ishlaydi")}</Text>
-          </View>
-          <Text style={{ fontSize: Typography.size.sm, color: colors.text.secondary, lineHeight: 20 }}>
-            {t("Ваши координаты будут видны супервайзеру на карте. Это помогает планировать маршруты и подтверждать посещения магазинов.", "Koordinatalaringiz supervayzerga xaritada ko'rinadi. Bu marshrutlarni rejalashtirish va do'kon tashriflarini tasdiqlashga yordam beradi.")}
-          </Text>
-        </Card>
-      </FadeInItem>
-    </ScrollView>
     </View>
   );
 }

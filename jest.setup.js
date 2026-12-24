@@ -42,12 +42,14 @@ jest.mock("expo-task-manager", () => ({
 
 jest.mock("expo-location", () => ({
   Accuracy: { Lowest: 1, Low: 2, Balanced: 3, High: 4, Highest: 5, BestForNavigation: 6 },
+  ActivityType: { Other: 1, AutomotiveNavigation: 2, Fitness: 3, OtherNavigation: 4, Airborne: 5 },
   startLocationUpdatesAsync: jest.fn(async () => {}),
   stopLocationUpdatesAsync: jest.fn(async () => {}),
   hasStartedLocationUpdatesAsync: jest.fn(async () => false),
   requestForegroundPermissionsAsync: jest.fn(async () => ({ status: "granted" })),
   requestBackgroundPermissionsAsync: jest.fn(async () => ({ status: "granted" })),
   getForegroundPermissionsAsync: jest.fn(async () => ({ status: "granted" })),
+  getBackgroundPermissionsAsync: jest.fn(async () => ({ status: "granted" })),
   getCurrentPositionAsync: jest.fn(async () => ({
     coords: { latitude: 41.3, longitude: 69.24, accuracy: 10 },
     timestamp: 0,

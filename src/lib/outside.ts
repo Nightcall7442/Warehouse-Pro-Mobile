@@ -1,11 +1,11 @@
 /**
- * Наружу из приложения: звонок и карта.
+ * Наружу из приложения: звонок, карта и настройки телефона.
  *
  * Без canOpenURL: на Android 11 и новее он отвечает «нельзя» про звонок и
  * карты, хотя открыть их можно, — и кнопка молчала. Открываем сразу, а отказ
  * говорим словами.
  */
-import { Linking } from "react-native";
+import { Linking, Platform } from "react-native";
 import { tt } from "../i18n";
 import { notify } from "../store/toast";
 
@@ -22,4 +22,17 @@ export function callPhone(phone: string): void {
 
 export function openMap(url: string): void {
   open(url, tt("Не получилось открыть карту", "Xaritani ochib bo'lmadi"));
+}
+
+/** Разрешения этой программы. */
+export function openAppSettings(): void {
+  void Linking.openSettings?.()?.catch?.(() => {});
+}
+
+/** Включатель геолокации самого телефона. */
+export async function openLocationSwitch(): Promise<void> {
+  if (Platform.OS === "android") {
+    try { await Linking.sendIntent("android.settings.LOCATION_SOURCE_SETTINGS"); return; } catch { /* оболочка без этого экрана — общие настройки */ }
+  }
+  openAppSettings();
 }

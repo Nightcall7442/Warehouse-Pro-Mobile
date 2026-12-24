@@ -53,10 +53,8 @@ jest.mock("../api", () => ({
 }));
 
 jest.mock("../backgroundLocation", () => ({
-  startBackgroundTracking: jest.fn(async () => ({ success: true })),
   stopBackgroundTracking: jest.fn(async () => {}),
   settleUnownedPoints: jest.fn(async () => {}),
-  isBackgroundTrackingActive: jest.fn(async () => false),
 }));
 
 // ── Окружение экрана заказа ─────────────────────────────────────────────────

@@ -10,7 +10,7 @@ import { readableInk } from "../lib/contrast";
 import { ShimmerSkeleton } from "./Animated";
 import { useThemeColors, useThemeStore } from "../store/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import * as Haptics from "expo-haptics";
+import { haptic as buzz } from "../lib/haptics";
 import { formatMoney } from "../store/branding";
 import { useT } from "../i18n";
 
@@ -73,7 +73,7 @@ export function Card({ children, style, onPress, variant = "default", haptic = t
   if (onPress) {
     return (
       <TouchableOpacity activeOpacity={0.85} onPress={() => {
-        if (haptic) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        if (haptic) buzz("light");
         onPress();
       }}>
         {content}
@@ -119,7 +119,7 @@ export function Button({
   const shadowColor = isDark ? DarkShadowColor : Shadows.xs.shadowColor;
 
   const handlePress = (e: import("react-native").GestureResponderEvent) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    buzz("medium");
     _onPress?.(e);
   };
 

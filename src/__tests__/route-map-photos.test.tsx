@@ -86,36 +86,6 @@ describe("маршрут курьера", () => {
   });
 });
 
-describe("карта слежения", () => {
-  const src = read("../components/YandexMapView.tsx");
-
-  it("страница собирается один раз, а не на каждый ответ опроса", () => {
-    // Html лежит в ref и не пересобирается: иначе карта перезагружается на
-    // каждый ответ опроса — моргает и теряет выставленный человеком масштаб.
-    expect(/htmlRef|sourceRef/.test(src)).toBe(true);
-    expect(src).not.toContain("buildHtml(markers");
-  });
-
-  it("маркеры приезжают вставкой в уже открытую страницу", () => {
-    // Имя функции не важно — важно, что метки вставляются в живую страницу
-    // через injectJavaScript, а не приезжают с новой сборкой html.
-    expect(/function (setMarkers|updateMarkers)\(/.test(src)).toBe(true);
-    expect(/injectJavaScript\(`(setMarkers|updateMarkers)\(/.test(src)).toBe(true);
-  });
-
-  it("список маркеров передаётся строкой, а не вклеивается в код", () => {
-    // Имя агента приходит с сервера: внутри injectJavaScript это чужой текст.
-    expect(src).toContain("JSON.parse(json)");
-  });
-
-  it("общий вид выставляется один раз — дальше масштаб принадлежит человеку", () => {
-    // Каждые 15 секунд приезжает новое положение агентов. Подгонять под них
-    // рамку значило бы отбирать приближение, которое супервайзер только что
-    // выставил, — поэтому общий вид ставится единожды и запоминается флагом.
-    expect(/fitted|didFit|firstFit/.test(src)).toBe(true);
-  });
-});
-
 describe("каталог", () => {
   const src = read("../../app/(tabs)/catalog.tsx");
 

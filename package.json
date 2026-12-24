@@ -1,7 +1,7 @@
 {
   "name": "warehouse-pro-agent",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.js",
   "scripts": {
     "start": "expo start --clear",
     "start:tunnel": "expo start --tunnel --clear",

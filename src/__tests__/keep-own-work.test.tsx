@@ -67,7 +67,7 @@ jest.mock("axios", () => {
   const h: { req?: (c: any) => Promise<any>; err?: (e: any) => Promise<any> } = {};
   const call = async (url: string, body?: any) => {
     const cfg = await h.req!({ url, headers: {} });
-    const fail = (extra: object) => h.err!(Object.assign(new Error("Network Error"), { config: { url } }, extra));
+    const fail = (extra: object) => h.err!(Object.assign(new Error("Network Error"), { config: { url, headers: cfg.headers } }, extra));
     const procedure = url.replace(/^\//, "").split("?")[0];
     mockServer.tried.push(procedure);
     if (!mockServer.online) return fail({});
@@ -99,7 +99,8 @@ jest.mock("axios", () => {
     create: () => instance,
     isAxiosError: () => true,
     // Вход: новый токен на каждый вход, как у настоящего сервера.
-    post: async (_url: string, body: { email: string }) => {
+    post: async (url: string, body: { email: string }) => {
+      if (url.endsWith("/api/logout")) return { data: { success: true } };
       const user = mockServer.people[body.email];
       const token = `${user.id}-${++mockServer.seq}`;
       mockServer.tokens[token] = user;
@@ -161,7 +162,7 @@ async function expireSession() {
 const pt = (n: number) => ({ lat: 41 + n / 1000, lng: 69.24, accuracy: 10, recordedAt: `2026-09-28T10:00:${String(n).padStart(2, "0")}.000Z` });
 const stored = async () => JSON.parse((await AsyncStorage.getItem("pending_locations")) ?? "[]") as { lat: number; ownerId?: number }[];
 /** Кто что отправил: [автор по токену, широта]. */
-const sentPoints = () => mockServer.sent.filter(s => s.procedure === "agent.saveLocation").map(s => [s.userId, Number(s.input.lat)]);
+const sentPoints = () => mockServer.sent.filter(s => s.procedure === "agent.saveLocations").flatMap(s => s.input.points.map((p: { lat: string }) => [s.userId, Number(p.lat)]));
 
 const ORDER_DRAFT = {
   shop: { id: 1, name: "Магазин у дома" },
@@ -880,37 +881,51 @@ describe("смена входа посреди прохода: остаток А
     }
   });
 
-  it("точки GPS из буфера", async () => {
+  it("точки GPS из буфера: вторая порция ждёт хозяина", async () => {
+    // За раз сервер берёт двести точек — остаток уходит следующим запросом.
+    const day = Array.from({ length: 201 }, (_, n) => ({ ...pt(n), recordedAt: new Date(Date.parse("2026-09-28T10:00:00.000Z") + n * 120_000).toISOString() }));
     await signIn(A);
-    await bufferLocation(pt(1), pt(2));
-    let release: () => void = () => {};
-    let first = true;
-    mockServer.gate = p => { if (p !== "agent.saveLocation" || !first) return undefined; first = false; return new Promise<void>(r => { release = r; }); };
-    const flushing = flushPendingLocations();
-    await waitFor(() => expect(sentPoints()).toHaveLength(1));
-    // Выход ждёт своей очереди к буферу, поэтому ответ приходит, пока выход в пути.
-    const out = useAuthStore.getState().logout();
-    await waitFor(async () => expect(await AsyncStorage.getItem("gps_owner")).toBeNull());
-    release();
-    await flushing;
-    await out;
-    mockServer.gate = undefined;
-    await signIn(B);
+    await bufferLocation(...day);
+    expect(await switchMidPass("agent.saveLocations", flushPendingLocations)).toEqual([A.id]);
+    expect(sentPoints()).toHaveLength(200);
     await flushPendingLocations();
-    expect(sentPoints()).toEqual([[A.id, pt(1).lat]]);
-    expect((await stored()).map(p => [p.lat, p.ownerId])).toEqual([[pt(2).lat, A.id]]);
+    expect((await stored()).map(p => [p.lat, p.ownerId])).toEqual([[pt(200).lat, A.id]]);
     await backAsA();
     await flushPendingLocations();
-    expect(sentPoints()).toEqual([[A.id, pt(1).lat], [A.id, pt(2).lat]]);
+    expect(sentPoints()).toHaveLength(201);
+    expect(sentBy("agent.saveLocations")).toEqual([A.id, A.id]);
+    expect(await stored()).toEqual([]);
   });
 
-  it("пачка точек от системы", async () => {
-    const task = (require("expo-task-manager").defineTask as jest.Mock).mock.calls.find(c => c[0] === "background-location-task")![1];
-    const fix = (n: number) => ({ coords: { latitude: pt(n).lat, longitude: 69.24, accuracy: 10 }, timestamp: Date.parse(pt(n).recordedAt) });
+  it("выход не ждёт ответа на точки: экран входа появляется сразу", async () => {
+    // Раньше проход держал буфер, пока сервер не ответит, а выход ждал буфер.
     await signIn(A);
-    expect(await switchMidPass("agent.saveLocation", () => task({ data: { locations: [fix(1), fix(2)] }, error: null }))).toEqual([A.id]);
-    // Вторая точка — в буфере под А, а не у сервера под Б.
-    expect((await stored()).map(p => [p.lat, p.ownerId])).toEqual([[pt(2).lat, A.id]]);
+    await bufferLocation(pt(1));
+    let release: () => void = () => {};
+    mockServer.gate = p => (p === "agent.saveLocations" ? new Promise<void>(r => { release = r; }) : undefined);
+    const flushing = flushPendingLocations();
+    await waitFor(() => expect(sentPoints()).toHaveLength(1));
+    await useAuthStore.getState().logout();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    release();
+    await flushing;
+    expect(await stored()).toEqual([]);
+  });
+
+  it("пачка точек от системы: связь пропала на полпути — точки лежат под А, Б их не отправляет", async () => {
+    const task = (require("expo-task-manager").defineTask as jest.Mock).mock.calls.find(c => c[0] === "background-location-task")![1];
+    // Час между точками: частые система отдаёт, но на карту они не идут.
+    const at = (n: number) => Date.parse("2026-09-28T10:00:00.000Z") + n * 3_600_000;
+    const fix = (n: number) => ({ coords: { latitude: pt(n).lat, longitude: 69.24, accuracy: 10 }, timestamp: at(n) });
+    await signIn(A);
+    mockServer.online = false;
+    await task({ data: { locations: [fix(1), fix(2)] }, error: null });
+    mockServer.online = true;
+    await useAuthStore.getState().logout();
+    await signIn(B);
+    await flushPendingLocations();
+    expect(sentPoints()).toEqual([]);
+    expect((await stored()).map(p => [p.lat, p.ownerId])).toEqual([[pt(1).lat, A.id], [pt(2).lat, A.id]]);
   });
 });
 

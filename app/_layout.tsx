@@ -24,14 +24,7 @@ import { useOfflineStore } from "../src/store/offline";
 import { useVisitQueue } from "../src/store/visit-queue";
 import { recoverShot } from "../src/lib/lost-shot";
 import { useShopQueue } from "../src/store/shop-queue";
-/*
-  Фоновая задача GPS объявляется здесь, в точке входа, а не там, где её
-  включают. Когда система будит убитое приложение ради накопленных точек, она
-  поднимает JS-бандл и ищет задачу по имени; вкладка «GPS» при этом не
-  открывается, и объявленная только в ней задача «не найдена» — точки за всё
-  время до следующего запуска вкладки выбрасывались.
-*/
-import { flushPendingLocations } from "../src/backgroundLocation";
+import { flushPendingLocations, keepTracking } from "../src/backgroundLocation";
 import { Typography } from "../src/theme";
 import { useThemeStore } from "../src/store/theme";
 import { useBrandingStore } from "../src/store/branding";
@@ -183,6 +176,16 @@ export function AutoSync() {
   useEffect(() => {
     if (loaded && authed) runSync();
   }, [loaded, authed, runSync]);
+
+  // Слежение включал сам человек — после входа, перезагрузки телефона и
+  // обновления программы оно продолжается, а не ждёт захода на вкладку «GPS».
+  const userId = useAuthStore((s) => s.user?.id);
+  useEffect(() => {
+    if (!authed || userId == null) return;
+    void keepTracking(userId);
+    const app = AppState.addEventListener("change", (s: AppStateStatus) => { if (s === "active") void keepTracking(userId); });
+    return () => app.remove();
+  }, [authed, userId]);
 
   // Снимок визита, сделанный, пока Android выгружал приложение из-под камеры.
   useEffect(() => {

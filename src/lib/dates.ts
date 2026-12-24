@@ -13,10 +13,13 @@ import { uz } from "date-fns/locale/uz";
 
 const words = (lang: string) => ({ locale: lang === "uz" ? uz : ru });
 
+/** Время без пояса: база отдаёт так вычисленные поля, и это Гринвич, а не часы телефона. */
+const BARE = /^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d(\.\d+)?)?$/;
+
 /** Момент из ответа сервера; не разобрали — null, а не «Invalid Date». */
 export function moment(iso: string | null | undefined): Date | null {
   if (!iso) return null;
-  const at = parseISO(iso);
+  const at = parseISO(BARE.test(iso) ? iso.replace(" ", "T") + "Z" : iso);
   return isValid(at) ? at : null;
 }
 
