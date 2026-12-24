@@ -70,6 +70,11 @@ export function isOffice(role: string | undefined): boolean {
   return role === "ceo" || role === "operator";
 }
 
+/** Кто сам ходит по магазинам: свой маршрут, свои отметки. */
+export function walksVisits(role: string | undefined): boolean {
+  return role === "agent" || role === "merchandiser";
+}
+
 /** Кому сервер отдаёт местоположения агентов (agent.getLocations). */
 export function canSeeAgentMap(role: string | undefined): boolean {
   return role === "ceo" || role === "supervisor";

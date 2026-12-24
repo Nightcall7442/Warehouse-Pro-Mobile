@@ -38,6 +38,26 @@ describe("findScanned", () => {
     expect(findScanned(catalog, "4870001234567")?.id).toBe(7);
     expect(findScanned(catalog, " b-2 ")?.id).toBe(8);
     expect(findScanned(catalog, "0000")).toBeUndefined();
+    // Пустое чтение — не «первый товар без штрих-кода».
+    expect(findScanned(catalog, "  ")).toBeUndefined();
+  });
+
+  it("ноль впереди: iPhone его отбрасывает, Excel теряет — товар тот же", () => {
+    const upc = { id: 9, name: "Кола", unitPrice: "1", code: "K", barcode: "0012000001291" };
+    const eight = { id: 10, name: "Жвачка", unitPrice: "1", code: "G", barcode: "1234565" };
+    expect(findScanned([upc, eight], "012000001291")?.id).toBe(9);
+    expect(findScanned([{ ...upc, barcode: "12000001291" }], "0012000001291")?.id).toBe(9);
+    expect(findScanned([upc, eight], "01234565")?.id).toBe(10);
+  });
+
+  it("короткие складские коды нулями различаются", () => {
+    const list = [{ id: 1, name: "a", code: "001" }, { id: 2, name: "b", code: "01" }, { id: 3, name: "c", barcode: "0099" }];
+    expect(findScanned(list, "01")?.id).toBe(2);
+    expect(findScanned(list, "99")).toBeUndefined();
+  });
+
+  it("штрих-код важнее своего кода: совпасть могут цифры разных товаров", () => {
+    expect(findScanned([{ id: 1, name: "a", code: "4870001234567" }, { id: 2, name: "b", barcode: "4870001234567" }], "4870001234567")?.id).toBe(2);
   });
 });
 
@@ -61,8 +81,8 @@ describe("экран выбора товара", () => {
     expect(src).toContain('testID="picker-done"');
     expect(src).toContain('testID="picker-scan"');
     expect(src).toContain("onBarcodeScanned={onScanned}");
-    // повтор одного кода в кадре — через паузу, а не десять раз подряд
-    expect(src).toContain("now - lastScan.current.at < 1500");
+    // Одна коробка в кадре — один плюс: поведение проверяет scan-gate.test.ts.
+    expect(src).toContain("const onScanned = useScanGate(");
   });
 });
 

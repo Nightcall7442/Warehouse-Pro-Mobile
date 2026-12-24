@@ -44,7 +44,10 @@ describe("каталог и экран заказа", () => {
   it("карточка кладёт в корзину и показывает степпер; внизу плашка с итогом и «Оформить»", () => {
     expect(catalog).toContain("onAdd={() => handleAdd(item, 1)} onRemove={() => handleAdd(item, -1)}");
     expect(catalog).toContain("inCart={inCart.get(item.id) ?? 0}");
-    expect(catalog).toContain("{cart.count > 0 && (");
-    expect(catalog).toContain('router.push({ pathname: "/order/new", params: { fromCart: "1" } })');
+    // Плашка одна на каталог и сканер; её поведение — в catalog-screen.test.tsx.
+    expect(catalog).toContain("<CartBar ");
+    const bar = readFileSync("src/components/order/CartBar.tsx", "utf8");
+    expect(bar).toContain("if (cart.count === 0) return null;");
+    expect(bar).toContain('router.push({ pathname: "/order/new", params: { fromCart: "1" } })');
   });
 });

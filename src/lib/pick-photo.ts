@@ -11,17 +11,21 @@ interface Pick { crop?: boolean }
 
 const urisOf = (res: ImagePicker.ImagePickerResult): string[] => (res.canceled ? [] : res.assets.flatMap(a => (a.uri ? [a.uri] : [])));
 
+/** Можно ли включить камеру. Нельзя — говорит об этом и ведёт в настройки: сам телефон второй раз не спросит. */
+export async function allowCamera(): Promise<boolean> {
+  const { granted } = await ImagePicker.requestCameraPermissionsAsync();
+  if (granted) return true;
+  Alert.alert(tt("Нет доступа", "Ruxsat yo'q"), tt("Разрешите доступ к камере в настройках", "Sozlamalarda kameraga ruxsat bering"), [
+    { text: tt("Отмена", "Bekor"), style: "cancel" },
+    { text: tt("Настройки", "Sozlamalar"), onPress: openAppSettings },
+  ]);
+  return false;
+}
+
 /** Снимок с камеры; null — передумал, не разрешил или камера не открылась. */
 export async function takePhoto({ crop }: Pick = {}): Promise<string | null> {
   try {
-    const { granted } = await ImagePicker.requestCameraPermissionsAsync();
-    if (!granted) {
-      Alert.alert(tt("Нет доступа", "Ruxsat yo'q"), tt("Разрешите доступ к камере в настройках", "Sozlamalarda kameraga ruxsat bering"), [
-        { text: tt("Отмена", "Bekor"), style: "cancel" },
-        { text: tt("Настройки", "Sozlamalar"), onPress: openAppSettings },
-      ]);
-      return null;
-    }
+    if (!(await allowCamera())) return null;
     return urisOf(await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.7, ...(crop ? CROP : {}) }))[0] ?? null;
   } catch {
     notify.error(tt("Камера не открылась. Попробуйте ещё раз.", "Kamera ochilmadi. Qayta urinib ko'ring."));

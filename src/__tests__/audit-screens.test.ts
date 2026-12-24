@@ -36,8 +36,6 @@ jest.mock("expo-battery", () => ({
 
 jest.mock("../api", () => ({
   saveLocation: jest.fn(async () => undefined),
-  getProducts: jest.fn(async () => []),
-  getCategories: jest.fn(async () => []),
   createOrder: jest.fn(async () => ({ id: 1 })),
   getMyShops: jest.fn(async () => []),
   getAvailableShops: jest.fn(async () => []),
@@ -122,8 +120,7 @@ jest.mock("../lib/prepare-photo", () => ({
 }));
 
 import React from "react";
-import { render, act, screen, fireEvent, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, act } from "@testing-library/react";
 
 // ── 5. Карта трекинга ───────────────────────────────────────────────────────
 describe("YandexMapView: обновление меток без перезагрузки страницы", () => {
@@ -251,80 +248,5 @@ describe("YandexMapView в веб-сборке: iframe с тем же мосто
     expect(win.eval.mock.calls[0][0]).toContain("updateMarkers(");
     mod.centerOnAgent(ref, 41.55, 60.63);
     expect(win.eval).toHaveBeenLastCalledWith("centerOn(41.55, 60.63, 15);");
-  });
-});
-
-// ── 3 и 4. Каталог: поиск и офлайн-кэш ──────────────────────────────────────
-function withQueryClient(element: React.ReactElement): React.ReactElement {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-  return React.createElement(QueryClientProvider, { client }, element);
-}
-
-function product(id: number, name: string) {
-  return {
-    id, name, code: `SKU-${id}`, unit: "pcs", category: "напитки",
-    unitPrice: "12000.00", available: "50.000", reserved: "0.000", photoUrl: null,
-  };
-}
-
-const FULL_CATALOG = [product(1, "Кока-кола 1л"), product(2, "Вода 0.5л"), product(3, "Сок яблочный")];
-
-describe("catalog: поиск и офлайн-кэш", () => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let api: any;
-
-  beforeAll(() => {
-    api = require("../api");
-  });
-
-  beforeEach(() => {
-    for (const k of Object.keys(mockStore)) delete mockStore[k];
-    api.getProducts.mockReset();
-    api.getProducts.mockImplementation(async (q?: string) =>
-      q ? [product(1, "Кока-кола 1л")] : FULL_CATALOG);
-    api.getCategories.mockResolvedValue([]);
-    api.getAvailableShops.mockResolvedValue([]);
-  });
-
-  async function renderCatalog() {
-    const CatalogScreen = require("../../app/(tabs)/catalog").default;
-    render(withQueryClient(React.createElement(CatalogScreen)));
-    await waitFor(() => expect(api.getProducts).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(mockStore["cached_products"]).toBeTruthy());
-    return screen.getByPlaceholderText("Поиск товаров…");
-  }
-
-  async function type(input: HTMLElement, values: string[]) {
-    for (const value of values) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await act(async () => { fireEvent.change(input, { target: { value } } as any); });
-    }
-  }
-
-  it("сетевой запрос уходит один раз на осевший текст, а не на каждую клавишу", async () => {
-    const input = await renderCatalog();
-
-    await type(input, ["к", "ко", "кок", "кока"]);
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 500)); });
-
-    // Первый вызов — полный каталог, второй — единственный запрос по поиску.
-    // Без debounce на «кока» уходило четыре запроса подряд, каждый со своим
-    // 15-секундным таймаутом, и ни один не отменялся.
-    await waitFor(() => expect(api.getProducts).toHaveBeenCalledTimes(2));
-    expect(api.getProducts.mock.calls.map((c: unknown[]) => c[0])).toEqual(["", "кока"]);
-  });
-
-  it("офлайн-кэш не затирается выдачей поиска", async () => {
-    const input = await renderCatalog();
-    expect(JSON.parse(mockStore["cached_products"])).toHaveLength(3);
-
-    await type(input, ["кока"]);
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 500)); });
-    await waitFor(() => expect(api.getProducts).toHaveBeenCalledTimes(2));
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
-
-    // Три позиции полного каталога на месте: раньше поверх них ложился ответ
-    // поиска, и в подвале магазина «Офлайн данные» показывали один товар.
-    expect(JSON.parse(mockStore["cached_products"])).toHaveLength(3);
   });
 });

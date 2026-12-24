@@ -23,13 +23,17 @@ jest.mock("expo-notifications", () => ({
   getExpoPushTokenAsync: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   getLastNotificationResponseAsync: jest.fn(),
   AndroidImportance: { HIGH: 4 },
 }));
-jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
-jest.mock("../api", () => ({ registerPushToken: jest.fn(), removePushToken: jest.fn() }));
+const mockAbove = { tabs: false };
+jest.mock("expo-router", () => ({ router: { push: jest.fn(), navigate: jest.fn(), dismissTo: jest.fn(), canDismiss: () => mockAbove.tabs } }));
+jest.mock("../api", () => ({ registerPushToken: jest.fn() }));
 
-import { renderHook, waitFor } from "@testing-library/react";
+import React from "react";
+import { renderHook as render, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Platform } from "react-native";
 import { useAuthStore } from "../store/auth";
 import { usePushNotifications, openNotification } from "../hooks/usePushNotifications";
@@ -38,6 +42,7 @@ import { SecureStore } from "../storage";
 const Notifications = require("expo-notifications");
 const { router } = require("expo-router");
 const realOS = Platform.OS;
+const renderHook = (hook: () => void) => render(hook, { wrapper: ({ children }) => React.createElement(QueryClientProvider, { client: new QueryClient() }, children) });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -92,7 +97,6 @@ describe("последнее нажатое уведомление", () => {
 describe("куда ведёт нажатие", () => {
   // Нарочная поломка: убери любой case — его вид уедет в список уведомлений.
   it.each([
-    [{ type: "delivery", orderId: 7 }, "/(tabs)/deliveries"],
     [{ type: "order", orderId: 7 }, "/order/7"],
     [{ type: "order.status_changed", orderId: 7 }, "/order/7"],
     [{ type: "order.failed", orderId: 7 }, "/order/7"],
@@ -102,5 +106,29 @@ describe("куда ведёт нажатие", () => {
   ])("%j → %s", (data, path) => {
     openNotification(data as never);
     expect(router.push).toHaveBeenCalledWith(path);
+  });
+
+  it.each([
+    [{ type: "delivery", orderId: 7 }, "/(tabs)/deliveries"],
+    [{ type: "order" }, "/(tabs)/orders"],
+    [{ type: "plan" }, "/(tabs)/plan"],
+    [{ type: "visit_reminder" }, "/(tabs)/plan"],
+  ])("%j → вкладка %s: возвратом к ней, а не вторым набором вкладок сверху", (data, path) => {
+    mockAbove.tabs = true;
+    openNotification(data as never);
+    expect(router.dismissTo).toHaveBeenCalledWith(path);
+    mockAbove.tabs = false;
+    openNotification(data as never);
+    expect(router.navigate).toHaveBeenCalledWith(path);
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("перенесли визит, а нажал начальник — планы людей; кому показать нечего — список", () => {
+    useAuthStore.setState({ user: { id: 1, name: "С", role: "supervisor" } as never });
+    openNotification({ type: "plan" });
+    expect(router.push).toHaveBeenLastCalledWith("/team/plans");
+    useAuthStore.setState({ user: { id: 1, name: "К", role: "courier" } as never });
+    openNotification({ type: "plan" });
+    expect(router.push).toHaveBeenLastCalledWith("/notifications");
   });
 });

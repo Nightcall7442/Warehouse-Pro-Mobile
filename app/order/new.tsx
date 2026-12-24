@@ -1,5 +1,5 @@
 // Warehouse Pro — New Order (matches web NewOrder.tsx — 3-step wizard)
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { clampDiscountText } from "../../src/lib/discount";
 import { useDebounce } from "../../src/hooks/useDebounce";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, FlatList, Modal, Pressable, ActivityIndicator, Alert } from "react-native";
@@ -26,7 +26,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Card, SearchInput, Skeleton } from "../../src/components/ui";
 import { PressableScale } from "../../src/components/Animated";
 import { KeyboardSpace } from "../../src/components/KeyboardSpace";
-import { CameraView, useCameraPermissions } from "expo-camera";
+import { CameraView } from "expo-camera";
+import { useScanGate } from "../../src/hooks/useScanGate";
+import { PRODUCT_CODES } from "../../src/lib/barcode";
+import { allowCamera } from "../../src/lib/pick-photo";
+import { dots } from "../../src/lib/text";
 import { bumpLine, findScanned, cartSummary, parseStock, stepDown, stepUp } from "../../src/lib/cart";
 import { plural } from "../../src/lib/plural";
 import { linePrice, lineTotal, lineTotalBeforeDiscount, orderTotals } from "../../src/lib/order-money";
@@ -425,8 +429,8 @@ function ProductPicker({ visible, onClose, lines, onChange, colors, shopId, hint
   const lang = useLang();
   const [search, setSearch] = useState("");
   const [scanning, setScanning] = useState(false);
-  const [permission, requestPermission] = useCameraPermissions();
-  const lastScan = useRef<{ code: string; at: number }>({ code: "", at: 0 });
+  // Что ответил последний скан: список под камерой далеко, прибавилось ли — не видно.
+  const [scanned, setScanned] = useState<{ id: number; name: string } | null>(null);
   const debouncedSearch = useDebounce(search, 300);
   const [onlyInStock, setOnlyInStock] = useState(true);
   const [sellFirst, setSellFirst] = useState(false);
@@ -483,28 +487,26 @@ function ProductPicker({ visible, onClose, lines, onChange, colors, shopId, hint
     if (parts.length > 0) notify.info(parts.join(" · "));
   };
 
-  const onScanned = ({ data }: { data: string }) => {
-    // Одна коробка в кадре — один плюс: тот же код принимается снова через паузу.
-    const now = Date.now();
-    if (data === lastScan.current.code && now - lastScan.current.at < 1500) return;
-    lastScan.current = { code: data, at: now };
+  // Одна коробка в кадре — один плюс, сколько бы её ни держали (useScanGate).
+  const onScanned = useScanGate(data => {
     const p = findScanned(products ?? [], data);
     if (!p) {
       haptic("error");
+      setScanned(null);
       notify.error(t(`Товар со штрих-кодом ${data} не найден`, `${data} shtrix-kodli mahsulot topilmadi`));
       return;
     }
     haptic("success");
+    setScanned({ id: p.id, name: p.name });
     onChange(bumpLine(lines, p, 1));
-  };
+  });
 
   const openScanner = async () => {
-    if (!permission?.granted) {
-      const r = await requestPermission();
-      if (!r.granted) { notify.error(t("Нет доступа к камере", "Kameraga ruxsat yo'q")); return; }
-    }
+    if (!(await allowCamera())) return;
+    setScanned(null);
     setScanning(true);
   };
+  const scannedQty = scanned ? qtyOf.get(scanned.id) ?? 0 : 0;
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -548,14 +550,14 @@ function ProductPicker({ visible, onClose, lines, onChange, colors, shopId, hint
               <CameraView
                 style={{ flex: 1 }}
                 onBarcodeScanned={onScanned}
-                barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e", "code128", "code39"] }}
+                barcodeScannerSettings={PRODUCT_CODES}
               />
               <TouchableOpacity testID="picker-scan-close" onPress={() => setScanning(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 style={{ position: "absolute", top: 8, right: 8, width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center" }}>
                 <Feather name="x" size={16} color="#fff" />
               </TouchableOpacity>
-              <Text style={{ position: "absolute", bottom: 8, left: 0, right: 0, textAlign: "center", color: "#fff", fontSize: Typography.size.xs }}>
-                {t("Каждый скан — плюс единица", "Har bir skan — bittadan qo'shadi")}
+              <Text testID="picker-scanned" numberOfLines={1} style={{ position: "absolute", bottom: 0, left: 0, right: 0, paddingVertical: 8, paddingHorizontal: Spacing.base, textAlign: "center", backgroundColor: "rgba(0,0,0,0.55)", color: "#fff", fontSize: Typography.size.sm, fontFamily: Typography.fontMedium }}>
+                {scanned && scannedQty > 0 ? dots(scanned.name, t(`в заказе ${qtyText(scannedQty)}`, `buyurtmada ${qtyText(scannedQty)}`)) : t("Каждый скан — плюс единица", "Har bir skan — bittadan qo'shadi")}
               </Text>
             </View>
           )}

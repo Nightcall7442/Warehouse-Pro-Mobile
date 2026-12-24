@@ -2,6 +2,7 @@
   Корзина заказа: чистые помощники, без экрана — чтобы стенд проверял
   арифметику, а не камеру.
 */
+import { barcodeKey } from "./barcode";
 import { lineTotal } from "./order-money";
 import type { PriceTier } from "./price-tiers";
 
@@ -42,10 +43,15 @@ export function stepDown(quantity: string): string {
 }
 export const stepUp = (quantity: string): string => String(Math.floor(Number(quantity) || 0) + 1);
 
-/** Скан → товар из каталога (по штрих-коду поставщика или коду), без регистра. */
-export function findScanned<T extends { code?: string; barcode?: string | null }>(products: T[], code: string): T | undefined {
-  const norm = code.trim().toLowerCase();
-  return products.find(p => (p.barcode ?? "").toLowerCase() === norm || (p.code ?? "").toLowerCase() === norm);
+/**
+ * Скан → товар из каталога. Штрих-код поставщика раньше складского кода: цифры
+ * своего кода могут совпасть с чужим штрих-кодом.
+ */
+export function findScanned<T extends { code?: string; barcode?: string | null }>(products: readonly T[], code: string): T | undefined {
+  const plain = code.trim().toLowerCase();
+  if (!plain) return undefined;
+  const key = barcodeKey(plain);
+  return products.find(p => !!p.barcode && barcodeKey(p.barcode) === key) ?? products.find(p => p.code?.trim().toLowerCase() === plain);
 }
 
 /** Сколько позиций и на сколько — для строки внизу окна; цена по ступеням, как у сервера. */

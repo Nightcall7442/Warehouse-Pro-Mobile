@@ -1,6 +1,7 @@
 import axios from "axios";
 import Constants from "expo-constants";
 import { SecureStore } from "./storage";
+import { PUSH_ADDRESS_KEY } from "./lib/push-address";
 import { errorText } from "./lib/error-text";
 import { currentLang, tt } from "./i18n";
 
@@ -600,10 +601,14 @@ export async function login(
 
 export async function logout(): Promise<void> {
   const token = await SecureStore.getItemAsync("session_token").catch(() => null);
+  const pushToken = await SecureStore.getItemAsync(PUSH_ADDRESS_KEY).catch(() => null);
   await SecureStore.deleteItemAsync("session_token").catch(() => {});
+  await SecureStore.deleteItemAsync(PUSH_ADDRESS_KEY).catch(() => {});
   // Ключ гасится и на сервере, иначе он живёт ещё месяц — у того, кто его
-  // скопировал. Ответа не ждём: выйти можно и без связи.
-  if (token) void axios.post(`${API_BASE}/api/logout`, {}, { timeout: 5_000, headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+  // скопировал. С ним уходит адрес уведомлений: снимали его отдельной просьбой
+  // уже после выхода, без ключа, — и телефон продолжал показывать на экране
+  // блокировки заказы вышедшего. Ответа не ждём: выйти можно и без связи.
+  if (token) void axios.post(`${API_BASE}/api/logout`, pushToken ? { pushToken } : {}, { timeout: 5_000, headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
 }
 
 interface MeResponse extends Omit<User, "tenant"> {
@@ -935,6 +940,8 @@ export interface AppNotification {
   type: NotificationType;
   title: string;
   message: string | null;
+  titleUz?: string | null;
+  messageUz?: string | null;
   isRead: boolean;
   /** Куда вело уведомление в вебе — на телефоне разбирается отдельно. */
   link: string | null;
@@ -1116,10 +1123,6 @@ export async function getProducts(search?: string, shopId?: number, priceListId?
   const input = search || shopId ? { ...(search ? { search } : {}), ...(shopId ? { shopId, ...(priceListId ? { priceListId } : {}) } : {}) } : undefined;
   const res = await trpcQuery<Product[] | { data: Product[] }>("product.listAll", input);
   return Array.isArray(res) ? res : (res as { data?: Product[] })?.data ?? [];
-}
-
-export async function getCategories(): Promise<string[]> {
-  return trpcQuery<string[]>("product.categories");
 }
 
 export interface Territory {
@@ -1528,10 +1531,6 @@ export async function getReportsByShop(shopId: number, page = 1, pageSize = 25):
 // ── Push notifications ────────────────────────────────────────────────────────
 export async function registerPushToken(pushToken: string): Promise<{ success: boolean }> {
   return trpcMutation<{ success: boolean }>("user.registerPushToken", { pushToken });
-}
-
-export async function removePushToken(): Promise<{ success: boolean }> {
-  return trpcMutation<{ success: boolean }>("user.removePushToken", undefined);
 }
 
 // ── Sales targets ─────────────────────────────────────────────────────────────

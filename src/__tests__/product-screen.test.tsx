@@ -52,6 +52,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as api from "../api";
+import { saveOfflineCopy } from "../lib/offline-copy";
+import { useAuthStore } from "../store/auth";
 import type { Product } from "../api";
 
 const ROOT = process.cwd();
@@ -180,7 +182,8 @@ describe("сведения с сервера напечатаны", () => {
 
 describe("без связи", () => {
   it("товар берётся из копии каталога на диске", async () => {
-    await AsyncStorage.setItem("cached_products", JSON.stringify([product({ name: "Из кэша" })]));
+    useAuthStore.setState({ user: { id: 1, name: "Агент", role: "agent" } as never });
+    await saveOfflineCopy("products", 1, [product({ name: "Из кэша", basePrice: "9500" })], "shop0");
     getProducts.mockRejectedValue(new Error("Network request failed"));
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
     const Screen = require("../../app/product/[id]").default;
@@ -188,7 +191,23 @@ describe("без связи", () => {
       render(<QueryClientProvider client={qc}><Screen /></QueryClientProvider>);
     });
     await waitFor(() => expect(screen.getByText("Из кэша")).toBeTruthy());
-    await AsyncStorage.removeItem("cached_products");
+    // Остаток вчерашний — об этом сказано рядом с ценой.
+    expect(screen.getByTestId("stale-note")).toBeTruthy();
+    await AsyncStorage.clear();
+  });
+
+  it("копии нет — ошибка словами, повтор и стрелка назад, а не вечная заставка", async () => {
+    await AsyncStorage.clear();
+    getProducts.mockRejectedValue(new Error("Network Error"));
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const Screen = require("../../app/product/[id]").default;
+    render(<QueryClientProvider client={qc}><Screen /></QueryClientProvider>);
+    await waitFor(() => expect(screen.getByText("Ошибка загрузки")).toBeTruthy());
+    fireEvent.click(screen.getByLabelText("Назад"));
+    expect(mockBack).toHaveBeenCalled();
+    getProducts.mockResolvedValue([product()]);
+    fireEvent.click(screen.getByText("Повторить"));
+    await waitFor(() => expect(screen.getByText(product().name)).toBeTruthy());
   });
 });
 

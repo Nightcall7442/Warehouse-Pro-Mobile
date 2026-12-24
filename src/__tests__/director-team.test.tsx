@@ -5,13 +5,13 @@
  * «не загрузилось»; считать остаток зарплаты без выдач — падает «выдачи не
  * загрузились»; пустить на страницу супервайзера — падает «чужой роли».
  */
-const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), navigate: jest.fn() };
+const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn(), canDismiss: () => true };
 const mockRedirect = jest.fn();
 let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => ({
   Redirect: (p: { href: string }) => { mockRedirect(p.href); return null; },
   useRouter: () => mockRouter,
-  router: mockRouter,
+  get router() { return mockRouter; },
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (cb: () => void | (() => void)) => {
     const { useEffect } = require("react");
@@ -50,7 +50,7 @@ beforeEach(() => {
   useLangStore.setState({ lang: "ru" });
   signIn("ceo");
   mockParams = {};
-  mockRedirect.mockClear(); mockRouter.push.mockClear(); mockRouter.navigate.mockClear();
+  mockRedirect.mockClear(); mockRouter.push.mockClear(); mockRouter.dismissTo.mockClear();
   api.getEmployees.mockReset().mockResolvedValue({ data: PEOPLE, total: 4 });
   api.getAgentDays.mockReset().mockResolvedValue([{ agentId: 5, agentName: "Рустам", orderCount: 2, totalValue: "3400000" }]);
   api.getPlans.mockReset().mockResolvedValue([{ id: 1, agentId: 5, status: "visited", planDate: "", shopId: 3, shopName: "Барака", visitedAt: minutesAgo(5), hasOrder: false, noOrderReason: "closed" }, { id: 2, agentId: 5, status: "planned", planDate: "", shopName: "Навруз" }]);
@@ -147,7 +147,7 @@ describe("страница сотрудника", () => {
     expect(await screen.findByText(/без заказа:/)).toBeTruthy();
     fireEvent.click(screen.getByText("Заказы"));
     expect(useOrderView.getState()).toMatchObject({ view: "all", agent: { id: 5, name: "Рустам" } });
-    expect(mockRouter.navigate).toHaveBeenCalledWith("/(tabs)/orders");
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/(tabs)/orders");
   });
 
   it("зарплата: вычет назван, части сходятся с итогом, выданное вычтено", async () => {

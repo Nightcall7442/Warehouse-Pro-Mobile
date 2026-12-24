@@ -6,22 +6,24 @@
   отдаёт (product.listAll: штрих-код, упаковка, вес, описание), на телефоне
   они просто не показывались.
 
-  Данные берутся из того же запроса каталога, что и в новом заказе
-  (ключ ["products"]): второго похода в сеть нет, а без связи подхватывается
-  копия с диска — та же, что держит каталог.
+  Данные берутся из того же запроса, что и у вкладки «Каталог» (useCatalog):
+  второго похода в сеть нет, а без связи подхватывается отложенная копия.
 */
 import { useMemo, useState } from "react";
-import { View, Text, ScrollView, RefreshControl, useWindowDimensions } from "react-native";
+import { View, Text, ScrollView, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { Typography, Spacing, Radii, soft, safeBottomPadding } from "../../src/theme";
-import { getProducts, Product } from "../../src/api";
+import { useCatalog } from "../../src/hooks/useCatalog";
+import { usePullQueries } from "../../src/hooks/usePullRefresh";
 import { Card, InfoRow } from "../../src/components/ui";
 import { SecureImage } from "../../src/components/SecureImage";
+import { StaleNote } from "../../src/components/StaleNote";
+import { EmptyNote } from "../../src/components/kit/EmptyNote";
+import { TopBar } from "../../src/components/kit/TopBar";
+import { errorText } from "../../src/lib/error-text";
 import { PressableScale, FadeInItem, ShimmerSkeleton } from "../../src/components/Animated";
 import { formatMoney } from "../../src/store/branding";
 import { readableInk } from "../../src/lib/contrast";
@@ -41,23 +43,11 @@ export default function ProductScreen() {
   const { width: SCREEN_W } = useWindowDimensions();
   const [qty, setQty] = useState(1);
 
-  const { data: catalog, isLoading, isError, refetch, isFetching } = useQuery({
-    queryKey: ["products"],
-    queryFn: () => getProducts(),
-  });
-  // Без связи — копия каталога с диска; её пишет вкладка каталога.
-  const { data: cached } = useQuery({
-    queryKey: ["products", "disk"],
-    queryFn: async () => JSON.parse((await AsyncStorage.getItem("cached_products")) ?? "[]") as Product[],
-    enabled: isError,
-  });
+  const { query: { isLoading, isError, error, refetch, isFetching }, products, savedAt } = useCatalog();
+  const { control } = usePullQueries([["products"]]);
+  const product = useMemo(() => products?.find(p => p.id === Number(id)) ?? null, [products, id]);
 
-  const product = useMemo(() => {
-    const pid = Number(id);
-    return (catalog ?? cached ?? []).find(p => p.id === pid) ?? null;
-  }, [catalog, cached, id]);
-
-  if (isLoading || (isError && cached === undefined)) return (
+  if (isLoading && !products) return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary, padding: Spacing.base, paddingTop: insets.top + Spacing.lg, gap: Spacing.md }}>
       <ShimmerSkeleton height={300} radius={Radii.xl} />
       <ShimmerSkeleton height={72} radius={Radii.xl} />
@@ -65,17 +55,16 @@ export default function ProductScreen() {
     </View>
   );
 
+  // Со стрелкой назад: на iPhone без неё из «не найден» не выйти, пока не догадаешься смахнуть.
   if (!product) return (
-    <View style={{ flex: 1, backgroundColor: colors.bg.primary, alignItems: "center", justifyContent: "center", gap: Spacing.lg, paddingHorizontal: 32 }}>
-      <Feather name={isError ? "wifi-off" : "search"} size={32} color={colors.text.muted} />
-      <Text style={{ color: colors.text.secondary, fontFamily: Typography.fontMedium, textAlign: "center" }}>
-        {isError ? t("Ошибка загрузки", "Yuklashda xato") : t("Товар не найден", "Mahsulot topilmadi")}
-      </Text>
-      <PressableScale onPress={() => refetch()} haptic="light">
-        <View style={{ backgroundColor: colors.accent.primary, borderRadius: Radii.md, paddingVertical: 10, paddingHorizontal: 20 }}>
-          <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.sm, color: readableInk(colors.accent.primary) }}>{t("Повторить", "Qayta urinish")}</Text>
-        </View>
-      </PressableScale>
+    <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
+      <TopBar title={t("Товар", "Tovar")} onBack={() => router.back()} />
+      <EmptyNote
+        icon={isError ? "wifi-off" : "search"} tone={isError ? "red" : "brand"}
+        title={isError ? t("Ошибка загрузки", "Yuklashda xato") : t("Товар не найден", "Mahsulot topilmadi")}
+        text={isError ? errorText(error) : t("Его могли снять с продажи.", "U sotuvdan olingan bo'lishi mumkin.")}
+        action={isFetching ? t("Загружаю…", "Yuklanmoqda…") : t("Повторить", "Qayta urinish")} onAction={() => { if (!isFetching) void refetch(); }}
+      />
     </View>
   );
 
@@ -102,7 +91,7 @@ export default function ProductScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: Spacing.xl }} showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} tintColor={colors.accent.primary} />}>
+        refreshControl={control}>
         {/* Фотография — во всю ширину, почти квадрат: это то, ради чего экран.
             Название — под ней, а не поверх: длинное закрывало упаковку, по
             которой товар и узнают, и само терялось на её надписях. */}
@@ -130,6 +119,7 @@ export default function ProductScreen() {
             <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xxl, color: colors.text.primary }}>{product.name}</Text>
             {!!sub && <Text style={{ fontFamily: Typography.fontRegular, fontSize: 13, color: colors.text.secondary, marginTop: 2 }}>{sub}</Text>}
           </View>
+          {savedAt ? <StaleNote at={Date.parse(savedAt)} /> : null}
           {/* Цена и остаток — как плашка долга у магазина: то, что спрашивают первым */}
           <View style={{ flexDirection: "row", gap: Spacing.md, marginBottom: 16 }}>
             <View style={{ flex: 1.2, backgroundColor: colors.accent.primary + "18", borderRadius: Radii.xl, padding: 16, ...soft(isDark).raisedSm }}>

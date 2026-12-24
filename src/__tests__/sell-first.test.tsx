@@ -18,7 +18,7 @@
  *   · копия каталога без связи несёт уценку, а для магазина без своих цен
  *     срезает цену карточки потолком — как сервер;
  *   · вкладка «Каталог»: бирка, первыми, фишка «Продать первым · N»,
- *     зачёркнутая прежняя цена; без связи — из cached_products;
+ *     зачёркнутая прежняя цена; без связи — из отложенной копии;
  *   · окно «Товары» нового заказа: то же в строке и фишка;
  *   · экран товара: прежняя цена и «продать первым до …».
  *
@@ -43,7 +43,6 @@ jest.mock("expo-router", () => ({
 jest.mock("../api", () => ({
   API_BASE: "https://test.local",
   getProducts: jest.fn(),
-  getCategories: jest.fn(async () => []),
   createOrder: jest.fn(),
   getAvailableShops: jest.fn(async () => []),
   getRepeatDraft: jest.fn(async () => null),
@@ -220,10 +219,10 @@ describe("вкладка «Каталог»", () => {
   });
 
   it("без связи — из копии на диске, с уценкой", async () => {
-    await AsyncStorage.setItem("cached_products", JSON.stringify([BREAD, MILK]));
+    await saveOfflineCopy("products", 1, [BREAD, MILK], "shop0");
     api.getProducts.mockRejectedValue(new Error("Network Error"));
     withClient(<Catalog />);
-    expect(await screen.findByText("Офлайн данные")).toBeTruthy();
+    expect(await screen.findByTestId("stale-note")).toBeTruthy();
     expect(screen.getByTestId("catalog-sell-first-1")).toBeTruthy();
     expect(order()).toEqual(["Молоко 1 л", "Батон"]);
   });

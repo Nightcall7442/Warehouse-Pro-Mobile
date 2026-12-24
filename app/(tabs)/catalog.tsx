@@ -1,30 +1,30 @@
 // Warehouse Pro — Catalog v2 (cold palette, Card from ui.tsx)
 // Касание карточки открывает экран товара (app/product/[id]); корзинка на
 // карточке — быстрый заказ одной позиции, как и раньше.
-import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
+import React, { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
+import { useCatalog } from "../../src/hooks/useCatalog";
+import { usePullQueries } from "../../src/hooks/usePullRefresh";
 import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
 import {
   View, Text, FlatList, TouchableOpacity,
-  ScrollView, useWindowDimensions, RefreshControl,
+  ScrollView, useWindowDimensions,
 } from "react-native";
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { router } from "expo-router";
-import * as Haptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
-import { getProducts, getCategories, Product } from "../../src/api";
+import type { Product } from "../../src/api";
 import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { useAuthStore } from "../../src/store/auth";
 import { Typography, Spacing, Radii, ThemeColors, soft, BOTTOM_TAB_HEIGHT } from "../../src/theme";
-import { useCartStore, useCartSummary, useMyCartLines } from "../../src/store/cart";
-import { plural } from "../../src/lib/plural";
+import { useCartStore, useMyCartLines } from "../../src/store/cart";
+import { haptic } from "../../src/lib/haptics";
 import { SearchInput, Card, Button } from "../../src/components/ui";
 import { SecureImage } from "../../src/components/SecureImage";
+import { StaleNote } from "../../src/components/StaleNote";
+import { CartBar } from "../../src/components/order/CartBar";
 import { TopBar } from "../../src/components/kit/TopBar";
-import { useDebounce } from "../../src/hooks/useDebounce";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { formatMoney } from "../../src/store/branding";
 import { errorText } from "../../src/lib/error-text";
 import { useT, useLang } from "../../src/i18n";
@@ -36,6 +36,8 @@ import { useT, useLang } from "../../src/i18n";
 */
 import { unitShort, formatQty } from "../../src/lib/units";
 import { liveMarkdown, sellFirstCount, sellFirstOnTop, priceBeforeMarkdown, markdownUntil } from "../../src/lib/sell-first";
+
+const NOTHING: Product[] = [];
 
 // ── Hero Product Card ────────────────────────────────────────────────────────
 function ProductCard({
@@ -78,16 +80,16 @@ function ProductCard({
           {/* В корзину: одно нажатие — одна единица; в корзине — степпер. */}
           {inStock && (inCart > 0 ? (
             <View style={{ position: "absolute", bottom: Spacing.sm, right: Spacing.sm, flexDirection: "row", alignItems: "center", backgroundColor: colors.accent.primary, borderRadius: 20, height: 36 }}>
-              <TouchableOpacity accessibilityLabel={t("Меньше", "Kamroq")} onPress={(e) => { e.stopPropagation(); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onRemove(); }} style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
+              <TouchableOpacity accessibilityLabel={t("Меньше", "Kamroq")} onPress={(e) => { e.stopPropagation(); haptic("light"); onRemove(); }} style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
                 <Feather name="minus" size={16} color={colors.brand.ink} />
               </TouchableOpacity>
               <Text style={{ minWidth: 18, textAlign: "center", color: colors.brand.ink, fontFamily: Typography.fontBold, fontSize: Typography.size.sm }}>{inCart}</Text>
-              <TouchableOpacity accessibilityLabel={t("Больше", "Ko'proq")} onPress={(e) => { e.stopPropagation(); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onAdd(); }} style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
+              <TouchableOpacity accessibilityLabel={t("Больше", "Ko'proq")} disabled={inCart >= Number(product.available)} onPress={(e) => { e.stopPropagation(); haptic("light"); onAdd(); }} style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
                 <Feather name="plus" size={16} color={colors.brand.ink} />
               </TouchableOpacity>
             </View>
           ) : (
-            <TouchableOpacity accessibilityLabel={t("В корзину", "Savatga")} onPress={(e) => { e.stopPropagation(); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onAdd(); }}
+            <TouchableOpacity accessibilityLabel={t("В корзину", "Savatga")} onPress={(e) => { e.stopPropagation(); haptic("light"); onAdd(); }}
               style={{ position: "absolute", bottom: Spacing.sm, right: Spacing.sm, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accent.primary, alignItems: "center", justifyContent: "center" }}>
               <Feather name="shopping-cart" size={16} color={colors.brand.ink} />
             </TouchableOpacity>
@@ -118,7 +120,7 @@ export default function CatalogScreen({ over }: { /** Открыт поверх 
   // Вкладку не размонтируют при переключении, поэтому запрос уходит один раз
   // за запуск. Здесь данные этого экрана помечаются устаревшими при возврате
   // на него — подробности в самом хуке.
-  useRefreshOnFocus([["products"], ["availableShops"], ["categories"]]);
+  useRefreshOnFocus([["products"]]);
   const { width: SCREEN_W } = useWindowDimensions();
   const CARD_W = useMemo(() => (SCREEN_W - Spacing.base * 2 - Spacing.md) / 2, [SCREEN_W]);
   const colors = useThemeColors();
@@ -132,84 +134,49 @@ export default function CatalogScreen({ over }: { /** Открыт поверх 
   const listRef = useRef<FlatList>(null);
   useScrollTopOnFocus(listRef);
   useScrollTopOnChange(listRef, [search, selectedCat, sellFirst]);
-  const [cachedProducts, setCachedProducts] = useState<Product[]>([]);
   // Корзина: строки копятся здесь, заказ оформляется один раз на экране заказа.
   const cartAdd = useCartStore(s => s.add);
-  const cartClear = useCartStore(s => s.clear);
   const cartLines = useMyCartLines();
-  const cart = useCartSummary();
   const inCart = useMemo(() => new Map(cartLines.map(l => [l.productId, Number(l.quantity || 0)])), [cartLines]);
 
   const canAccessAgent = user?.role === "agent" || user?.role === "supervisor" || user?.role === "ceo" || user?.role === "operator";
   /*
-    Строка поиска в поле остаётся мгновенной, а на сервер уходит задержанная.
-    Раньше в ключе запроса стояла сама строка: каждая новая буква — новый ключ,
-    для которого в кэше пусто, значит isLoading и подмена сетки серыми
-    плитками. «Молоко» — это шесть запросов подряд и шесть раз исчезнувший
-    список; на EDGE у магазина экран почти всё время был серым.
+    Каталог приходит целиком, и поиск идёт по нему прямо в телефоне: на каждую
+    букву сервер спрашивали зря, без связи поиск не работал вовсе, а товар,
+    найденный сервером по штрих-коду, экран потом сам же и прятал.
   */
-  const debouncedSearch = useDebounce(search, 300);
-  const { data: products = [], isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ["products", debouncedSearch],
-    queryFn: () => getProducts(debouncedSearch),
-    enabled: canAccessAgent,
-    // Пока едет ответ на новый запрос, на экране остаются прежние карточки —
-    // вместо заглушек. Человеку видно, что список сужается, а не пропадает.
-    placeholderData: keepPreviousData,
-  });
-  const { data: serverCategories = [] } = useQuery({ queryKey: ["categories"], queryFn: getCategories, enabled: canAccessAgent });
+  const { query, products: loaded, savedAt } = useCatalog(canAccessAgent);
+  const { isError, error, refetch, isFetching } = query;
+  const { control } = usePullQueries([["products"]]);
+  const all = loaded ?? NOTHING;
+  // Набор букв не ждёт, пока пересчитается сетка: телефон послабее на этом заикался.
+  const wanted = useDeferredValue(search);
 
-  // Складываем свежий список в кэш — это запись на диск, ей эффект нужен.
-  //
-  // Отсюда убран setIsFromCache(false). Признак «показываем кэш» — не состояние,
-  // а следствие двух уже известных величин: запрос упал и кэш непустой. Пока он
-  // лежал в состоянии, его выставляли из двух эффектов, и порядок их срабатывания
-  // решал, что увидит экран.
-  useEffect(() => {
-    // Только полный список: выдача поиска затирала кэш, и агент без связи
-    // видел в каталоге одну позицию — ту, что искал последней.
-    if (products.length > 0 && !debouncedSearch) {
-      AsyncStorage.setItem("cached_products", JSON.stringify(products)).catch(() => {});
-    }
-  }, [products, debouncedSearch]);
-
-  // Load cached products on error (offline)
-  useEffect(() => {
-    if (isError && !isLoading) {
-      AsyncStorage.getItem("cached_products").then(raw => {
-        if (raw) setCachedProducts(JSON.parse(raw));
-      }).catch(() => {});
-    }
-  }, [isError, isLoading]);
-
+  // Из самих товаров: фишки есть и без связи, и пустой категории среди них нет.
   const categories = useMemo(() => {
-    const dynamic = (serverCategories ?? []).filter(Boolean).map((c: string) => ({ key: c.toLowerCase(), label: c }));
-    return [{ key: "all", label: t("Все", "Hammasi") }, ...dynamic];
-  }, [serverCategories, t]);
+    const names = new Map<string, string>();
+    for (const p of all) { const name = p.category?.trim(); if (name && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), name); }
+    const list = [...names].map(([key, label]) => ({ key, label })).sort((a, b) => a.label.localeCompare(b.label));
+    return [{ key: "all", label: t("Все", "Hammasi") }, ...list];
+  }, [all, t]);
 
-  // Кэш показываем ровно тогда, когда сеть не ответила, а сохранённый список есть.
-  const isFromCache = isError && cachedProducts.length > 0;
-  const effectiveProducts = isFromCache ? cachedProducts : products;
-
-  // Отбор по НЕзадержанной строке: пока едет ответ сервера, набранная буква
-  // сужает уже показанный список сразу, а не через 300 мс.
   /*
     «Продать первым» — товары с уценкой по сроку (lib/sell-first): директор
     уценил партию, которая иначе сгорит. Они стоят в начале сетки и собраны в
     отдельную фишку — агент предлагает их магазину первыми. Без связи — из
     копии на диске: кончившаяся там уценка не считается.
   */
-  const sellFirstN = useMemo(() => sellFirstCount(effectiveProducts), [effectiveProducts]);
+  const sellFirstN = useMemo(() => sellFirstCount(all), [all]);
   // Уценок не стало (обновился каталог) — нажатая фишка не прячет весь список.
   const sellFirstOn = sellFirst && sellFirstN > 0;
 
   const filtered = useMemo(() => {
-    let result = effectiveProducts;
-    if (search) { const q = search.toLowerCase(); result = result.filter(p => p.name.toLowerCase().includes(q) || p.code?.toLowerCase().includes(q) || p.category?.toLowerCase().includes(q)); }
-    if (selectedCat !== "all") result = result.filter(p => p.category?.toLowerCase() === selectedCat);
+    const q = wanted.trim().toLowerCase();
+    let result = q ? all.filter(p => [p.name, p.code, p.category, p.barcode].some(v => v?.toLowerCase().includes(q))) : all;
+    if (selectedCat !== "all") result = result.filter(p => p.category?.trim().toLowerCase() === selectedCat);
     if (sellFirstOn) result = result.filter(p => liveMarkdown(p));
     return sellFirstOnTop(result);
-  }, [effectiveProducts, search, selectedCat, sellFirstOn]);
+  }, [all, wanted, selectedCat, sellFirstOn]);
   const narrowed = !!search || selectedCat !== "all" || sellFirstOn;
 
   const fmt = useCallback((v: number | string | null | undefined) => {
@@ -259,7 +226,7 @@ export default function CatalogScreen({ over }: { /** Открыт поверх 
       )}
 
       {/* Products — 2-column grid with big images */}
-      {isError && !isFromCache ? (
+      {isError && !loaded ? (
         <View style={{ alignItems: "center", paddingVertical: 80, paddingHorizontal: Spacing.xl }}>
           <View style={{ width: 72, height: 72, borderRadius: Radii.xl, backgroundColor: colors.status.dangerDim, alignItems: "center", justifyContent: "center", marginBottom: Spacing.md }}>
             <Feather name="wifi-off" size={32} color={colors.status.danger} />
@@ -276,7 +243,7 @@ export default function CatalogScreen({ over }: { /** Открыт поверх 
             {t("Повторить", "Qayta urinish")}
           </Button>
         </View>
-      ) : isLoading && !isFromCache ? (
+      ) : !loaded ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: Spacing.md, paddingHorizontal: Spacing.base }}>
           {[1, 2, 3, 4].map(i => (
             <View key={i} style={{ width: CARD_W, height: 220, borderRadius: Radii.xl, backgroundColor: colors.bg.elevated, opacity: 0.5 }} />
@@ -293,13 +260,8 @@ export default function CatalogScreen({ over }: { /** Открыт поверх 
           showsVerticalScrollIndicator={false}
           // Потягивание вниз не работало на этом экране никогда — ни при
           // ошибке, ни на успешно загруженном каталоге.
-          refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} tintColor={colors.accent.primary} />}
-          ListHeaderComponent={isFromCache ? (
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 10, paddingHorizontal: Spacing.base, marginBottom: Spacing.sm, backgroundColor: colors.status.warningDim, borderRadius: Radii.md, marginHorizontal: Spacing.base }}>
-              <Feather name="wifi-off" size={14} color={colors.status.warning} />
-              <Text style={{ color: colors.status.warning, fontSize: Typography.size.sm, fontFamily: Typography.fontMedium }}>{t("Офлайн данные", "Oflayn ma'lumotlar")}</Text>
-            </View>
-          ) : null}
+          refreshControl={control}
+          ListHeaderComponent={savedAt ? <View style={{ paddingHorizontal: Spacing.base }}><StaleNote at={Date.parse(savedAt)} /></View> : null}
           renderItem={({ item }) => (
             <ProductCard
               product={item} colors={colors} isDark={isDark}
@@ -325,23 +287,7 @@ export default function CatalogScreen({ over }: { /** Открыт поверх 
         />
       )}
 
-      {/* Плашка корзины: что набрано и одна дорога — оформить. */}
-      {cart.count > 0 && (
-        <View style={{ position: "absolute", left: Spacing.base, right: Spacing.base, bottom: insets.bottom + BOTTOM_TAB_HEIGHT, flexDirection: "row", alignItems: "center", gap: Spacing.sm, backgroundColor: colors.bg.card, borderRadius: Radii.xl, padding: Spacing.sm, paddingLeft: Spacing.base, ...soft(isDark).raisedSm }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.sm, color: colors.text.secondary }} numberOfLines={1}>
-              {t(`В заказе: ${cart.count} ${plural(cart.count, "товар", "товара", "товаров")}`, `Buyurtmada: ${cart.count} ta tovar`)}
-            </Text>
-            <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.lg, color: colors.text.primary, fontVariant: ["tabular-nums"] }} numberOfLines={1}>{fmt(cart.total)}</Text>
-          </View>
-          <TouchableOpacity accessibilityLabel={t("Очистить корзину", "Savatni tozalash")} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); cartClear(); }} style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}>
-            <Feather name="x" size={18} color={colors.text.secondary} />
-          </TouchableOpacity>
-          <Button variant="primary" size="md" icon="arrow-right" onPress={() => router.push({ pathname: "/order/new", params: { fromCart: "1" } })}>
-            {t("Оформить", "Rasmiylashtirish")}
-          </Button>
-        </View>
-      )}
+      <CartBar style={{ position: "absolute", left: Spacing.base, right: Spacing.base, bottom: insets.bottom + BOTTOM_TAB_HEIGHT, ...soft(isDark).raisedSm }} />
     </View>
   );
 }

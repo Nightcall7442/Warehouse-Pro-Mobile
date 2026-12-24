@@ -21,6 +21,7 @@ import { BarButton, TopBar } from "../../src/components/kit/TopBar";
 import { usePullQueries } from "../../src/hooks/usePullRefresh";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useT } from "../../src/i18n";
+import { openPlace } from "../../src/lib/open-place";
 import { callPhone } from "../../src/lib/outside";
 import { roleMetaFor } from "../../src/lib/roles";
 import { canSeeAgentMap, isTabVisible } from "../../src/lib/tabs";
@@ -81,7 +82,7 @@ function Person({ person: p }: { person: Employee }) {
 
   const tiles: Tile[] = [
     ...(p.phone ? [{ key: "call", icon: "phone", tone: "green", label: t("Позвонить", "Qo'ng'iroq"), onPress: () => callPhone(p.phone!) } satisfies Tile] : []),
-    { key: "orders", icon: "clipboard", tone: "brand", label: t("Заказы", "Buyurtmalar"), onPress: () => { showOrders("all", { id: p.id, name: p.name }); router.navigate("/(tabs)/orders"); } },
+    { key: "orders", icon: "clipboard", tone: "brand", label: t("Заказы", "Buyurtmalar"), onPress: () => { showOrders("all", { id: p.id, name: p.name }); openPlace("/(tabs)/orders"); } },
     { key: "visits", icon: "calendar", tone: "purple", label: t("Планы", "Rejalar"), onPress: () => router.push({ pathname: "/team/plans", params: { agent: String(p.id) } }) },
     { key: "map", icon: "map-pin", tone: "blue", label: t("Карта", "Xarita"), onPress: () => router.push({ pathname: "/team/map", params: { agent: String(p.id) } }) },
   ];

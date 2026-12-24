@@ -49,11 +49,10 @@ it("первое касание после ввода суммы доходит 
 describe("каталог", () => {
   const src = read("../../app/(tabs)/catalog.tsx");
 
-  it("на сервер уходит задержанная строка поиска, в поле — мгновенная", () => {
-    expect(src).toContain("useDebounce(search, 300)");
-    expect(src).toContain('queryKey: ["products", debouncedSearch]');
-    // Прежние карточки остаются на экране вместо серых заглушек.
-    expect(src).toContain("placeholderData: keepPreviousData");
+  it("поиск идёт по каталогу в телефоне: набранное на сервер не уходит", () => {
+    // Поведение — в catalog-screen.test.tsx; здесь — что запрос на экране один, общий.
+    expect(src).toContain("useCatalog(canAccessAgent)");
+    expect(src).not.toContain("getProducts(");
   });
 
   it("каталог не создаёт заказ сам — остаток сбрасывает экран заказа", () => {

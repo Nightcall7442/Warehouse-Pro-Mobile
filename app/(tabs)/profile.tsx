@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { useAuthStore } from "../../src/store/auth";
 import { updateProfile, changePassword, getAgentDashboard, getMyShops, uploadFile } from "../../src/api";
+import { walksVisits } from "../../src/lib/tabs";
 import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { useT, useLang, useLangStore } from "../../src/i18n";
 import { useBrandingStore } from "../../src/store/branding";
@@ -140,7 +141,7 @@ export default function ProfileScreen() {
   const isPaid = !!user && user.role !== "ceo";
   // Норма месяца ставится полевым. У директора личного плана нет — карточка
   // «норма не назначена» была бы шумом.
-  const isFieldRole = user?.role === "agent" || user?.role === "merchandiser";
+  const isFieldRole = walksVisits(user?.role);
   const roleMeta = roleMetaFor(t)[user?.role ?? ""] ?? { label: user?.role ?? "—", icon: "user" as IconName };
 
   const { refetch: refetchKpis } = useQuery({ queryKey: ["agentDashboard"], queryFn: getAgentDashboard, enabled: isAgent });
