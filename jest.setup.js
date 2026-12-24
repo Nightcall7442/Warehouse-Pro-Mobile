@@ -58,6 +58,14 @@ jest.mock("expo-location", () => ({
   hasServicesEnabledAsync: jest.fn(async () => true),
 }));
 
+/** Отпечатка у стенда нет: замок (lib/idle-lock) при запуске ничего не запирает. */
+jest.mock("expo-local-authentication", () => ({
+  hasHardwareAsync: jest.fn(async () => false),
+  isEnrolledAsync: jest.fn(async () => false),
+  supportedAuthenticationTypesAsync: jest.fn(async () => []),
+  authenticateAsync: jest.fn(async () => ({ success: false, error: "not_available" })),
+}));
+
 jest.mock("expo-battery", () => ({
   getBatteryLevelAsync: jest.fn(async () => 1),
 }));

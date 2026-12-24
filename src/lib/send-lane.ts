@@ -1,6 +1,6 @@
 /**
  * Как работа уходит с телефона — одинаково для заказов, отметок курьера,
- * визитов и новых магазинов.
+ * визитов, новых магазинов и продаж с машины.
  *
  * ── Что было ────────────────────────────────────────────────────────────────
  *
@@ -60,7 +60,7 @@ export type Submitted<R> =
   /** Не ушла и на телефон не легла. */
   | { result: "lost"; why: string; error: unknown };
 
-export type LaneName = "orders" | "deliveries" | "visits" | "shops";
+export type LaneName = "orders" | "deliveries" | "visits" | "shops" | "sales";
 
 interface LaneSpec<T extends Queued, R> {
   name: LaneName;

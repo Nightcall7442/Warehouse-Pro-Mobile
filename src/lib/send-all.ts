@@ -1,5 +1,6 @@
 import { useOfflineStore } from "../store/offline";
 import { useShopQueue } from "../store/shop-queue";
+import { useVanQueue } from "../store/van-queue";
 import { useVisitQueue } from "../store/visit-queue";
 import { currentUserId } from "./queue-owner";
 import { flushPendingLocations } from "./track-points";
@@ -26,6 +27,7 @@ export function sendAll(options: { now?: boolean } = {}): Promise<void> {
         // Заказы — за магазинами: настоящий id магазина появляется, когда он уйдёт.
         useShopQueue.getState().sync(round).then(() => useOfflineStore.getState().syncAll(round ?? {})),
         useOfflineStore.getState().syncDeliveryActions(round),
+        useVanQueue.getState().sync(round),
         // Точки, снятые без связи: у агента без слежения их больше некому отправить.
         flushPendingLocations(),
       ]).catch(e => { if (__DEV__) console.warn("[send-all]", e); });

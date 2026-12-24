@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { View, Text, Alert, Modal } from "react-native";
+import { View, Text, Modal } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import * as LocalAuthentication from "expo-local-authentication";
 import { useLockStore } from "../store/lock";
@@ -8,6 +8,7 @@ import { useThemeColors } from "../store/theme";
 import { Typography, Spacing } from "../theme";
 import { Button } from "./ui";
 import { useT } from "../i18n";
+import { confirmSignOut } from "../lib/sign-out";
 
 /**
  * Экран поверх приложения, когда сессия заперта по простою.
@@ -74,18 +75,7 @@ export function LockScreen() {
     return () => clearTimeout(id);
   }, [locked, authenticate]);
 
-  const confirmLogout = () => {
-    Alert.alert(t("Выйти из аккаунта?", "Hisobdan chiqilsinmi?"), t("Несинхронизированные заказы останутся в очереди и уйдут, когда вы войдёте снова.", "Yuborilmagan buyurtmalar navbatda qoladi va qayta kirganingizda ketadi."), [
-      { text: t("Отмена", "Bekor"), style: "cancel" },
-      {
-        text: t("Выйти", "Chiqish"),
-        style: "destructive",
-        onPress: () => {
-          void logout().then(unlock);
-        },
-      },
-    ]);
-  };
+  const confirmLogout = () => confirmSignOut(() => { void logout().then(unlock); });
 
   if (!locked) return null;
 

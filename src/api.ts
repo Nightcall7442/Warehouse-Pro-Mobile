@@ -117,7 +117,8 @@ api.interceptors.response.use(
       // from this file, so a top-level import here would be circular.
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { useAuthStore, clearUserScopedCaches } = require("./store/auth");
-      useAuthStore.setState({ user: null, isAuthenticated: false });
+      const email = useAuthStore.getState().user?.email;
+      useAuthStore.setState({ user: null, isAuthenticated: false, ...(email ? { ended: { email } } : null) });
       // Сессия кончилась, а кэши предыдущего пользователя оставались на
       // диске: logout() здесь не вызывается, и его очистка не срабатывала.
       // Работа человека — очереди, буфер GPS, черновики — не трогается: она
@@ -1946,10 +1947,14 @@ export async function getVanShops(search?: string): Promise<VanShop[]> {
 export async function getVanQuote(input: { vanId: number; shopId: number; items: VanItem[] }): Promise<{ total: number; lines: Array<{ productId: number; price: number }> }> {
   return trpcQuery("van.quote", input);
 }
-export async function vanSale(input: {
+export interface VanSaleInput {
   vanId: number; shopId: number; items: VanItem[]; paymentMethod: "cash" | "card" | "transfer" | "debt";
   paidAmount: number; expectedTotal: number; idempotencyKey: string;
-}): Promise<{ id: number; orderNumber: string; total: number; idempotent: boolean }> {
+  /** Когда продали: без связи продажа доходит позже. */
+  recordedAt?: string;
+}
+export interface VanSaleDone { id: number; orderNumber: string; total: number; idempotent: boolean }
+export async function vanSale(input: VanSaleInput): Promise<VanSaleDone> {
   return trpcMutation("van.sale", input, { timeout: 30_000 });
 }
 

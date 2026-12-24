@@ -86,10 +86,10 @@ function QueuedOrders({ orders, page }: { orders: readonly OfflineOrder[]; page:
         return (
           <Row
             key={o.id} title={o.shopName} subtitle={whenAt(o.createdAt, lang)} value={formatMoney(offlineOrderTotal(o))}
-            note={{ text: why, color: bad ? colors.status.dangerInk : colors.status.warningInk, lines: 3 }}
+            note={{ text: why, color: bad ? colors.status.dangerInk : colors.status.warningInk, lines: 5, wide: bad }}
             below={canRetry || canDrop ? (
               <View style={{ flexDirection: "row", gap: Spacing.sm, marginTop: Spacing.sm }}>
-                {canRetry ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Qayta yuborish")} busy={retrying === o.id} onPress={() => { void again(o.id); }} /> : null}
+                {canRetry ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Takrorlash")} busy={retrying === o.id} onPress={() => { void again(o.id); }} /> : null}
                 {canDrop ? <MiniButton grow tone="quiet" style={{ flexGrow: 1.5 }} label={t("Удалить из очереди", "Navbatdan o'chirish")} onPress={() => confirmDiscard(o.shopName, () => { void useOfflineStore.getState().remove(o.id); })} /> : null}
               </View>
             ) : undefined}
@@ -119,10 +119,10 @@ function QueuedActions({ actions, page }: { actions: ReturnType<typeof useMyQueu
         return (
           <Row
             key={a.id} title={deliveryActionTitle(a)} titleLines={2} subtitle={whenAt(a.createdAt, lang)}
-            note={{ text: note.text, color: note.refused ? colors.status.dangerInk : colors.status.warningInk, lines: 3 }}
+            note={{ text: note.text, color: note.refused ? colors.status.dangerInk : colors.status.warningInk, lines: 5, wide: note.refused }}
             below={canRetry || note.droppable ? (
               <View style={{ flexDirection: "row", gap: Spacing.sm, marginTop: Spacing.sm }}>
-                {canRetry ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Qayta yuborish")} onPress={() => { void useOfflineStore.getState().retryDeliveryAction(a.id); }} /> : null}
+                {canRetry ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Takrorlash")} onPress={() => { void useOfflineStore.getState().retryDeliveryAction(a.id); }} /> : null}
                 {note.droppable ? <MiniButton grow tone="quiet" style={{ flexGrow: 1.5 }} label={t("Удалить из очереди", "Navbatdan o'chirish")} onPress={() => confirmDiscard(deliveryActionTitle(a), () => { void useOfflineStore.getState().discardDeliveryAction(a.id); })} /> : null}
               </View>
             ) : undefined}

@@ -1,6 +1,6 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useLangStore, useT } from "../src/i18n";
-import { Stack, useRouter, useSegments } from "expo-router";
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { QueryClient, QueryClientProvider, focusManager, onlineManager } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -35,6 +35,7 @@ import { useSheetOpen } from "../src/components/kit/sheet-store";
 import { LockScreen } from "../src/components/LockScreen";
 import { usePushNotifications } from "../src/hooks/usePushNotifications";
 import { useAutoLock } from "../src/hooks/useAutoLock";
+import { useSessionCheck } from "../src/hooks/useSessionCheck";
 import { useVisitReminders } from "../src/hooks/useVisitReminders";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -97,20 +98,15 @@ AppState.addEventListener("change", (status: AppStateStatus) => {
 /** Связь вернулась — открытый экран перечитывает своё сам. Об этом в телефоне react-query тоже не узнаёт. */
 onlineManager.setEventListener(setOnline => NetInfo.addEventListener(state => setOnline(state.isConnected ?? true)));
 
-function AuthGate({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading, hydrate } = useAuthStore();
-  const router = useRouter();
-  const segments = useSegments();
+/** То, что держится на вошедшем: уведомления, замок, сверка входа, напоминания, бренд. */
+function Signed({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = useAuthStore(s => s.isAuthenticated);
 
   // Register push token on auth
   usePushNotifications();
   useAutoLock();
+  useSessionCheck();
   useVisitReminders();
-
-  useEffect(() => {
-    hydrate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Бренд арендатора известен только по токену: до входа сервер не знает, чей
   // это телефон. Поэтому запрос идёт здесь, а не при запуске приложения, —
@@ -119,17 +115,6 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (isAuthenticated) useBrandingStore.getState().refresh();
   }, [isAuthenticated]);
-
-  useEffect(() => {
-    if (isLoading) return;
-    const inAuthGroup = segments[0] === "(auth)";
-    if (!isAuthenticated && !inAuthGroup) {
-      router.replace("/(auth)/login");
-    } else if (isAuthenticated && inAuthGroup) {
-      router.replace("/(tabs)");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, isLoading, segments]);
 
   return <>{children}</>;
 }
@@ -154,32 +139,38 @@ export default function RootLayout() {
   const { loadTheme, isDark, colors } = useThemeStore();
   const { load: loadBranding } = useBrandingStore();
   const t = useT();
+  const known = useAuthStore(s => !s.isLoading);
+  const authed = useAuthStore(s => s.isAuthenticated);
+  const [dressed, setDressed] = useState(false);
 
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontsFailed] = useFonts({
     Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold,
     JetBrainsMono_400Regular,
   });
 
   useEffect(() => {
-    load(); loadTheme(); loadBranding(); void useLangStore.getState().loadLang();
+    void useAuthStore.getState().hydrate();
+    void Promise.all([loadTheme(), loadBranding(), useLangStore.getState().loadLang()]).finally(() => setDressed(true));
+    load();
     void useVisitQueue.getState().load();
     void useShopQueue.getState().load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onLayout = useCallback(async () => {
-    if (fontsLoaded) await SplashScreen.hideAsync().catch(() => {});
-  }, [fontsLoaded]);
-
-  useEffect(() => { onLayout(); }, [onLayout]);
-
-  if (!fontsLoaded) return null;
+  /*
+    Заставка стоит, пока неизвестно, кто вошёл, на каком языке и в какой теме:
+    иначе вслед за ней мелькали пустая страница, экран входа и чужие цвета. Шрифт
+    не загрузился — открываемся системным: раньше заставка не уходила никогда.
+  */
+  const ready = (fontsLoaded || fontsFailed != null) && dressed && known;
+  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  if (!ready) return null;
 
   return (
     <ErrorBoundary>
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg.primary }}>
         <QueryClientProvider client={queryClient}>
-          <AuthGate>
+          <Signed>
             <AutoSync />
             <StatusBar style={isDark ? "light" : "dark"} />
             <OfflineBanner>
@@ -195,7 +186,15 @@ export default function RootLayout() {
                 animation: PUSH,
               }}
             >
+              {/*
+                Каких страниц вошедшему не положено, тех для системы нет вовсе.
+                Раньше вход ставили поверх открытого: под ним оставались вкладки
+                прежнего человека, и «назад» их показывал.
+              */}
+              <Stack.Protected guard={!authed}>
               <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+              </Stack.Protected>
+              <Stack.Protected guard={authed}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               {/* Новый заказ — страница, не модалка (владелец: «другая страница, где
                   агент добавляет товары»), и без системной шапки: у экрана своя —
@@ -228,6 +227,7 @@ export default function RootLayout() {
               <Stack.Screen name="unsent" options={{ headerShown: false }} />
               <Stack.Screen name="returns" options={{ headerShown: false }} />
               <Stack.Screen name="van/sell" options={{ headerShown: false }} />
+              </Stack.Protected>
             </Stack>
             </UnderSheet>
             </OfflineBanner>
@@ -237,7 +237,7 @@ export default function RootLayout() {
             {/* Поверх всего: экран блокировки по простою. Ниже Stack, чтобы
                 закрывать любой открытый экран, включая модальные. */}
             <LockScreen />
-          </AuthGate>
+          </Signed>
         </QueryClientProvider>
       </GestureHandlerRootView>
     </ErrorBoundary>

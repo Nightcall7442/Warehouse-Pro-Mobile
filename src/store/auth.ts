@@ -1,7 +1,10 @@
+import { AppState, Platform } from "react-native";
 import { create } from "zustand";
 import { SecureStore } from "../storage";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getMe, login as apiLogin, logout as apiLogout, API_BASE, User } from "../api";
+import { getMe, login as apiLogin, logout as apiLogout, User } from "../api";
+import { lockIfIdle } from "../lib/idle-lock";
+import { renewSession, sessionKey } from "../lib/session";
 import { sweepDrafts } from "../lib/user-draft";
 import { forgetOtherOwnersCopies } from "../lib/offline-copy";
 
@@ -9,41 +12,14 @@ interface AuthState {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  /** Вход закончил сервер, а не человек: экран входа говорит об этом и подставляет почту. */
+  ended: { email: string } | null;
   login: (email: string, password: string, tenantId?: number, code?: string) => Promise<void>;
   loginWithBiometric: () => Promise<boolean>;
   logout: () => Promise<void>;
   hydrate: () => Promise<void>;
   updateUser: (patch: Partial<User>) => void;
 }
-
-/** Decode JWT payload without verification (expiry check only) */
-function decodeJwtPayload(token: string): { exp?: number } | null {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-    const payload = JSON.parse(atob(parts[1]));
-    return payload;
-  } catch {
-    return null;
-  }
-}
-
-/** Attempt to silently refresh the session token. Returns new token or null. */
-async function tryRefreshToken(token: string): Promise<string | null> {
-  try {
-    const res = await fetch(`${API_BASE}/api/refresh-token`, {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data?.token ?? null;
-  } catch {
-    return null;
-  }
-}
-
-const TOKEN_REFRESH_BUFFER_MS = 24 * 60 * 60 * 1000; // Refresh 24h before expiry
 
 /** Last known profile, so a session survives opening the app without signal. */
 const CACHED_USER_KEY = "cached_user";
@@ -132,12 +108,18 @@ async function writeCachedUser(user: User | null): Promise<void> {
   // Профиль стирается (вход другого, выход, отказ сессии) — ничьё сперва ему.
   if (!user) await settleOwnerlessWork();
   try {
-    if (user) await SecureStore.setItemAsync(CACHED_USER_KEY, JSON.stringify(user));
+    // Без снимка, вложенного строкой: хранилище ключей рассчитано на пару
+    // килобайт, и профиль с ним мог не лечь вовсе — запуск без связи тогда
+    // кончался экраном входа.
+    if (user) await SecureStore.setItemAsync(CACHED_USER_KEY, JSON.stringify(user.avatar?.startsWith("data:") ? { ...user, avatar: null } : user));
     else await SecureStore.deleteItemAsync(CACHED_USER_KEY);
   } catch { /* cache is best-effort */ }
-  await (user ? AsyncStorage.setItem(GPS_OWNER_KEY, String(user.id)) : AsyncStorage.removeItem(GPS_OWNER_KEY)).catch(() => {});
+  await rememberOwner(user);
 }
 
+async function rememberOwner(user: User | null): Promise<void> {
+  await (user ? AsyncStorage.setItem(GPS_OWNER_KEY, String(user.id)) : AsyncStorage.removeItem(GPS_OWNER_KEY)).catch(() => {});
+}
 
 /**
  * Стереть кэши, показанные предыдущему пользователю.
@@ -210,61 +192,95 @@ export async function endSessionLocally(): Promise<void> {
   await stopTrackingOnSignOut();
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+/** iPhone разбудил приложение в кармане: хранилище ключей откроется, когда разблокируют экран. */
+function whenAwake(run: () => void): void {
+  const sub = AppState.addEventListener("change", state => {
+    if (state !== "active") return;
+    sub.remove();
+    run();
+  });
+}
+
+/**
+ * Жив ли вход и тот ли это человек: его могли отключить, сменить имя или роль.
+ * Сервер не ответил — остаёмся на том, что знаем. Возвращает, ответил ли.
+ */
+async function confirmSession(): Promise<boolean> {
+  const key = await sessionKey();
+  if (!key) return true;
+  const { getState: get, setState: set } = useAuthStore;
+  try {
+    const user = await getMe();
+    // Пока шёл ответ, человек мог выйти или войти другим.
+    if ((await sessionKey()) !== key) return true;
+    await writeCachedUser(user);
+    const same = JSON.stringify(get().user) === JSON.stringify(user);
+    set({ ...(same ? null : { user }), isAuthenticated: true, isLoading: false });
+    return true;
+  } catch (e) {
+    if (!isAuthRejection(e)) return false;
+    const now = await sessionKey();
+    if (now && now !== key) return true;
+    const email = get().user?.email;
+    await endSessionLocally();
+    set(s => ({ user: null, isAuthenticated: false, isLoading: false, ended: email ? { email } : s.ended }));
+    return true;
+  }
+}
+
+/**
+ * Приложение закрыто, а система разбудила его ради точки на карте: экранов нет,
+ * hydrate никто не звал, и очереди не знали бы, чьи они.
+ */
+export async function wakeSession(): Promise<void> {
+  const who = () => useAuthStore.getState().user;
+  if (who() || !(await sessionKey())) return;
+  const user = await readCachedUser();
+  if (user && !who()) useAuthStore.setState({ user });
+}
+
+/** Сверить вход с сервером и продлить ключ, если пора. По очереди: новый ключ не должен сбить сверку. */
+export async function checkSession(): Promise<void> {
+  if (await confirmSession()) await renewSession();
+}
+
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isLoading: true,
   isAuthenticated: false,
+  ended: null,
 
+  /**
+   * Запуск: сразу по последнему известному профилю, сервер — следом.
+   *
+   * Раньше экран ждал ответа: на плохой связи приложение по пятнадцать секунд
+   * стояло пустым, хотя маршрут, каталог и заказы лежали в самом телефоне.
+   */
   hydrate: async () => {
     set({ isLoading: true });
-    try {
-      let token = await SecureStore.getItemAsync("session_token");
-      if (!token) {
-        set({ isLoading: false, isAuthenticated: false });
-        return;
-      }
-
-      // Proactive token refresh: if token expires within 24h, refresh it silently
-      const payload = decodeJwtPayload(token);
-      if (payload?.exp) {
-        const expiresAt = payload.exp * 1000;
-        if (Date.now() > expiresAt - TOKEN_REFRESH_BUFFER_MS) {
-          const newToken = await tryRefreshToken(token);
-          if (newToken) {
-            await SecureStore.setItemAsync("session_token", newToken);
-            token = newToken;
-          }
-        }
-      }
-
-      const user = await getMe();
-      await writeCachedUser(user);
-      set({ user, isAuthenticated: true, isLoading: false });
-    } catch (e) {
-      if (__DEV__) console.error('Session hydration failed:', e);
-
-      // Couldn't reach the server. Keep the token and let the agent in on the
-      // last known profile — the offline queue is built for exactly this, and
-      // signing them out here would strand a day's orders behind a login screen
-      // they can't get past without a connection.
-      if (!isAuthRejection(e)) {
-        const cached = await readCachedUser();
-        if (cached) {
-          // Заново — ради номера хозяина GPS: у поставленных до этой версии
-          // его в AsyncStorage ещё нет, а без связи getMe выше не ответил.
-          await writeCachedUser(cached);
-          set({ user: cached, isAuthenticated: true, isLoading: false });
-          return;
-        }
-        // No cached profile to fall back on, but the token is still probably
-        // good — leave it in place so a later retry can use it.
-        set({ user: null, isAuthenticated: false, isLoading: false });
-        return;
-      }
-
-      await endSessionLocally();
-      set({ user: null, isAuthenticated: false, isLoading: false });
+    const key = await sessionKey();
+    if (key === undefined && Platform.OS === "ios" && AppState.currentState !== "active") {
+      whenAwake(() => { void get().hydrate(); });
+      return;
     }
+    if (!key) {
+      set({ user: null, isLoading: false, isAuthenticated: false });
+      return;
+    }
+    // Замок — раньше экранов: иначе содержимое мелькало бы до него.
+    await lockIfIdle();
+    const known = await readCachedUser();
+    if (known) {
+      // Номер хозяина GPS у поставленных до этой версии в AsyncStorage не лежал.
+      await rememberOwner(known);
+      set({ user: known, isAuthenticated: true, isLoading: false });
+      await checkSession();
+      return;
+    }
+    // Профиля на телефоне нет — кто это, скажет только сервер. Ключ остаётся:
+    // он, скорее всего, жив, и войти по нему можно будет, когда появится связь.
+    await checkSession();
+    if (get().isLoading) set({ user: null, isAuthenticated: false, isLoading: false });
   },
 
   login: async (email, password, tenantId, code) => {
@@ -289,50 +305,23 @@ export const useAuthStore = create<AuthState>((set) => ({
       await writeCachedUser(result.user);
       // Копии каталога прежних людей — вон (lib/offline-copy); их работа остаётся.
       await forgetOtherOwnersCopies(result.user.id);
-      set({ user: result.user, isAuthenticated: true });
+      set({ user: result.user, isAuthenticated: true, ended: null });
     } else {
       throw new Error('No user data in response');
     }
   },
 
+  /** По отпечатку входят тем же ключом. false — ключа больше нет; связь пропала — ошибка, а не «сессия истекла». */
   loginWithBiometric: async () => {
-    let token = await SecureStore.getItemAsync("session_token");
-    if (!token) return false;
-
-    try {
-      // Proactive refresh on biometric login too
-      const payload = decodeJwtPayload(token);
-      if (payload?.exp) {
-        const expiresAt = payload.exp * 1000;
-        if (Date.now() > expiresAt - TOKEN_REFRESH_BUFFER_MS) {
-          const newToken = await tryRefreshToken(token);
-          if (newToken) {
-            await SecureStore.setItemAsync("session_token", newToken);
-            token = newToken;
-          }
-        }
-      }
-
-      const user = await getMe();
-      await writeCachedUser(user);
-      set({ user, isAuthenticated: true });
-      return true;
-    } catch (e) {
-      if (__DEV__) console.warn("Biometric auth failed:", e);
-
-      // Same rule as hydrate: a failed request is not a rejected session.
-      if (!isAuthRejection(e)) {
-        const cached = await readCachedUser();
-        if (cached) {
-          set({ user: cached, isAuthenticated: true });
-          return true;
-        }
-        return false;
-      }
-
-      await endSessionLocally();
-      return false;
+    if (!(await sessionKey())) return false;
+    if (await confirmSession()) {
+      void renewSession();
+      return get().isAuthenticated;
     }
+    const known = await readCachedUser();
+    if (!known) throw new Error("Network Error");
+    set({ user: known, isAuthenticated: true, isLoading: false });
+    return true;
   },
 
   logout: async () => {
@@ -359,13 +348,18 @@ export const useAuthStore = create<AuthState>((set) => ({
     // работать и после выхода, снимая точки человека, которого уже нет.
     await stopTrackingOnSignOut();
 
-    set({ user: null, isAuthenticated: false });
+    set({ user: null, isAuthenticated: false, ended: null });
   },
 
   // Locally patch the user object after a successful profile edit (name/phone/etc.)
   // so screens reading `user` from this store see the change immediately —
   // this store, not react-query, is the source of truth for the logged-in user.
   updateUser: (patch) => {
-    set((state) => ({ user: state.user ? { ...state.user, ...patch } : state.user }));
+    const { user } = get();
+    if (!user) return;
+    const next = { ...user, ...patch };
+    set({ user: next });
+    // И на телефоне: запуск показывает профиль отсюда раньше, чем ответит сервер.
+    void writeCachedUser(next);
   },
 }));

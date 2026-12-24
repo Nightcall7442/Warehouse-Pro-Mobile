@@ -10,6 +10,7 @@ import { SCREEN_END } from "../src/components/kit/sizes";
 import { TopBar } from "../src/components/kit/TopBar";
 import { OrderQueue } from "../src/components/orders/OrderQueue";
 import { PendingShops } from "../src/components/PendingShops";
+import { QueuedSales } from "../src/components/QueuedSales";
 import { QueuedVisits } from "../src/components/QueuedVisits";
 import { usePullRefresh } from "../src/hooks/usePullRefresh";
 import { useScrollBar } from "../src/hooks/useScrollBar";
@@ -51,6 +52,7 @@ export default function UnsentScreen() {
               </View>
             ) : null}
             <OrderQueue page />
+            <QueuedSales />
             <QueuedVisits />
             <PendingShops page />
           </>

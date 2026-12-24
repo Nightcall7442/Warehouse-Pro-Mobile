@@ -39,10 +39,10 @@ export function QueuedVisits() {
           <Row
             key={a.id} title={name} subtitle={dots(what(a), whenAt(a.createdAt, lang))}
             lead={<IconTile icon={note.refused ? "alert-circle" : "map-pin"} tone={note.refused ? "red" : "amber"} />}
-            note={{ text: note.text, color: note.refused ? colors.status.dangerInk : colors.status.warningInk, lines: 4 }}
+            note={{ text: note.text, color: note.refused ? colors.status.dangerInk : colors.status.warningInk, lines: 5, wide: note.refused }}
             below={note.refused || note.droppable ? (
               <View style={{ flexDirection: "row", gap: Spacing.sm, marginTop: Spacing.sm }}>
-                {note.refused ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Qayta yuborish")} onPress={() => { void retry(a.id); }} /> : null}
+                {note.refused ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Takrorlash")} onPress={() => { void retry(a.id); }} /> : null}
                 {note.droppable ? <MiniButton grow tone="quiet" style={{ flexGrow: 1.5 }} label={t("Удалить из очереди", "Navbatdan o'chirish")} onPress={() => confirmDiscard(`${what(a)} · ${name}`, () => { void remove(a.id); })} /> : null}
               </View>
             ) : undefined}

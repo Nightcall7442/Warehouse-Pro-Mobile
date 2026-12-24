@@ -13,7 +13,7 @@
 // надпись и ни одно условие показа не тронуты.
 import { useState, useEffect, useRef } from "react";
 import { errorText } from "../../src/lib/error-text";
-import { View, Text, TextInput, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
+import { View, Text, TextInput, Platform, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import { useAuthStore } from "../../src/store/auth";
@@ -24,6 +24,8 @@ import { useBrandingStore } from "../../src/store/branding";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PressableScale } from "../../src/components/Animated";
 import { SecureImage } from "../../src/components/SecureImage";
+import { KeyboardSpace } from "../../src/components/KeyboardSpace";
+import { sessionKey } from "../../src/lib/session";
 import { useBiometricAuth } from "../../src/hooks/useBiometricAuth";
 import Constants from "expo-constants";
 import { useT } from "../../src/i18n";
@@ -34,7 +36,7 @@ export default function LoginScreen() {
   const t = useT();
   const branding = useBrandingStore(s => s.branding);
   const insets = useSafeAreaInsets();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => useAuthStore.getState().ended?.email ?? "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -51,10 +53,16 @@ export default function LoginScreen() {
     экране текст отказа и войти с телефона НЕ МОГ ВООБЩЕ. В вебе выбор есть.
   */
   const [orgChoice, setOrgChoice] = useState<{ message: string; organizations: Array<{ tenantId: number; name: string }> } | null>(null);
+  /** Выбранная организация: сервер попросил ещё и код — без неё он спрашивал бы организацию снова. */
+  const [orgId, setOrgId] = useState<number | undefined>();
   // Второй фактор: сервер попросил код — показываем поле и шлём тот же вход с кодом.
   const [needCode, setNeedCode] = useState(false);
   const [code, setCode] = useState("");
-  const { login, loginWithBiometric } = useAuthStore();
+  const { login, loginWithBiometric, ended } = useAuthStore();
+  const passwordRef = useRef<TextInput>(null);
+  /** Отпечаток открывает прежний вход. После выхода его нет — и предлагать нечего. */
+  const [hasKey, setHasKey] = useState(false);
+  useEffect(() => { void sessionKey().then(key => setHasKey(!!key)); }, []);
   const { capabilities, biometricEnabled, loginWithBiometric: biometricAuth } = useBiometricAuth();
 
   /*
@@ -78,7 +86,7 @@ export default function LoginScreen() {
     dangerBg: colors.status.dangerDim,
   };
 
-  const handleLogin = async (tenantId?: number) => {
+  const handleLogin = async (tenantId = orgId) => {
     if (!email.trim() || !password) { setError(t("Введите email и пароль", "Email va parolni kiriting")); return; }
     setError(""); setLoading(true);
     try {
@@ -92,6 +100,8 @@ export default function LoginScreen() {
       }
       if (e instanceof TotpCodeRequired) {
         setNeedCode(true);
+        setOrgId(tenantId);
+        setOrgChoice(null);
         return;
       }
       // Здесь наружу выходил текст axios: «Network Error», «timeout of
@@ -106,10 +116,11 @@ export default function LoginScreen() {
     try {
       const biometricOk = await biometricAuth();
       if (!biometricOk) { setError(t("Биометрия не удалась", "Biometriya o'tmadi")); return; }
-      const ok = await loginWithBiometric();
-      if (!ok) setError(t("Сессия истекла", "Sessiya muddati tugadi"));
+      if (await loginWithBiometric()) return;
+      setHasKey(false);
+      setError(t("Вход закончился — введите пароль", "Kirish muddati tugadi — parolni kiriting"));
     }
-    catch { setError(t("Ошибка биометрии", "Biometriya xatosi")); }
+    catch (e) { setError(errorText(e)); }
     finally { setBiometricLoading(false); }
   };
 
@@ -127,18 +138,19 @@ export default function LoginScreen() {
   // поднимать в том же кадре, в котором экран только монтируется, а снятие
   // таймера в уборке гасит запрос, если экран успел закрыться раньше — иначе
   // Face ID всплывал уже поверх следующего экрана.
+  const byFinger = hasKey && capabilities.hasHardware && capabilities.isEnrolled && biometricEnabled;
   const biometricOffered = useRef(false);
   useEffect(() => {
     if (biometricOffered.current) return;
-    if (!capabilities.hasHardware || !capabilities.isEnrolled || !biometricEnabled) return;
+    if (!byFinger) return;
     biometricOffered.current = true;
     const timer = setTimeout(() => { void handleBiometricLogin(); }, 0);
     return () => clearTimeout(timer);
-  }, [capabilities.hasHardware, capabilities.isEnrolled, biometricEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [byFinger]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardSpace>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
           {/* ── Dark hero header (matching web left panel) ──────────────────── */}
@@ -199,6 +211,12 @@ export default function LoginScreen() {
               {/* Error.
                   Заливка вместо рамки: в этом языке цвет несёт смысл сам, а
                   обводка вокруг цветной плашки читается как вторая граница. */}
+              {/* Вход закончил сервер, а не человек: сказать, что работа цела, — иначе её вводят заново. */}
+              {ended && !error ? (
+                <Text testID="login-ended" style={{ color: C.textSec, fontSize: Typography.size.sm, lineHeight: 20, fontFamily: Typography.fontMedium, marginBottom: Spacing.xl }}>
+                  {t("Вход закончился — введите пароль ещё раз. Всё, что не успело отправиться, сохранено и уйдёт само.", "Kirish muddati tugadi — parolni qayta kiriting. Yuborilmagan hamma narsa saqlangan va o'zi ketadi.")}
+                </Text>
+              ) : null}
               {error ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm + 2, padding: Spacing.md, borderRadius: Radii.md, backgroundColor: C.dangerBg, marginBottom: Spacing.xl }}>
                   <Feather name="alert-circle" size={16} color={C.danger} />
@@ -216,8 +234,9 @@ export default function LoginScreen() {
                   <TextInput
                     style={{ flex: 1, padding: Spacing.base, fontSize: Typography.size.base, fontFamily: Typography.fontRegular, color: C.text }}
                     placeholder="you@company.com" placeholderTextColor={C.textMuted}
-                    value={email} onChangeText={v => { setEmail(v); setOrgChoice(null); }} autoCapitalize="none"
+                    value={email} onChangeText={v => { setEmail(v); setOrgChoice(null); setOrgId(undefined); }} autoCapitalize="none" autoCorrect={false}
                     keyboardType="email-address" autoComplete="email" editable={!loading}
+                    returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()}
                   />
                 </View>
               </View>
@@ -228,10 +247,11 @@ export default function LoginScreen() {
                 <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.inputBg, borderRadius: Radii.lg, ...soft(isDark).inset }}>
                   <Feather name="lock" size={16} color={C.textMuted} style={{ marginLeft: Spacing.base }} />
                   <TextInput
+                    ref={passwordRef}
                     style={{ flex: 1, padding: Spacing.base, paddingRight: 44, fontSize: Typography.size.base, fontFamily: Typography.fontRegular, color: C.text }}
                     placeholder="••••••••" placeholderTextColor={C.textMuted}
-                    value={password} onChangeText={v => { setPassword(v); setOrgChoice(null); }} secureTextEntry={!showPassword}
-                    autoComplete="password" editable={!loading} onSubmitEditing={() => handleLogin()}
+                    value={password} onChangeText={v => { setPassword(v); setOrgChoice(null); setOrgId(undefined); }} secureTextEntry={!showPassword}
+                    autoComplete="password" editable={!loading} returnKeyType="go" onSubmitEditing={() => handleLogin()}
                   />
                   <TouchableOpacity style={{ position: "absolute", right: Spacing.md }} onPress={() => setShowPassword(v => !v)} activeOpacity={0.7} hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}>
                     <Feather name={showPassword ? "eye-off" : "eye"} size={16} color={C.textMuted} />
@@ -308,7 +328,7 @@ export default function LoginScreen() {
                   Приподнятая поверхность цвета холста — второстепенное
                   действие рядом с коралловым главным. Лунка под значком
                   вдавлена, как у строк профиля. */}
-              {capabilities.hasHardware && capabilities.isEnrolled && biometricEnabled && (
+              {byFinger && (
                 <PressableScale onPress={handleBiometricLogin} disabled={biometricLoading} haptic="medium">
                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: Spacing.sm + 2, marginTop: Spacing.lg, paddingVertical: Spacing.base, borderRadius: Radii.lg, backgroundColor: C.card, ...soft(isDark).raisedSm }}>
                     <View style={{ width: 32, height: 32, borderRadius: Radii.sm, backgroundColor: C.inputBg, alignItems: "center", justifyContent: "center", ...soft(isDark).insetSm }}>
@@ -342,7 +362,7 @@ export default function LoginScreen() {
             </View>
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardSpace>
     </View>
   );
 }

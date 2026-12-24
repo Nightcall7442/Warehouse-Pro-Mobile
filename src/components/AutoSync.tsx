@@ -12,6 +12,7 @@ import { useUnsent } from "../lib/unsent";
 import { useAuthStore } from "../store/auth";
 import { useOfflineStore } from "../store/offline";
 import { useShopQueue } from "../store/shop-queue";
+import { useVanQueue } from "../store/van-queue";
 import { queuedPhotos, useVisitQueue } from "../store/visit-queue";
 
 /** Через сколько секунд пробовать снова, пока что-то ждёт. */
@@ -35,6 +36,7 @@ export function AutoSync() {
   useEffect(() => { if (loaded && authed) void sendAll(); }, [loaded, authed]);
 
   useEffect(() => {
+    void useVanQueue.getState().load();
     void Promise.all([useVisitQueue.getState().load(), useShopQueue.getState().load()])
       .then(() => sweepPhotos([...queuedPhotos(), ...useShopQueue.getState().shops.map(s => s.photoUri)]));
   }, []);

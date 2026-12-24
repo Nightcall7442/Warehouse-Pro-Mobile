@@ -231,7 +231,7 @@ export const useVisitQueue = create<VisitQueue>((set, get) => {
     },
     add: async (visit) => (await put(visit, "pending"))?.saved ?? false,
 
-    sync: options => lane.pass(options),
+    sync: options => get().load().then(() => lane.pass(options)),
     remove: async (id) => {
       if (isOwnedBy(get().actions.find(a => a.id === id) ?? {}, currentUserId())) await lane.drop(id);
     },

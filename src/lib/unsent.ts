@@ -9,6 +9,7 @@ import { tt } from "../i18n";
 import { useAuthStore } from "../store/auth";
 import { useOfflineStore, type OfflineDeliveryAction, type OfflineOrder } from "../store/offline";
 import { orderShopWait, useShopQueue, type PendingShop } from "../store/shop-queue";
+import { useVanQueue, type QueuedSale } from "../store/van-queue";
 import { useVisitQueue, type VisitAction } from "../store/visit-queue";
 import { plural } from "./plural";
 import { currentUserId, isHere } from "./queue-owner";
@@ -44,13 +45,17 @@ export interface Unsent {
   actions: number;
   visits: number;
   shops: number;
+  /** Продажи с машины. */
+  sales: number;
   /** Всего уйдёт само. */
   total: number;
   /** Сервер не принял: решать человеку. */
   refused: number;
 }
 
-function count(userId: number | undefined, orders: OfflineOrder[], actions: OfflineDeliveryAction[], visits: VisitAction[], shops: PendingShop[], shopsLoaded: boolean): Unsent {
+interface Queues { orders: OfflineOrder[]; actions: OfflineDeliveryAction[]; visits: VisitAction[]; shops: PendingShop[]; shopsLoaded: boolean; sales: QueuedSale[] }
+
+function count(userId: number | undefined, { orders, actions, visits, shops, shopsLoaded, sales }: Queues): Unsent {
   let refused = 0;
   const waiting = <T extends Entry>(list: T[], stuck?: (e: T) => boolean) => list.filter(e => {
     if (!isHere(e, userId)) return false;
@@ -61,9 +66,9 @@ function count(userId: number | undefined, orders: OfflineOrder[], actions: Offl
   const n = {
     // Заказ на магазин, который сервер не принял, не уйдёт никогда.
     orders: waiting(orders, o => orderShopWait(o.input.shopId, shops, shopsLoaded) === "blocked"),
-    actions: waiting(actions), visits: waiting(visits), shops: waiting(shops),
+    actions: waiting(actions), visits: waiting(visits), shops: waiting(shops), sales: waiting(sales),
   };
-  return { ...n, total: n.orders + n.actions + n.visits + n.shops, refused };
+  return { ...n, total: n.orders + n.actions + n.visits + n.shops + n.sales, refused };
 }
 
 export function useUnsent(): Unsent {
@@ -73,20 +78,22 @@ export function useUnsent(): Unsent {
   const visits = useVisitQueue(s => s.actions);
   const shops = useShopQueue(s => s.shops);
   const shopsLoaded = useShopQueue(s => s.loaded);
-  return useMemo(() => count(userId, orders, actions, visits, shops, shopsLoaded), [userId, orders, actions, visits, shops, shopsLoaded]);
+  const sales = useVanQueue(s => s.sales);
+  return useMemo(() => count(userId, { orders, actions, visits, shops, shopsLoaded, sales }), [userId, orders, actions, visits, shops, shopsLoaded, sales]);
 }
 
 export function unsentNow(): Unsent {
   const { orders, deliveryActions } = useOfflineStore.getState();
   const { shops, loaded } = useShopQueue.getState();
-  return count(currentUserId(), orders, deliveryActions, useVisitQueue.getState().actions, shops, loaded);
+  return count(currentUserId(), { orders, actions: deliveryActions, visits: useVisitQueue.getState().actions, shops, shopsLoaded: loaded, sales: useVanQueue.getState().sales });
 }
 
 /** «2 заказа, 1 отметка доставки и 1 визит». По-узбекски число слово не склоняет. */
-export function unsentWords({ orders, actions, visits, shops }: Unsent): string {
+export function unsentWords({ orders, actions, visits, shops, sales }: Unsent): string {
   const parts = [
     orders > 0 && tt(`${orders} ${plural(orders, "заказ", "заказа", "заказов")}`, `${orders} ta buyurtma`),
     actions > 0 && tt(`${actions} ${plural(actions, "отметка", "отметки", "отметок")} доставки`, `${actions} ta yetkazish belgisi`),
+    sales > 0 && tt(`${sales} ${plural(sales, "продажа", "продажи", "продаж")} с машины`, `mashinadan ${sales} ta sotuv`),
     visits > 0 && tt(`${visits} ${plural(visits, "визит", "визита", "визитов")}`, `${visits} ta tashrif`),
     shops > 0 && tt(`${shops} ${plural(shops, "магазин", "магазина", "магазинов")}`, `${shops} ta do'kon`),
   ].filter((x): x is string => Boolean(x));

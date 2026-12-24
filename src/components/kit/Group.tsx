@@ -162,7 +162,7 @@ export interface RowProps {
 /** Строка: слева знак, посередине имя и пояснение, справа число или состояние. */
 export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value, valueColor, side, action, actionWidth = 40, below, chevron, dim, onPress, onLongPress, testID, accessibilityLabel }: RowProps) {
   const colors = useThemeColors();
-  const said = note ? <Text numberOfLines={note.lines ?? 1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: note.color }}>{note.text}</Text> : null;
+  const said = note ? <Text numberOfLines={note.lines ?? 1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: note.color, marginTop: note.wide ? Spacing.xs : 0 }}>{note.text}</Text> : null;
   const body = (
     <>
       <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: 40 }}>

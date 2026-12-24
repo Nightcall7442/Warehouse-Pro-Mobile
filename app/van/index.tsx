@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { View, Text, ScrollView, RefreshControl, Pressable } from "react-native";
+import { useMemo } from "react";
+import { View, Text, ScrollView, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
@@ -8,9 +8,13 @@ import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { Typography, Spacing, Radii, soft } from "../../src/theme";
 import { Card, Button, EmptyState } from "../../src/components/ui";
 import { QueryState } from "../../src/components/QueryState";
+import { QueuedSales } from "../../src/components/QueuedSales";
+import { usePullQueries } from "../../src/hooks/usePullRefresh";
 import { getMyVans, getVanDay, getVanDebts } from "../../src/api";
 import { formatMoney } from "../../src/store/branding";
+import { afterQueued, useMyQueuedSales } from "../../src/store/van-queue";
 import { formatQty } from "../../src/lib/units";
+import { plural } from "../../src/lib/plural";
 import { useT } from "../../src/i18n";
 
 /**
@@ -25,20 +29,17 @@ export default function VanScreen() {
   const colors = useThemeColors();
   const { isDark } = useThemeStore();
   const t = useT();
-  const [refreshing, setRefreshing] = useState(false);
+  const { control } = usePullQueries([["van"]]);
 
   const vans = useQuery({ queryKey: ["van", "list"], queryFn: getMyVans, retry: false });
   const van = vans.data?.[0] ?? null;
   const day = useQuery({ queryKey: ["van", "day", van?.id], queryFn: () => getVanDay(van!.id), enabled: !!van, retry: false, refetchOnMount: "always" });
   const debts = useQuery({ queryKey: ["van", "debts"], queryFn: getVanDebts, enabled: !!van, retry: false });
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try { await Promise.all([vans.refetch(), ...(van ? [day.refetch(), debts.refetch()] : [])]); }
-    finally { setRefreshing(false); }
-  }, [vans, van, day, debts]);
-
-  const stock = (day.data?.lines ?? []).filter((l) => l.onHand > 0);
+  const queued = useMyQueuedSales(van?.id ?? 0);
+  // Проданное без связи из кузова уже ушло, хотя сервер о нём ещё не знает.
+  const stock = useMemo(() => afterQueued(day.data?.lines ?? [], queued).filter((l) => l.onHand > 0), [day.data, queued]);
+  const unsentCash = queued.reduce((sum, s) => sum + (s.method === "cash" ? s.paid : 0), 0);
   const sales = day.data?.sales ?? [];
   const totals = day.data?.totals;
   const debt = debts.data?.people[0]?.balance ?? 0;
@@ -64,7 +65,7 @@ export default function VanScreen() {
 
       <ScrollView
         contentContainerStyle={{ padding: Spacing.lg, paddingBottom: insets.bottom + Spacing.xxl, gap: Spacing.lg }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand.primary} />}
+        refreshControl={control}
       >
         <QueryState query={vans} what={t("машина", "mashina")}>
           {!van ? (
@@ -75,7 +76,8 @@ export default function VanScreen() {
                 <Card>
                   <Text style={label}>{t("СДАТЬ НАЛИЧНЫМИ", "NAQD TOPSHIRISH")}</Text>
                   <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xxl, color: totals.cash > 0 ? colors.status.warning : colors.text.tertiary }} testID="van-cash">{formatMoney(totals.cash)}</Text>
-                  <Text style={small}>{t("продано", "sotildi")} {formatMoney(totals.total)} · {totals.count} {t("прод.", "sotuv")}</Text>
+                  {unsentCash > 0 ? <Text style={{ ...small, color: colors.status.warningInk }} testID="van-unsent-cash">{t(`и ещё ${formatMoney(unsentCash)} — продажи ждут отправки`, `va yana ${formatMoney(unsentCash)} — sotuvlar yuborishni kutmoqda`)}</Text> : null}
+                  <Text style={small}>{t("продано", "sotildi")} {formatMoney(totals.total)} · {t(`${totals.count} ${plural(totals.count, "продажа", "продажи", "продаж")}`, `${totals.count} ta sotuv`)}</Text>
                   {totals.nonCash > 0 ? <Text style={small}>{t("картой и переводом", "karta va o'tkazma")} {formatMoney(totals.nonCash)}</Text> : null}
                   {totals.credit > 0 ? <Text style={small}>{t("в долг магазинам", "do'konlar qarziga")} {formatMoney(totals.credit)}</Text> : null}
                   {debt > 0 ? <Text style={{ ...small, color: colors.status.danger }} testID="van-debt">{t("ваш долг за недостачу товара", "tovar kamomadi bo'yicha qarzingiz")} {formatMoney(debt)}</Text> : null}
@@ -84,6 +86,8 @@ export default function VanScreen() {
                   </Button>
                 </Card>
               ) : null}
+
+              {queued.length > 0 ? <View style={{ marginTop: Spacing.lg }}><QueuedSales vanId={van.id} /></View> : null}
 
               <View>
                 <Text style={{ ...label, marginTop: Spacing.lg, marginBottom: Spacing.sm, paddingHorizontal: 2 }}>{t("ОСТАТОК В МАШИНЕ", "MASHINADAGI QOLDIQ")}</Text>

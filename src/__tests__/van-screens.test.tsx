@@ -21,7 +21,9 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({ vanId: "7" }),
   router: { back: mockBack, push: mockPush },
   useRouter: () => ({ back: mockBack, push: mockPush, replace: jest.fn() }),
+  useFocusEffect: jest.fn(),
 }));
+jest.mock("../backgroundLocation", () => ({ stopBackgroundTracking: jest.fn(async () => {}) }));
 jest.mock("../api", () => ({
   getMyCash: jest.fn(async () => null), getMyDebts: jest.fn(), getReceivablesAging: jest.fn(),
   getVanStatus: jest.fn(), getMyVans: jest.fn(), getVanDay: jest.fn(), getVanDebts: jest.fn(), getVanShops: jest.fn(), getVanQuote: jest.fn(), vanSale: jest.fn(),
@@ -32,6 +34,8 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as api from "../api";
 import { MoneyRows } from "../components/home/MoneyRows";
+import { useVanQueue } from "../store/van-queue";
+import { signIn } from "../__mocks__/screen-doubles";
 
 const mock = api as unknown as Record<string, jest.Mock>;
 const VAN = { id: 7, name: "Газель", plate: "01 A 123 AA", items: 1, units: 3, value: 300 };
@@ -40,6 +44,8 @@ const show = (node: React.ReactElement) => render(<QueryClientProvider client={n
 beforeAll(() => { require("../../app/van/index"); require("../../app/van/sell"); }, 30_000);
 beforeEach(() => {
   jest.clearAllMocks();
+  signIn("courier");
+  useVanQueue.setState({ sales: [], loaded: true });
   mock.getVanStatus.mockResolvedValue({ enabled: true, planAllows: true });
   mock.getMyVans.mockResolvedValue([VAN]);
   mock.getVanDebts.mockResolvedValue({ people: [{ userId: 3, balance: 4500 }] });

@@ -1,6 +1,6 @@
 // Warehouse Pro — Профиль: группы строк на ровных плоскостях, без объёма.
 import { useState, useEffect, useCallback } from "react";
-import { View, Text, ScrollView, TextInput, Alert, ActivityIndicator, RefreshControl, Image, Pressable } from "react-native";
+import { View, Text, ScrollView, TextInput, ActivityIndicator, RefreshControl, Image, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,6 +20,9 @@ import { Badge, Button } from "../../src/components/ui";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { roleMetaFor, type IconName } from "../../src/lib/roles";
+import { errorText } from "../../src/lib/error-text";
+import { confirmSignOut } from "../../src/lib/sign-out";
+import { KeyboardSpace } from "../../src/components/KeyboardSpace";
 
 /*
   Что здесь поменялось и почему.
@@ -146,7 +149,7 @@ export default function ProfileScreen() {
   const updateMutation = useMutation({
     mutationFn: (data: { name: string }) => updateProfile(data),
     onSuccess: (_, v) => { updateUser({ name: v.name }); setEditingName(false); notify.success(t("Имя сохранено", "Ism saqlandi")); },
-    onError: (e: Error) => notify.error(e.message),
+    onError: (e: Error) => notify.error(errorText(e)),
   });
 
   // Снимок сначала уходит в S3: локальный путь file:///… в users показывался
@@ -159,23 +162,22 @@ export default function ProfileScreen() {
       return url;
     },
     onSuccess: (url) => { updateUser({ avatar: url }); notify.success(t("Фото обновлено", "Rasm yangilandi")); },
-    onError: (e: Error) => notify.error(e.message),
+    onError: (e: Error) => notify.error(errorText(e)),
   });
 
   const handleAvatarPress = useCallback(async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") { Alert.alert(t("Нужно разрешение", "Ruxsat kerak"), t("Доступ к галерее", "Galereyaga kirish")); return; }
+    // Разрешения выбор снимка не требует, а отказ в нём закрывал эту кнопку навсегда.
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.6,
     });
     const uri = result.assets?.[0]?.uri;
     if (!result.canceled && uri) avatarMutation.mutate({ uri });
-  }, [avatarMutation, t]);
+  }, [avatarMutation]);
 
   const pwdMutation = useMutation({
     mutationFn: (d: { currentPassword: string; newPassword: string }) => changePassword(d),
     onSuccess: () => { setCurrentPwd(""); setNewPwd(""); setConfirmPwd(""); setChangingPwd(false); notify.success(t("Пароль изменён", "Parol o'zgartirildi")); },
-    onError: (e: Error) => notify.error(e.message),
+    onError: (e: Error) => notify.error(errorText(e)),
   });
 
   const submitPassword = () => {
@@ -188,7 +190,7 @@ export default function ProfileScreen() {
   const initials = (user?.name ?? "?").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join("");
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
+    <KeyboardSpace style={{ flex: 1, backgroundColor: colors.bg.primary }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingHorizontal: Spacing.base, paddingTop: insets.top + Spacing.lg, paddingBottom: insets.bottom + BOTTOM_TAB_HEIGHT + Spacing.xl }}
@@ -292,7 +294,7 @@ export default function ProfileScreen() {
         {/* ── Выход ── */}
         <Group colors={colors} isDark={isDark}>
           <Row icon="log-out" danger title={t("Выйти из аккаунта", "Hisobdan chiqish")} colors={colors}
-            onPress={() => Alert.alert(t("Выход", "Chiqish"), t("Вы уверены?", "Ishonchingiz komilmi?"), [{ text: t("Отмена", "Bekor"), style: "cancel" }, { text: t("Выйти", "Chiqish"), style: "destructive", onPress: logout }])} />
+            onPress={() => confirmSignOut(() => { void logout(); })} />
         </Group>
 
         {/* Знак и название организации: белая метка — сотрудник видит своё
@@ -306,6 +308,6 @@ export default function ProfileScreen() {
           <Text style={{ fontSize: Typography.size.xs, color: colors.text.muted }}>{branding.companyName} v{Constants.expoConfig?.version ?? "1.0.0"}</Text>
         </View>
       </ScrollView>
-    </View>
+    </KeyboardSpace>
   );
 }

@@ -4,7 +4,9 @@ import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { batteryPercent } from "./lib/battery";
 import { flushPendingLocations, keepWorthy, sendPoints, sessionOwner, type PendingPoint } from "./lib/track-points";
+import { sendAll } from "./lib/send-all";
 import { sendVisitPing } from "./lib/visit-ping";
+import { wakeSession } from "./store/auth";
 import { useTrackStore, type TrackStatus, type TrackTrouble } from "./store/tracking";
 import { tt } from "./i18n";
 
@@ -42,9 +44,11 @@ TaskManager.defineTask(TASK, async ({ data, error }) => {
       ownerId,
     }));
   const kept = await keepWorthy(ownerId, points);
-  if (kept.length > 0) await sendPoints(...kept);
   // И без новых точек: накопленное ждёт связи, а она могла вернуться у стоящего.
-  else await flushPendingLocations();
+  const reached = kept.length > 0 ? (await sendPoints(...kept)).state !== "kept" : (await flushPendingLocations()) === null;
+  // Связь есть — следом уходят заказы и отметки: у свёрнутого приложения часы
+  // стоят, и сделанное в подвале ждало бы, пока телефон не достанут из кармана.
+  if (reached) { await wakeSession(); await sendAll(); }
 });
 
 const options = (): Location.LocationTaskOptions => ({

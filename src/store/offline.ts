@@ -322,8 +322,9 @@ export const useOfflineStore = create<OfflineStore>((set, get) => {
     addOrder: async (order) => (await putOrder(order, "pending"))?.saved ?? false,
     addDeliveryAction: async (action) => (await putAction(action, "pending"))?.saved ?? false,
 
-    syncAll: options => orderLane.pass(options),
-    syncDeliveryActions: options => actionLane.pass(options),
+    // Приложение могла разбудить сама система: экранов нет, очередь с диска никто не читал.
+    syncAll: options => get().load().then(() => orderLane.pass(options)),
+    syncDeliveryActions: options => get().load().then(() => actionLane.pass(options)),
     retry: id => orderLane.retry(id),
     retryDeliveryAction: id => actionLane.retry(id),
     remove: async (id) => {

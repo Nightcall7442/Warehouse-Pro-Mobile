@@ -45,7 +45,7 @@ import { useAuthStore } from "../store/auth";
 beforeEach(() => {
   mockNet.calls = []; mockNet.reply = {};
   mockKeys.session_token = "old";
-  useAuthStore.setState({ user: { id: 7, role: "agent" } as any, isAuthenticated: true });
+  useAuthStore.setState({ user: { id: 7, role: "agent", email: "ali@firma.uz" } as any, isAuthenticated: true, ended: null });
 });
 
 it("выход гасит ключ и на сервере — тот самый, с которым вошли", async () => {
@@ -82,6 +82,6 @@ it("ответ на старый ключ пришёл после смены —
 it("а отказ нынешнему ключу — это конец входа", async () => {
   mockNet.reply["/agent.getLocations"] = () => 401;
   await expect(getAgentLocations()).rejects.toThrow();
-  expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  expect(useAuthStore.getState()).toMatchObject({ isAuthenticated: false, ended: { email: "ali@firma.uz" } });
   expect(mockKeys.session_token).toBeUndefined();
 });

@@ -29,6 +29,9 @@ export const DELIVERY_FIGURES: readonly QueryKey[] = [
   ...ORDER_FIGURES, ["myDeliveries"], ["order"], ["courierKpi"], ["myCash"], ["mySalary"], ["shop"], ["shopLight"], ["shopLights"],
 ];
 
+/** Продано с машины: заказ родился уже доставленным, товар ушёл из кузова. */
+export const SALE_FIGURES: readonly QueryKey[] = [...DELIVERY_FIGURES, ["van"]];
+
 /** Визит отмечен или отложен. */
 export const VISIT_FIGURES: readonly QueryKey[] = [["plans"], ["supervisorPlans"], ["myQuota"], ["agentKpi"], ["teamDay"], ["shopLight"], ["shopLights"]];
 
@@ -39,4 +42,5 @@ export const SENT_FIGURES: Record<LaneName, readonly QueryKey[]> = {
   deliveries: DELIVERY_FIGURES,
   visits: VISIT_FIGURES,
   shops: SHOP_FIGURES,
+  sales: SALE_FIGURES,
 };

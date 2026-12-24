@@ -1,20 +1,25 @@
-import { useState } from "react";
-import { View, Text, ScrollView, Pressable, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { useMemo, useState } from "react";
+import { View, Text, ScrollView, Pressable, TextInput } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import * as Haptics from "expo-haptics";
 import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { Typography, Spacing, Radii, soft } from "../../src/theme";
 import { Card, Button, SearchInput, EmptyState } from "../../src/components/ui";
+import { KeyboardSpace } from "../../src/components/KeyboardSpace";
 import { QueryState } from "../../src/components/QueryState";
-import { getVanDay, getVanShops, getVanQuote, vanSale, type VanDayLine, type VanShop } from "../../src/api";
+import { useDebounce } from "../../src/hooks/useDebounce";
+import { useLeaveGuard } from "../../src/hooks/useLeaveGuard";
+import { useVanSale } from "../../src/hooks/useVanSale";
+import { getVanDay, getVanShops, getVanQuote, type VanDayLine, type VanItem, type VanSaleInput, type VanShop } from "../../src/api";
 import { formatMoney } from "../../src/store/branding";
+import { afterQueued, useMyQueuedSales } from "../../src/store/van-queue";
 import { formatQty } from "../../src/lib/units";
-import { parseAmount } from "../../src/lib/order-money";
+import { parseAmount, parseSum } from "../../src/lib/order-money";
 import { errorText } from "../../src/lib/error-text";
-import { notify } from "../../src/store/toast";
+import { haptic } from "../../src/lib/haptics";
+import { plural } from "../../src/lib/plural";
 import { useT } from "../../src/i18n";
 
 /**
@@ -24,11 +29,14 @@ import { useT } from "../../src/i18n";
  * Курьер называет её вслух и берёт деньги, поэтому до ответа сервера кнопка
  * закрыта, а сервер откажет, если цена с тех пор изменилась.
  *
- * Ключ повтора рождается вместе с экраном: второе нажатие при плохой связи
- * не продаст дважды.
+ * Сама продажа ложится сперва на телефон (store/van-queue): связь пропала —
+ * уйдёт сама, и второй раз не запишется.
  */
-type Method = "cash" | "card" | "transfer" | "debt";
+type Method = VanSaleInput["paymentMethod"];
+/** Количество: цифры и одна дробная точка. Сумму читает parseSum — там точка бывает и разрядом. */
 const clean = (v: string) => v.replace(",", ".").replace(/[^\d.]/g, "");
+/** Больше сервер за раз не отдаёт. */
+const SHOPS_SHOWN = 30;
 
 export default function VanSellScreen() {
   const router = useRouter();
@@ -36,7 +44,6 @@ export default function VanSellScreen() {
   const colors = useThemeColors();
   const { isDark } = useThemeStore();
   const t = useT();
-  const qc = useQueryClient();
   const { vanId: vanIdParam } = useLocalSearchParams<{ vanId: string }>();
   const vanId = Number(vanIdParam);
 
@@ -45,41 +52,66 @@ export default function VanSellScreen() {
   const [qty, setQty] = useState<Record<number, string>>({});
   const [method, setMethod] = useState<Method>("cash");
   const [paid, setPaid] = useState("");
-  const [idempotencyKey] = useState(() => `van-${vanId}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
 
   const day = useQuery({ queryKey: ["van", "day", vanId], queryFn: () => getVanDay(vanId), enabled: vanId > 0, retry: false, refetchOnMount: "always" });
-  const shops = useQuery({ queryKey: ["van", "shops", search.trim()], queryFn: () => getVanShops(search.trim() || undefined), enabled: !shop, retry: false });
-  const stock = (day.data?.lines ?? []).filter((l) => l.onHand > 0);
+  const wanted = useDebounce(search.trim(), 300);
+  const shops = useQuery({ queryKey: ["van", "shops", wanted], queryFn: () => getVanShops(wanted || undefined), enabled: !shop, retry: false, placeholderData: keepPreviousData });
+
+  const queued = useMyQueuedSales(vanId);
+  const stock = useMemo(() => afterQueued(day.data?.lines ?? [], queued).filter((l) => l.onHand > 0), [day.data, queued]);
   const count = (id: number) => parseAmount(qty[id]);
   const lines = stock.filter((l) => count(l.productId) > 0);
   const over = lines.find((l) => count(l.productId) > l.sellable);
-  const items = lines.map((l) => ({ productId: l.productId, quantity: count(l.productId) }));
+  const items: VanItem[] = lines.map((l) => ({ productId: l.productId, quantity: count(l.productId) }));
+
+  // Цену спрашиваем, когда набор перестал меняться: десять нажатий на «+» — один запрос.
+  const basket = JSON.stringify(items);
+  const settled = useDebounce(basket, 300);
   const canQuote = !!shop && items.length > 0 && !over;
-  const quote = useQuery({ queryKey: ["van", "quote", vanId, shop?.id, items], queryFn: () => getVanQuote({ vanId, shopId: shop!.id, items }), enabled: canQuote, retry: false, staleTime: 0 });
+  const quote = useQuery({
+    queryKey: ["van", "quote", vanId, shop?.id, settled],
+    queryFn: () => getVanQuote({ vanId, shopId: shop!.id, items: JSON.parse(settled) as VanItem[] }),
+    // Прежний ответ держит на месте цены строк; итогом он не считается.
+    enabled: canQuote && settled === basket, retry: false, staleTime: 0, placeholderData: keepPreviousData,
+  });
   // Пока сервер не посчитал — «неизвестно», а не ноль.
-  const total = items.length ? (canQuote ? quote.data?.total : undefined) : 0;
+  const counted = canQuote && settled === basket && !quote.isPlaceholderData;
+  const total = items.length ? (counted ? quote.data?.total : undefined) : 0;
   const price = new Map((quote.data?.lines ?? []).map((l) => [l.productId, l.price] as const));
-  const paidNow = method === "debt" ? 0 : paid === "" ? total ?? 0 : parseAmount(paid);
-  const credit = Math.max(0, (total ?? 0) - paidNow);
+
+  const typed = parseSum(paid);
+  const paidNow = method === "debt" ? 0 : typed ?? total ?? 0;
+  const credit = Math.max(0, (total ?? 0) - (Number.isNaN(paidNow) ? 0 : paidNow));
   const set = (l: VanDayLine, n: number) => setQty((q) => ({ ...q, [l.productId]: n > 0 ? String(Math.min(l.sellable, n)) : "" }));
 
-  const sale = useMutation({
-    mutationFn: () => vanSale({ vanId, shopId: shop!.id, items, paymentMethod: method, paidAmount: paidNow, expectedTotal: total!, idempotencyKey }),
-    onSuccess: (r) => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      notify.success(t(`Продано: ${r.orderNumber}, ${formatMoney(r.total)}`, `Sotildi: ${r.orderNumber}, ${formatMoney(r.total)}`));
-      for (const key of ["van", "myCash", "myOrders"]) qc.invalidateQueries({ queryKey: [key] });
-      router.back();
-    },
-    onError: (e) => { notify.error(errorText(e)); day.refetch(); if (canQuote) quote.refetch(); },
-  });
+  const { selling, sell } = useVanSale();
+  const leave = useLeaveGuard(items.length > 0, { title: t("Продажа не закончена", "Sotuv tugallanmagan"), text: t("Набранный товар не сохранится.", "Tanlangan tovar saqlanmaydi.") });
+
+  const problem =
+    over ? t(`${over.name}: есть только ${formatQty(over.sellable)}`, `${over.name}: faqat ${formatQty(over.sellable)} bor`)
+    : canQuote && quote.isError ? errorText(quote.error)
+    : method === "debt" || total == null || total === 0 ? null
+    : Number.isNaN(paidNow) ? t("Сумма не читается. Напишите цифрами, например 150 000", "Summa tushunarsiz. Raqamlar bilan yozing, masalan 150 000")
+    : paidNow > total ? t("Оплата больше суммы продажи", "To'lov sotuv summasidan ko'p")
+    : paidNow === 0 ? t("Ничего не заплатил — выберите «В долг»", "Hech narsa to'lamadi — «Qarzga»ni tanlang")
+    : null;
+
+  const submit = async () => {
+    if (!shop || total == null) return;
+    const done = await sell({ vanId, shop: { id: shop.id, name: shop.name }, items, method, paid: paidNow, total });
+    if (done) { leave(); router.back(); return; }
+    // Отказ бывает из-за цены или остатка — показать нынешние.
+    void day.refetch();
+    void quote.refetch();
+  };
 
   const label = { fontFamily: Typography.fontSemibold, fontSize: Typography.size.xs, letterSpacing: 0.6, color: colors.text.tertiary, marginBottom: Spacing.sm, paddingHorizontal: 2 };
+  const hint = { fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.tertiary, textAlign: "center", paddingVertical: Spacing.sm } as const;
   const METHODS: Array<[Method, string]> = [["cash", t("Наличные", "Naqd")], ["card", t("Карта", "Karta")], ["transfer", t("Перевод", "O'tkazma")], ["debt", t("В долг", "Qarzga")]];
-  const canSubmit = canQuote && total != null && !quote.isFetching && !sale.isPending && paidNow <= total && (method === "debt" || paidNow > 0);
+  const canSubmit = canQuote && total != null && !quote.isFetching && problem === null;
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: colors.bg.primary }}>
+    <KeyboardSpace style={{ backgroundColor: colors.bg.primary }}>
       <View style={{
         paddingTop: insets.top + 8, paddingBottom: 12, paddingHorizontal: Spacing.lg,
         backgroundColor: colors.bg.secondary, flexDirection: "row", alignItems: "center", gap: Spacing.md, ...soft(isDark).raisedSm,
@@ -109,13 +141,14 @@ export default function VanSellScreen() {
               <SearchInput value={search} onChangeText={setSearch} placeholder={t("Название магазина или владелец", "Do'kon nomi yoki egasi")} />
               <QueryState query={shops} what={t("магазины", "do'konlar")}>
                 <View style={{ marginTop: Spacing.sm }}>
-                  {(shops.data ?? []).slice(0, 8).map((s) => (
-                    <Card key={s.id} style={{ marginBottom: Spacing.sm, padding: Spacing.md }} onPress={() => { setShop(s); Haptics.selectionAsync().catch(() => {}); }}>
+                  {(shops.data ?? []).map((s) => (
+                    <Card key={s.id} haptic={false} style={{ marginBottom: Spacing.sm, padding: Spacing.md }} onPress={() => { haptic("selection"); setShop(s); }}>
                       <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: colors.text.primary }}>{s.name}</Text>
                       {s.ownerName || s.address ? <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary, marginTop: 2 }}>{[s.ownerName, s.address].filter(Boolean).join(" · ")}</Text> : null}
                     </Card>
                   ))}
                   {shops.data?.length === 0 ? <EmptyState icon="search" title={t("Ничего не найдено", "Hech narsa topilmadi")} /> : null}
+                  {shops.data && shops.data.length >= SHOPS_SHOWN ? <Text style={hint}>{t(`Показаны первые ${SHOPS_SHOWN}. Нужного нет — наберите название.`, `Birinchi ${SHOPS_SHOWN} tasi ko'rsatildi. Kerakligi yo'q bo'lsa, nomini yozing.`)}</Text> : null}
                 </View>
               </QueryState>
             </>
@@ -168,26 +201,26 @@ export default function VanSellScreen() {
             {method !== "debt" ? (
               <View style={{ marginTop: Spacing.md }}>
                 <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.xs, color: colors.text.tertiary, marginBottom: 4 }}>{t("Заплатил сейчас (пусто — всю сумму)", "Hozir to'ladi (bo'sh — butun summa)")}</Text>
-                <TextInput value={paid} onChangeText={(v) => setPaid(clean(v))} keyboardType="decimal-pad" placeholder={total ? String(total) : "0"} placeholderTextColor={colors.text.muted} testID="van-sale-paid"
+                <TextInput value={paid} onChangeText={setPaid} keyboardType="decimal-pad" placeholder={total ? String(total) : "0"} placeholderTextColor={colors.text.muted} testID="van-sale-paid"
                   style={{ fontFamily: Typography.fontMono, fontSize: Typography.size.lg, color: colors.text.primary, backgroundColor: colors.bg.input, borderRadius: Radii.lg, paddingVertical: 10, paddingHorizontal: Spacing.md, ...soft(isDark).inset }} />
               </View>
             ) : null}
-            {credit > 0 ? <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.status.warning, marginTop: Spacing.sm }}>{t("в долг магазина", "do'kon qarziga")} {formatMoney(credit)}</Text> : null}
+            {credit > 0 ? <Text testID="van-sale-credit" style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.status.warning, marginTop: Spacing.sm }}>{t("в долг магазина", "do'kon qarziga")} {formatMoney(credit)}</Text> : null}
           </Card>
         </View>
       </ScrollView>
 
       <View style={{ padding: Spacing.lg, paddingBottom: insets.bottom + Spacing.md, backgroundColor: colors.bg.secondary, ...soft(isDark).raisedLg }}>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: Spacing.sm }}>
-          <Text style={{ flex: 1, fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: over || quote.isError ? colors.status.danger : colors.text.secondary }}>
-            {over ? over.name + ": " + t("есть только", "faqat bor") + " " + formatQty(over.sellable) : quote.isError ? errorText(quote.error) : lines.length + " " + t("поз.", "poz.")}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: Spacing.md, marginBottom: Spacing.sm }}>
+          <Text testID="van-sale-note" style={{ flex: 1, fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: problem ? colors.status.dangerInk : colors.text.secondary }}>
+            {problem ?? (!shop && items.length > 0 ? t("Выберите магазин", "Do'konni tanlang") : t(`${lines.length} ${plural(lines.length, "товар", "товара", "товаров")}`, `${lines.length} xil tovar`))}
           </Text>
           <Text style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xl, color: colors.text.primary }} testID="van-sale-total">{total == null ? "…" : formatMoney(total)}</Text>
         </View>
-        <Button variant="primary" fullWidth icon="check" disabled={!canSubmit} loading={sale.isPending} onPress={() => sale.mutate()}>
+        <Button variant="primary" fullWidth icon="check" disabled={!canSubmit} loading={selling} onPress={() => { void submit(); }}>
           {t("Продать", "Sotish")}
         </Button>
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardSpace>
   );
 }
