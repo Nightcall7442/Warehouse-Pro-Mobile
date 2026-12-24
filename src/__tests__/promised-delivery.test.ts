@@ -174,7 +174,7 @@ describe("переносить можно, пока заказ не закрыт
    Правила, которые числами не проверить: они про то, откуда берётся значение.
    ═══════════════════════════════════════════════════════════════════════════ */
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8").replace(/\r\n/g, "\n");
-const NEW = read("app/order/new.tsx");
+const NEW = read("src/hooks/useNewOrder.ts");
 const DETAIL = read("app/order/[id].tsx");
 const BLOCK = read("src/components/order/PromisedDelivery.tsx");
 const API = read("src/api.ts");
@@ -241,9 +241,9 @@ describe("срок ставит человек", () => {
       после того, как ряд ужали: то же слово стоит у кнопки «Убрать срок»,
       и страж считал её за всех. Поймано нарочной поломкой.
     */
-    const at = BLOCK.indexOf("const chip = (active: boolean)");
+    const at = BLOCK.indexOf("const chip = (key: string");
     must(at > -1, "не найдено оформление кнопки выбора");
-    const chipStyle = BLOCK.slice(at, BLOCK.indexOf("});", at));
-    expect(chipStyle).toContain("minHeight: Sizes.touchTarget");
+    const chip = BLOCK.slice(at, BLOCK.indexOf("</PressableScale>", at));
+    expect(chip).toContain("minHeight: Sizes.touchTarget");
   });
 });

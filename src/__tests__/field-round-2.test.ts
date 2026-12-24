@@ -1,5 +1,3 @@
-import { readFileSync } from "fs";
-import { join } from "path";
 import { mapUrl, failReason, FAIL_REASONS, FAIL_REASON_MAX } from "../lib/courier-route";
 import { offlineOrderTotal } from "../lib/order-money";
 
@@ -15,15 +13,6 @@ import { offlineOrderTotal } from "../lib/order-money";
  * Чистая часть проверяется вызовом, экранная — по тексту, как в соседних
  * стражах: экран с навигацией, запросами и камерой в тесте не поднять.
  */
-const root = join(__dirname, "..", "..");
-const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8").replace(/\r\n/g, "\n");
-
-const NEW_ORDER = read("app", "order", "new.tsx");
-
-function must(ok: boolean, why: string): void {
-  if (!ok) throw new Error(why);
-}
-
 describe("карта по координатам", () => {
   it("есть координаты — маршрут до точки, а не поиск по тексту", () => {
     const url = mapUrl({ shopGpsLat: "41.311", shopGpsLng: "69.279", shopAddress: "ул. Навои, 12" });
@@ -61,18 +50,7 @@ describe("«не доставлено» — с причиной", () => {
 // состав заказа у двери — deliver-money.test.tsx.
 // Долги на главной агента и главная мерчандайзера — home-by-role.test.tsx.
 
-describe("остаток в окне выбора товара", () => {
-  it("остаток стоит рядом с ценой, «+» глохнет на границе", () => {
-    must(NEW_ORDER.includes("testID={`picker-stock-${p.id}`}"), "остатка рядом с ценой нет");
-    must(NEW_ORDER.includes("const atLimit = stock != null && qty >= stock;"), "граница остатка не считается");
-    must(NEW_ORDER.includes("testID={`stepper-plus-${p.id}`} disabled={atLimit}"), "«+» жмётся сверх остатка");
-    must(NEW_ORDER.includes("if (added || atLimit) return;"), "первый «+» жмётся при нулевом остатке");
-  });
-
-  it("пустая корзина открывает окно сразу", () => {
-    must(NEW_ORDER.includes("useState(lines.length === 0)"), "окно выбора не открывается само на пустой корзине");
-  });
-});
+// Остаток рядом с ценой, «+» до остатка, пустой заказ сразу открывает товары — new-order-steps.test.tsx.
 
 describe("отложенные заказы — карточками", () => {
   it("сумма: названная владельцу, а у старых записей — по строкам", () => {

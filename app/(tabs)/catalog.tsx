@@ -59,6 +59,7 @@ export default function CatalogScreen({ over }: { /** Открыт поверх 
 
   // Строки копятся в корзине, заказ оформляется один раз на экране заказа.
   const add = useCartStore(s => s.add);
+  const put = useCartStore(s => s.put);
   const lines = useMyCartLines();
   const values = useMemo(() => new Map(lines.map(l => [l.productId, Number(l.quantity || 0)])), [lines]);
   const open = useCallback((p: Product) => router.push(`/product/${p.id}`), []);
@@ -87,7 +88,7 @@ export default function CatalogScreen({ over }: { /** Открыт поверх 
       )}
 
       <CartBar style={{ position: "absolute", left: Spacing.md, right: Spacing.md, bottom: floor }} />
-      <AmountWindow product={typing} value={typing ? values.get(typing.id) ?? 0 : 0} onSave={(p, amount) => add(p, amount - (values.get(p.id) ?? 0))} onClose={() => setTyping(null)} />
+      <AmountWindow product={typing} value={typing ? values.get(typing.id) ?? 0 : 0} onSave={put} onClose={() => setTyping(null)} />
     </View>
   );
 }

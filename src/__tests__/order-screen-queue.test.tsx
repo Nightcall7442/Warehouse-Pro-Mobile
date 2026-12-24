@@ -68,7 +68,7 @@ beforeEach(async () => {
 });
 afterEach(() => alert.mockRestore());
 
-/** Заказ из корзины каталога на шаге товаров. */
+/** Заказ из корзины каталога: магазин и товары известны — сразу проверка. */
 function fromCart(lines: object[] = [LINE]) {
   useCartStore.setState({ carts: { 1: lines } } as never);
   Object.assign(mockRouteParams, { fromCart: "1", shopId: "5", shopName: "Лавка" });
@@ -76,7 +76,6 @@ function fromCart(lines: object[] = [LINE]) {
 }
 const press = (text: string) => fireEvent.click(screen.getByText(text));
 async function confirm() {
-  press("Продолжить →");
   press("Подтвердить заказ");
   await settle();
 }
@@ -93,8 +92,7 @@ describe("отправка", () => {
   it("принят — экран закрыт, корзина, из которой он набран, пуста, черновика нет", async () => {
     apiMock.createOrder.mockResolvedValue({ id: 900, total: 117000 });
     const view = fromCart();
-    await screen.findByDisplayValue("12");
-    fireEvent.click(screen.getByTestId("line-plus-7"));
+    fireEvent.click(await screen.findByTestId("line-plus-7"));
     await confirm();
     expect(apiMock.createOrder.mock.calls[0][0]).toMatchObject({ shopId: 5, items: [{ productId: 7, quantity: 13 }], recordedAt: expect.any(String), idempotencyKey: expect.any(String) });
     expect(toast()).toBe("Заказ создан!");
@@ -191,8 +189,7 @@ describe("черновик", () => {
 
   it("ушёл с экрана сразу после правки — последнее нажатие в черновике, и об этом сказано", async () => {
     const view = fromCart();
-    await screen.findByDisplayValue("12");
-    fireEvent.click(screen.getByTestId("line-plus-7"));
+    fireEvent.click(await screen.findByTestId("line-plus-7"));
     view.unmount();
     await waitFor(async () => expect(await drafts()).toEqual(["order_draft:1:5"]));
     expect(JSON.parse((await AsyncStorage.getItem("order_draft:1:5")) ?? "").lines[0].quantity).toBe("13");
@@ -201,7 +198,7 @@ describe("черновик", () => {
 
   it("открыл и ничего не тронул — черновика нет: корзина на месте", async () => {
     const view = fromCart();
-    await screen.findByDisplayValue("12");
+    await screen.findByTestId("line-7");
     view.unmount();
     await settle();
     expect(await drafts()).toEqual([]);
@@ -209,20 +206,23 @@ describe("черновик", () => {
   });
 });
 
-describe("шаг товаров", () => {
-  it("товар привезли, пока черновик лежал, — остаток свежий, «Продолжить» не гаснет", async () => {
+describe("что мешает подтвердить", () => {
+  it("товар привезли, пока черновик лежал, — остаток свежий, заказ уходит", async () => {
+    apiMock.createOrder.mockResolvedValue({ id: 900, total: 108000 });
     fromCart([{ ...LINE, available: 0 }]);
+    // Пока каталог не пришёл, остаток — вчерашний ноль.
+    expect(screen.getByTestId("order-blocked").textContent).toBe("«Сахар 1 кг»: на складе 0, в заказе 12");
     await settle();
-    expect(screen.queryByText(/на складе 0/)).toBeNull();
-    press("Продолжить →");
-    expect(screen.getByText("Подтвердить заказ")).toBeTruthy();
+    expect(screen.queryByTestId("order-blocked")).toBeNull();
+    await confirm();
+    expect(apiMock.createOrder).toHaveBeenCalledTimes(1);
   });
 
-  it("больше ста строк сервер не примет — сказано до отправки", () => {
+  it("больше ста строк сервер не примет — сказано до отправки", async () => {
     fromCart(Array.from({ length: 101 }, (_, i) => ({ ...LINE, productId: 100 + i })));
-    expect(screen.getByText("В одном заказе до 100 товаров — остальные оформите вторым")).toBeTruthy();
-    press("Продолжить →");
-    expect(screen.queryByText("Подтвердить заказ")).toBeNull();
+    expect(screen.getByTestId("order-blocked").textContent).toBe("В одном заказе до 100 товаров — остальные оформите вторым");
+    await confirm();
+    expect(apiMock.createOrder).not.toHaveBeenCalled();
   });
 });
 

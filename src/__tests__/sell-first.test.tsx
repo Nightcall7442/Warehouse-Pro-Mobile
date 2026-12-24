@@ -19,7 +19,7 @@
  *     срезает цену карточки потолком — как сервер;
  *   · вкладка «Каталог»: бирка, первыми, фишка «Продать первым · N»,
  *     зачёркнутая прежняя цена; без связи — из отложенной копии;
- *   · окно «Товары» нового заказа: то же в строке и фишка;
+ *   · шаг «Товары» нового заказа: то же и фишка;
  *   · экран товара: прежняя цена и «продать первым до …».
  *
  * Нарочные поломки (перечислены в PR): убрать sellFirstOnTop из каталога —
@@ -236,7 +236,7 @@ describe("вкладка «Каталог»", () => {
   });
 });
 
-describe("окно «Товары» нового заказа", () => {
+describe("шаг «Товары» нового заказа", () => {
   async function openPicker() {
     Object.assign(mockRouteParams, { shopId: "5", shopName: "Магазин у дороги" });
     api.getProducts.mockResolvedValue([BREAD, KEFIR, MILK]);
@@ -245,14 +245,16 @@ describe("окно «Товары» нового заказа", () => {
     await screen.findByTestId("picker-thumb-1");
   }
 
-  it("уценённые первыми, в строке — «продать первым» и прежняя цена зачёркнута", async () => {
+  it("уценённые первыми, у них — «продать первым» и прежняя цена зачёркнута", async () => {
     await openPicker();
     const thumbs = [...document.querySelectorAll("[data-testid^='picker-thumb-']")].map(e => e.getAttribute("data-testid"));
-    expect(thumbs).toEqual(["picker-thumb-1", "picker-thumb-3", "picker-thumb-2"]);
-    expect(screen.getByTestId("picker-sell-first-1").textContent).toBe("Продать первым · уценка до 31.12");
+    // Остальные — как прислал сервер, по названию.
+    expect(thumbs).toEqual(["picker-thumb-1", "picker-thumb-2", "picker-thumb-3"]);
+    expect(screen.getByTestId("picker-sell-first-1").textContent).toBe("Продать первым");
+    expect(screen.getByTestId("picker-markdown-1").textContent).toContain("до 31.12");
     expect(screen.queryByTestId("picker-sell-first-3")).toBeNull();
     const was = screen.getByTestId("picker-was-1");
-    expect(was.textContent?.replace(/\s/g, "")).toBe("12000");
+    expect(was.textContent?.replace(/\s/g, "")).toBe("12000сум");
     expect(struck(was)).toContain("line-through");
     expect(screen.queryByTestId("picker-was-2")).toBeNull();
   });

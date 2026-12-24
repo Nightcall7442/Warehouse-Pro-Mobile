@@ -1,5 +1,5 @@
 /**
- * Фото товара в окне выбора заказа.
+ * Фото товара на шаге «Товары» нового заказа и список магазинов на первом шаге.
  *
  * ── Что было ────────────────────────────────────────────────────────────────
  *
@@ -10,14 +10,15 @@
  * ── Что проверяется ─────────────────────────────────────────────────────────
  *
  * Настоящий экран app/order/new.tsx:
- *   · у товара с фото — картинка точного размера (строка не прыгает);
+ *   · у товара с фото — картинка, место под неё известно заранее (карточка
+ *     не прыгает);
  *   · ссылка на свой сервер идёт через SecureImage — с адресом API, как в
  *     каталоге; внешняя — как есть;
- *   · без фото — прежняя коробка; положенный в корзину товар с фото
- *     отмечен галочкой поверх фото.
+ *   · без фото — прежняя коробка того же размера; у положенного в заказ
+ *     товара фото остаётся, а под ним — сколько взяли.
  *
- * Нарочная поломка: вернуть в строку окна выбора одну Feather-иконку —
- * падает первая проверка.
+ * Нарочная поломка: вернуть в карточку одну Feather-иконку — падает первая
+ * проверка.
  */
 
 const mockRouteParams: Record<string, string> = {};
@@ -126,15 +127,16 @@ const imagesIn = (el: HTMLElement) =>
     [...el.querySelectorAll<HTMLElement>("[style*=background-image]")].map(d => d.style.backgroundImage),
   ).filter(Boolean).join(" ");
 
-describe("окно выбора товара показывает фото", () => {
-  it("у товара с фото — картинка точного размера, без фото — коробка", async () => {
+describe("шаг «Товары» показывает фото", () => {
+  it("у товара с фото — картинка, без фото — коробка, место одно и то же", async () => {
     renderForShop();
     const sugar = await screen.findByTestId("picker-thumb-7");
     await waitFor(() => expect(imagesIn(sugar)).toContain("https://images.example.com/sugar.jpg"));
-    expect(sugar.style.width).toBe("44px");
-    expect(sugar.style.height).toBe("44px");
+    // Высота задана, а не ждёт загрузки картинки (сама величина — от ширины экрана, в jsdom её нет).
+    expect(sugar.style.height).not.toBe("");
 
     const water = screen.getByTestId("picker-thumb-8");
+    expect(water.style.height).toBe(sugar.style.height);
     expect(imagesIn(water)).toBe("");
     expect(water.querySelector("Feather")?.getAttribute("name")).toBe("package");
   });
@@ -145,13 +147,11 @@ describe("окно выбора товара показывает фото", () 
     await waitFor(() => expect(imagesIn(tea)).toContain("https://test.local/api/photos/product/9"));
   });
 
-  it("положенный в корзину товар с фото отмечен галочкой поверх фото", async () => {
+  it("положенный в заказ товар: фото на месте, под ним — сколько взяли", async () => {
     renderForShop();
-    fireEvent.click(await screen.findByText("Сахар 1 кг"));
-    await waitFor(() => expect(screen.getByTestId("stepper-7")).toBeTruthy());
-    const sugar = screen.getByTestId("picker-thumb-7");
-    expect(imagesIn(sugar)).toContain("sugar.jpg");
-    expect([...sugar.querySelectorAll("Feather")].map(f => f.getAttribute("name"))).toContain("check");
+    fireEvent.click(await screen.findByTestId("add-7"));
+    expect((await screen.findByTestId("stepper-7")).textContent).toBe("1");
+    await waitFor(() => expect(imagesIn(screen.getByTestId("picker-thumb-7"))).toContain("sugar.jpg"));
   });
 });
 
@@ -160,8 +160,8 @@ describe("окно выбора товара показывает фото", () 
 
   Он лежал в прокрутке экрана с scrollEnabled={false}, и FlatList рисовал все
   магазины разом — у крупного клиента тысячи карточек.
-  Нарочная поломка: вернуть ShopPicker внутрь ScrollView — падает проверка
-  «лежит вне прокрутки»; убрать FlatList (map по otherShops) — «рисует часть».
+  Нарочная поломка: положить список внутрь ScrollView — падает проверка
+  «лежит вне прокрутки»; убрать FlatList (map по строкам) — «рисует часть».
 */
 describe("выбор магазина на первом шаге", () => {
   const SHOPS = Array.from({ length: 300 }, (_, i) => ({ id: i + 1, name: `Точка ${String(i + 1).padStart(3, "0")}`, city: "Ташкент" }));
@@ -172,13 +172,13 @@ describe("выбор магазина на первом шаге", () => {
     render(<QueryClientProvider client={client}><NewOrderScreen /></QueryClientProvider>);
 
     await screen.findByText("Точка 001");
-    expect(screen.getByText("300 магазинов")).toBeTruthy();
+    expect(screen.getByText("300")).toBeTruthy();
     expect(screen.queryAllByText(/^Точка \d{3}$/).length).toBeLessThan(100);
     // Вне прокрутки: внутри чужого ScrollView виртуализация не работает.
     const list = screen.getByTestId("shop-picker-list");
     for (let el = list.parentElement; el; el = el.parentElement) expect(getComputedStyle(el).overflowY).not.toBe("auto");
 
-    fireEvent.change(screen.getByPlaceholderText(/Поиск по имени/), { target: { value: "Точка 287" } });
+    fireEvent.change(screen.getByPlaceholderText("Имя, адрес или телефон"), { target: { value: "Точка 287" } });
     fireEvent.click(await screen.findByText("Точка 287"));
     expect(await screen.findByTestId("picker-thumb-7")).toBeTruthy();
   });

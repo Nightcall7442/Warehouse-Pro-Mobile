@@ -29,6 +29,7 @@ function Found({ product }: { product: Product }) {
   const t = useT();
   const lang = useLang();
   const add = useCartStore(s => s.add);
+  const put = useCartStore(s => s.put);
   const [typing, setTyping] = useState(false);
   const line = useMyCartLines().find(l => l.productId === product.id);
   const unit = unitShort(product.unit, lang);
@@ -53,7 +54,7 @@ function Found({ product }: { product: Product }) {
         </Below>
       ) : null}
     </Group>
-    <AmountWindow product={typing ? product : null} value={Number(line?.quantity ?? 0)} onSave={(p, n) => add(p, n - Number(line?.quantity ?? 0))} onClose={() => setTyping(false)} />
+    <AmountWindow product={typing ? product : null} value={Number(line?.quantity ?? 0)} onSave={put} onClose={() => setTyping(false)} />
     </>
   );
 }

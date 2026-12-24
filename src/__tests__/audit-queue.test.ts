@@ -113,6 +113,7 @@ const storage = AsyncStorage as unknown as {
 
 const { useOfflineStore, isRetryableError } = require("../store/offline");
 const { useAuthStore } = require("../store/auth");
+const { useCartStore } = require("../store/cart");
 const apiMock = require("../api");
 const bgLocation = require("../backgroundLocation");
 
@@ -372,18 +373,18 @@ describe("смена агента на общем телефоне", () => {
   });
 });
 
-// ── 6. Заказ, начатый со сканера штрих-кода ─────────────────────────────────
-describe("заказ со сканера штрих-кода можно оформить", () => {
+// ── 6. Заказ, в котором остаток неизвестен ──────────────────────────────────
+describe("заказ с неизвестным остатком можно оформить", () => {
   it("остаток дочитывается из каталога, а не считается нулевым", async () => {
     apiMock.getAvailableShops.mockResolvedValue([{ id: 5, name: "Магазин у дороги", city: "Ташкент" }]);
     apiMock.getProducts.mockResolvedValue([
       { id: 7, name: "Сахар 1 кг", code: "S1", unitPrice: "12000.00", available: "25.000", unit: "кг" },
     ]);
 
-    // Ровно те параметры, которые кладёт экран сканера: остатка среди них нет.
-    mockRouteParams.productId = "7";
-    mockRouteParams.productName = "Сахар 1 кг";
-    mockRouteParams.productPrice = "12000.00";
+    // Корзина, набранная, когда сервер остатка не прислал.
+    mockRouteParams.fromCart = "1";
+    useAuthStore.setState({ user: { id: 1, name: "Агент А", role: "agent" }, isAuthenticated: true });
+    useCartStore.setState({ carts: { 1: [{ productId: 7, name: "Сахар 1 кг", unitPrice: 12000, quantity: "1", discount: "0", available: null }] } });
 
     const NewOrderScreen = require("../../app/order/new").default;
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -393,19 +394,18 @@ describe("заказ со сканера штрих-кода можно офор
         React.createElement(NewOrderScreen)),
     );
 
-    // Шаг 1 — выбор магазина.
+    // Сначала — выбор магазина.
     const shop = await screen.findByText("Магазин у дороги");
     fireEvent.click(shop);
 
-    // Шаг 2 — товар уже в корзине. Прежде здесь стояло «Остаток: 0
-    // (превышено!)», кнопка «Продолжить» не нажималась ни при каком
-    // количестве, и агент у полки уходил с уверенностью, что товара нет.
+    // Товар уже в заказе. Прежде здесь стояло «Остаток: 0 (превышено!)»,
+    // кнопка не нажималась ни при каком количестве, и агент у полки уходил
+    // с уверенностью, что товара нет.
     // Экран ждёт две выдачи подряд — магазины, затем каталог.
     await waitFor(() => {
-      expect(screen.getByText(/Остаток: 25/)).toBeTruthy();
+      expect(screen.getByTestId("line-stock-7").textContent).toMatch(/На складе 25/);
     });
-    expect(screen.queryByText(/превышено/)).toBeNull();
-    expect(screen.queryByText(/на складе 0/)).toBeNull();
+    expect(screen.queryByTestId("order-blocked")).toBeNull();
   // Пятнадцать секунд вместо стандартных пяти: тест поднимает настоящий экран
   // заказа и ждёт две выдачи подряд — магазины, затем каталог. На общем
   // прогоне, где рядом работают два десятка наборов, в пять секунд он

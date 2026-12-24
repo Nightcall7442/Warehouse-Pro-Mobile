@@ -125,4 +125,4 @@ jest.mock("@expo/vector-icons/Ionicons", () => "Ionicons");
  * Уход с формы с вопросом (useLeaveGuard): навигатора в тестах нет, спрашивать
  * некому. Кому вопрос нужен — подставляет своего двойника и зовёт обработчик.
  */
-jest.mock("expo-router/react-navigation", () => ({ useNavigation: () => ({ dispatch: jest.fn() }), usePreventRemove: jest.fn() }));
+jest.mock("expo-router/react-navigation", () => ({ useNavigation: () => ({ dispatch: jest.fn(), setOptions: jest.fn() }), usePreventRemove: jest.fn() }));

@@ -167,18 +167,17 @@ describe("карточка заказа: «Повторить заказ»", () 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={client}><NewOrderScreen /></QueryClientProvider>);
 
-    // Сразу шаг состава, окно выбора не лезет поверх набранного.
-    expect(await screen.findByDisplayValue("12")).toBeTruthy();
-    expect(screen.getByDisplayValue("3")).toBeTruthy();
-    expect(screen.queryByTestId("picker-summary")).toBeNull();
+    // Сразу проверка: и магазин, и товары уже известны.
+    expect((await screen.findByTestId("line-7")).textContent).toBe("12");
+    expect(screen.getByTestId("line-9").textContent).toBe("3");
+    expect(screen.queryByTestId("order-goods")).toBeNull();
     expect(screen.getByTestId("repeat-notice").textContent).toMatch(/Повтор заказа #A-1/);
     expect(screen.getByTestId("repeat-skipped").textContent).toMatch(/Лимонад снятый/);
     // Цена сахара — ступенью каталога магазина при 12 (а не карточкой за штуку).
     await waitFor(() => expect(apiMock.getProducts).toHaveBeenCalledWith(undefined, 5));
     expect(await screen.findByText(/^9 000 сум/)).toBeTruthy();
 
-    fireEvent.click(screen.getByText("Продолжить →"));
-    fireEvent.click(await screen.findByText("Подтвердить заказ"));
+    fireEvent.click(screen.getByText("Подтвердить заказ"));
     await waitFor(() => expect(apiMock.createOrder).toHaveBeenCalled());
     expect(apiMock.createOrder.mock.calls[0][0].shopId).toBe(5);
     expect(apiMock.createOrder.mock.calls[0][0].items).toEqual([

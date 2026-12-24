@@ -104,6 +104,7 @@ import { PendingShops } from "../components/PendingShops";
 import { useShopQueue, type PendingShop } from "../store/shop-queue";
 import { useOfflineStore } from "../store/offline";
 import { useAuthStore } from "../store/auth";
+import { useCartStore } from "../store/cart";
 import { useToastStore } from "../store/toast";
 
 const apiMock = require("../api");
@@ -127,6 +128,7 @@ beforeEach(async () => {
   useOfflineStore.setState({ orders: [], deliveryActions: [], shopIds: [], loaded: true, syncingOrders: false, syncingActions: false });
   useAuthStore.setState({ user: { id: 10, name: "Агент", role: "agent" } as never });
   useToastStore.setState({ toast: null });
+  useCartStore.setState({ carts: {} });
 });
 
 describe("заказ на магазин, заведённый без связи", () => {
@@ -134,8 +136,9 @@ describe("заказ на магазин, заведённый без связи
     useShopQueue.setState({ shops: [pending()] });
     apiMock.getAvailableShops.mockRejectedValue(new Error("Network Error"));
     apiMock.getProducts.mockResolvedValue([{ id: 7, name: "Сахар 1 кг", code: "S1", unitPrice: "12000.00", available: "100.000", unit: "kg" }]);
-    // Заказ со сканера: строка уже есть, остаётся выбрать магазин.
-    Object.assign(mockRouteParams, { productId: "7", productName: "Сахар 1 кг", productPrice: "12000.00" });
+    // Из корзины: строка уже есть, остаётся выбрать магазин.
+    Object.assign(mockRouteParams, { fromCart: "1" });
+    useCartStore.setState({ carts: { 10: [{ productId: 7, name: "Сахар 1 кг", unitPrice: 12000, quantity: "1", discount: "0", available: null, unit: "kg" }] } });
 
     mount(<NewOrderScreen />);
     expect(await screen.findByText("Новый · ждёт отправки")).toBeTruthy();
@@ -144,7 +147,6 @@ describe("заказ на магазин, заведённый без связи
     await waitFor(() => expect(apiMock.getProducts).toHaveBeenCalled());
     expect(apiMock.getProducts.mock.calls.every((c: any[]) => c[1] === undefined)).toBe(true);
 
-    fireEvent.click(await screen.findByText("Продолжить →"));
     fireEvent.click(await screen.findByText("Подтвердить заказ"));
 
     await waitFor(() => expect(useOfflineStore.getState().orders).toHaveLength(1));

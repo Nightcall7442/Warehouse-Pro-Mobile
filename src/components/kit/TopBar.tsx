@@ -17,8 +17,10 @@ import { useT } from "../../i18n";
 import { PressableScale } from "../Animated";
 import { TOP_BAR_HEIGHT } from "./sizes";
 
-export function TopBar({ title, y, onBack, right, children }: {
+export function TopBar({ title, subtitle, y, onBack, right, children }: {
   title: string;
+  /** Мелкая строка под заголовком — у экрана, открытого поверх другого. */
+  subtitle?: string | null;
   y?: SharedValue<number>;
   /** Есть — экран открыт поверх другого: стрелка и заголовок обычного размера. */
   onBack?: () => void;
@@ -49,11 +51,12 @@ export function TopBar({ title, y, onBack, right, children }: {
         <View style={{ flex: 1, minWidth: 0 }}>
           {onBack ? (
             <Text accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.3}
-              style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.xl, color: colors.text.primary }}>{title}</Text>
+              style={{ fontFamily: Typography.fontBold, fontSize: subtitle ? Typography.size.lg : Typography.size.xl, lineHeight: subtitle ? 22 : undefined, color: colors.text.primary }}>{title}</Text>
           ) : (
             <Animated.Text accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.3}
               style={[{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size["2xl"], lineHeight: 36, letterSpacing: -0.4, color: colors.text.primary, transformOrigin: "0% 50%" }, heading]}>{title}</Animated.Text>
           )}
+          {onBack && subtitle ? <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 17, color: colors.text.secondary }}>{subtitle}</Text> : null}
         </View>
         {right ? <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>{right}</View> : null}
       </View>

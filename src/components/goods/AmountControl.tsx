@@ -16,7 +16,7 @@ import { MiniButton } from "../kit/MiniButton";
 
 const AMOUNT_HEIGHT = 44;
 
-export function AmountControl({ id, name, value, stock, compact, onBump, onType }: {
+export function AmountControl({ id, name, value, stock, compact, line, onBump, onType }: {
   id: number;
   /** Для чтения вслух: «Больше: Вода 0,5». */
   name: string;
@@ -25,13 +25,18 @@ export function AmountControl({ id, name, value, stock, compact, onBump, onType 
   stock: number | null;
   /** В строке списка: вместо кнопки с подписью — один плюс. */
   compact?: boolean;
+  /**
+   * Строка уже собранного заказа: «−» не уводит ниже единицы — у строки может
+   * стоять скидка, и промахом её терять нельзя, убирает крестик.
+   */
+  line?: boolean;
   onBump: (delta: number) => void;
   onType: () => void;
 }) {
   const colors = useThemeColors();
   const t = useT();
 
-  if (value <= 0) {
+  if (value <= 0 && !line) {
     if (stock !== null && stock <= 0) {
       return compact ? null : (
         <View style={{ height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center" }}>
@@ -46,16 +51,17 @@ export function AmountControl({ id, name, value, stock, compact, onBump, onType 
   }
 
   const full = stock !== null && value >= stock;
+  const tag = line ? "line" : "stepper";
   const step = (icon: "minus" | "plus", label: string, delta: number, off: boolean) => (
-    <PressableScale testID={`stepper-${icon}-${id}`} onPress={() => onBump(delta)} disabled={off} accessibilityLabel={`${label}: ${name}`} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
-      style={{ width: AMOUNT_HEIGHT, height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center" }}>
+    <PressableScale testID={`${tag}-${icon}-${id}`} onPress={() => onBump(delta)} disabled={off} accessibilityLabel={`${label}: ${name}`} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
+      style={{ width: AMOUNT_HEIGHT, height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center", opacity: off ? 0.35 : 1 }}>
       <Feather name={icon} size={18} color={colors.accent.primary} />
     </PressableScale>
   );
   return (
-    <View testID={`stepper-${id}`} style={{ flexDirection: "row", alignItems: "center", height: AMOUNT_HEIGHT, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: colors.brand.primaryDim }}>
-      {step("minus", t("Меньше", "Kamroq"), -1, false)}
-      <PressableScale testID={`amount-${id}`} onPress={onType} haptic="none" accessibilityLabel={t(`${name}: ${qty(value)}. Набрать число`, `${name}: ${qty(value)}. Sonini yozish`)} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
+    <View testID={`${tag}-${id}`} style={{ flexDirection: "row", alignItems: "center", height: AMOUNT_HEIGHT, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: colors.brand.primaryDim }}>
+      {step("minus", t("Меньше", "Kamroq"), -1, line === true && value <= 1)}
+      <PressableScale testID={line ? `line-amount-${id}` : `amount-${id}`} onPress={onType} haptic="none" accessibilityLabel={t(`${name}: ${qty(value)}. Набрать число`, `${name}: ${qty(value)}. Sonini yozish`)} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
         style={{ flexGrow: compact ? 0 : 1, flexShrink: 1, minWidth: 30, height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center" }}>
         <Text accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.accent.primary, fontVariant: ["tabular-nums"] }}>{qty(value)}</Text>
       </PressableScale>

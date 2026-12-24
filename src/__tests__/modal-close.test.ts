@@ -71,7 +71,8 @@ describe("из окна есть выход аппаратной кнопкой 
   const tags = modalTags();
 
   it("окна вообще нашлись — иначе разбор пуст и проверка бессмысленна", () => {
-    expect(tags.length).toBeGreaterThan(3);
+    // Их всё меньше: окна собраны в общую шторку kit/Sheet.
+    expect(tags.length).toBeGreaterThan(1);
   });
 
   it("новых окон без onRequestClose не появилось", () => {

@@ -13,11 +13,11 @@
  * Настоящий экран нового заказа и настоящие помощники корзины:
  *   · подсказка спрашивается по магазину заказа (shopId), до выбора
  *     магазина — не спрашивается;
- *   · у товара в окне выбора и у строки корзины — «в прошлый раз: N»;
+ *   · у товара в списке — «в прошлый раз: N», у строки заказа — тоже, если
+ *     набрано иначе: то же самое число повторять незачем;
  *   · кнопка ДОПОЛНЯЕТ корзину: набранное агентом не тронуто, товар с нулём
- *     на складе не положен, повторное нажатие корзину не меняет, цена —
- *     ступенью каталога магазина (lib/price-tiers.ts), заказ уходит обычным
- *     order.create;
+ *     на складе не положен, класть нечего — кнопки нет, цена — ступенью
+ *     каталога магазина (lib/price-tiers.ts), заказ уходит обычным order.create;
  *   · без связи и при отказе (403) — ни кнопки, ни подсказки, ни ошибки.
  */
 
@@ -91,7 +91,7 @@ jest.mock("../store/recentShops", () => ({
 }));
 
 import React from "react";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import NewOrderScreen from "../../app/order/new";
 import { fillLikeLastTime, lastTimeMap } from "../lib/repeat-order";
@@ -124,8 +124,7 @@ const DRAFT = {
   ],
 };
 
-// Как на экране после нормализации Testing Library: неразрывный пробел — обычный.
-const money = (n: number) => n.toLocaleString("ru").replace(/\s/g, " ");
+const said = (el: HTMLElement) => el.textContent?.replace(/\s/g, " ");
 
 beforeEach(() => {
   for (const k of Object.keys(mockRouteParams)) delete mockRouteParams[k];
@@ -177,7 +176,7 @@ describe("мастер заказа: подсказка и кнопка «Как
     apiMock.createOrder.mockResolvedValue({ id: 1 });
     renderForShop();
 
-    // Пустая корзина — окно выбора открыто; подсказка — у товаров каталога.
+    // Магазин известен — заказ начинается с товаров; подсказка — у каждого.
     expect(await screen.findByTestId("last-time-7")).toBeTruthy();
     expect(apiMock.getRepeatDraft).toHaveBeenCalledWith({ shopId: 5 });
     expect(screen.getByTestId("last-time-7").textContent).toMatch(/в прошлый раз: 12 кг/);
@@ -186,7 +185,7 @@ describe("мастер заказа: подсказка и кнопка «Как
     expect(screen.getByTestId("last-time-skipped").textContent).toMatch(/Лимонад снятый/);
 
     // Агент уже положил чай руками — одну штуку.
-    fireEvent.click(screen.getByText("Чай зелёный"));
+    fireEvent.click(screen.getByTestId("add-9"));
     await waitFor(() => expect(screen.getByTestId("stepper-9")).toBeTruthy());
 
     fireEvent.click(screen.getByTestId("like-last-time"));
@@ -201,20 +200,18 @@ describe("мастер заказа: подсказка и кнопка «Как
     expect(toast?.message).toMatch(/не тронуто: 1/);
     expect(toast?.message).toMatch(/нет на складе: 1/);
 
-    // Второе нажатие — корзина та же.
-    fireEvent.click(screen.getByTestId("like-last-time"));
-    expect(screen.getByTestId("stepper-7").textContent).toContain("12");
-    expect(screen.getByTestId("stepper-9").textContent).toContain("1");
+    // Остальное не положить: чай уже набран, воды нет — кнопка своё отработала.
+    expect(screen.queryByTestId("like-last-time")).toBeNull();
 
-    // На шаге состава — те же строки, у строки подсказка, цена — ступенью.
-    // (Окно в jsdom не доигрывает анимацию закрытия — строки шага видны и под ним.)
+    // На проверке — те же строки, цена — ступенью; подсказка у той, что набрана иначе.
     fireEvent.click(screen.getByTestId("picker-done"));
-    expect(await screen.findByDisplayValue("12")).toBeTruthy();
-    expect(screen.getByTestId("line-last-time-7").textContent).toMatch(/в прошлый раз: 12 кг/);
-    expect(screen.getByText(money(108000))).toBeTruthy();
+    const check = within(await screen.findByTestId("order-check"));
+    expect(check.getByTestId("line-7").textContent).toBe("12");
+    expect(check.queryByTestId("line-last-time-7")).toBeNull();
+    expect(check.getByTestId("line-last-time-9").textContent).toMatch(/В прошлый раз: 4 шт/);
+    expect(said(check.getByTestId("line-total-7"))).toBe("108 000 сум");
 
-    fireEvent.click(screen.getByText("Продолжить →"));
-    fireEvent.click(await screen.findByText("Подтвердить заказ"));
+    fireEvent.click(check.getByText("Подтвердить заказ"));
     await waitFor(() => expect(apiMock.createOrder).toHaveBeenCalled());
     expect(apiMock.createOrder.mock.calls[0][0].shopId).toBe(5);
     expect(apiMock.createOrder.mock.calls[0][0].items).toEqual([
@@ -250,7 +247,7 @@ describe("мастер заказа: подсказка и кнопка «Как
     expect(screen.queryByText(/в прошлый раз/)).toBeNull();
     expect(useToastStore.getState().toast).toBeNull();
     // Товар по-прежнему кладётся руками.
-    fireEvent.click(screen.getByText("Чай зелёный"));
+    fireEvent.click(screen.getByTestId("add-9"));
     await waitFor(() => expect(screen.getByTestId("stepper-9")).toBeTruthy());
   }, 15_000);
 

@@ -6,19 +6,25 @@ import { Radii, Spacing, Typography, soft } from "../../theme";
 
 type Passed = Pick<TextInputProps, "keyboardType" | "placeholder" | "maxLength" | "autoFocus" | "testID" | "editable" | "returnKeyType" | "selectTextOnFocus">;
 
-export function InputField({ label, value, onChange, unit, hint, error, ...rest }: Passed & {
+export function InputField({ label, value, onChange, unit, hint, error, lines = 1, ...rest }: Passed & {
   label: string; value: string; onChange: (text: string) => void;
   unit?: string; hint?: string | null; error?: string | null;
+  /** Больше одной — поле для текста, а не для числа. */
+  lines?: number;
 }) {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
   const said = error ?? hint;
+  const text = lines > 1;
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary }}>{label}</Text>
       <View style={{ flexDirection: "row", alignItems: "center", minHeight: 50, paddingHorizontal: Spacing.base, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: colors.bg.input, ...soft(isDark).inset }}>
-        <TextInput {...rest} value={value} onChangeText={onChange} accessibilityLabel={label} placeholderTextColor={colors.text.tertiary} selectionColor={colors.accent.primary} maxFontSizeMultiplier={1.3}
-          style={{ flex: 1, minWidth: 0, minHeight: 50, paddingVertical: 0, fontFamily: Typography.fontSemibold, fontSize: Typography.size.lg, color: colors.text.primary, fontVariant: ["tabular-nums"] }} />
+        <TextInput {...rest} value={value} onChangeText={onChange} multiline={text} numberOfLines={text ? lines : undefined} textAlignVertical={text ? "top" : "center"} accessibilityLabel={label} placeholderTextColor={colors.text.tertiary} selectionColor={colors.accent.primary} maxFontSizeMultiplier={1.3}
+          style={{
+            flex: 1, minWidth: 0, minHeight: text ? 14 + lines * 21 + 14 : 50, paddingVertical: text ? 14 : 0, color: colors.text.primary,
+            ...(text ? { fontFamily: Typography.fontMedium, fontSize: Typography.size.md, lineHeight: 21 } : { fontFamily: Typography.fontSemibold, fontSize: Typography.size.lg, fontVariant: ["tabular-nums"] }),
+          }} />
         {unit ? <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.md, color: colors.text.tertiary }}>{unit}</Text> : null}
       </View>
       {said ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: error ? colors.status.dangerInk : colors.text.secondary }}>{said}</Text> : null}

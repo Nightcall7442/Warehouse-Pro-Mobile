@@ -251,12 +251,6 @@ describe("проводка", () => {
     expect(read("app/_layout.tsx")).toContain('<Stack.Screen name="product/[id]" options={{ headerShown: false }} />');
   });
 
-  it("новый заказ читает количество из параметров", () => {
-    const src = read("app/order/new.tsx");
-    expect(src).toContain("productQty?: string");
-    expect(src).toContain("Number(params.productQty)");
-  });
-
   it("строка сведений — общая деталь, своей у экрана нет", () => {
     expect(read("app/shop/[id].tsx")).not.toContain("function InfoRow(");
     expect(read("app/product/[id].tsx")).toContain('from "../../src/components/kit/FactRow"');

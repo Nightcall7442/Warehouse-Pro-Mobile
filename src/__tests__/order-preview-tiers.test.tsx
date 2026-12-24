@@ -98,11 +98,12 @@ import { useOfflineStore } from "../store/offline";
 import { useCartStore } from "../store/cart";
 import { useAuthStore } from "../store/auth";
 import type { ThemeColors } from "../theme";
+import { flat, typeAmount } from "../__mocks__/screen-doubles";
 
 const apiMock = require("../api");
 
-// Параметры маршрута у каждого теста свои: «fromCart» или «productId»,
-// оставшийся от соседа, открыл бы экран не с той дороги.
+// Параметры маршрута у каждого теста свои: «fromCart», оставшийся от соседа,
+// открыл бы экран не с той дороги.
 beforeEach(() => {
   for (const k of Object.keys(mockRouteParams)) delete mockRouteParams[k];
   useCartStore.setState({ carts: {} });
@@ -144,20 +145,21 @@ const CATALOGS: Record<number, any[]> = {
 async function openWizardAtTen() {
   apiMock.getAvailableShops.mockResolvedValue(SHOPS);
   apiMock.getProducts.mockImplementation(async (_search?: string, shopId?: number) => CATALOGS[shopId ?? 0]);
-  // Заказ со сканера: цена в параметрах — карточки, 12 000.
-  Object.assign(mockRouteParams, { productId: "7", productName: "Сахар 1 кг", productPrice: "12000.00" });
+  // Корзина каталога и сканера: цена в ней — карточки, 12 000.
+  Object.assign(mockRouteParams, { fromCart: "1" });
+  useCartStore.setState({ carts: { 1: bumpLine([], sugar("12000.00", null), 1) } });
 
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={client}><NewOrderScreen /></QueryClientProvider>);
 
   fireEvent.click(await screen.findByText("Магазин у дороги"));
-  // Цена магазина, а не карточки из параметров сканера.
-  await screen.findByText(/^11 000 сум/);
+  // Цена магазина, а не карточки из корзины.
+  await screen.findByText("11 000 сум за кг");
 
-  fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "10" } });
+  await typeAmount(7, "10");
   // Десять — ступень «от 10»: и цена единицы, и сумма строки.
-  expect(screen.getByText(/^9 000 сум/)).toBeTruthy();
-  expect(screen.getByText("90 000")).toBeTruthy();
+  expect(screen.getByText("9 000 сум за кг")).toBeTruthy();
+  expect(flat(screen.getByTestId("line-total-7"))).toBe("90000сум");
 }
 
 describe("новый заказ показывает и отправляет цену ступени", () => {
@@ -170,8 +172,7 @@ describe("новый заказ показывает и отправляет ц�
     apiMock.createOrder.mockResolvedValue({ id: 1 });
     await openWizardAtTen();
 
-    fireEvent.click(screen.getByText("Продолжить →"));
-    expect(await screen.findByText("90 000 сум")).toBeTruthy();
+    expect(flat(screen.getByTestId("order-total"))).toBe("90000сум");
 
     fireEvent.click(screen.getByText("Подтвердить заказ"));
     await waitFor(() => expect(apiMock.createOrder).toHaveBeenCalled());
@@ -184,8 +185,7 @@ describe("новый заказ показывает и отправляет ц�
     apiMock.createOrder.mockRejectedValue(new Error("Network Error"));
     await openWizardAtTen();
 
-    fireEvent.click(screen.getByText("Продолжить →"));
-    fireEvent.click(await screen.findByText("Подтвердить заказ"));
+    fireEvent.click(screen.getByText("Подтвердить заказ"));
 
     await waitFor(() => expect(useOfflineStore.getState().orders).toHaveLength(1));
     const queued = useOfflineStore.getState().orders[0] as any;
@@ -198,13 +198,14 @@ describe("новый заказ показывает и отправляет ц�
   it("смена магазина переставляет цены уже набранных строк", async () => {
     await openWizardAtTen();
 
-    // Назад на выбор магазина — кнопка со стрелкой в шапке.
-    fireEvent.click(document.querySelector('feather[name="arrow-left"]') as Element);
+    // «Сменить» — снова выбор магазина, а за ним сразу проверка: товары набраны.
+    fireEvent.click(screen.getByTestId("order-shop-change"));
+    expect(screen.queryByTestId("order-check")).toBeNull();
     fireEvent.click(await screen.findByText("Лавка у рынка"));
 
     // У второй лавки ступень «от 10» — 8 000: строка не везёт цены первой.
-    expect(await screen.findByText("80 000")).toBeTruthy();
-    expect(screen.queryByText("90 000")).toBeNull();
+    await waitFor(() => expect(flat(screen.getByTestId("line-total-7"))).toBe("80000сум"));
+    expect(flat(screen.getByTestId("order-total"))).toBe("80000сум");
   }, 15_000);
 });
 

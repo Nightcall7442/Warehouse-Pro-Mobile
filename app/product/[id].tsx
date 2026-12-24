@@ -193,6 +193,7 @@ function OrderPanel({ product }: { product: Product }) {
   const insets = useSafeAreaInsets();
   const t = useT();
   const add = useCartStore(s => s.add);
+  const put = useCartStore(s => s.put);
   const inCart = Number(useMyCartLines().find(l => l.productId === product.id)?.quantity ?? 0);
   const cart = useCartSummary();
   const [wanted, setWanted] = useState(1);
@@ -213,7 +214,7 @@ function OrderPanel({ product }: { product: Product }) {
             : <MiniButton testID="product-add" tone="solid" height={50} grow label={t(`В заказ · ${formatMoney(w.price * amount)}`, `Buyurtmaga · ${formatMoney(w.price * amount)}`)} onPress={() => { add(product, amount); setWanted(1); }} />}
         </>
       ) : <MiniButton tone="quiet" icon="slash" height={50} grow disabled label={t("Нет в наличии", "Omborda yo'q")} onPress={() => {}} />}
-      <AmountWindow product={typing ? product : null} value={inCart} onSave={(p, n) => add(p, n - inCart)} onClose={() => setTyping(false)} />
+      <AmountWindow product={typing ? product : null} value={inCart} onSave={put} onClose={() => setTyping(false)} />
     </View>
   );
 }

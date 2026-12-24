@@ -10,8 +10,8 @@ import { join } from "path";
  * лендинга 25.09.2026 «Новый заказ» стоял дважды подряд.
  *
  * Нарочная поломка: верни presentation: "modal" — падает первый; убери
- * headerShown: false — тоже первый; убери insets.top из шапки экрана —
- * второй (без системной шапки заголовок уехал бы под часы).
+ * headerShown: false — тоже первый; убери insets.top из общей шапки или саму
+ * шапку из шага — второй (заголовок уехал бы под часы).
  */
 const ROOT = join(__dirname, "..", "..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
@@ -24,7 +24,8 @@ describe("новый заказ — страница", () => {
     expect(line).not.toContain("presentation");
   });
 
-  it("своя шапка экрана отступает под строку состояния", () => {
-    expect(read("app/order/new.tsx")).toMatch(/paddingTop: insets\.top \+ Spacing\.\w+/);
+  it.each(["ShopStep", "GoodsStep", "CheckStep"])("%s: шапка общая и отступает под строку состояния", step => {
+    expect(read(`src/components/order/new/${step}.tsx`).match(/<TopBar /g)).toHaveLength(1);
+    expect(read("src/components/kit/TopBar.tsx")).toContain("paddingTop: insets.top");
   });
 });

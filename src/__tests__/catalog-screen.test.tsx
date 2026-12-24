@@ -104,7 +104,8 @@ it("сорок штук набирают числом; ноль убирает �
   const field = () => screen.getByTestId("amount-input") as HTMLInputElement;
   expect(field().value).toBe("1");
   fireEvent.change(field(), { target: { value: "40" } });
-  fireEvent.click(screen.getByText("В заказ · 120 000 сум"));
+  // Товар в заказе уже есть — число правят, а не кладут второй раз.
+  fireEvent.click(screen.getByText("Готово · 120 000 сум"));
   expect(myCartLines()).toEqual([expect.objectContaining({ productId: 1, quantity: "40" })]);
   await settle(400);
   // Второе открытие — с нынешним числом, а не с тем, что набирали тогда.

@@ -13,10 +13,18 @@ export interface CartLine {
   unitPrice: number;
   quantity: string;
   discount: string;
+  /**
+   * Остаток на складе. null — ещё не известен, и это не ноль: строка со сканера
+   * приходила с нулём, рядом стояло «превышено!», и агент уходил от полки с
+   * товаром в руках. Неизвестный остаток набору не мешает.
+   */
   available: number | null;
   unit?: string;
   tiers?: readonly PriceTier[] | null;
 }
+
+/** Товар каталога — то, из чего складывается строка. */
+interface Goods { id: number; name: string; unitPrice: string; available?: string | null; unit?: string; tiers?: readonly PriceTier[] | null }
 
 /** Остаток из каталога: число или «неизвестно». */
 export function parseStock(raw: string | number | null | undefined): number | null {
@@ -25,15 +33,18 @@ export function parseStock(raw: string | number | null | undefined): number | nu
   return Number.isFinite(n) ? n : null;
 }
 
-export function bumpLine(lines: CartLine[], p: { id: number; name: string; unitPrice: string; available?: string | null; unit?: string; tiers?: readonly PriceTier[] | null }, delta: number): CartLine[] {
-  const i = lines.findIndex(l => l.productId === p.id);
-  if (i < 0) {
-    if (delta <= 0) return lines;
-    return [...lines, { productId: p.id, name: p.name, unitPrice: Number(p.unitPrice), quantity: String(delta), discount: "0", available: parseStock(p.available), unit: p.unit, tiers: p.tiers }];
-  }
-  const next = Number(lines[i].quantity || 0) + delta;
-  if (next <= 0) return lines.filter((_, k) => k !== i);
-  return lines.map((l, k) => (k === i ? { ...l, quantity: String(next) } : l));
+/** Ровно столько, сколько набрали; ноль убирает строку. Место строки в заказе не меняется. */
+export function putLine(lines: CartLine[], p: Goods, amount: number, discount?: string): CartLine[] {
+  // До грамма: 2,3 − 1 в числах телефона — 1,2999999999999998.
+  const quantity = String(Math.round(amount * 1000) / 1000);
+  const at = lines.findIndex(l => l.productId === p.id);
+  if (!(Number(quantity) > 0)) return at < 0 ? lines : lines.filter((_, k) => k !== at);
+  if (at < 0) return [...lines, { productId: p.id, name: p.name, unitPrice: Number(p.unitPrice), quantity, discount: discount ?? "0", available: parseStock(p.available), unit: p.unit, tiers: p.tiers }];
+  return lines.map((l, k) => (k === at ? { ...l, quantity, discount: discount ?? l.discount } : l));
+}
+
+export function bumpLine(lines: CartLine[], p: Goods, delta: number): CartLine[] {
+  return putLine(lines, p, Number(lines.find(l => l.productId === p.id)?.quantity ?? 0) + delta);
 }
 
 /** «−» и «+» у количества: к ближайшему целому, но «−» никогда не прибавляет — 0,5 остаётся 0,5. */

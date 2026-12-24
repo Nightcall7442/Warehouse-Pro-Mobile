@@ -148,6 +148,7 @@ import { bufferLocation, flushPendingLocations } from "../backgroundLocation";
 import { orderDraftSlot, visitDraftSlot, saveUserDraft, loadUserDraft } from "../lib/user-draft";
 import { saveOfflineCopy, loadOfflineCopy, SHOP_PRICES_MAX } from "../lib/offline-copy";
 import { useCartStore } from "../store/cart";
+import { flat } from "../__mocks__/screen-doubles";
 
 const signIn = (who: Person) => useAuthStore.getState().login(who === A ? "a@test.local" : "b@test.local", "pw");
 /** Токен истёк на сервере — первый же запрос получает 401 и проходит настоящий перехватчик. */
@@ -343,9 +344,10 @@ describe("копия каталога без связи — своего маг�
     expect((await loadOfflineCopy("products", A.id, "shop2"))?.cardPrices).toBe(false);
   });
 
-  it("окно выбора без связи показывает цены своего магазина, а не последнего открытого", async () => {
+  it("товары без связи — с ценами своего магазина, а не последнего открытого", async () => {
     const NewOrderScreen = require("../../app/order/new").default;
     await signIn(A);
+    const goods = () => flat(screen.queryByTestId("order-goods"));
     const open = (shopId: number) => {
       Object.assign(mockRouteParams, { shopId: String(shopId), shopName: `Магазин ${shopId}` });
       const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -354,20 +356,21 @@ describe("копия каталога без связи — своего маг�
 
     // Со связью открыт только первый магазин — его цены и отложены.
     const online = open(1);
-    await screen.findByText(/^11 000 сум/);
+    await waitFor(() => expect(goods()).toContain("11000сум"));
     await waitFor(async () => expect(await AsyncStorage.getItem("offlineCopy.products.7.shop1")).not.toBeNull());
     online.unmount();
 
     mockServer.online = false;
     const second = open(2);
-    await screen.findByText(/^12 000 сум/);
-    expect(screen.queryByText(/^11 000 сум/)).toBeNull();
+    await waitFor(() => expect(goods()).toContain("12000сум"));
+    expect(goods()).not.toContain("11000сум");
     expect(screen.getByText(/Цен этого магазина на телефоне нет/)).toBeTruthy();
     second.unmount();
 
     open(1);
-    await screen.findByText(/^11 000 сум/);
-    expect(screen.getByText(/Каталог сохранён/)).toBeTruthy();
+    await waitFor(() => expect(goods()).toContain("11000сум"));
+    expect(await screen.findByTestId("stale-note")).toBeTruthy();
+    expect(screen.queryByTestId("card-prices")).toBeNull();
   }, 15_000);
 
   it("строки заказа без связи считаются по копии своего магазина, чужие ступени не берут", async () => {
@@ -384,16 +387,18 @@ describe("копия каталога без связи — своего маг�
       return render(<QueryClientProvider client={client}><NewOrderScreen /></QueryClientProvider>);
     };
 
+    const sum = () => flat(screen.getByTestId("line-total-1"));
+
     // Первый магазин, строки из корзины по карточке: ступень «от 10 — 9 000» из его копии.
     const first = fromCart(1, 12000);
-    expect(await screen.findByText("90 000")).toBeTruthy();
+    await waitFor(() => expect(sum()).toBe("90000сум"));
 
-    // Назад и другой магазин: копия первого ещё в памяти экрана, пока читается
-    // второй, — и не должна посчитать строки ни на один кадр.
-    fireEvent.click(document.querySelector('feather[name="arrow-left"]') as Element);
+    // Другой магазин: копия первого ещё в памяти экрана, пока читается второй, —
+    // и не должна посчитать строки ни на один кадр.
+    fireEvent.click(screen.getByTestId("order-shop-change"));
     fireEvent.click(await screen.findByText("Магазин 2"));
-    expect(screen.queryByText("90 000")).toBeNull();
-    expect(await screen.findByText("120 000")).toBeTruthy();
+    expect(sum()).not.toBe("90000сум");
+    await waitFor(() => expect(sum()).toBe("120000сум"));
     first.unmount();
 
     // Второго на телефоне нет: строки держат цену, с которой их набрали
@@ -401,9 +406,7 @@ describe("копия каталога без связи — своего маг�
     fromCart(2, 10500);
     // Копия читается с диска после первого кадра — ждём, пока прочтётся.
     await act(async () => { await new Promise(r => { setTimeout(r, 50); }); });
-    expect(screen.getByText("105 000")).toBeTruthy();
-    expect(screen.queryByText("90 000")).toBeNull();
-    expect(screen.queryByText("120 000")).toBeNull();
+    expect(sum()).toBe("105000сум");
   }, 15_000);
 });
 
@@ -482,7 +485,7 @@ describe("ответ 401 на само действие: работа остаё
     useCartStore.setState({ carts: { [A.id]: [{ productId: 1, name: "Сахар 1 кг", unitPrice: 11000, quantity: "3", discount: "0", available: 25 }] as any } });
     Object.assign(mockRouteParams, { fromCart: "1", shopId: "1", shopName: "Магазин у дома" });
     const form = show(<NewOrderScreen />);
-    fireEvent.click(await screen.findByText("Продолжить →"));
+    await screen.findByText("Подтвердить заказ");
     expireSilently();
     fireEvent.click(await screen.findByText("Подтвердить заказ"));
     await afterUnauthorized();
@@ -719,7 +722,7 @@ describe("смена входа при открытом экране не пиш
     useCartStore.setState({ carts: { [A.id]: [{ productId: 1, name: "Сахар 1 кг", unitPrice: 11000, quantity: "3", discount: "0", available: 25 }] as any } });
     Object.assign(mockRouteParams, { fromCart: "1", shopId: "1", shopName: "Магазин у дома" });
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><NewOrderScreen /></QueryClientProvider>);
-    await screen.findByText("Продолжить →");
+    await screen.findByText("Подтвердить заказ");
     // Экран пережил смену входа (скрытый путь: сейчас AuthGate его размонтирует).
     act(() => { useAuthStore.setState({ user: B as never }); });
     await settle();
@@ -991,7 +994,6 @@ describe("действие без вошедшего: не отправляем,
     useCartStore.setState({ carts: { [A.id]: [{ productId: 1, name: "Сахар 1 кг", unitPrice: 11000, quantity: "3", discount: "0", available: 25 }] as any } });
     Object.assign(mockRouteParams, { fromCart: "1", shopId, shopName: "Магазин у дома" });
     show(<NewOrderScreen />);
-    fireEvent.click(await screen.findByText("Продолжить →"));
     await screen.findByText("Подтвердить заказ");
     // 401 пришёл на другой запрос — вошедшего уже нет, а экран ещё открыт.
     await expireSession();
@@ -1117,7 +1119,7 @@ describe("корзина каталога — того, кто её набрал
       const view = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><NewOrderScreen /></QueryClientProvider>);
       await act(async () => { await new Promise(r => { setTimeout(r, 50); }); });
       // Строка корзины — «3 × 11 000 = 33 000»; сам товар виден и в каталоге экрана.
-      const hasLine = screen.queryByText("33 000") !== null;
+      const hasLine = screen.queryByTestId("order-line-1") !== null;
       view.unmount();
       return hasLine;
     };
@@ -1156,7 +1158,6 @@ describe("корзина каталога — того, кто её набрал
     mockServer.replies = { "order.create": { id: 5002, total: 22000 } };
     Object.assign(mockRouteParams, { fromCart: "1", shopId: "1", shopName: "Магазин у дома" });
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><NewOrderScreen /></QueryClientProvider>);
-    fireEvent.click(await screen.findByText("Продолжить →"));
     fireEvent.click(await screen.findByText("Подтвердить заказ"));
     await waitFor(() => expect(lines()).toEqual([]));
     expect(mockServer.sent.filter(s => s.procedure === "order.create").map(s => [s.userId, s.input.items[0].quantity])).toEqual([[B.id, 2]]);

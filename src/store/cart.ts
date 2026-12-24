@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { bumpLine, cartSummary, type CartLine } from "../lib/cart";
+import { bumpLine, cartSummary, putLine, type CartLine } from "../lib/cart";
 import { useAuthStore } from "./auth";
 
 /*
@@ -27,6 +27,8 @@ interface CartState {
   /** Строки по номеру человека; читать их может только он (myCartLines). */
   carts: Record<number, CartLine[]>;
   add: (p: { id: number; name: string; unitPrice: string; available?: string | null; unit?: string }, delta?: number) => void;
+  /** Набрали число: ровно столько, а ноль — убрать. */
+  put: (p: { id: number; name: string; unitPrice: string; available?: string | null; unit?: string }, amount: number) => void;
   /** Опустошить корзину этого человека; по умолчанию — вошедшего. */
   clear: (ownerId?: number) => void;
 }
@@ -39,6 +41,11 @@ export const useCartStore = create<CartState>((set) => ({
     const ownerId = useAuthStore.getState().user?.id;
     if (ownerId == null) return;
     set(s => ({ carts: { ...s.carts, [ownerId]: bumpLine(s.carts[ownerId] ?? NONE, p, delta) } }));
+  },
+  put: (p, amount) => {
+    const ownerId = useAuthStore.getState().user?.id;
+    if (ownerId == null) return;
+    set(s => ({ carts: { ...s.carts, [ownerId]: putLine(s.carts[ownerId] ?? NONE, p, amount) } }));
   },
   clear: (ownerId = useAuthStore.getState().user?.id) => {
     if (ownerId == null) return;

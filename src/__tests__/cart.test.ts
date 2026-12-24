@@ -72,27 +72,9 @@ describe("cartSummary", () => {
   });
 });
 
-describe("экран выбора товара", () => {
-  const src = readFileSync("app/order/new.tsx", "utf-8");
-  it("степпер у добавленного, итог с «Готово», камера рядом с поиском", () => {
-    expect(src).toContain("testID={`stepper-plus-${p.id}`}");
-    expect(src).toContain("testID={`stepper-minus-${p.id}`}");
-    expect(src).toContain('testID="picker-summary"');
-    expect(src).toContain('testID="picker-done"');
-    expect(src).toContain('testID="picker-scan"');
-    expect(src).toContain("onBarcodeScanned={onScanned}");
-    // Одна коробка в кадре — один плюс: поведение проверяет scan-gate.test.ts.
-    expect(src).toContain("const onScanned = useScanGate(");
-  });
-});
+// Набор на шаге товаров, итог с «Далее», камера, «−» и «+» у строки заказа — new-order-steps.test.tsx.
 
 describe("цели касания", () => {
-  it("на шаге состава у количества есть «−» и «+»", () => {
-    const src = readFileSync("app/order/new.tsx", "utf-8");
-    expect(src).toContain("testID={`line-minus-${line.productId}`}");
-    expect(src).toContain("testID={`line-plus-${line.productId}`}");
-  });
-
   it("«−» не уводит ниже единицы — убрать строку есть крестик; вес в полкило от «−» не растёт", () => {
     expect(["3", "2.5", "1", "0.5", ""].map(stepDown)).toEqual(["2", "2", "1", "0.5", ""]);
     expect(["3", "2.5", "0.5", ""].map(stepUp)).toEqual(["4", "3", "1", "1"]);
