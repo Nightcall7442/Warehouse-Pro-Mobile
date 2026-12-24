@@ -10,6 +10,7 @@ import { onSent } from "../lib/send-lane";
 import { SENT_FIGURES } from "../lib/stale-keys";
 import { useUnsent } from "../lib/unsent";
 import { useAuthStore } from "../store/auth";
+import { restoreCart } from "../store/cart";
 import { useDebtQueue } from "../store/debt-queue";
 import { useOfflineStore } from "../store/offline";
 import { useShopQueue } from "../store/shop-queue";
@@ -75,6 +76,7 @@ export function AutoSync() {
   // программы оно продолжается, а не ждёт захода на вкладку «GPS».
   useEffect(() => {
     if (!authed || userId == null) return;
+    void restoreCart(userId);
     void keepTracking(userId);
     // Снимок визита, сделанный, пока Android выгружал приложение из-под камеры.
     void recoverShot(userId).then(found => { if (found) void sendAll(); });

@@ -299,9 +299,11 @@ describe("вкладка «Заказы»: заказ на новый магаз
     expect(await screen.findByText("Ждёт отправки нового магазина")).toBeTruthy();
     expect(screen.getByText("Новый магазин не принят — заказ не уйдёт")).toBeTruthy();
     // Выход — только у того, что сам не уйдёт.
-    expect(screen.getAllByText("Удалить из очереди")).toHaveLength(1);
+    expect(screen.getAllByLabelText("Удалить из очереди")).toHaveLength(1);
+    // Можно и не удалять: выбрать заказу другой магазин.
+    expect(screen.getAllByText("Исправить")).toHaveLength(1);
 
-    fireEvent.click(screen.getByText("Удалить из очереди"));
+    fireEvent.click(screen.getByLabelText("Удалить из очереди"));
     await waitFor(() => expect(useOfflineStore.getState().orders.map(o => o.id)).toEqual(["o1"]));
     expect(apiMock.createOrder).not.toHaveBeenCalled();
     alert.mockRestore();

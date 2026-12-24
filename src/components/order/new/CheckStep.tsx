@@ -6,6 +6,7 @@ import Feather from "@expo/vector-icons/Feather";
 import type { Product } from "../../../api";
 import type { NewOrder, PayWay } from "../../../hooks/useNewOrder";
 import { useScrollBar } from "../../../hooks/useScrollBar";
+import { RefusalNote } from "../../RefusalNote";
 import { useT } from "../../../i18n";
 import type { CartLine } from "../../../lib/cart";
 import { ORDER_NOTES_MAX } from "../../../lib/order-edit";
@@ -55,10 +56,11 @@ export function CheckStep({ order }: { order: NewOrder }) {
 
   return (
     <>
-      <TopBar title={t("Новый заказ", "Yangi buyurtma")} y={y} onBack={order.back} />
+      <TopBar title={order.fixing ? t("Исправить заказ", "Buyurtmani tuzatish") : t("Новый заказ", "Yangi buyurtma")} y={y} onBack={order.back} />
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xl, gap: Spacing.xl }}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
         <View style={{ gap: Spacing.md }}>
+          <RefusalNote why={order.refusal} />
           {order.repeatOf ? (
             <Group testID="repeat-notice">
               <Row lead={<IconTile icon="rotate-ccw" tone="blue" />} title={t(`Повтор заказа #${order.repeatOf}`, `#${order.repeatOf} buyurtma takrori`)} subtitle={t("Цены и остаток сегодняшние", "Narx va qoldiq bugungi")}

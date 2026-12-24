@@ -124,7 +124,7 @@ describe("очередь с телефона", () => {
     expect(screen.getAllByText("Повторить")).toHaveLength(1);
     fireEvent.click(screen.getByText("Повторить"));
     await waitFor(() => expect(retry).toHaveBeenCalledWith("q2"));
-    fireEvent.click(screen.getByText("Удалить из очереди"));
+    fireEvent.click(screen.getByLabelText("Удалить из очереди"));
     await waitFor(() => expect(remove).toHaveBeenCalledWith("q2"));
     expect(alert).toHaveBeenCalledTimes(1);
     alert.mockRestore();

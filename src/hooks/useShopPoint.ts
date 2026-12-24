@@ -8,12 +8,13 @@ import { pointNow, type NoPoint } from "../lib/point-now";
  */
 export const SHOP_POINT_GOOD_M = 100;
 
-export interface ShopPoint { gpsLat: string; gpsLng: string; accuracy: number }
+/** accuracy — нет у точки, снятой раньше: анкету открыли из очереди. */
+export interface ShopPoint { gpsLat: string; gpsLng: string; accuracy?: number }
 export type ShopPointTrouble = { why: NoPoint | "mocked" } | { why: "rough"; accuracy: number };
 
 /** Место магазина: снимают, стоя у него. */
-export function useShopPoint() {
-  const [state, setState] = useState<{ looking: boolean; point: ShopPoint | null; trouble: ShopPointTrouble | null }>({ looking: false, point: null, trouble: null });
+export function useShopPoint(start: ShopPoint | null = null) {
+  const [state, setState] = useState<{ looking: boolean; point: ShopPoint | null; trouble: ShopPointTrouble | null }>({ looking: false, point: start, trouble: null });
   const busy = useRef(false);
 
   const take = useCallback(async () => {

@@ -10,6 +10,7 @@ import { Spacing, Typography } from "../../theme";
 import { PersonFace } from "../director/PersonFace";
 import { GroupedCell, Row } from "../kit/Group";
 import { MiniButton } from "../kit/MiniButton";
+import { OnBackdrop } from "../kit/tone";
 
 export const PersonCell = React.memo(function PersonCell({ person: p, name, now, open, first, last, onPick, onPage }: {
   person: OnMap; name: string; now: number;
@@ -44,10 +45,10 @@ export const PersonCell = React.memo(function PersonCell({ person: p, name, now,
               <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: colors.text.secondary, fontVariant: ["tabular-nums"] }}>{battery} %</Text>
             </View>
           ) : undefined}
-          below={more || (open && onPage) ? (
-            <View style={{ marginTop: Spacing.sm, gap: Spacing.sm }}>
+          buttons={more || (open && onPage) ? (
+            <View style={{ gap: Spacing.sm }}>
               {more ? <Text testID="person-more" style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary }}>{more}</Text> : null}
-              {open && onPage ? <View style={{ flexDirection: "row" }}><MiniButton testID="person-page" tone="quiet" height={40} icon="user" label={t("Страница сотрудника", "Xodim sahifasi")} onPress={() => onPage(p.id)} /></View> : null}
+              {open && onPage ? <View style={{ flexDirection: "row" }}><OnBackdrop value><MiniButton testID="person-page" tone="quiet" height={40} icon="user" label={t("Страница сотрудника", "Xodim sahifasi")} onPress={() => onPage(p.id)} /></OnBackdrop></View> : null}
             </View>
           ) : undefined}
         />

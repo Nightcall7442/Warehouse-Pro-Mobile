@@ -29,6 +29,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as api from "../api";
 import { AutoSync } from "../components/AutoSync";
 import { sendAll } from "../lib/send-all";
+import { myCartLines, useCartStore } from "../store/cart";
 import { useOfflineStore } from "../store/offline";
 import { useShopQueue } from "../store/shop-queue";
 import { useVisitQueue } from "../store/visit-queue";
@@ -100,6 +101,17 @@ describe("sendAll", () => {
     await Promise.all([first, second]);
     expect(flushPendingLocations).toHaveBeenCalledTimes(2);
   });
+});
+
+it("вошёл — корзина, набранная до закрытия приложения, снова на месте", async () => {
+  useCartStore.setState({ carts: {} });
+  await AsyncStorage.setItem("cart:1", JSON.stringify({ lines: [{ productId: 7, name: "Сахар", unitPrice: 9000, quantity: "2", discount: "0", available: 5 }], savedAt: Date.now() }));
+  signIn();
+  const { unmount } = render(<QueryClientProvider client={new QueryClient()}><AutoSync /></QueryClientProvider>);
+  await tick(0);
+  expect(myCartLines().map(l => [l.productId, l.quantity])).toEqual([[7, "2"]]);
+  unmount();
+  useCartStore.setState({ carts: {} });
 });
 
 describe("AutoSync — когда отправлять", () => {

@@ -142,6 +142,14 @@ function unwrap<T>(resData: unknown): T {
     resData = resData[0];
   }
 
+  /*
+    Говорил не наш сервер: страница входа в чужой Wi-Fi, заглушка шлюза. Она
+    приходит с кодом 200 и считалась ответом: вместо списка заказов — текст, а
+    заказ из очереди — принятым, и с телефона он стирался. Это «нет связи»:
+    запись подождёт и уйдёт сама.
+  */
+  if (typeof resData !== "object" || resData === null) throw new Error("Network Error");
+
   // Check for tRPC error envelope
   const envelope = resData as TrpcEnvelope | undefined;
   if (envelope?.result && "error" in envelope.result) {
@@ -179,9 +187,6 @@ function unwrap<T>(resData: unknown): T {
   }
 
   // Last fallback: the raw response is the payload
-  if (resData === undefined || resData === null) {
-    throw new Error("Unexpected API response: empty data");
-  }
   return resData as T;
 }
 

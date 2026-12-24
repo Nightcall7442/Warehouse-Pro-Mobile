@@ -35,12 +35,24 @@ export interface DraftSlot { key: string; legacy: string }
  *
  * У каждого магазина черновик заказа свой: начатый у одного прилавка и
  * отложенный раньше молча затирался первым же товаром, набранным у другого.
+ * У заказа из очереди, который исправляют, — под его ключом: в тот же магазин
+ * может быть начат ещё один.
  */
-export const orderDraftSlot = (userId?: number | null, shopId?: number | null): DraftSlot | null =>
-  userId == null ? null : { key: shopId == null ? `order_draft:${userId}` : `order_draft:${userId}:${shopId}`, legacy: LEGACY_ORDER };
+export const orderDraftSlot = (userId?: number | null, about?: number | string | null): DraftSlot | null =>
+  userId == null ? null : { key: about == null ? `order_draft:${userId}` : `order_draft:${userId}:${about}`, legacy: LEGACY_ORDER };
 
 export const visitDraftSlot = (userId: number | null | undefined, planId: string): DraftSlot | null =>
   userId == null ? null : { key: `visit_draft_${userId}_${planId}`, legacy: `visit_draft_${planId}` };
+
+/**
+ * Заказ из очереди ушёл или удалён — начатые к нему правки больше ни к чему.
+ *
+ * Ключ у правок и у заказа один: досланные после него, они вернули бы с сервера
+ * уже принятый заказ, и агент считал бы, что ушёл исправленный.
+ */
+export function forgetFix(userId: number | undefined, orderKey: string | undefined): void {
+  if (userId != null && orderKey) AsyncStorage.removeItem(`order_draft:${userId}:${orderKey}`).catch(() => {});
+}
 
 /** Возвращает, лёг ли черновик на диск. Он подстраховка: не лёг — не повод ронять экран. */
 export async function saveUserDraft<T extends object>(slot: DraftSlot | null, draft: T): Promise<boolean> {
@@ -89,12 +101,12 @@ export async function clearUserDraft(slot: DraftSlot | null): Promise<void> {
  * Конец сессии: убрать то, что уже никому не покажется.
  *
  * Старые ключи без человека уходят всегда — чьи они, после конца сессии уже
- * не сказать. Свои черновики каждого человека остаются, кроме просроченных:
+ * не сказать. Свои черновики и корзина каждого остаются, кроме просроченных:
  * иначе брошенные отчёты по планам копились бы на телефоне вечно.
  */
 export async function sweepDrafts(): Promise<void> {
   try {
-    const keys = (await AsyncStorage.getAllKeys()).filter(k => k.startsWith(LEGACY_ORDER) || k.startsWith("visit_draft_"));
+    const keys = (await AsyncStorage.getAllKeys()).filter(k => k.startsWith(LEGACY_ORDER) || k.startsWith("visit_draft_") || k.startsWith("cart:"));
     if (keys.length === 0) return;
     const dead = (await AsyncStorage.multiGet(keys))
       .filter(([k, raw]) => k === LEGACY_ORDER || LEGACY_VISIT.test(k) || !isFresh(raw))

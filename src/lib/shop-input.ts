@@ -1,4 +1,4 @@
-import type { Shop } from "../api";
+import type { CreateShopInput, Shop } from "../api";
 
 /**
  * Сколько знаков держит справочник магазинов.
@@ -13,7 +13,7 @@ export interface ShopForm extends Record<ShopText, string> { territoryId: number
 
 export const EMPTY_SHOP: ShopForm = { name: "", ownerName: "", phone: "", city: "", district: "", address: "", notes: "", territoryId: null };
 
-export const formOf = (shop: Shop): ShopForm => ({
+export const formOf = (shop: Shop | CreateShopInput): ShopForm => ({
   name: shop.name, ownerName: shop.ownerName ?? "", phone: shop.phone ?? "", city: shop.city ?? "", district: shop.district ?? "",
   address: shop.address ?? "", notes: shop.notes ?? "", territoryId: shop.territoryId ?? null,
 });

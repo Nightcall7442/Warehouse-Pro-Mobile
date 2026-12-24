@@ -978,6 +978,7 @@ describe("действие без вошедшего: не отправляем,
     const NewOrderScreen = require("../../app/order/new").default;
     await signIn(A);
     useCartStore.setState({ carts: { [A.id]: [{ productId: 1, name: "Сахар 1 кг", unitPrice: 11000, quantity: "3", discount: "0", available: 25 }] as any } });
+    useShopQueue.setState({ shops: [{ localId: -5, ownerId: A.id, synced: false, status_: "pending", createdAt: new Date().toISOString(), input: { name: "Магазин у дома", idempotencyKey: "м" } }] });
     Object.assign(mockRouteParams, { fromCart: "1", shopId, shopName: "Магазин у дома" });
     show(<NewOrderScreen />);
     await screen.findByText("Подтвердить заказ");

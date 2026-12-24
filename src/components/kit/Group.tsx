@@ -147,6 +147,11 @@ export interface RowProps {
   before?: React.ReactNode;
   /** Под строками во всю ширину. */
   below?: React.ReactNode;
+  /**
+   * Кнопки под строкой, которая сама нажимается: рядом с ней, а не внутри.
+   * Вложенную кнопку чтение с экрана не видит — до неё было не добраться.
+   */
+  buttons?: React.ReactNode;
   /** Вправо — откроется другой экран; вниз и вверх — раскроется здесь же. */
   chevron?: boolean | "down" | "up";
   /** Дело сделано: имя тише, состояние видно как раньше. */
@@ -162,7 +167,7 @@ export interface RowProps {
 }
 
 /** Строка: слева знак, посередине имя и пояснение, справа число или состояние. */
-export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value, valueColor, side, action, actionWidth = 40, before, below, chevron, dim, checked, radio, onPress, onLongPress, testID, accessibilityLabel }: RowProps) {
+export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value, valueColor, side, action, actionWidth = 40, before, below, buttons, chevron, dim, checked, radio, onPress, onLongPress, testID, accessibilityLabel }: RowProps) {
   const colors = useThemeColors();
   const said = note ? <Text numberOfLines={note.lines ?? 1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: note.color, marginTop: note.wide ? Spacing.xs : 0 }}>{note.text}</Text> : null;
   const body = (
@@ -187,10 +192,11 @@ export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value
       {below}
     </>
   );
-  const pad: ViewStyle = { paddingLeft: before ? 0 : Spacing.lg, paddingVertical: 11, paddingRight: action ? Spacing.lg + actionWidth + Spacing.md : Spacing.lg };
-  const row = onPress
+  const pad: ViewStyle = { paddingLeft: before ? 0 : Spacing.lg, paddingTop: 11, paddingBottom: buttons ? Spacing.xs : 11, paddingRight: action ? Spacing.lg + actionWidth + Spacing.md : Spacing.lg };
+  const line = onPress
     ? <PressableRow testID={testID} onPress={onPress} onLongPress={onLongPress} accessibilityLabel={accessibilityLabel} accessibilityRole={checked === undefined ? "button" : radio ? "radio" : "checkbox"} accessibilityState={checked === undefined ? undefined : { checked }} style={pad}>{body}</PressableRow>
     : <View testID={testID} style={pad}>{body}</View>;
+  const row = buttons ? <View>{line}<View style={{ paddingLeft: before ? 0 : Spacing.lg, paddingRight: Spacing.lg, paddingTop: Spacing.xs, paddingBottom: 11 }}>{buttons}</View></View> : line;
   if (before) return <View style={{ flexDirection: "row" }}>{before}<View style={{ flex: 1, minWidth: 0 }}>{row}</View></View>;
   if (!action) return row;
   return (

@@ -207,6 +207,7 @@ describe("выбор человека", () => {
     signIn("ceo");
     open();
     fireEvent.click(await screen.findByText("Рустам"));
+    expect(document.querySelector('[data-testid^="person-"][role] [data-testid="person-page"]')).toBeNull();
     fireEvent.click(screen.getByTestId("person-page"));
     expect(mockPush).toHaveBeenCalledWith("/team/5");
   });

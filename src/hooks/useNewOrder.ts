@@ -16,13 +16,15 @@ import { formatQty } from "../lib/units";
 import { haptic } from "../lib/haptics";
 import { linePrice, lineTotalBeforeDiscount, orderTotals } from "../lib/order-money";
 import { plural } from "../lib/plural";
+import { queuedLines } from "../lib/queued-lines";
 import { fillLikeLastTime, linesFromRepeatParam, skippedFromParam } from "../lib/repeat-order";
 import { dots } from "../lib/text";
 import { clearUserDraft, orderDraftSlot, ownOrderDrafts } from "../lib/user-draft";
 import { useAuthStore } from "../store/auth";
 import { myCartLines, useCartStore } from "../store/cart";
-import { isLocalShopId, resolveShopId, uuidv4 } from "../store/offline";
+import { isLocalShopId, isOwnedBy, resolveShopId, useOfflineStore, uuidv4 } from "../store/offline";
 import { addRecentShop } from "../store/recentShops";
+import { orderShopWait, useShopQueue } from "../store/shop-queue";
 import { notify } from "../store/toast";
 import { useAutoDraft } from "./useAutoDraft";
 import { useCatalog } from "./useCatalog";
@@ -51,10 +53,13 @@ interface OrderDraft {
   fromCart?: boolean;
 }
 
+/** Обещанный час, который уже прошёл, — не обещание: пусть агент договорится заново. */
+const stillAhead = (iso?: string | null): string | null => (iso && new Date(iso).getTime() > Date.now() ? iso : null);
+
 export function useNewOrder() {
   const router = useRouter();
   const t = useT();
-  const params = useLocalSearchParams<{ shopId?: string; shopName?: string; fromCart?: string; repeatOf?: string; repeatLines?: string; repeatSkipped?: string }>();
+  const params = useLocalSearchParams<{ shopId?: string; shopName?: string; fromCart?: string; repeatOf?: string; repeatLines?: string; repeatSkipped?: string; fix?: string }>();
   /*
     Черновик — того, кто открыл экран, и это не меняется до закрытия.
     Считалось заново при каждой отрисовке, и смена входа при открытом экране
@@ -65,26 +70,35 @@ export function useNewOrder() {
   const userId = useAuthStore(s => s.user?.id);
   const [ownerId] = useState(userId);
 
-  const [picked, setPicked] = useState<Shop | null>(params.shopId ? ({ id: Number(params.shopId), name: params.shopName ?? "" } as Shop) : null);
+  /*
+    «Исправить» у заказа, который сервер не принял. Запись лежит в очереди, пока
+    исправленный не подтвердят: ключ у них один, и новый сам встаёт на её место
+    (store/offline, putOrder). Ушли с экрана ни с чем — заказ лежит, как лежал.
+  */
+  const [fixing] = useState(() => (params.fix ? useOfflineStore.getState().orders.find(o => o.id === params.fix && !o.synced && isOwnedBy(o, userId)) : undefined));
+
+  const [picked, setPicked] = useState<Shop | null>(() => (fixing ? ({ id: fixing.input.shopId, name: fixing.shopName } as Shop)
+    : params.shopId ? ({ id: Number(params.shopId), name: params.shopName ?? "" } as Shop) : null));
   // Корзина — только своя: чужая, оставшаяся в памяти от прежнего входа, не
   // оформляется под вошедшим. «Повторить» — состав того заказа (lib/repeat-order).
-  const [raw, setRaw] = useState<CartLine[]>(() => (params.fromCart ? myCartLines().map(l => ({ ...l })) : linesFromRepeatParam(params.repeatLines)));
+  const [raw, setRaw] = useState<CartLine[]>(() => (fixing ? queuedLines(fixing) : params.fromCart ? myCartLines().map(l => ({ ...l })) : linesFromRepeatParam(params.repeatLines)));
   const [startLines] = useState(raw);
-  const [notes, setNotes] = useState("");
-  const [payWay, setPayWay] = useState<PayWay>("cash");
+  const [notes, setNotes] = useState(fixing?.input.notes ?? "");
+  const [startNotes] = useState(notes);
+  const [payWay, setPayWay] = useState<PayWay>((fixing?.input.paymentMethod as PayWay | undefined) ?? "cash");
   /*
     Когда обещали привезти. null и остаётся null, пока агент не нажал сам:
     подставленный срок был бы его обещанием магазину, которого он не давал,
     и просрочкой, которой не было.
   */
-  const [promisedAt, setPromisedAt] = useState<string | null>(null);
+  const [promisedAt, setPromisedAt] = useState<string | null>(() => stillAhead(fixing?.input.promisedDeliveryAt));
   /** Открыт с готовыми строками — корзина, повтор: предлагать поверх них черновик незачем. */
   const seeded = !!(params.fromCart || params.repeatLines);
   const [draftChecked, setDraftChecked] = useState(seeded);
   const [fromCart, setFromCart] = useState(Boolean(params.fromCart));
   // Одна форма — один заказ — один ключ. Ответ сервера потерялся, нажали ещё
   // раз, продолжили черновик завтра — сервер узнает заказ и второго не создаст.
-  const [orderKey, setOrderKey] = useState(uuidv4);
+  const [orderKey, setOrderKey] = useState(() => fixing?.input.idempotencyKey ?? uuidv4());
 
   // ── Шаги ──────────────────────────────────────────────────────────────────
   const { steps, dir, go, back } = useSteps<OrderStep>(() => (!picked ? "shop" : raw.length > 0 ? "check" : "goods"), () => router.back());
@@ -173,11 +187,15 @@ export function useNewOrder() {
     () => (draftChecked && lines.length > 0 ? { shop: picked, lines, notes, paymentMethod: payWay, promisedAt, orderKey, fromCart } : null),
     [draftChecked, picked, lines, notes, payWay, promisedAt, orderKey, fromCart],
   );
-  const draftSlot = useMemo(() => orderDraftSlot(ownerId, picked?.id), [ownerId, picked?.id]);
-  const autoDraft = useAutoDraft(draftSlot, draft, raw !== startLines || notes !== "",
-    () => notify.info(t("Заказ не отправлен — сохранён черновиком. Откройте «Новый заказ», чтобы продолжить.", "Buyurtma yuborilmadi — qoralama sifatida saqlandi. Davom etish uchun «Yangi buyurtma»ni oching.")));
+  const draftAbout = fixing ? orderKey : picked?.id;
+  const draftSlot = useMemo(() => orderDraftSlot(ownerId, draftAbout), [ownerId, draftAbout]);
+  const autoDraft = useAutoDraft(draftSlot, draft, raw !== startLines || notes !== startNotes,
+    () => notify.info(useOfflineStore.getState().orders.some(o => !o.synced && o.input.idempotencyKey === orderKey)
+      ? t("Правки сохранены. Заказ остался в «Не отправлено».", "O'zgarishlar saqlandi. Buyurtma «Yuborilmagan» bo'limida qoldi.")
+      : t("Заказ не отправлен — сохранён черновиком. Откройте «Новый заказ», чтобы продолжить.", "Buyurtma yuborilmadi — qoralama sifatida saqlandi. Davom etish uchun «Yangi buyurtma»ni oching.")));
 
   // Есть отложенный — предложить: для этого магазина, а без магазина самый свежий.
+  // Исправление, брошенное на полпути, — тот же заказ (ключ один): продолжается без вопроса.
   useEffect(() => {
     if (seeded) return;
     let left = false;
@@ -185,9 +203,22 @@ export function useNewOrder() {
     void ownOrderDrafts<OrderDraft>(ownerId).then(found => {
       if (left) return;
       setDraftChecked(true);
-      const kept = found.find(({ draft: d }) => d.lines?.length > 0 && (wanted == null || (d.shop != null && resolveShopId(d.shop.id) === wanted)));
+      const kept = found.find(({ draft: d }) => d.lines?.length > 0
+        && (fixing ? d.orderKey === orderKey : wanted == null || (d.shop != null && resolveShopId(d.shop.id) === wanted)));
       if (!kept) return;
       const { slot, draft: d } = kept;
+      const proceed = () => {
+        autoDraft.continued(slot);
+        setPicked(d.shop);
+        setRaw(d.lines);
+        setNotes(d.notes);
+        setPayWay(d.paymentMethod as PayWay);
+        setPromisedAt(stillAhead(d.promisedAt));
+        setFromCart(d.fromCart === true);
+        if (d.orderKey) setOrderKey(d.orderKey);
+        if (d.shop) go("check");
+      };
+      if (fixing) { proceed(); return; }
       const forShop = d.shop ? t(` для ${d.shop.name}`, `: ${d.shop.name}`) : "";
       const n = d.lines.length;
       Alert.alert(
@@ -195,17 +226,7 @@ export function useNewOrder() {
         t(`Найден неотправленный заказ${forShop} (${n} ${plural(n, "товар", "товара", "товаров")})`, `Yuborilmagan buyurtma topildi${forShop} (${n} ta mahsulot)`),
         [
           { text: t("Начать заново", "Yangidan boshlash"), style: "cancel", onPress: () => { void clearUserDraft(slot); } },
-          { text: t("Продолжить", "Davom etish"), onPress: () => {
-            autoDraft.continued(slot);
-            setPicked(d.shop);
-            setRaw(d.lines);
-            setNotes(d.notes);
-            setPayWay(d.paymentMethod as PayWay);
-            setPromisedAt(d.promisedAt ?? null);
-            setFromCart(d.fromCart === true);
-            if (d.orderKey) setOrderKey(d.orderKey);
-            if (d.shop) go("check");
-          } },
+          { text: t("Продолжить", "Davom etish"), onPress: proceed },
         ],
       );
     });
@@ -225,13 +246,20 @@ export function useNewOrder() {
   // Ноль на складе тоже ловится здесь. Неизвестный остаток не мешает: это не
   // «ноль», а проверку всё равно повторит сервер.
   const short = lines.find(l => l.available != null && Number(l.quantity) > l.available);
+  // Новый магазин, который сервер отверг: заказ на него не уйдёт никогда.
+  const shops = useShopQueue(s => s.shops);
+  const shopsLoaded = useShopQueue(s => s.loaded);
+  const lost = sid != null && orderShopWait(sid, shops, shopsLoaded) === "blocked";
   /** Почему подтвердить нельзя — словами рядом с кнопкой, а не просто погасшей кнопкой. */
   const blocked = lines.length === 0 ? t("Добавьте хотя бы один товар", "Kamida bitta mahsulot qo'shing")
     : lines.length > LINES_MAX ? t(`В одном заказе до ${LINES_MAX} товаров — остальные оформите вторым`, `Bitta buyurtmada ${LINES_MAX} tagacha mahsulot — qolganini ikkinchisida rasmiylashtiring`)
     : short ? t(`«${short.name}»: на складе ${formatQty(short.available!)}, в заказе ${formatQty(short.quantity)}`, `«${short.name}»: omborda ${formatQty(short.available!)}, buyurtmada ${formatQty(short.quantity)}`)
     : lines.some(l => !(Number(l.quantity) > 0)) ? t("Укажите количество больше нуля для каждого товара", "Har bir mahsulot uchun noldan katta miqdor kiriting")
+    : lost ? t("Этот магазин сервер не принял — выберите другой", "Bu do'konni server qabul qilmadi — boshqasini tanlang")
     : null;
 
+  /** Почему сервер не принял — висит, пока не отправят снова: сообщение уже исчезло, а исправлять по нему. */
+  const [refusal, setRefusal] = useState(fixing?.error || null);
   const { sending, send } = useSendOrder();
   const close = useCloseScreen();
   const submit = async () => {
@@ -246,10 +274,10 @@ export function useNewOrder() {
     };
     // quotedTotal — сумма, которую агент видит и называет: в очередь уходит она,
     // иначе при отправке «цена изменилась» на ровном месте.
-    const gone = await send({ input, shopName: picked.name ?? "", quotedTotal: total }, autoDraft.sent);
-    if (gone == null) return;
+    const sent = await send({ input, shopName: picked.name ?? "", quotedTotal: total, lines, takenAt: fixing?.createdAt }, autoDraft.sent);
+    if (!sent) return;
     // Отказ или нет места: набранное остаётся на экране и снова черновиком.
-    if (!gone) { autoDraft.back(); return; }
+    if (!sent.gone) { setRefusal(sent.why ?? null); autoDraft.back(); return; }
     // Строки были из корзины каталога — своё она отработала. Заказ, набранный
     // мимо неё, корзину не трогает: в ней может ждать другой магазин.
     if (fromCart && ownerId != null) useCartStore.getState().clear(ownerId);
@@ -259,6 +287,7 @@ export function useNewOrder() {
   return {
     steps, dir, go, back,
     shop, pickShop, catalog, hint, likeLastTime,
+    fixing: fixing !== undefined, refusal,
     repeatOf: params.repeatOf, repeatSkipped: useMemo(() => skippedFromParam(params.repeatSkipped), [params.repeatSkipped]),
     lines, values: useMemo(() => new Map(lines.map(l => [l.productId, Number(l.quantity || 0)])), [lines]),
     bump, put, step, drop,

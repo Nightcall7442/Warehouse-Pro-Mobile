@@ -227,8 +227,11 @@ export function createLane<T extends Queued, R>(spec: LaneSpec<T, R>) {
      * patience — сколько он ждёт. На слабой связи ответ идёт минутами, а у
      * человека следующий магазин: дальше запись уходит без него, и об отказе он
      * узнает из сообщения и из списка.
+     *
+     * keep — запись лежала в очереди и раньше, её исправляли. Отказали снова —
+     * остаётся там же, уже исправленная: уйдёт человек с экрана — не пропадёт.
      */
-    async submit(id: string, saved: boolean, patience?: number): Promise<Submitted<R>> {
+    async submit(id: string, saved: boolean, patience?: number, keep = false): Promise<Submitted<R>> {
       let seen = true;
       const flight = attempt(id, () => seen, true);
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -249,7 +252,10 @@ export function createLane<T extends Queued, R>(spec: LaneSpec<T, R>) {
       if (tried.result === "sent") { tell(); return { result: "sent", value: tried.value }; }
       if (tried.result === "skipped") return { result: "waiting", failure: "busy", why: "" };
       const { failure, why, error } = tried;
-      if (failure === "refused") { await spec.drop([id], true); return { result: "refused", why, error }; }
+      if (failure === "refused") {
+        if (!keep) await spec.drop([id], true);
+        return { result: "refused", why, error };
+      }
       if (!tried.saved) { await spec.drop([id], true); return { result: "lost", why, error }; }
       return { result: "waiting", failure, why };
     },

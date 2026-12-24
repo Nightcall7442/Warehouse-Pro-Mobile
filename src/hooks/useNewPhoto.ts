@@ -14,9 +14,9 @@ import { useT } from "../i18n";
  * вышло, и сохранял магазин без фото. Сорвалась загрузка — снимок остаётся
  * файлом и уходит вместе с карточкой.
  */
-export function useNewPhoto() {
+export function useNewPhoto(start: { uri: string; url?: string } | null = null) {
   const t = useT();
-  const [photo, setPhoto] = useState<{ uri: string; url?: string; loading: boolean } | null>(null);
+  const [photo, setPhoto] = useState<{ uri: string; url?: string; loading: boolean } | null>(start && { ...start, loading: false });
   /** О каком снимке речь: прежний мог доехать или сорваться уже после замены. */
   const current = useRef<string | null>(null);
 

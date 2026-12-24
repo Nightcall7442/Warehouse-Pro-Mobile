@@ -11,9 +11,11 @@ import {
   completeDelivery, createOrder, markDelivered, markFailed, markOutForDelivery,
   type CompleteDeliveryInput, type CreatedOrder, type CreateOrderInput,
 } from "../api";
+import type { CartLine } from "../lib/cart";
 import { orderNews } from "../lib/order-news";
 import { adoptOwnerless, currentUserId, giveOwnerless, isOwnedBy } from "../lib/queue-owner";
 import { createLane, type Mark, type Queued, type SendStatus, type Submitted } from "../lib/send-lane";
+import { forgetFix } from "../lib/user-draft";
 import { uuidv4 } from "../lib/uuid";
 import { notify } from "./toast";
 
@@ -63,6 +65,8 @@ export interface OfflineOrder extends Queued {
    * а не у двери (lib/order-news).
    */
   quotedTotal?: number;
+  /** Строки с названиями: по ним заказ показывают и исправляют. Серверу они не уходят. */
+  lines?: CartLine[];
   /** Кто сделал запись; без хозяина она ничья (lib/queue-owner). */
   ownerId?: number;
 }
@@ -213,6 +217,7 @@ export const useOfflineStore = create<OfflineStore>((set, get) => {
     settle: async (order, answer, seen) => {
       const news = seen ? null : orderNews(order, answer);
       if (news) notify[news.tone](news.text);
+      forgetFix(order.ownerId, order.input.idempotencyKey);
       return saveOrders(get().orders.map(o => (o.id === order.id ? { ...o, synced: true, status: "pending", error: undefined } : o)));
     },
     drop: ids => saveOrders(get().orders.filter(o => !ids.includes(o.id))),
@@ -248,7 +253,7 @@ export const useOfflineStore = create<OfflineStore>((set, get) => {
   });
 
   /** Записать. null — вошедшего нет: ничьё уходило бы под первым, кто войдёт. */
-  async function putOrder(order: OfflineOrder, status: SendStatus): Promise<{ entry: OfflineOrder; saved: boolean } | null> {
+  async function putOrder(order: OfflineOrder, status: SendStatus): Promise<{ entry: OfflineOrder; saved: boolean; again: boolean } | null> {
     const ownerId = order.ownerId ?? currentUserId();
     if (ownerId == null) return null;
     // Сразу после запуска очередь ещё читается: запись поверх пустой памяти
@@ -262,7 +267,7 @@ export const useOfflineStore = create<OfflineStore>((set, get) => {
     };
     const replaced = orderLane.replacedBy(entry);
     const saved = await saveOrders([...get().orders.filter(o => !replaced.includes(o.id)), entry]);
-    return { entry, saved };
+    return { entry, saved, again: replaced.length > 0 };
   }
 
   async function putAction(action: OfflineDeliveryAction, status: SendStatus): Promise<{ entry: OfflineDeliveryAction; saved: boolean } | null> {
@@ -313,7 +318,7 @@ export const useOfflineStore = create<OfflineStore>((set, get) => {
         await orderLane.drop(put.entry.id);
         return LOST;
       }
-      return orderLane.submit(put.entry.id, put.saved, patience);
+      return orderLane.submit(put.entry.id, put.saved, patience, put.again);
     },
 
     submitDelivery: async (action, { patience, onSaved } = {}) => {
@@ -332,7 +337,10 @@ export const useOfflineStore = create<OfflineStore>((set, get) => {
     retry: id => orderLane.retry(id),
     retryDeliveryAction: id => actionLane.retry(id),
     remove: async (id) => {
-      if (isOwnedBy(get().orders.find(o => o.id === id) ?? {}, currentUserId())) await orderLane.drop(id);
+      const order = get().orders.find(o => o.id === id);
+      if (!order || !isOwnedBy(order, currentUserId())) return;
+      forgetFix(order.ownerId, order.input.idempotencyKey);
+      await orderLane.drop(id);
     },
     discardDeliveryAction: async (id) => {
       if (isOwnedBy(get().deliveryActions.find(a => a.id === id) ?? {}, currentUserId())) await actionLane.drop(id);

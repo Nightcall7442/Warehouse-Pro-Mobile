@@ -95,7 +95,7 @@ describe("страница «Не отправлено»", () => {
     showScreen(<UnsentScreen />);
     expect(screen.getByText("Заказы")).toBeTruthy();
     expect(screen.getAllByText("Повторить")).toHaveLength(1);
-    expect(screen.getAllByText("Удалить из очереди")).toHaveLength(1);
+    expect(screen.getAllByLabelText("Удалить из очереди")).toHaveLength(1);
     expect(screen.queryByText("Нажмите для повторной отправки")).toBeNull();
   });
 

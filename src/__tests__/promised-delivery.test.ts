@@ -188,7 +188,9 @@ describe("срок ставит человек", () => {
     const at = NEW.indexOf("const [promisedAt, setPromisedAt] = useState");
     must(at > -1, "поле срока пропало из оформления");
     const line = NEW.slice(at, NEW.indexOf("\n", at));
-    expect(line).toBe("const [promisedAt, setPromisedAt] = useState<string | null>(null);");
+    // Готовым срок бывает у одного заказа — того, что исправляют: его назвал сам агент.
+    expect(line).toBe("const [promisedAt, setPromisedAt] = useState<string | null>(() => stillAhead(fixing?.input.promisedDeliveryAt));");
+    expect(NEW).toContain("const stillAhead = (iso?: string | null): string | null => (iso && new Date(iso).getTime() > Date.now() ? iso : null);");
   });
 
   it("срок доезжает до сервера при оформлении", () => {

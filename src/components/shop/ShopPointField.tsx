@@ -56,8 +56,8 @@ export function ShopPointField({ place, saved, locked }: { place: ReturnType<typ
           ? <View style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}><ActivityIndicator size="small" color={colors.accent.primary} /></View>
           : <IconTile icon={has ? "check" : "crosshair"} tone={has ? "green" : "brand"} size={36} />}
         <Text style={{ flex: 1, fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, lineHeight: 20, color: colors.text.primary }}>
-          {point ? t(`Место найдено, точность ±${Math.round(point.accuracy)} м`, `Joy topildi, aniqlik ±${Math.round(point.accuracy)} m`)
-            : saved ? t("Место записано", "Joyi yozilgan")
+          {point?.accuracy !== undefined ? t(`Место найдено, точность ±${Math.round(point.accuracy)} м`, `Joy topildi, aniqlik ±${Math.round(point.accuracy)} m`)
+            : point || saved ? t("Место записано", "Joyi yozilgan")
             : t("Определить местоположение", "Joylashuvni aniqlash")}
         </Text>
         {locked ? <Feather name="lock" size={16} color={colors.text.tertiary} /> : null}

@@ -12,7 +12,7 @@ import { useAuthStore } from "./auth";
 import { isLocalShopId, useOfflineStore } from "./offline";
 import { createShop, type CreateShopInput, type Shop } from "../api";
 import { tt } from "../i18n";
-import { dropPhoto, keepPhoto } from "../lib/keep-photo";
+import { dropPhoto, keepPhoto, photoNow } from "../lib/keep-photo";
 import { isHere } from "../lib/queue-owner";
 import { isRetryableError } from "../lib/send-error";
 import { createLane, OWNER_GONE, type Queued, type SendStatus, type Submitted } from "../lib/send-lane";
@@ -121,7 +121,7 @@ export const useShopQueue = create<ShopQueue>((set, get) => {
     refused: (s, why) => notify.error(tt(`«${s.input.name}»: магазин не принят. ${why}`, `«${s.input.name}»: do'kon qabul qilinmadi. ${why}`)),
   });
 
-  async function put(input: PendingShop["input"], photoUri: string | undefined, ownerId: number | undefined, status_: SendStatus): Promise<{ id: string; saved: boolean } | null> {
+  async function put(input: PendingShop["input"], photoUri: string | undefined, ownerId: number | undefined, status_: SendStatus): Promise<{ id: string; saved: boolean; again: boolean } | null> {
     if (ownerId == null) return null;
     // Запись поверх непрочитанного диска стёрла бы магазины прошлого запуска.
     if (!get().loaded) await get().load();
@@ -134,9 +134,10 @@ export const useShopQueue = create<ShopQueue>((set, get) => {
       photoUri: photoUri && await keepPhoto(photoUri, "shop"),
       createdAt: same?.createdAt ?? new Date().toISOString(),
     };
-    if (same && same.photoUri !== entry.photoUri) dropPhoto(same.photoUri);
+    // iPhone после обновления отдаёт тот же снимок по другому пути — это не «другой снимок».
+    if (same?.photoUri && photoNow(same.photoUri) !== entry.photoUri) dropPhoto(same.photoUri);
     const saved = await save([...get().shops.filter(s => s.localId !== localId), entry]);
-    return { id: String(localId), saved };
+    return { id: String(localId), saved, again: same !== undefined };
   }
 
   /** Чтение с диска одно: второе, вернувшееся позже, стёрло бы из памяти новую запись. */
@@ -155,7 +156,7 @@ export const useShopQueue = create<ShopQueue>((set, get) => {
       const entry = await put(input, photoUri, ownerId, "sending");
       if (!entry) return { result: "lost", why: "", error: null };
       if (entry.saved) onSaved?.();
-      return lane.submit(entry.id, entry.saved, patience);
+      return lane.submit(entry.id, entry.saved, patience, entry.again);
     },
     add: async (input, photoUri, ownerId) => (await put(input, photoUri, ownerId, "pending"))?.saved ?? false,
 

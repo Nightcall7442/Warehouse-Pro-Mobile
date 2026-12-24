@@ -15,9 +15,9 @@ import { MiniButton } from "./kit/MiniButton";
  * Магазины, заведённые без связи, — наверху вкладки «Магазины», пока не ушли.
  *
  * Открыть карточку нельзя: номера на сервере у магазина ещё нет. Заказ
- * оформить можно сразу. Отвергнутый сервером показывает причину и
- * «Повторить» / «Убрать» — как визит на плане; «Убрать» есть у любой
- * неудачной попытки (см. ниже про 403).
+ * оформить можно сразу. Отвергнутый сервером показывает причину, а «Исправить»
+ * открывает его анкету: убрать — значит убрать и заказы на него. «Убрать» есть
+ * у любой неудачной попытки (см. ниже про 403).
  *
  * page — на странице «Не отправлено»: с заголовком и без «Заказ», туда приходят не за ним.
  */
@@ -78,14 +78,18 @@ function PendingShopCard({ shop, page }: { shop: PendingShop; page: boolean }) {
           <Text style={small}>{t(`${waiting} ${plural(waiting, "заказ ждёт", "заказа ждут", "заказов ждут")} его отправки`, `${waiting} ta buyurtma uning yuborilishini kutmoqda`)}</Text>
         ) : null}
         {page && shop.status_ !== "failed" ? null : <View style={{ flexDirection: "row", gap: Spacing.sm, marginTop: 2 }}>
-          {rejected
-            ? <MiniButton grow icon="refresh-cw" label={t("Повторить", "Qayta")} onPress={() => { void retry(shop.localId); }} />
-            : page ? null : <MiniButton grow icon="shopping-cart" label={t("Заказ", "Buyurtma")} onPress={() => router.push({ pathname: "/order/new", params: { shopId: String(shop.localId), shopName: name } })} />}
+          {rejected ? (
+            <>
+              <MiniButton testID={`fix-shop${shop.localId}`} grow icon="edit-2" label={t("Исправить", "Tuzatish")} onPress={() => router.push({ pathname: "/shop/new", params: { fix: String(shop.localId) } })} />
+              <MiniButton grow tone="quiet" label={t("Повторить", "Qayta")} onPress={() => { void retry(shop.localId); }} />
+              <MiniButton tone="quiet" icon="trash-2" style={{ width: 48 }} accessibilityLabel={t("Убрать", "Olib tashlash")} onPress={confirmRemove} />
+            </>
+          ) : page ? null : <MiniButton grow icon="shopping-cart" label={t("Заказ", "Buyurtma")} onPress={() => router.push({ pathname: "/order/new", params: { shopId: String(shop.localId), shopName: name } })} />}
           {/* «Убрать» — у любой неудачной карточки, не только отвергнутой. 403
               повторяемый (подписка истекла — уйдёт сам), но тот же 403 приходит,
               когда роль агента больше не заводит магазины, — и тогда навсегда:
               без этой кнопки магазин и его заказы висели бы на телефоне вечно. */}
-          {shop.status_ === "failed" ? <MiniButton grow tone="quiet" icon="x" label={t("Убрать", "Olib tashlash")} onPress={confirmRemove} /> : null}
+          {shop.status_ === "failed" && !rejected ? <MiniButton grow tone="quiet" icon="x" label={t("Убрать", "Olib tashlash")} onPress={confirmRemove} /> : null}
         </View>}
       </View>
     </View>
