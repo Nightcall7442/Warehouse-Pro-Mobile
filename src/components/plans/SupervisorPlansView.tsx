@@ -36,6 +36,7 @@ import { Group, RowsSkeleton, SectionHead } from "../kit/Group";
 import { MiniButton } from "../kit/MiniButton";
 import { ProgressLine } from "../kit/ProgressLine";
 import { SCREEN_END } from "../kit/sizes";
+import { OnBackdrop } from "../kit/tone";
 import { BarButton, TopBar } from "../kit/TopBar";
 import { CreatePlanModal } from "./CreatePlanModal";
 import { FreeCell, PersonCell, TeamVisitCell, type TeamHandlers } from "./TeamCells";
@@ -151,10 +152,10 @@ export function SupervisorPlansView({ over }: { /** Открыт поверх д
                   <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.base, color: colors.text.secondary, fontVariant: ["tabular-nums"] }}>{t(`Пройдено ${done} из ${total}`, `${total} tadan ${done} tasi bajarildi`)}</Text>
                   <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.base, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{Math.round((done / total) * 100)}%</Text>
                 </View>
-                <ProgressLine part={done / total} />
+                <OnBackdrop value><ProgressLine part={done / total} /></OnBackdrop>
               </View>
             ) : null}
-            {only && shownName ? <View style={{ flexDirection: "row" }}><MiniButton height={36} tone="quiet" icon="users" label={t("Показать всю команду", "Butun jamoani ko'rsatish")} onPress={() => setOnly(null)} testID="plans-everyone" /></View> : null}
+            {only && shownName ? <View style={{ flexDirection: "row" }}><OnBackdrop value><MiniButton height={36} tone="quiet" icon="users" label={t("Показать всю команду", "Butun jamoani ko'rsatish")} onPress={() => setOnly(null)} testID="plans-everyone" /></OnBackdrop></View> : null}
             {isError && plans ? <StaleNote at={dataUpdatedAt} /> : null}
             {!plans ? (
               isError

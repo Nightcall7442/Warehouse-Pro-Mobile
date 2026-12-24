@@ -63,8 +63,7 @@ export function LocationDisclosure({ visible, onAccept, onDecline }: Props) {
       testID="location-disclosure" visible={visible} onClose={onDecline}
       footer={
         <View style={{ flexDirection: "row", gap: Spacing.sm }}>
-          {/* Своя заливка: в светлой теме тихая кнопка одного цвета со шторкой, и отказ читался бы надписью, а не кнопкой. */}
-          <MiniButton grow height={52} tone="quiet" style={{ backgroundColor: colors.bg.elevated }} label={t("Не сейчас", "Hozir emas")} accessibilityLabel={t("Не разрешать запись местоположения", "Joylashuvni yozishga ruxsat bermaslik")} onPress={onDecline} />
+          <MiniButton grow height={52} tone="quiet" label={t("Не сейчас", "Hozir emas")} accessibilityLabel={t("Не разрешать запись местоположения", "Joylashuvni yozishga ruxsat bermaslik")} onPress={onDecline} />
           <MiniButton grow height={52} tone="solid" label={t("Разрешаю", "Ruxsat beraman")} accessibilityLabel={t("Разрешаю записывать местоположение", "Joylashuvni yozishga ruxsat beraman")} onPress={onAccept} />
         </View>
       }

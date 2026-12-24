@@ -25,7 +25,7 @@ import { MiniButton } from "../../src/components/kit/MiniButton";
 import { Money } from "../../src/components/kit/Money";
 import { TOP_BAR_HEIGHT } from "../../src/components/kit/sizes";
 import { Stepper } from "../../src/components/kit/Stepper";
-import { useWell } from "../../src/components/kit/tone";
+import { OnBackdrop, useWell } from "../../src/components/kit/tone";
 import { TopBar } from "../../src/components/kit/TopBar";
 import { SecureImage } from "../../src/components/SecureImage";
 import { StaleNote } from "../../src/components/StaleNote";
@@ -204,7 +204,7 @@ function OrderPanel({ product }: { product: Product }) {
 
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: safeBottomPadding(insets.bottom), backgroundColor: colors.bg.primary, borderTopWidth: 1, borderTopColor: colors.border.subtle }}>
-      {w.has ? (
+      <OnBackdrop value>{w.has ? (
         <>
           <View style={{ width: 136 }}>
             <Stepper testID="qty" value={formatQty(amount)} onLess={() => bump(-1)} onMore={() => bump(1)} lessOff={!inCart && amount <= 1} moreOff={w.stock !== null && amount >= w.stock} onType={() => setTyping(true)} />
@@ -213,7 +213,7 @@ function OrderPanel({ product }: { product: Product }) {
             ? <MiniButton testID="product-checkout" tone="solid" height={50} grow label={t(`Оформить · ${cart.count} ${plural(cart.count, "товар", "товара", "товаров")}`, `Rasmiylashtirish · ${cart.count} ta`)} onPress={() => router.push({ pathname: "/order/new", params: { fromCart: "1" } })} />
             : <MiniButton testID="product-add" tone="solid" height={50} grow label={t(`В заказ · ${formatMoney(w.price * amount)}`, `Buyurtmaga · ${formatMoney(w.price * amount)}`)} onPress={() => { add(product, amount); setWanted(1); }} />}
         </>
-      ) : <MiniButton tone="quiet" icon="slash" height={50} grow disabled label={t("Нет в наличии", "Omborda yo'q")} onPress={() => {}} />}
+      ) : <MiniButton tone="quiet" icon="slash" height={50} grow disabled label={t("Нет в наличии", "Omborda yo'q")} onPress={() => {}} />}</OnBackdrop>
       <AmountWindow product={typing ? product : null} value={inCart} onSave={put} onClose={() => setTyping(false)} />
     </View>
   );

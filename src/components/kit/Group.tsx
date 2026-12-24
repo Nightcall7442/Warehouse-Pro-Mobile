@@ -12,7 +12,7 @@ import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
 import { PressableRow, PressableScale, ShimmerSkeleton } from "../Animated";
-import { useStateTone, useTone, type StateTone, type Tone } from "./tone";
+import { OnBackdrop, useStateTone, useTone, type StateTone, type Tone } from "./tone";
 
 type IconName = keyof typeof Feather.glyphMap;
 
@@ -67,12 +67,15 @@ export function Group({ children, style, testID }: { children: React.ReactNode; 
     // Обрезка внутри, тень снаружи: overflow на той же поверхности срезает тень.
     <View testID={testID} style={[{ backgroundColor: colors.bg.card, borderRadius: Radii.xl, borderCurve: "continuous", ...soft(isDark).raised }, style]}>
       <View style={{ borderRadius: Radii.xl - 1, borderCurve: "continuous", overflow: "hidden" }}>
-        {rows.map((row, i) => (
-          <React.Fragment key={(row as React.ReactElement).key ?? i}>
-            {i > 0 ? <View style={{ height: 1, marginLeft: Spacing.lg, backgroundColor: colors.border.subtle }} /> : null}
-            {row}
-          </React.Fragment>
-        ))}
+        {/* Карточка белая и в окне: тихая заливка на ней снова серая. */}
+        <OnBackdrop value={false}>
+          {rows.map((row, i) => (
+            <React.Fragment key={(row as React.ReactElement).key ?? i}>
+              {i > 0 ? <View style={{ height: 1, marginLeft: Spacing.lg, backgroundColor: colors.border.subtle }} /> : null}
+              {row}
+            </React.Fragment>
+          ))}
+        </OnBackdrop>
       </View>
     </View>
   );

@@ -1,4 +1,5 @@
 /** Цвета общих частей под тему. */
+import { createContext, useContext } from "react";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { KpiColors, KpiColorsDark } from "../../theme";
 
@@ -25,12 +26,17 @@ export function useStateTone(tone: StateTone): readonly [bg: string, ink: string
     : [colors.status[`${tone}Dim`], colors.status[`${tone}Ink`]];
 }
 
+/** Часть стоит не на карточке, а прямо на подложке: на окне, на нижней полосе. */
+export const OnBackdrop = createContext(false);
+
 /**
- * Тихая заливка поверх карточки: номер точки, плашка «План». В светлой теме
- * карточка и bg.elevated одного цвета — белое на белом не видно.
+ * Тихая заливка: номер точки, плашка «План», кнопка «Отклонить». В светлой теме
+ * карточка белая, а подложка окна серая: одна и та же заливка на чём-то из них
+ * пропадала, и «Не сейчас» читалось надписью, а не кнопкой.
  */
 export function useWell(): string {
   const isDark = useThemeStore(s => s.isDark);
   const colors = useThemeColors();
-  return isDark ? colors.bg.elevated : colors.bg.secondary;
+  const bare = useContext(OnBackdrop);
+  return isDark || bare ? colors.bg.elevated : colors.bg.secondary;
 }

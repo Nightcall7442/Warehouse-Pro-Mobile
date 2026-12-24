@@ -8,6 +8,7 @@ import { formatAmount, useCurrencySymbol } from "../../store/branding";
 import { ChoiceTiles } from "../kit/ChoiceTiles";
 import { InputField } from "../kit/InputField";
 import { Segmented } from "../kit/Segmented";
+import { OnBackdrop } from "../kit/tone";
 
 const WAYS: readonly PayWay[] = ["cash", "card", "transfer"];
 
@@ -24,7 +25,7 @@ export function GivenMoney({ owed, given, sum, way, sumProblem, tag, onChange }:
   const t = useT();
   const currency = useCurrencySymbol();
   return (
-    <>
+    <OnBackdrop value>
       <ChoiceTiles<Given>
         testID="given" label={t("Сколько отдали", "Qancha berishdi")} value={given} onChange={next => onChange({ given: next })}
         items={[
@@ -40,6 +41,6 @@ export function GivenMoney({ owed, given, sum, way, sumProblem, tag, onChange }:
         <Segmented<PayWay> testID={`${tag}-way`} label={t("Чем отдали", "Nima bilan berishdi")} value={way} onChange={next => onChange({ way: next })}
           items={WAYS.map(key => ({ key, label: paymentMethodLabel(key) }))} />
       ) : null}
-    </>
+    </OnBackdrop>
   );
 }

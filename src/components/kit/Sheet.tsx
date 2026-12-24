@@ -22,6 +22,7 @@ import { useT } from "../../i18n";
 import { PressableScale } from "../Animated";
 import { SheetPortal } from "./SheetHost";
 import { useSheetHost } from "./sheet-store";
+import { OnBackdrop } from "./tone";
 
 export interface SheetProps {
   visible: boolean;
@@ -49,7 +50,7 @@ export function Sheet(props: SheetProps) {
   const gone = useCallback(() => setShown(false), []);
   if (!shown) return null;
 
-  const body = <SheetBody {...props} hosted={hosted} onGone={gone} />;
+  const body = <OnBackdrop value><SheetBody {...props} hosted={hosted} onGone={gone} /></OnBackdrop>;
   if (hosted) return <SheetPortal>{body}</SheetPortal>;
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>

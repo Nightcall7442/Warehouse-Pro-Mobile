@@ -21,6 +21,7 @@ import { MiniButton } from "../../src/components/kit/MiniButton";
 import { ProgressLine } from "../../src/components/kit/ProgressLine";
 import { SearchField } from "../../src/components/kit/SearchField";
 import { SCREEN_END } from "../../src/components/kit/sizes";
+import { OnBackdrop } from "../../src/components/kit/tone";
 import { TopBar } from "../../src/components/kit/TopBar";
 import { ChecklistRow } from "../../src/components/plans/ChecklistRow";
 import { ReportPhotos } from "../../src/components/plans/ReportPhotos";
@@ -143,7 +144,7 @@ export default function MerchandiserVisitScreen() {
                 )}
                 <SectionHead title={t("Чек-лист", "Ro'yxat")} count={t(`проверено ${checked}/${total}`, `tekshirildi ${checked}/${total}`)} />
                 {/* Проверено из всего, а не «есть из всего»: проверил всё и товара нет — это 100 %. */}
-                <ProgressLine part={total > 0 ? checked / total : 0} label={t("Проверено товаров", "Tekshirilgan mahsulotlar")} />
+                <OnBackdrop value><ProgressLine part={total > 0 ? checked / total : 0} label={t("Проверено товаров", "Tekshirilgan mahsulotlar")} /></OnBackdrop>
               </View>
             }
             ListEmptyComponent={searching

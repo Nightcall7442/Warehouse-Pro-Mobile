@@ -11,6 +11,7 @@ import { useThemeColors } from "../../store/theme";
 import { Spacing, Typography } from "../../theme";
 import { ChipWrap } from "../kit/ChipWrap";
 import { SectionHead } from "../kit/Group";
+import { OnBackdrop } from "../kit/tone";
 import { GivenMoney } from "./GivenMoney";
 import { Paid } from "./HandGoods";
 
@@ -48,10 +49,10 @@ function Due({ order, value, onChange }: { order: Handover; value: string | null
   const days = useMemo(() => dueChoices(order.graceDays, today, lang).map(d => ({ key: d.date, label: d.label })), [order.graceDays, today, lang]);
   const n = order.graceDays;
   return (
-    <View style={{ marginTop: Spacing.xs }}>
+    <OnBackdrop value><View style={{ marginTop: Spacing.xs }}>
       <Text style={{ marginBottom: Spacing.sm, marginLeft: Spacing.xs, fontFamily: Typography.fontMedium, fontSize: Typography.size.base, lineHeight: 20, color: colors.text.secondary }}>{t("Когда отдадут остаток", "Qolganini qachon berishadi")}</Text>
       <ChipWrap testID="deliver-due" label={t("Когда отдадут остаток", "Qolganini qachon berishadi")} value={value} onChange={onChange} items={days} />
       {n === undefined ? null : <Text style={{ marginTop: Spacing.sm, marginLeft: Spacing.xs, fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.tertiary }}>{t(`Отсрочка магазина — ${n} ${plural(n, "день", "дня", "дней")}. Дольше может назначить офис.`, `Do'kon muhlati — ${n} kun. Uzoqroq muddatni ofis belgilaydi.`)}</Text>}
-    </View>
+    </View></OnBackdrop>
   );
 }

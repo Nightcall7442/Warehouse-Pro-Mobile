@@ -81,8 +81,8 @@ describe("раскрытие говорит то, что требуется ск
     const heights = buttons.map(b => Number(/\bheight=\{(\d+)\}/.exec(b)?.[1]));
     must(heights[0] >= 44 && heights[0] === heights[1], `кнопки ${heights.join(" и ")} — обе должны быть крупными и одинаковыми`);
     must(buttons.every(b => /\bgrow\b/.test(b)), "кнопки должны делить ширину поровну");
-    // Обычная тихая кнопка в светлой теме одного цвета со шторкой: отказ читался надписью.
-    must(/backgroundColor: colors\.bg\.elevated/.test(buttons[0]), "отказ должен быть виден кнопкой и в светлой теме");
+    // Что тихая кнопка на окне видна и в светлой теме, стережёт quiet-fill-is-seen: прозрачной или своей заливки у отказа нет.
+    must(/tone="quiet"/.test(buttons[0]) && !/style=/.test(buttons[0]), "отказ — обычная кнопка набора, а не надпись");
     // Закрыть окно — это отказ, а не согласие.
     expect(SHEET_CODE).toMatch(/<Sheet\b[^>]*onClose=\{onDecline\}/);
   });

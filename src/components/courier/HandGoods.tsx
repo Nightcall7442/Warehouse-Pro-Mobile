@@ -17,6 +17,7 @@ import { ChoiceTiles } from "../kit/ChoiceTiles";
 import { Group, Row, SectionHead } from "../kit/Group";
 import { MiniButton } from "../kit/MiniButton";
 import { ProductPic } from "../kit/ProductPic";
+import { OnBackdrop } from "../kit/tone";
 
 /** Длинный заказ отодвигал деньги на второй экран: сначала несколько строк, остальное — по нажатию. */
 const SHOWN = 4;
@@ -32,7 +33,7 @@ export function HandGoods({ items, hand }: { items: readonly HandoverItem[]; han
   const shown = all || taken === "part" || items.length <= SHOWN + 1 ? items : items.slice(0, SHOWN);
   const rest = items.length - shown.length;
   return (
-    <View>
+    <OnBackdrop value><View>
       <SectionHead title={t("Товар", "Tovar")} count={items.length ? String(items.length) : undefined} />
       <ChoiceTiles<Taken>
         testID="taken" label={t("Что с товаром", "Tovar nima bo'ldi")} value={taken} onChange={next => set({ taken: next })}
@@ -52,7 +53,7 @@ export function HandGoods({ items, hand }: { items: readonly HandoverItem[]; han
           <ChipWrap testID="reason" label={t("Почему вернули", "Nega qaytarishdi")} value={form.reason} onChange={reason => set({ reason })} items={RETURN_REASONS.map(key => ({ key, label: returnReasonText(key, lang) }))} />
         </View>
       )}
-    </View>
+    </View></OnBackdrop>
   );
 }
 

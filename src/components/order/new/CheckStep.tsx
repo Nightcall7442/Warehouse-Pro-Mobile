@@ -26,7 +26,7 @@ import { Group, IconTile, Row, SectionHead } from "../../kit/Group";
 import { InputField } from "../../kit/InputField";
 import { MiniButton } from "../../kit/MiniButton";
 import { ShopAvatar } from "../../kit/ShopAvatar";
-import { useWell } from "../../kit/tone";
+import { OnBackdrop, useWell } from "../../kit/tone";
 import { TopBar } from "../../kit/TopBar";
 import { PromisedDelivery } from "../PromisedDelivery";
 import { OrderLineCard } from "./OrderLineCard";
@@ -87,7 +87,7 @@ export function CheckStep({ order }: { order: NewOrder }) {
 
         <View>
           <SectionHead title={t("Оплата", "To'lov")} />
-          <PayWays value={order.payWay} onChange={order.setPayWay} />
+          <OnBackdrop value><PayWays value={order.payWay} onChange={order.setPayWay} /></OnBackdrop>
         </View>
 
         <PromisedDelivery value={order.promisedAt} onChange={order.setPromisedAt} />
@@ -148,10 +148,10 @@ function PayWays({ value, onChange }: { value: PayWay; onChange: (way: PayWay) =
         const ink = on ? colors.accent.primary : colors.text.primary;
         return (
           <PressableScale key={w.key} testID={`pay-${w.key}`} onPress={() => onChange(w.key)} haptic={on ? "none" : "selection"} accessibilityRole="radio" accessibilityState={{ checked: on }}
-            style={{ flexGrow: 1, flexBasis: "46%", minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: Spacing.base, borderRadius: Radii.lg, borderCurve: "continuous", backgroundColor: on ? colors.brand.primaryDim : well }}>
+            style={{ flexGrow: 1, flexBasis: "46%", minHeight: 52, flexDirection: "row", alignItems: "center", gap: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radii.lg, borderCurve: "continuous", backgroundColor: on ? colors.brand.primaryDim : well }}>
             {/* Галочка встаёт на место значка: рядом с ней «Наличные» крупным шрифтом телефона не умещались. */}
             <Feather name={on ? "check" : w.icon} size={18} color={on ? ink : colors.text.secondary} />
-            <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ flex: 1, fontFamily: on ? Typography.fontBold : Typography.fontMedium, fontSize: Typography.size.md, color: ink }}>{w.label}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.3} style={{ flex: 1, fontFamily: on ? Typography.fontBold : Typography.fontMedium, fontSize: Typography.size.base, color: ink }}>{w.label}</Text>
           </PressableScale>
         );
       })}
