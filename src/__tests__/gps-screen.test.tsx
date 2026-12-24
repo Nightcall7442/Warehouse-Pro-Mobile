@@ -83,12 +83,19 @@ describe("раскрытие стоит перед системным запро
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
   });
 
-  it("отказ ничего не включает и ни о чём не спрашивает", async () => {
+  it.each([
+    ["нажал «Не сейчас»", () => fireEvent.click(screen.getByText("Не сейчас"))],
+    // Мимо окна, «назад» и бросок вниз зовут одно и то же — «закрыть».
+    ["закрыл окно, ничего не выбрав", () => fireEvent.click(screen.getByLabelText("Закрыть"))],
+  ])("%s — ничего не включается и ни о чём не спрашивают", async (_what, leave) => {
     showScreen(<GpsScreen />);
     flip();
-    fireEvent.click(await screen.findByText("Не сейчас"));
-    await settle();
+    await screen.findByText("Не сейчас");
+    leave();
+    await settle(400);
+    expect(screen.queryByText("Не сейчас")).toBeNull();
     expect(askNear).not.toHaveBeenCalled();
+    expect(askAlways).not.toHaveBeenCalled();
     expect(start).not.toHaveBeenCalled();
     expect(useTrackStore.getState().wants).toBe(false);
   });

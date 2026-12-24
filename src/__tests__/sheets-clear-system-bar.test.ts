@@ -33,22 +33,23 @@ const FILES = [...walk(join(ROOT, "app")), ...walk(join(ROOT, "src"))];
 describe("шторки и системная панель", () => {
   it("у каждой нижней шторки есть отступ под системную панель", () => {
     const bad: string[] = [];
-    let sheets = 0;
+    let windows = 0;
     for (const f of FILES) {
       const t = read(f);
       for (const m of t.matchAll(/<Modal\b/g)) {
         const end = t.indexOf("</Modal>", m.index);
         const block = t.slice(m.index, end > 0 ? end : undefined);
+        windows++;
         const isSheet = /justifyContent:\s*"flex-end"/.test(block) || /position:\s*"absolute",\s*bottom:\s*0/.test(block);
         if (!isSheet) continue;
-        sheets++;
         if (!/insets\.bottom|safeBottomPadding/.test(block)) {
           bad.push(`${relative(ROOT, f)}:${t.slice(0, m.index).split("\n").length}`);
         }
       }
     }
-    // Старых остаётся всё меньше: они переезжают на kit/Sheet.
-    expect(sheets).toBeGreaterThan(0);
+    // Своих шторок не осталось: последняя — согласие на геолокацию — переехала на
+    // kit/Sheet, а её держит проверка ниже. Здесь — чтобы новая своя не появилась без отступа.
+    expect(windows).toBeGreaterThan(0);
     expect(bad).toEqual([]);
   });
 

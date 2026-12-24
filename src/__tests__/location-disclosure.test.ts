@@ -72,12 +72,19 @@ describe("раскрытие говорит то, что требуется ск
   it("есть отдельное действие согласия и равный ему отказ", () => {
     /*
       Согласие, вытянутое оформлением, — не согласие. Отказ обязан быть таким
-      же доступным: обе кнопки не мельче пальца.
+      же доступным: обе кнопки одного размера, не мельче пальца и делят ширину
+      поровну. Раньше искали строку «minHeight: Sizes.touchTarget»; кнопки
+      теперь из общего набора, и размер у них свойством.
       */
-    expect(SHEET_CODE).toContain("onAccept");
-    expect(SHEET_CODE).toContain("onDecline");
-    const targets = [...SHEET_CODE.matchAll(/minHeight: Sizes\.touchTarget/g)];
-    must(targets.length >= 2, `цель касания задана ${targets.length} раз — обе кнопки должны быть крупными`);
+    const buttons = [...SHEET_CODE.matchAll(/<MiniButton\b.*?\/>/gs)].map(m => m[0]);
+    expect(buttons.map(b => /onPress=\{(\w+)\}/.exec(b)?.[1])).toEqual(["onDecline", "onAccept"]);
+    const heights = buttons.map(b => Number(/\bheight=\{(\d+)\}/.exec(b)?.[1]));
+    must(heights[0] >= 44 && heights[0] === heights[1], `кнопки ${heights.join(" и ")} — обе должны быть крупными и одинаковыми`);
+    must(buttons.every(b => /\bgrow\b/.test(b)), "кнопки должны делить ширину поровну");
+    // Обычная тихая кнопка в светлой теме одного цвета со шторкой: отказ читался надписью.
+    must(/backgroundColor: colors\.bg\.elevated/.test(buttons[0]), "отказ должен быть виден кнопкой и в светлой теме");
+    // Закрыть окно — это отказ, а не согласие.
+    expect(SHEET_CODE).toMatch(/<Sheet\b[^>]*onClose=\{onDecline\}/);
   });
 
   it("названа политика конфиденциальности", () => {
