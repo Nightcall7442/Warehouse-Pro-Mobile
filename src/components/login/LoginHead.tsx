@@ -5,7 +5,7 @@
  * сжимается до двух строк: поля и «Войти» видно всегда. Раньше полэкрана
  * держал лозунг, и кнопка на невысоком телефоне уходила за край.
  */
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Text, View } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,6 +13,7 @@ import { useLang, useLangStore, useT, type Lang } from "../../i18n";
 import { useBrandingStore } from "../../store/branding";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
+import { useBox } from "../../hooks/useBox";
 import { PressableScale } from "../Animated";
 import { SecureImage } from "../SecureImage";
 import { BrandLines, BrandMark } from "./BrandMark";
@@ -34,6 +35,8 @@ export function LoginHead({ title, note, tight, onBack, busy }: {
   const isDark = useThemeStore(s => s.isDark);
   const insets = useSafeAreaInsets();
   const [room, setRoom] = useState(0);
+  const space = useRef<View>(null);
+  const onLayout = useBox(space, box => setRoom(Math.round(box.height)));
   const letter = Math.min(MOST, room - Spacing["2xl"] * 2);
   return (
     // Поля в минус: в тёмной теме у плашки линия по краю, и видно должно быть только нижнюю.
@@ -48,7 +51,7 @@ export function LoginHead({ title, note, tight, onBack, busy }: {
         <OrgName />
         <LangSwitch />
       </View>
-      <View pointerEvents="none" onLayout={e => setRoom(Math.round(e.nativeEvent.layout.height))} style={{ flexGrow: 1, flexBasis: Spacing.lg, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+      <View ref={space} pointerEvents="none" onLayout={onLayout} style={{ flexGrow: 1, flexBasis: Spacing.lg, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
         {letter >= LEAST ? <View style={{ position: "absolute" }}><BrandLines height={letter} color={hero.ink} /></View> : null}
       </View>
       <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size["2xl"], lineHeight: 35, letterSpacing: -0.6, color: hero.ink }}>{title}</Text>

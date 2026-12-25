@@ -7,19 +7,21 @@
  * «Перечисления» рядом с «Картой» оставалось «Перечислен…».
  */
 import React, { useEffect, useRef, useState } from "react";
-import { ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
+import { ScrollView, Text, View, type LayoutRectangle } from "react-native";
 import Animated from "react-native-reanimated";
 import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
 import { CSS_EASE_OUT, SMALL_MS } from "../../lib/motion";
+import { useBox } from "../../hooks/useBox";
 import { PressableScale } from "../Animated";
+import { BoxView } from "./BoxView";
 
 const GAP = 3;
 
 /** Где стоит каждый из ряда и какой он ширины. */
 type Boxes = Readonly<Record<string, { x: number; width: number }>>;
-const measured = (key: string, { nativeEvent: { layout: { x, width } } }: LayoutChangeEvent) => (was: Boxes): Boxes =>
+const measured = (key: string, { x, width }: LayoutRectangle) => (was: Boxes): Boxes =>
   was[key]?.x === x && was[key]?.width === width ? was : { ...was, [key]: { x, width } };
 
 export function Segmented<K extends string>({ items, value, onChange, label, testID }: {
@@ -57,12 +59,12 @@ export function Segmented<K extends string>({ items, value, onChange, label, tes
       {items.map(item => {
         const on = item.key === value;
         return (
-          <View key={item.key} style={{ flexGrow: 1, flexShrink: 1 }} onLayout={e => setBoxes(measured(item.key, e))}>
+          <BoxView key={item.key} style={{ flexGrow: 1, flexShrink: 1 }} onBox={box => setBoxes(measured(item.key, box))}>
             <PressableScale onPress={() => { if (!on) onChange(item.key); }} haptic={on ? "none" : "selection"} accessibilityRole="radio" accessibilityState={{ checked: on }}
               hitSlop={{ top: 5, bottom: 5, left: 0, right: 0 }} style={{ minHeight: 36, alignItems: "center", justifyContent: "center", paddingHorizontal: Spacing.sm }}>
               <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: on ? Typography.fontBold : Typography.fontMedium, fontSize: Typography.size.base, color: on ? colors.text.primary : colors.text.secondary }}>{item.label}</Text>
             </PressableScale>
-          </View>
+          </BoxView>
         );
       })}
     </View>
@@ -89,6 +91,7 @@ export function FilterChips<K extends string>({ items, value, onChange, home, te
   const placed = useRef(false);
   const [wide, setWide] = useState(0);
   const [boxes, setBoxes] = useState<Boxes>({});
+  const onLayout = useBox(row, box => setWide(box.width));
   const at = boxes[value];
   useEffect(() => {
     if (!at || !wide) return;
@@ -98,7 +101,7 @@ export function FilterChips<K extends string>({ items, value, onChange, home, te
   }, [at, wide]);
   return (
     <ScrollView
-      ref={row} onLayout={e => setWide(e.nativeEvent.layout.width)}
+      ref={row} onLayout={onLayout}
       testID={testID} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
       style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: 2, paddingBottom: 10 }}
     >
@@ -107,7 +110,7 @@ export function FilterChips<K extends string>({ items, value, onChange, home, te
         const ink = on ? colors.brand.ink : colors.text.primary;
         const next = on ? home ?? value : item.key;
         return (
-          <View key={item.key} onLayout={e => setBoxes(measured(item.key, e))}>
+          <BoxView key={item.key} onBox={box => setBoxes(measured(item.key, box))}>
             <PressableScale testID={testID && `${testID}-${item.key}`} onPress={() => { if (next !== value) onChange(next); }} haptic={next === value ? "none" : "selection"} accessibilityRole="radio" accessibilityState={{ checked: on }}
               hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
               style={{
@@ -119,7 +122,7 @@ export function FilterChips<K extends string>({ items, value, onChange, home, te
               <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: ink }}>{item.label}</Text>
               {item.count !== undefined ? <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: on ? ink : colors.text.tertiary, fontVariant: ["tabular-nums"] }}>{item.count}</Text> : null}
             </PressableScale>
-          </View>
+          </BoxView>
         );
       })}
     </ScrollView>

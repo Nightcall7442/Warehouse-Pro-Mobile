@@ -17,11 +17,13 @@ const mockRow = { wide: 360, chip: 120 };
 jest.mock("react-native", () => {
   const RN = jest.requireActual("react-native");
   const { createElement, forwardRef, useEffect, useImperativeHandle } = require("react");
-  const told = (on: undefined | ((e: object) => void), x: number, width: number) => on?.({ nativeEvent: { layout: { x, y: 0, width, height: 36 } } });
   const ScrollView = forwardRef(function Row({ onLayout, children, testID }: { onLayout?: (e: object) => void; children: unknown[]; testID?: string }, ref: unknown) {
     useImperativeHandle(ref, () => ({ scrollTo: mockScroll }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- телефон сообщает место один раз
-    useEffect(() => { (children as { props: { onLayout?: (e: object) => void } }[]).forEach((c, i) => told(c.props.onLayout, i * mockRow.chip, mockRow.chip)); told(onLayout, 0, mockRow.wide); }, []);
+    useEffect(() => {
+      (children as { props: { onBox: (box: object) => void } }[]).forEach((c, i) => c.props.onBox({ x: i * mockRow.chip, y: 0, width: mockRow.chip, height: 36 }));
+      onLayout?.({ nativeEvent: { layout: { x: 0, y: 0, width: mockRow.wide, height: 36 } } });
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- телефон сообщает место один раз
+    }, []);
     return createElement(RN.View, { testID }, children);
   });
   return new Proxy(RN, { get: (all, key) => (key === "ScrollView" ? ScrollView : all[key]) });

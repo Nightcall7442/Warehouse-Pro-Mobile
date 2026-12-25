@@ -7,7 +7,7 @@
  * что за неё можно тянуть, и ничего не делала.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BackHandler, Modal, Platform, Pressable, Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
+import { BackHandler, Modal, Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography, safeBottomPadding } from "../../theme";
 import { EASE_OUT, SPRING_SETTLE, SPRING_SHEET, project } from "../../lib/motion";
+import { useBox } from "../../hooks/useBox";
 import { CONTENT_MAX } from "../../hooks/useContentWidth";
 import { useKeyboardLift } from "../../hooks/useKeyboardLift";
 import { useT } from "../../i18n";
@@ -81,14 +82,14 @@ function SheetBody({
   const anchor = useSharedValue(0);
   const placed = useRef(false);
 
-  const onLayout = (e: LayoutChangeEvent) => {
-    const next = e.nativeEvent.layout.height;
+  const sheet = useRef<View>(null);
+  const onLayout = useBox(sheet, ({ height: next }) => {
     h.set(next);
     if (placed.current) return;
     placed.current = true;
     y.set(next);
     y.set(withSpring(0, SPRING_SHEET));
-  };
+  }, true);
 
   // Закрыли снаружи (кнопкой, «Готово») — уезжает с того места, где стоит.
   useEffect(() => {
@@ -152,6 +153,7 @@ function SheetBody({
         <Pressable onPress={onClose} accessible={closable} accessibilityLabel={t("Закрыть", "Yopish")} accessibilityRole="button" style={{ flex: 1 }} />
       </Animated.View>
       <Animated.View
+        ref={sheet}
         testID={testID}
         onLayout={onLayout}
         style={[{

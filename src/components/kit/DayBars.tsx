@@ -6,7 +6,7 @@
  * нажать, а по графику — провести пальцем: выбранный день идёт за ним и
  * отдаёт щелчком в руку. Сумму дня показывает карточка над графиком.
  */
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Text, View } from "react-native";
 import Animated, { useReducedMotion, useSharedValue } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -15,6 +15,7 @@ import { useThemeColors } from "../../store/theme";
 import { Typography } from "../../theme";
 import { CSS_EASE_OUT } from "../../lib/motion";
 import { haptic } from "../../lib/haptics";
+import { useBox } from "../../hooks/useBox";
 
 const HEIGHT = 96;
 const GROW = { from: { transform: [{ translateY: HEIGHT }] } };
@@ -36,6 +37,8 @@ export function DayBars({ days, selected, onSelect, label }: {
   const colors = useThemeColors();
   const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
+  const chart = useRef<View>(null);
+  const onLayout = useBox(chart, box => setWidth(box.width));
   const under = useSharedValue(-1);
 
   const n = days.length;
@@ -55,7 +58,7 @@ export function DayBars({ days, selected, onSelect, label }: {
   return (
     <GestureDetector gesture={Gesture.Race(drag, touch)}>
       <View
-        onLayout={e => setWidth(e.nativeEvent.layout.width)}
+        ref={chart} onLayout={onLayout}
         accessible accessibilityRole="adjustable" accessibilityLabel={label}
         accessibilityValue={{ text: chosen ? `${chosen.full}: ${chosen.value.toLocaleString("ru")}` : "" }}
         accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
