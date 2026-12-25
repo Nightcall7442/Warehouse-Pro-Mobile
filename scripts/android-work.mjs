@@ -14,49 +14,16 @@
  *
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
-import { adb, APP, back, byId, fell, finish, name, press, say, screen, see, shell, shot, signIn, sleep, start, tabsOf, tap, trouble } from "./android/phone.mjs";
+import { came, job, openTab, PATIENT_S } from "./android/day.mjs";
+import { adb, APP, byId, finish, name, press, say, screen, see, shell, shot, signIn, sleep, start, tap, trouble } from "./android/phone.mjs";
 import { connect, me, sql } from "./android/server.mjs";
 
-/** Пока приложение открыто, накопленное пробует уйти раз в полминуты, потом в минуту, в две. */
-const PATIENT_S = 150;
 const SHOP = byId(/^order-shop-\d+$/);
 const [[lastOrder]] = sql("SELECT COALESCE(MAX(id), 0) FROM orders");
 const orders = () => sql(`SELECT o.id, o.shop_id, o.total, (SELECT COUNT(*) FROM order_items i WHERE i.order_id = o.id) FROM orders o WHERE o.agent_id = ${me} AND o.id > ${lastOrder} ORDER BY o.id`);
 /** Сегодня — по Ташкенту, как у приложения. */
 const plans = () => sql(`SELECT id, status, COALESCE(no_order_reason, '') FROM daily_plans WHERE agent_id = ${me} AND plan_date = DATE(CONVERT_TZ(NOW(), @@session.time_zone, '+05:00')) ORDER BY id`);
 const planned = () => plans().filter(([, status]) => status === "planned").length;
-
-/** Дождаться, пока на сервере станет так. */
-async function came(what, ready, seconds) {
-  const until = Date.now() + seconds * 1000;
-  while (!ready()) {
-    if (Date.now() > until) { trouble(`не дошло до сервера за ${seconds} с`, [what], (await screen()).map(n => n.text).filter(Boolean).join("\n")); shot([what, "не дошло"]); return false; }
-    await sleep(2000);
-  }
-  say(`  на сервере: ${what}`);
-  return true;
-}
-
-/** Дело от начала до конца. Застряли — беда с тем, что было на экране, и следующее дело с чистого листа. */
-async function job(what, work) {
-  say(what);
-  try { await work(); }
-  catch (e) {
-    const ui = await screen();
-    if (!(await fell([what], ui))) { shot([what, "застряли"]); trouble(`застряли: ${e.message}`, [what], ui.map(n => n.text).filter(Boolean).join("\n")); }
-  }
-}
-
-/** У вкладки бывает счётчик, поэтому по началу подписи. */
-async function openTab(title, tries = 20) {
-  for (let i = 1; i <= tries; i++) {
-    const tab = tabsOf(await screen(600)).find(n => name(n).startsWith(title));
-    if (tab) return press(tab);
-    // Вкладок нет — это страница поверх них.
-    if (i % 5 === 0) back();
-  }
-  throw new Error(`на экране нет вкладки «${title}»`);
-}
 
 /** Магазин по счёту: у каждого заказа свой, иначе второй не отличить от повтора первого. */
 async function order(what, nth) {
