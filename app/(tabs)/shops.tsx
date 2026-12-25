@@ -53,7 +53,7 @@ export default function ShopsScreen() {
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<ShopView>("near");
   const [sheet, setSheet] = useState<"zones" | "route" | null>(null);
-  const { location, error: whyNoPlace, denied, loading: looking, refresh: findMe, refreshIfOlder } = useLocation();
+  const { location, error: whyNoPlace, denied, off, loading: looking, refresh: findMe, refreshIfOlder } = useLocation();
   useFocusEffect(useCallback(() => { void refreshIfOlder(FRESH_MS); }, [refreshIfOlder]));
 
   const { data: workZones } = useQuery({ queryKey: ["myWorkZones"], queryFn: getMyWorkZones, enabled: isAgent });
@@ -125,7 +125,7 @@ export default function ShopsScreen() {
           <>
             {/* Заведённые без связи — наверху, пока не ушли: с них и заказ, и «Повторить». */}
             <PendingShops />
-            {view === "near" && !location && (looking || whyNoPlace) && all.length > 0 && !search.trim() ? <NoPlace why={looking ? null : whyNoPlace} action={denied ? t("Разрешить", "Ruxsat berish") : t("Ещё раз", "Qayta")} onAgain={() => { void findMe(); }} /> : null}
+            {view === "near" && !location && (looking || whyNoPlace) && all.length > 0 && !search.trim() ? <NoPlace why={looking ? null : whyNoPlace} action={denied ? t("Разрешить", "Ruxsat berish") : off ? t("Включить", "Yoqish") : t("Ещё раз", "Qayta")} onAgain={() => { void findMe(); }} /> : null}
           </>
         }
         ListEmptyComponent={

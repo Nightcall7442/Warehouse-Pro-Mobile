@@ -65,7 +65,7 @@ export async function currentFix(options: Location.LocationOptions, waitMs: numb
 export async function discoverGoogleless(): Promise<boolean> {
   if (Platform.OS !== "android" || googleless || asked) return false;
   asked = true;
-  try { await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }); }
+  try { await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low, mayShowUserSettingsDialog: false }); }
   catch (e) { googleless = saysNoGoogle(e); }
   return googleless;
 }

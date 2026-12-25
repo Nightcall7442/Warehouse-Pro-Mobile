@@ -26,6 +26,7 @@ jest.mock("expo-location", () => ({
   Accuracy: { Balanced: 3 },
   getForegroundPermissionsAsync: jest.fn(), requestForegroundPermissionsAsync: jest.fn(),
   getLastKnownPositionAsync: jest.fn(), getCurrentPositionAsync: jest.fn(),
+  hasServicesEnabledAsync: async () => true, getProviderStatusAsync: async () => ({ locationServicesEnabled: true, networkAvailable: true }),
 }));
 
 import React from "react";
