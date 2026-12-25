@@ -1,9 +1,11 @@
-# Приложение на настоящем Android: вход каждой ролью и обход всех экранов.
+# Приложение на настоящем Android: вход каждой ролью, обход всех экранов и
+# поездка со слежением.
 #
 # Проверки в ci.yml идут в браузере и падений самого телефона не видят. Так
 # директору и ушёл APK 1.1.0, который закрывался на вкладке «Заказы». Здесь
 # собирается настоящий APK, ставится на эмулятор и проходится пальцем
-# (scripts/android-walk.mjs) с настоящим сервером на засеве.
+# (scripts/android-walk.mjs) с настоящим сервером на засеве. Отдельно агент
+# включает слежение, убирает телефон в карман и едет (scripts/android-track.mjs).
 #
 # Репозиторий открытый — минуты GitHub бесплатны. Прогон — около получаса.
 name: Android
@@ -11,7 +13,7 @@ name: Android
 on:
   pull_request:
     branches: [master]
-    paths: ["app/**", "src/**", "plugins/**", "assets/**", "app.json", "index.js", "package-lock.json", "scripts/android-walk.mjs", ".github/workflows/android.yml"]
+    paths: ["app/**", "src/**", "plugins/**", "assets/**", "app.json", "index.js", "package-lock.json", "scripts/android*", "scripts/android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -76,11 +78,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        check: [walk]
         role: [ceo, operator, supervisor, agent, merchandiser, courier]
-        as: [now]
         include:
-          - { role: ceo, as: before }
-          - { role: agent, as: before }
+          - { check: track, role: agent }
     services:
       mysql:
         image: mysql:9.7
@@ -143,8 +144,10 @@ jobs:
           adb reverse tcp:3100 tcp:3100
           adb install -r app-release.apk
 
-      - name: Обход
-        run: node scripts/android-walk.mjs ${{ matrix.role }} walk/${{ matrix.as }}
+      - name: Обход или поездка
+        run: |
+          command -v mysql > /dev/null || sudo apt-get install -y -q mysql-client > /dev/null
+          node scripts/android-${{ matrix.check }}.mjs ${{ matrix.role }} walk/${{ matrix.check }}
 
       # Полный размер ради чтения не нужен: шесть ролей — это сотни снимков.
       - name: Снимки поменьше
@@ -156,7 +159,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: walk-${{ matrix.as }}-${{ matrix.role }}
+          name: walk-${{ matrix.check }}-${{ matrix.role }}
           path: walk
           retention-days: 7
 
