@@ -47,6 +47,12 @@ it("начислено, выдано и сколько ещё отдадут —
   expect(lines()).toBe("Оклад3000000сумКомиссия100000000сум×2%2000000сумНачислено5000000сум");
 });
 
+it("дробный процент — с запятой, как суммы рядом", async () => {
+  api.getMySalary.mockResolvedValue(salary({ commissionRate: 3.5 }));
+  await show();
+  expect(lines()).toContain("×3,5%");
+});
+
 it("свой процент у товаров: выдуманного умножения нет", async () => {
   api.getMySalary.mockResolvedValue(salary({ productRateCount: 4 }));
   await show();
