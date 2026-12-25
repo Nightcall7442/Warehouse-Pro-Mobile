@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Linking } from "react-native";
 import * as Location from "expo-location";
-import { currentFix, type Fix } from "../lib/fix";
+import { currentFix, knownGoogleless, type Fix } from "../lib/fix";
 import { tt } from "../i18n";
 
 export interface LocationCoords {
@@ -34,8 +34,10 @@ interface UseLocationResult {
 }
 
 const WAIT_MS = 15_000;
+/** Хуже этого — не «рядом»: по вышкам за городом выходит километр-другой. */
+const ROUGH_M = 500;
 /** Недавнее место система отдаёт сразу; годится, чтобы список «рядом» не ждал спутников. */
-const RECENT = { maxAge: 10 * 60 * 1000, requiredAccuracy: 500 };
+const RECENT = { maxAge: 10 * 60 * 1000, requiredAccuracy: ROUGH_M };
 /** Сдвиг меньше этого — та же улица: порядок магазинов от него не меняется, а список дёрнулся бы. */
 const SAME_PLACE_KM = 0.05;
 
@@ -54,8 +56,13 @@ async function whereAmI(accuracy: Location.Accuracy, ask: boolean, asked: boolea
   if (allowed.status !== "granted") throw new Denied(allowed.canAskAgain === false);
   const recent = await Location.getLastKnownPositionAsync(RECENT).catch(() => null);
   if (recent) onRecent(coordsOf(recent));
+  const quick = await currentFix({ accuracy }, WAIT_MS);
+  if (quick && (quick.coords.accuracy ?? 0) <= ROUGH_M) return coordsOf(quick);
   // Под крышей спутников нет, а где был минуту назад — известно: это лучше, чем «не определить».
-  const at = (await currentFix({ accuracy }, WAIT_MS)) ?? recent;
+  if (!quick && recent) return coordsOf(recent);
+  // Вышки и Wi-Fi не ответили или ошиблись на километр — спросить спутники.
+  if (quick) onRecent(coordsOf(quick));
+  const at = (knownGoogleless() ? null : await currentFix({ accuracy: Location.Accuracy.High }, WAIT_MS)) ?? quick;
   if (!at) throw new Error("no fix");
   return coordsOf(at);
 }

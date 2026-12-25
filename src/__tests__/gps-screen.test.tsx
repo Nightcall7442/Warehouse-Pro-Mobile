@@ -119,6 +119,7 @@ describe("слежение — как оно есть, а не как стоит
     [{ on: false, always: true, trouble: "failed" }, /только при открытой программе/, /раз в пять минут/],
     [{ on: false, always: true, trouble: "expo_go" }, /только при открытой программе/, /В Expo Go/],
     [{ on: true, always: false, trouble: null }, /пока программу не закрыли/, /Разрешить всегда/],
+    [{ on: true, always: true, trouble: "rough" }, /только примерно/, /визиты не подтверждаются/],
   ] as const)("%o", async (status, title, text) => {
     useTrackStore.setState({ wants: true, status });
     showScreen(<GpsScreen />);

@@ -167,7 +167,8 @@ describe("экран", () => {
   });
 
   it("место не нашлось — это не запрет: «Ещё раз» ищет снова", async () => {
-    gps.getCurrentPositionAsync.mockReset().mockRejectedValueOnce(new Error("no fix")).mockResolvedValue({ coords: { ...ME, accuracy: 10 } });
+    // Дважды: сначала по вышкам и Wi-Fi, потом со спутников.
+    gps.getCurrentPositionAsync.mockReset().mockRejectedValueOnce(new Error("no fix")).mockRejectedValueOnce(new Error("no fix")).mockResolvedValue({ coords: { ...ME, accuracy: 10 } });
     as("agent"); show();
     expect(await screen.findByText("Не удалось понять, где вы")).toBeTruthy();
     fireEvent.click(screen.getByText("Ещё раз"));
