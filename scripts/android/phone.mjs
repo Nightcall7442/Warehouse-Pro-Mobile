@@ -117,7 +117,47 @@ export function shot(path) {
   try { writeFileSync(join(dir, file), adb("exec-out", "screencap", "-p")); } catch { /* снимок — не проверка */ }
 }
 
-export const start = async () => { shell(`am start -n ${APP}/.MainActivity`); await sleep(4000); pid = shell(`pidof ${APP}`).trim(); };
+/**
+ * Не сползло ли окно. Телефон занят, приложение не успевает убрать заставку, и
+ * Android убирает её сам, а своё движение иногда бросает на полпути: всё стоит
+ * ниже на 20 dp, и нажатия приходятся мимо. Видно это по чёрной полосе сверху
+ * и по неснятой «привязке» движения.
+ */
+function slipped() {
+  const signs = /starting_reveal/.test(shell("dumpsys SurfaceFlinger --list")) ? ["движение заставки не закончено"] : [];
+  try {
+    const wide = adb("exec-out", "screencap | head -c 16").readUInt32LE(0);
+    const rows = adb("exec-out", `screencap | head -c ${16 + wide * 4 * 90}`).subarray(16);
+    const black = row => [0.2, 0.5, 0.8].every(part => { const at = (row * wide + Math.round(wide * part)) * 4; return rows[at] + rows[at + 1] + rows[at + 2] < 12; });
+    if (black(3) && black(12) && !black(88)) signs.push("сверху чёрная полоса");
+  } catch { /* снимка нет — судим по первому признаку */ }
+  return signs.join(", ");
+}
+
+let starts = 0;
+let slips = 0;
+/** Сколько раз приложение не успело забрать заставку за отведённые системой две секунды. */
+const late = new Set();
+
+export const start = async () => {
+  for (let go = 1; go <= 3; go++) {
+    starts++;
+    shell(`am start -n ${APP}/.MainActivity`);
+    await sleep(4000);
+    let slip = slipped();
+    for (let i = 0; i < 3 && slip; i++) { await sleep(2000); slip = slipped(); }
+    for (const line of shell("logcat -d -v time -s ActivityTaskManager:W").split("\n")) if (/splash screen timeout/i.test(line)) late.add(line);
+    if (!slip) break;
+    slips++;
+    say(`  ? окно сползло (${slip}), ${go === 1 ? "сворачиваем и возвращаемся" : "открываем заново"}`);
+    shot(["окно сползло"]);
+    keep(`slip-${slips}.txt`, `${slip}\n\n${shell("dumpsys SurfaceFlinger --list")}\n\n${shell("dumpsys window windows")}\n\n${shell("logcat -d -v time -t 1500 *:W")}`);
+    // Свернуть и вернуться — слежение при этом живо; не помогло — закрываем совсем.
+    shell(go === 1 ? "input keyevent 3" : `am force-stop ${APP}`);
+    await sleep(1500);
+  }
+  pid = shell(`pidof ${APP}`).trim();
+};
 
 /**
  * Что у телефона внутри, когда приложение не отвечает. Дерево uiautomator
@@ -234,6 +274,7 @@ export async function signIn() {
 export function finish(passed) {
   console.log("::endgroup::");
   say(`Роль ${ROLE}: экранов снято ${shots}, нажатий ${steps}, бед ${troubles.length}`);
+  say(`Открывали ${starts} раз; заставку убирал сам Android: ${late.size}; окно сползало: ${slips}`);
   for (const t of troubles) say(`  - ${t}`);
   process.exit(troubles.length > 0 || !passed ? 1 : 0);
 }
