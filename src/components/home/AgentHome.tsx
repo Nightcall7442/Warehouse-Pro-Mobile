@@ -19,6 +19,7 @@ import { MONEY_KEYS } from "./money-keys";
 import { OrderRows } from "./OrderRows";
 import { QuickTiles, type QuickTile } from "./QuickTiles";
 import { SalesCard } from "./SalesCard";
+import { TrackingOff } from "./TrackingOff";
 import { VisitsToday } from "./VisitsToday";
 
 /** Отменённые и возвращённые — не выручка: товар вернулся, денег за него нет. */
@@ -85,6 +86,7 @@ export function AgentHome() {
       ) : null}
       {sells ? <MainButton icon="plus" label={t("Новый заказ", "Yangi buyurtma")} onPress={() => router.push("/order/new")} /> : null}
       <QuickTiles items={tiles} />
+      <TrackingOff />
       <VisitsToday today={today} />
       <MoneyRows role={role} />
       {sells && days.length > 0 ? <FadeInItem><SalesCard days={days} period={t(`за ${days.length} дней`, `${days.length} kunda`)} /></FadeInItem> : null}

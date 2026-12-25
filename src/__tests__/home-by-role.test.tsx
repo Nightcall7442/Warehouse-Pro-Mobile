@@ -41,6 +41,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "../store/auth";
 import { useLangStore } from "../i18n";
+import { useTrackStore } from "../store/tracking";
 import { daysOfRange } from "../lib/sales-days";
 import { officeAnswers } from "../__mocks__/office-answers";
 
@@ -85,6 +86,24 @@ describe("мерчандайзер", () => {
     expect(api.getPlans).toHaveBeenCalled();
     for (const text of ["Новый заказ", "Мои заказы сегодня", "Динамика продаж", "Выручка за сегодня", "Штрих-код"]) expect(screen.queryByText(text)).toBeNull();
     for (const fn of ["getMyOrders", "getRevenueTrend", "getMyDebts", "getMyCash", "getVanStatus", "getReceivablesAging"]) expect(api[fn]).not.toHaveBeenCalled();
+  });
+});
+
+describe("слежение выключено", () => {
+  afterEach(() => useTrackStore.setState({ wants: null }));
+
+  it.each(["agent", "merchandiser"])("%s: строка ведёт туда, где его включают", async role => {
+    useTrackStore.setState({ wants: false });
+    showHome(role);
+    fireEvent.click(await screen.findByTestId("tracking-off"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/(tabs)/gps");
+  });
+
+  it.each([true, null])("включено или ещё не прочитано (%s) — строки нет", async wants => {
+    useTrackStore.setState({ wants });
+    showHome("agent");
+    await screen.findByText("Визиты сегодня");
+    expect(screen.queryByTestId("tracking-off")).toBeNull();
   });
 });
 
