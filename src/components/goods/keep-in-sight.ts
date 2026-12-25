@@ -15,7 +15,7 @@ type Box = RefObject<View | null>;
 /** Набору передаёт список; в строках собранного заказа плашки нет — и делать нечего. */
 export const KeepInSight = createContext<(box: Box) => void>(() => {});
 
-/** Плашка и «− 1 +» встают на место чуть позже нажатия. */
+/** Плашка и «− 1 +» встают на место чуть позже, чем появились. */
 const SETTLED_MS = 80;
 
 export function useKeepInSight<T>(list: RefObject<FlatList<T> | null>, y: SharedValue<number>, /** Сколько снизу занято плашкой вместе с воздухом над ней. */ room: number) {

@@ -4,7 +4,7 @@
  * Высота одна в обоих видах, поэтому карточка под пальцем не прыгает. Нажатие
  * на само число открывает набор: сорок ящиков плюсом не набирают.
  */
-import React, { use, useRef } from "react";
+import React, { use, useEffect, useRef } from "react";
 import { Text, View } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { useT } from "../../i18n";
@@ -41,7 +41,14 @@ export function AmountControl({ id, name, value, stock, compact, line, onBump, o
   const place = usePlaceWords();
   const box = useRef<View>(null);
   const keep = use(KeepInSight);
-  const bump = (delta: number) => { onBump(delta); keep(box); };
+  const pressed = useRef(false);
+  const bump = (delta: number) => { pressed.current = true; onBump(delta); };
+  // Когда новое число уже на экране, а не по часам от нажатия: телефон послабее рисует «− 1 +» дольше любого запаса.
+  useEffect(() => {
+    if (!pressed.current) return;
+    pressed.current = false;
+    keep(box);
+  }, [value, keep]);
 
   if (value <= 0 && !line) {
     if (stock !== null && stock <= 0) {

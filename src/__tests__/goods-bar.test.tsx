@@ -10,7 +10,8 @@
  *
  * Раскладки в jsdom нет: где стоят список и кнопки, говорит двойник.
  *
- * Нарочные поломки: не звать keep в AmountControl; сдвигать список всегда;
+ * Нарочные поломки: не звать keep в AmountControl; звать его сразу по нажатию,
+ * не дожидаясь нового числа на экране; сдвигать список всегда;
  * оставить ряд категорий при поиске; не слушать клавиатуру; плашка сразу
  * нажимается — на каждую падает своя проверка.
  */
@@ -35,9 +36,10 @@ jest.spyOn(Keyboard, "addListener").mockImplementation(((name: string, heard: ()
 const good = (id: number, name: string, category: string) => ({ id, name, code: `K${id}`, barcode: null, category, unitPrice: "3000.00", basePrice: "3000.00", unit: "pcs", available: "40.000" }) as unknown as Product;
 const GOODS = [good(1, "Вода", "Напитки"), good(2, "Сок", "Напитки"), good(3, "Чай", "Бакалея")];
 
-function Picker({ taken }: { taken?: number }) {
+function Picker({ taken, slow }: { taken?: number; /** Через сколько после нажатия новое число появится на экране. */ slow?: number }) {
   const [values, setValues] = useState(new Map<number, number>(taken ? [[taken, 1]] : []));
-  const put = (p: Product, n: number) => setValues(was => new Map(was).set(p.id, n));
+  const show = (p: Product, n: number) => setValues(was => new Map(was).set(p.id, n));
+  const put = (p: Product, n: number) => { if (slow) setTimeout(() => show(p, n), slow); else show(p, n); };
   return (
     <GoodsPicker title="Лавка" subtitle="Новый заказ" top products={GOODS} query={{ isError: false, isFetching: false, error: null, refetch: jest.fn() }}
       values={values} count={values.size} total={3000} action="Далее" onBack={jest.fn()} onDone={jest.fn()} onPut={put} onBump={(p, by) => put(p, (values.get(p.id) ?? 0) + by)} />
@@ -57,6 +59,17 @@ it("плашка накрыла «− 1 +» — список подвигает�
   stands(450);
   await plus(1);
   // 503 − 136 = 367: выше плашки с воздухом над ней; низ кнопок стоял на 450.
+  expect(scroll.mock.calls).toEqual([[{ offset: 83, animated: true }]]);
+});
+
+it("медленный телефон: «− 1 +» появились не сразу — список всё равно подвигается", async () => {
+  render(<Picker slow={200} />);
+  stands(450);
+  await plus(1);
+  expect(scroll).not.toHaveBeenCalled();
+  // Число дошло до экрана, и только потом смотрим, накрыло ли его.
+  await settle(150);
+  await settle(120);
   expect(scroll.mock.calls).toEqual([[{ offset: 83, animated: true }]]);
 });
 
