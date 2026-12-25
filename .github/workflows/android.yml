@@ -1,0 +1,170 @@
+# Приложение на настоящем Android: вход каждой ролью и обход всех экранов.
+#
+# Проверки в ci.yml идут в браузере и падений самого телефона не видят. Так
+# директору и ушёл APK 1.1.0, который закрывался на вкладке «Заказы». Здесь
+# собирается настоящий APK, ставится на эмулятор и проходится пальцем
+# (scripts/android-walk.mjs) с настоящим сервером на засеве.
+#
+# Репозиторий открытый — минуты GitHub бесплатны. Прогон — около получаса.
+name: Android
+
+on:
+  pull_request:
+    branches: [master]
+    paths: ["app/**", "src/**", "plugins/**", "assets/**", "app.json", "index.js", "package-lock.json", "scripts/android-walk.mjs", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+
+      # Тот же проект, что собирает Expo, с двумя отличиями для эмулятора: он
+      # x86_64 (телефонам этот набор не вкладываем) и ходит на сервер по http.
+      - name: Проект Android
+        run: |
+          npx expo prebuild --platform android --no-install
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+          grep -c 'usesCleartextTraffic="true"' android/app/src/main/AndroidManifest.xml
+
+      - name: Сборка APK
+        env:
+          EXPO_PUBLIC_API_URL: http://127.0.0.1:3100
+        run: bash scripts/ci-run.sh "Сборка APK" bash -c "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease --console=plain"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 3
+
+  walk:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [ceo, operator, supervisor, agent, merchandiser, courier]
+    services:
+      mysql:
+        image: mysql:9.7
+        env:
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_DATABASE: warehouse_walk
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ptest"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DATABASE_URL: mysql://root:test@127.0.0.1:3306/warehouse_walk
+      APP_SECRET: android-walk-ephemeral-secret-not-used-anywhere-else
+      APP_URL: http://127.0.0.1:3100
+      RATE_LIMIT_GLOBAL_MAX: "5000"
+      PORT: "3100"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Nightcall7442/Warehouse-Pro
+          ref: ${{ vars.SERVER_REF || 'main' }}
+          path: server
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+
+      # Тот же путь, что у съёмки «Справки» в репозитории сервера.
+      - name: Сервер с засевом
+        working-directory: server
+        run: |
+          npm ci --legacy-peer-deps
+          npx drizzle-kit push --force
+          node scripts/e2e-baseline-journal.mjs
+          npm run db:seed
+          npm run build
+          NODE_ENV=production nohup node dist/boot.js > /tmp/server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:3100/health/ready && break; sleep 2; done
+          curl -sf http://127.0.0.1:3100/health/ready || { echo "::error::сервер не поднялся"; tail -50 /tmp/server.log; exit 1; }
+
+      - name: Телефон
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
+          IMAGE="system-images;android-34;google_apis;x86_64"
+          yes | "$BIN/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
+          echo no | "$BIN/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 2; done
+          [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::эмулятор не загрузился"; tail -40 /tmp/emulator.log; exit 1; }
+          adb shell input keyevent 82
+          adb emu geo fix 69.2401 41.2995
+          adb reverse tcp:3100 tcp:3100
+          adb install -r app-release.apk
+
+      - name: Обход
+        run: node scripts/android-walk.mjs ${{ matrix.role }} walk
+
+      # Полный размер ради чтения не нужен: шесть ролей — это сотни снимков.
+      - name: Снимки поменьше
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick > /dev/null
+          find walk -name '*.png' -print0 | xargs -0 -r -P4 -I{} sh -c 'convert "$1" -resize 420x -quality 72 "${1%.png}.webp" && rm "$1"' _ {}
+          tail -30 /tmp/server.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: walk-${{ matrix.role }}
+          path: walk
+          retention-days: 7
+
+  # Снимки — в отдельную ветку без истории: артефакт без входа не скачать, а
+  # посмотреть глазами на все экраны нужно до раздачи APK.
+  shots:
+    needs: walk
+    if: always() && needs.walk.result != 'skipped' && !github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: walk-*
+          merge-multiple: true
+          path: shots
+      - name: Ветка android-shots
+        run: |
+          cd shots
+          git init -q -b android-shots
+          git config user.name "android-walk-bot"
+          git config user.email "android-walk-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Снимки обхода на Android: ${{ github.sha }}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-shots
