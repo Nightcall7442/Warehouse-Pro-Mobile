@@ -27,7 +27,7 @@ import { BarButton, TopBar } from "../kit/TopBar";
 import { OrderBar } from "./OrderBar";
 import { ScanStrip } from "./new/ScanStrip";
 
-export function GoodsPicker({ title, subtitle, top, products, query, values, count, total, lastTime, header, action, onBack, onDone, onBump, onPut }: {
+export function GoodsPicker({ title, subtitle, top, products, query, values, count, total, lastTime, header, above, action, onBack, onDone, onBump, onPut }: {
   title: string; subtitle: string;
   /** Шаг наверху: под другим шагом камера не нужна. */
   top: boolean;
@@ -41,6 +41,8 @@ export function GoodsPicker({ title, subtitle, top, products, query, values, cou
   lastTime?: Map<number, LastTimeHint>;
   /** Над списком, пока не ищут. */
   header?: React.ReactElement;
+  /** Что сейчас в header, словом: сменилось — товары под ним сдвинулись. */
+  above?: string;
   /** Подпись кнопки внизу. */
   action: string;
   onBack: () => void; onDone: () => void;
@@ -92,7 +94,7 @@ export function GoodsPicker({ title, subtitle, top, products, query, values, cou
           : <GoodsSkeleton />
       ) : (
         <GoodsList
-          ref={listRef} tag="picker" rows={filter.rows} values={values} lastTime={lastTime} onScroll={onScroll}
+          ref={listRef} tag="picker" rows={filter.rows} asked={filter.asked} above={above} values={values} lastTime={lastTime} onScroll={onScroll}
           y={y} onOpen={setTyping} onBump={onBump} onType={setTyping} room={floor + CART_BAR_ROOM}
           header={filter.search.trim() ? null : header}
           empty={filter.narrowed

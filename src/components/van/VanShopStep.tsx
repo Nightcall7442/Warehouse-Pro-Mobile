@@ -14,6 +14,7 @@ import { useDebounce } from "../../hooks/useDebounce";
 import { useLocation } from "../../hooks/useLocation";
 import { useScrollBar } from "../../hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../hooks/useScrollTopOnChange";
+import { useSteady } from "../../hooks/useSteady";
 import { useT } from "../../i18n";
 import { errorText } from "../../lib/error-text";
 import { kmBetween, spotFrom, type Spot } from "../../lib/way";
@@ -57,11 +58,13 @@ export function VanShopStep({ picked, onPick, onBack }: { picked?: number; onPic
   const near = me !== null && (shops?.some(s => spotFrom(s.gpsLat, s.gpsLng)) ?? false);
   useScrollTopOnChange(listRef, [wanted]);
 
+  const still = useSteady((shops ?? []).map(s => s.id).join(), wanted);
+  const pick = useCallback((shop: VanShop) => { if (still()) onPick(shop); }, [still, onPick]);
   const last = (shops?.length ?? 0) - 1;
   const renderItem = useCallback(({ item, index }: { item: VanShop; index: number }) => {
     const at = me && spotFrom(item.gpsLat, item.gpsLng);
-    return <ShopChoice tag="van-shop" shop={item} km={at ? kmBetween(me, at) : null} first={index === 0} last={index === last} on={item.id === picked} onPick={onPick} />;
-  }, [me, last, picked, onPick]);
+    return <ShopChoice tag="van-shop" shop={item} km={at ? kmBetween(me, at) : null} first={index === 0} last={index === last} on={item.id === picked} onPick={pick} />;
+  }, [me, last, picked, pick]);
 
   return (
     <>

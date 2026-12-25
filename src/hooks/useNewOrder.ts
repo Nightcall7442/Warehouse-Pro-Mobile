@@ -168,7 +168,7 @@ export function useNewOrder() {
     в среднем за три последних заказа этого агента. Только подсказка: не пришла —
     экран тот же, что без неё, поэтому ни ошибки, ни повтора, ни копии.
   */
-  const { data: repeatHint } = useQuery({
+  const { data: repeatHint, isLoading: hintComing } = useQuery({
     queryKey: ["repeatDraft", "shop", shopId ?? 0],
     queryFn: () => getRepeatDraft({ shopId: shopId as number }),
     enabled: shopId != null,
@@ -293,7 +293,7 @@ export function useNewOrder() {
 
   return {
     steps, dir, go, back,
-    shop, shopAgentId, pickShop, catalog, hint, likeLastTime,
+    shop, shopAgentId, pickShop, catalog, hint, hintComing, likeLastTime,
     fixing: fixing !== undefined, refusal,
     repeatOf: params.repeatOf, repeatSkipped: useMemo(() => skippedFromParam(params.repeatSkipped), [params.repeatSkipped]),
     lines, values: useMemo(() => new Map(lines.map(l => [l.productId, Number(l.quantity || 0)])), [lines]),

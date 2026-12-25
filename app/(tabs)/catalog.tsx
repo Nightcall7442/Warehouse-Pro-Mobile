@@ -78,7 +78,7 @@ export default function CatalogScreen({ over }: { /** Открыт поверх 
           : <GoodsSkeleton />
       ) : (
         <GoodsList
-          ref={listRef} tag="catalog" rows={filter.rows} values={values} onScroll={onScroll} refreshControl={control}
+          ref={listRef} tag="catalog" rows={filter.rows} asked={filter.asked} values={values} onScroll={onScroll} refreshControl={control}
           y={y} onOpen={open} onBump={add} onType={setTyping} room={floor + CART_BAR_ROOM}
           header={savedAt ? <StaleNote at={Date.parse(savedAt)} /> : null}
           empty={filter.narrowed

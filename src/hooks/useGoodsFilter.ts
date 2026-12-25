@@ -27,5 +27,6 @@ export function useGoodsFilter(products: readonly Product[] | undefined) {
   // Каталог обновился, и выбранной категории больше нет — нажатый чип не прячет весь список.
   const on = chips.some(c => c.key === chip) ? chip : ALL_GOODS;
   const rows = useMemo(() => pickGoods(goods, wanted, on), [goods, wanted, on]);
-  return { search, setSearch, chip: on, setChip, chips, rows, narrowed: !!search.trim() || on !== ALL_GOODS };
+  // asked — всё, что выбрал сам человек. Буквы и список по ним приходят порознь — в нём оба.
+  return { search, setSearch, chip: on, setChip, chips, rows, asked: [on, search, wanted].join("\n"), narrowed: !!search.trim() || on !== ALL_GOODS };
 }

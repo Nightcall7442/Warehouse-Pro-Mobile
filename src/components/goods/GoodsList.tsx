@@ -5,6 +5,7 @@ import { View } from "react-native";
 import Animated, { type AnimatedScrollViewProps, type SharedValue } from "react-native-reanimated";
 import type { Product } from "../../api";
 import { useContentWidth } from "../../hooks/useContentWidth";
+import { useSteady } from "../../hooks/useSteady";
 import { useGoodsView } from "../../store/goods-view";
 import { Radii, Spacing } from "../../theme";
 import { ShimmerSkeleton } from "../Animated";
@@ -22,8 +23,12 @@ function useTiles() {
   return { columns, width: Math.floor((width - Spacing.lg * 2 - GAP * (columns - 1)) / columns) };
 }
 
-export function GoodsList({ rows, values, lastTime, ref, y, onScroll, refreshControl, header, empty, room, ...actions }: Pick<GoodProps, "tag" | "onOpen" | "onBump" | "onType"> & {
+export function GoodsList({ rows, asked, above = "+", values, lastTime, ref, y, onScroll, refreshControl, header, empty, room, tag, onOpen, onBump, onType }: Pick<GoodProps, "tag" | "onOpen" | "onBump" | "onType"> & {
   rows: Product[];
+  /** Поиск и категория: сменил их сам человек. */
+  asked: string;
+  /** Что сейчас в header, словом: появилась там ещё строка — товары уехали вниз. */
+  above?: string;
   /** Сколько чего в заказе. */
   values: ReadonlyMap<number, number>;
   lastTime?: ReadonlyMap<number, { quantity: number | string }>;
@@ -41,15 +46,19 @@ export function GoodsList({ rows, values, lastTime, ref, y, onScroll, refreshCon
   const tiles = useTiles();
   const last = rows.length - 1;
   const keep = useKeepInSight(ref, y, room);
-  const { tag, onOpen, onBump, onType } = actions;
+  // «В прошлый раз» — ещё строка в карточке: приходит она позже, и всё под ней съезжает.
+  const still = useSteady(rows.length ? `${header ? above : ""} ${lastTime?.size ?? 0} ${rows.map(p => p.id).join()}` : "", asked);
+  const open = useCallback((p: Product) => { if (still()) onOpen(p); }, [still, onOpen]);
+  const type = useCallback((p: Product) => { if (still()) onType(p); }, [still, onType]);
+  const bump = useCallback((p: Product, by: number) => { if (still()) onBump(p, by); }, [still, onBump]);
 
   const renderItem = useCallback(({ item, index }: { item: Product; index: number }) => {
     const usual = Number(lastTime?.get(item.id)?.quantity) || undefined;
-    const props = { product: item, value: values.get(item.id) ?? 0, lastTime: usual, tag, onOpen, onBump, onType };
+    const props = { product: item, value: values.get(item.id) ?? 0, lastTime: usual, tag, onOpen: open, onBump: bump, onType: type };
     return view === "rows"
       ? <GroupedCell first={index === 0} last={index === last}><GoodRow {...props} /></GroupedCell>
       : <GoodTile {...props} width={tiles.width} />;
-  }, [view, tiles.width, last, values, lastTime, tag, onOpen, onBump, onType]);
+  }, [view, tiles.width, last, values, lastTime, tag, open, bump, type]);
 
   const grid = view === "tiles";
   return (

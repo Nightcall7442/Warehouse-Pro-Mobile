@@ -11,6 +11,7 @@ import { useLocation } from "../../../hooks/useLocation";
 import { useOfflineCopy } from "../../../hooks/useOfflineCopy";
 import { useScrollBar } from "../../../hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../../hooks/useScrollTopOnChange";
+import { useSteady } from "../../../hooks/useSteady";
 import { useT } from "../../../i18n";
 import { takeShop } from "../../../lib/made-shop";
 import { kmTo, shopAreas, shopRows, type ShopRowItem, type ShopView } from "../../../lib/shop-list";
@@ -87,11 +88,14 @@ export function ShopStep({ picked, onPick, onBack }: { picked?: number; onPick: 
     return [...block(t("Ждут отправки", "Yuborishni kutmoqda"), waiting), ...block(t("Недавние", "Yaqindagilar"), was), ...shopRows(shops.filter(s => !seen.has(s.id)), "near", "", me)];
   }, [shops, waiting, recent, view, search, me, t]);
 
+  const stale = savedAt && !early ? savedAt : null;
+  const still = useSteady(rows.map(r => r.key).join() + (stale ? "!" : ""), `${view} ${search}`);
+  const pick = useCallback((shop: Shop) => { if (still()) onPick(shop); }, [still, onPick]);
   const renderItem = useCallback(({ item }: { item: ShopRowItem }) => (
     item.type === "head"
       ? <Head title={item.title} count={item.count} />
-      : <ShopChoice tag="order-shop" shop={item.shop} km={item.km} first={item.first} last={item.last} on={item.shop.id === picked} onPick={onPick} />
-  ), [picked, onPick]);
+      : <ShopChoice tag="order-shop" shop={item.shop} km={item.km} first={item.first} last={item.last} on={item.shop.id === picked} onPick={pick} />
+  ), [picked, pick]);
 
   return (
     <>
@@ -106,7 +110,7 @@ export function ShopStep({ picked, onPick, onBack }: { picked?: number; onPick: 
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         initialNumToRender={12} maxToRenderPerBatch={12} windowSize={9}
         style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: safeBottomPadding(insets.bottom, Spacing.xl) }}
-        ListHeaderComponent={savedAt && !early ? <StaleNote at={Date.parse(savedAt)} /> : null}
+        ListHeaderComponent={stale ? <StaleNote at={Date.parse(stale)} /> : null}
         ListEmptyComponent={
           search.trim() && known ? <EmptyNote icon="search" title={t("Ничего не найдено", "Hech narsa topilmadi")} text={t("Проверьте имя или наберите часть телефона", "Nomini tekshiring yoki telefonning bir qismini kiriting")} />
           : known ? <EmptyNote icon="shopping-bag" title={t("Магазинов пока нет", "Hozircha do'kon yo'q")} action={t("Добавить магазин", "Do'kon qo'shish")} onAction={addShop} />
