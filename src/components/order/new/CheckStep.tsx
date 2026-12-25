@@ -31,6 +31,7 @@ import { OnBackdrop, useWell } from "../../kit/tone";
 import { TopBar } from "../../kit/TopBar";
 import { PromisedDelivery } from "../PromisedDelivery";
 import { OrderLineCard } from "./OrderLineCard";
+import { SellerField } from "./SellerField";
 import { FitText } from "../../kit/FitText";
 
 /** Товар строки: из каталога магазина, а пока его нет — из самой строки. */
@@ -92,6 +93,8 @@ export function CheckStep({ order }: { order: NewOrder }) {
           <SectionHead title={t("Оплата", "To'lov")} />
           <OnBackdrop value><PayWays value={order.payWay} onChange={order.setPayWay} /></OnBackdrop>
         </View>
+
+        <SellerField value={order.seller} onChange={order.setSeller} shopAgentId={order.shopAgentId} />
 
         <PromisedDelivery value={order.promisedAt} onChange={order.setPromisedAt} />
 

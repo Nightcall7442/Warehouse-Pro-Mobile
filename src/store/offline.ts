@@ -67,6 +67,8 @@ export interface OfflineOrder extends Queued {
   quotedTotal?: number;
   /** Строки с названиями: по ним заказ показывают и исправляют. Серверу они не уходят. */
   lines?: CartLine[];
+  /** Имя того, за кем числится продажа: в анкете только номер, а показать и исправить надо без связи. */
+  sellerName?: string;
   /** Кто сделал запись; без хозяина она ничья (lib/queue-owner). */
   ownerId?: number;
 }
