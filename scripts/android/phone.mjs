@@ -117,6 +117,25 @@ export async function fell(path, ui) {
 export const press = n => { steps++; shell(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); };
 export const back = () => shell("input keyevent 4");
 
+/** По метке из кода экрана: номер в конце у каждой строки свой. */
+export const byId = id => n => (id instanceof RegExp ? id.test(n.id) : n.id === id);
+
+/** Дождаться на экране нужного. Не дождались — null, и вызвавший решает, беда ли это. */
+export async function see(find, seconds = 20) {
+  const until = Date.now() + seconds * 1000;
+  for (;;) {
+    const found = (await screen(600)).find(find);
+    if (found || Date.now() > until) return found ?? null;
+  }
+}
+
+/** Нажать нужное. Нет его — дальше по этому пути идти незачем. */
+export async function tap(what, find, seconds) {
+  const node = await see(n => n.press && find(n), seconds);
+  if (!node) throw new Error(`на экране нет «${what}»`);
+  press(node);
+}
+
 // ── Вход ───────────────────────────────────────────────────────────────
 
 export async function signIn() {

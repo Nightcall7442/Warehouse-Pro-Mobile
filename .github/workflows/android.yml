@@ -1,11 +1,12 @@
-# Приложение на настоящем Android: вход каждой ролью, обход всех экранов и
-# поездка со слежением.
+# Приложение на настоящем Android: вход каждой ролью, обход всех экранов,
+# рабочий день без связи и поездка со слежением.
 #
 # Проверки в ci.yml идут в браузере и падений самого телефона не видят. Так
 # директору и ушёл APK 1.1.0, который закрывался на вкладке «Заказы». Здесь
 # собирается настоящий APK, ставится на эмулятор и проходится пальцем
 # (scripts/android-walk.mjs) с настоящим сервером на засеве. Отдельно агент
-# включает слежение, убирает телефон в карман и едет (scripts/android-track.mjs).
+# оформляет заказ без связи и закрывает приложение (scripts/android-work.mjs) и
+# едет с включённым слежением и телефоном в кармане (scripts/android-track.mjs).
 #
 # Репозиторий открытый — минуты GitHub бесплатны. Прогон — около получаса.
 name: Android
@@ -81,6 +82,7 @@ jobs:
         check: [walk]
         role: [ceo, operator, supervisor, agent, merchandiser, courier]
         include:
+          - { check: work, role: agent }
           - { check: track, role: agent }
     services:
       mysql:
@@ -131,6 +133,11 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          # adb на машине GitHub есть, но не на виду; эмулятор и avdmanager ищут
+          # телефон в разных папках, пока не названа одна.
+          export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_AVD_HOME="$HOME/.android/avd"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          mkdir -p "$ANDROID_AVD_HOME"
           BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
           IMAGE="system-images;android-34;google_apis;x86_64"
           yes | "$BIN/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
@@ -144,7 +151,7 @@ jobs:
           adb reverse tcp:3100 tcp:3100
           adb install -r app-release.apk
 
-      - name: Обход или поездка
+      - name: Обход, рабочий день или поездка
         run: |
           command -v mysql > /dev/null || sudo apt-get install -y -q mysql-client > /dev/null
           node scripts/android-${{ matrix.check }}.mjs ${{ matrix.role }} walk/${{ matrix.check }}

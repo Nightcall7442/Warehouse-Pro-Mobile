@@ -15,8 +15,8 @@
  * недавних. Нужны эмулятор и сервер, как у обхода (android-walk.mjs), и
  * DATABASE_URL — точки считаются там, где их увидит руководитель.
  */
-import { execFileSync } from "node:child_process";
-import { adb, APP, back, EMAIL, fell, finish, height, keep, name, press, say, screen, shell, shot, signIn, sleep, start, trouble, width } from "./android/phone.mjs";
+import { adb, APP, back, fell, finish, height, keep, name, press, say, screen, shell, shot, signIn, sleep, start, trouble, width } from "./android/phone.mjs";
+import { connect, me, sql } from "./android/server.mjs";
 
 /** Обещано «в пути — раз в две минуты»; столько молчать уже нельзя. */
 const SILENT_MIN = 5;
@@ -26,10 +26,6 @@ const MINUTE = Number(process.env.MINUTE_MS ?? 60_000);
 
 // ── Что на сервере ─────────────────────────────────────────────────────
 
-const db = new URL(process.env.DATABASE_URL);
-const sql = q => execFileSync("mysql", [`-h${db.hostname}`, `-P${db.port || 3306}`, `-u${db.username}`, `-p${db.password}`, "-N", "-B", "-e", q, db.pathname.slice(1)], { stdio: ["ignore", "pipe", "ignore"] })
-  .toString().trim().split("\n").filter(Boolean).map(line => line.split("\t"));
-const [[agent]] = sql(`SELECT id FROM users WHERE email = '${EMAIL}'`);
 const [[already]] = sql("SELECT COALESCE(MAX(id), 0) FROM agent_locations");
 
 // ── Дорога ─────────────────────────────────────────────────────────────
@@ -49,7 +45,7 @@ const metres = (a, b) => Math.round(Math.hypot((a.lat - b.lat) * 111_320, (a.lng
 
 /** Точки этой поездки по времени съёмки; off — на сколько метров мимо того места, где телефон был. */
 function points() {
-  return sql(`SELECT UNIX_TIMESTAMP(COALESCE(recorded_at, created_at)), UNIX_TIMESTAMP(created_at), lat, lng, COALESCE(accuracy, 0) FROM agent_locations WHERE id > ${already} AND agent_id = ${agent} ORDER BY 1`)
+  return sql(`SELECT UNIX_TIMESTAMP(COALESCE(recorded_at, created_at)), UNIX_TIMESTAMP(created_at), lat, lng, COALESCE(accuracy, 0) FROM agent_locations WHERE id > ${already} AND agent_id = ${me} ORDER BY 1`)
     .map(row => { const [t, got, lat, lng, accuracy] = row.map(Number); return { t: t * 1000, late: got - t, lat, lng, accuracy }; })
     .map(p => ({ ...p, off: metres(p, road.reduce((best, r) => (Math.abs(r.t - p.t) < Math.abs(best.t - p.t) ? r : best), road[0])) }));
 }
@@ -141,9 +137,9 @@ if (first) {
     await fell(["слежение", "экран погашен"]);
 
     sleepScreen();
-    adb("reverse", "--remove", "tcp:3100");
+    await connect(false);
     await ride("связи нет", 6);
-    adb("reverse", "tcp:3100", "tcp:3100");
+    await connect(true);
     await fell(["слежение", "связи нет"]);
 
     await swipeAway();
