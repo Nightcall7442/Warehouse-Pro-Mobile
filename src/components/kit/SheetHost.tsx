@@ -15,6 +15,7 @@
  * там остаётся Modal. Нет корня (экран в тесте) — тоже Modal.
  */
 import React, { useEffect, useId, useLayoutEffect } from "react";
+import { View } from "react-native";
 import { dropSheet, putSheet, useSheetHost } from "./sheet-store";
 
 /** Корень: рисует открытые шторки по порядку, последняя — сверху. */
@@ -24,7 +25,12 @@ export function SheetHost() {
     useSheetHost.setState({ mounted: true });
     return () => useSheetHost.setState({ mounted: false, layers: [] });
   }, []);
-  return <>{layers.map(l => <React.Fragment key={l.id}>{l.node}</React.Fragment>)}</>;
+  // Вопрос поверх окна («Закрыть без записи?»): окно под ним не читается вслух и не
+  // ловит фокус, как и экран под окном. collapsable — чтобы слой не пересобирался на ходу.
+  return <>{layers.map((l, i) => (
+    <View key={l.id} collapsable={false} pointerEvents="box-none" importantForAccessibility={i < layers.length - 1 ? "no-hide-descendants" : "auto"}
+      style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>{l.node}</View>
+  ))}</>;
 }
 
 /** Переносит содержимое в корень. Сам экран при этом ничего не рисует. */

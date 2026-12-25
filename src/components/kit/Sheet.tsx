@@ -36,18 +36,24 @@ export interface SheetProps {
   scroll?: boolean;
   /** Есть несохранённое: шторка не уходит от броска, а зовёт onClose — пусть спросит. */
   locked?: boolean;
+  /** false — мимо шторки закрыть нельзя, и «Закрыть» о подложке не говорится: нужен ответ. */
+  closable?: boolean;
+  /** Уехала совсем. */
+  onGone?: () => void;
   /** Занять почти весь экран сразу: списки с поиском. */
   tall?: boolean;
   testID?: string;
 }
 
 export function Sheet(props: SheetProps) {
-  const { visible, onClose } = props;
+  const { visible, onClose, onGone } = props;
   const hosted = useSheetHost(s => s.mounted) && Platform.OS !== "ios";
   // Пока шторка уезжает, она ещё на экране — поэтому «показана» живёт дольше «открыта».
   const [shown, setShown] = useState(visible);
   if (visible && !shown) setShown(true);
-  const gone = useCallback(() => setShown(false), []);
+  const left = useRef(onGone);
+  useEffect(() => { left.current = onGone; });
+  const gone = useCallback(() => { setShown(false); left.current?.(); }, []);
   if (!shown) return null;
 
   const body = <OnBackdrop value><SheetBody {...props} hosted={hosted} onGone={gone} /></OnBackdrop>;
@@ -60,7 +66,7 @@ export function Sheet(props: SheetProps) {
 }
 
 function SheetBody({
-  visible, onClose, onGone, hosted, title, subtitle, children, footer, scroll = true, locked = false, tall = false, testID,
+  visible, onClose, onGone, hosted, title, subtitle, children, footer, scroll = true, locked = false, closable = true, tall = false, testID,
 }: SheetProps & { hosted: boolean; onGone: () => void }) {
   const colors = useThemeColors();
   const t = useT();
@@ -93,12 +99,15 @@ function SheetBody({
     y.set(withTiming(h.get(), { duration: 200, easing: EASE_OUT }, () => { scheduleOnRN(onGone); }));
   }, [visible, h, y, onGone]);
 
-  // Системное «назад»: в своём окне его ловит Modal, в корне — мы сами.
+  // Системное «назад»: в своём окне его ловит Modal, в корне — мы сами. Подписка
+  // одна на всё время: новая встала бы впереди вопроса, который лежит сверху.
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
   useEffect(() => {
     if (!hosted || !visible) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => { onClose(); return true; });
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => { close.current(); return true; });
     return () => sub.remove();
-  }, [hosted, visible, onClose]);
+  }, [hosted, visible]);
 
   const pans = useMemo(() => {
     const make = (content: boolean) => Gesture.Pan()
@@ -140,7 +149,7 @@ function SheetBody({
   return (
     <View accessibilityViewIsModal onAccessibilityEscape={onClose} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, justifyContent: "flex-end" }}>
       <Animated.View style={[{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.bg.overlayDark }, shade]}>
-        <Pressable onPress={onClose} accessibilityLabel={t("Закрыть", "Yopish")} accessibilityRole="button" style={{ flex: 1 }} />
+        <Pressable onPress={onClose} accessible={closable} accessibilityLabel={t("Закрыть", "Yopish")} accessibilityRole="button" style={{ flex: 1 }} />
       </Animated.View>
       <Animated.View
         testID={testID}

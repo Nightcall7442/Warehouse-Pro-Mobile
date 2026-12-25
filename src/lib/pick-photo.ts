@@ -1,7 +1,7 @@
-import { Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { tt } from "../i18n";
 import { notify } from "../store/toast";
+import { ask } from "./ask";
 import { openAppSettings } from "./outside";
 
 /** Карточку магазина и лицо кадрируют; у снимка-доказательства полка нужна целиком. */
@@ -15,7 +15,7 @@ const urisOf = (res: ImagePicker.ImagePickerResult): string[] => (res.canceled ?
 export async function allowCamera(): Promise<boolean> {
   const { granted } = await ImagePicker.requestCameraPermissionsAsync();
   if (granted) return true;
-  Alert.alert(tt("Нет доступа", "Ruxsat yo'q"), tt("Разрешите доступ к камере в настройках", "Sozlamalarda kameraga ruxsat bering"), [
+  ask(tt("Нет доступа", "Ruxsat yo'q"), tt("Разрешите доступ к камере в настройках", "Sozlamalarda kameraga ruxsat bering"), [
     { text: tt("Отмена", "Bekor"), style: "cancel" },
     { text: tt("Настройки", "Sozlamalar"), onPress: openAppSettings },
   ]);
@@ -50,9 +50,9 @@ export async function choosePhotos({ crop, limit = 1 }: Pick & { limit?: number 
  * него, и в галерее его ещё нет. onPhoto получает адрес файла на телефоне.
  */
 export function askPhoto(title: string, onPhoto: (uri: string) => void): void {
-  Alert.alert(title, undefined, [
-    { text: tt("Сделать фото", "Rasmga olish"), onPress: () => { void takePhoto({ crop: true }).then(uri => { if (uri) onPhoto(uri); }); } },
-    { text: tt("Выбрать из галереи", "Galereyadan tanlash"), onPress: () => { void choosePhotos({ crop: true }).then(([uri]) => { if (uri) onPhoto(uri); }); } },
+  ask(title, undefined, [
+    { text: tt("Сделать фото", "Rasmga olish"), icon: "camera", onPress: () => { void takePhoto({ crop: true }).then(uri => { if (uri) onPhoto(uri); }); } },
+    { text: tt("Выбрать из галереи", "Galereyadan tanlash"), icon: "image", onPress: () => { void choosePhotos({ crop: true }).then(([uri]) => { if (uri) onPhoto(uri); }); } },
     { text: tt("Отмена", "Bekor"), style: "cancel" },
   ]);
 }

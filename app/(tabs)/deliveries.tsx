@@ -6,7 +6,7 @@
  * которой едут; остальные строками, и весь день виден сразу.
  */
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -31,6 +31,7 @@ import { useRoute } from "../../src/hooks/useRoute";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
 import { useT } from "../../src/i18n";
+import { ask } from "../../src/lib/ask";
 import { callPhone, openMap } from "../../src/lib/outside";
 import { plural } from "../../src/lib/plural";
 import { nearestFirst, routeRows, spotOf, type RouteItem, type RoutePart } from "../../src/lib/route-rows";
@@ -93,7 +94,7 @@ export default function DeliveriesScreen() {
 
   const askTakeAll = useCallback(() => {
     const n = toTake.length;
-    Alert.alert(t("Выехал по всем?", "Hammasiga yo'lga chiqdingizmi?"), t(`${n} ${plural(n, "точка", "точки", "точек")} перейдут «в путь».`, `${n} ta nuqta «yo'lda»ga o'tadi.`), [
+    ask(t("Выехал по всем?", "Hammasiga yo'lga chiqdingizmi?"), t(`${n} ${plural(n, "точка", "точки", "точек")} перейдут «в путь».`, `${n} ta nuqta «yo'lda»ga o'tadi.`), [
       { text: t("Отмена", "Bekor"), style: "cancel" },
       { text: t("Выехал", "Yo'lga chiqdim"), onPress: () => { setLeaving(true); void takeAllOut(toTake).finally(() => setLeaving(false)); } },
     ]);

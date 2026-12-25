@@ -5,7 +5,7 @@
  * полки. Сам отчёт — черновик, снимки, отправка без связи — в useVisitReport.
  */
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import Feather from "@expo/vector-icons/Feather";
 import { useQuery } from "@tanstack/react-query";
@@ -31,6 +31,7 @@ import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
 import { PHOTOS_MAX, useVisitReport } from "../../src/hooks/useVisitReport";
 import { useT } from "../../src/i18n";
+import { ask } from "../../src/lib/ask";
 import { errorText } from "../../src/lib/error-text";
 import { pickGoods, prepareGoods } from "../../src/lib/goods";
 import { useThemeColors } from "../../src/store/theme";
@@ -99,14 +100,14 @@ export default function MerchandiserVisitScreen() {
   const confirm = () => {
     const summary = t(`${photos.length} фото · есть ${onShelf} · нет ${checked - onShelf} · не проверено ${total - checked}`, `${photos.length} ta rasm · bor ${onShelf} · yo'q ${checked - onShelf} · tekshirilmagan ${total - checked}`);
     if (photos.length === 0) {
-      Alert.alert(t("Без фото визит не будет подтверждён", "Rasmsiz tashrif tasdiqlanmaydi"), summary, [
+      ask(t("Без фото визит не будет подтверждён", "Rasmsiz tashrif tasdiqlanmaydi"), summary, [
         { text: t("Снять фото", "Rasmga olish"), onPress: () => { void shoot(); } },
         { text: t("Отправить без фото", "Rasmsiz yuborish"), style: "destructive", onPress: submit },
         { text: t("Отмена", "Bekor"), style: "cancel" },
       ]);
       return;
     }
-    Alert.alert(t("Отправить отчёт?", "Hisobot yuborilsinmi?"), summary, [
+    ask(t("Отправить отчёт?", "Hisobot yuborilsinmi?"), summary, [
       { text: t("Отмена", "Bekor"), style: "cancel" },
       { text: t("Отправить", "Yuborish"), onPress: submit },
     ]);

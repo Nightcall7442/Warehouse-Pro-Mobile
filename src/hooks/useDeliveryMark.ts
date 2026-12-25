@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from "react";
-import { Alert } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import type { CompleteDeliveryInput, Delivery } from "../api";
 import { tt } from "../i18n";
+import { ask } from "../lib/ask";
 import { errorText } from "../lib/error-text";
 import { haptic } from "../lib/haptics";
 import { ownerOrThrow, reportNotQueued } from "../lib/offline-guard";
@@ -83,7 +83,7 @@ export function useDeliveryMark(): DeliveryMark {
       void qc.invalidateQueries({ queryKey: ["order"] });
       // Товар уже отдан, деньги взяты: такое закрывают рукой, а не ловят глазами.
       if (action.type === "markOutForDelivery") notify.error(outcome.why);
-      else Alert.alert(tt("Отметка не принята", "Belgi qabul qilinmadi"), outcome.why);
+      else ask(tt("Отметка не принята", "Belgi qabul qilinmadi"), outcome.why);
       return false;
     } finally {
       running.current.delete(order.id);

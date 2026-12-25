@@ -1,7 +1,7 @@
 import { useCallback, useRef } from "react";
-import { Alert } from "react-native";
 import { useNavigation, usePreventRemove } from "expo-router/react-navigation";
 import { useT } from "../i18n";
+import { ask } from "../lib/ask";
 
 /**
  * Уход с формы, в которой что-то есть, — с вопросом.
@@ -20,7 +20,7 @@ export function useLeaveGuard(dirty: boolean, words?: { title: string; text: str
   usePreventRemove(dirty, ({ data }) => {
     const go = () => navigation.dispatch(data.action);
     if (done.current) { go(); return; }
-    Alert.alert(
+    ask(
       words?.title ?? t("Выйти без сохранения?", "Saqlamasdan chiqilsinmi?"),
       words?.text ?? t("Заполненное пропадёт.", "Kiritilganlar yo'qoladi."),
       [

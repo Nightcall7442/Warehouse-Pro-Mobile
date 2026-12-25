@@ -6,10 +6,11 @@
  * платежом — в офисе деньги принимают по заказам.
  */
 import React, { useMemo, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { PayWay } from "../../api";
 import { useDebtPayment } from "../../hooks/useDebtPayment";
 import { useLang, useT } from "../../i18n";
+import { ask } from "../../lib/ask";
 import { dayMonth, moment } from "../../lib/dates";
 import { spreadPayment, type ShopDebt } from "../../lib/my-debts";
 import { parseSum } from "../../lib/order-money";
@@ -63,7 +64,7 @@ export function CollectWindow({ visible, shop, onClose }: { visible: boolean; /*
   const close = () => {
     if (paying) return;
     if (!dirty) { onClose(); return; }
-    Alert.alert(t("Закрыть без записи?", "Yozmasdan yopasizmi?"), t("Оплата не будет записана.", "To'lov yozilmaydi."), [
+    ask(t("Закрыть без записи?", "Yozmasdan yopasizmi?"), t("Оплата не будет записана.", "To'lov yozilmaydi."), [
       { text: t("Остаться", "Qolish"), style: "cancel" },
       { text: t("Закрыть", "Yopish"), style: "destructive", onPress: onClose },
     ]);

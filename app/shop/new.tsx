@@ -1,6 +1,6 @@
 // Warehouse Pro — анкета нового магазина.
 import React, { useState } from "react";
-import { Alert, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import type { CreateShopInput } from "../../src/api";
 import { KeyboardSpace } from "../../src/components/KeyboardSpace";
@@ -16,6 +16,7 @@ import { useLeaveGuard } from "../../src/hooks/useLeaveGuard";
 import { useNewPhoto } from "../../src/hooks/useNewPhoto";
 import { useShopPoint } from "../../src/hooks/useShopPoint";
 import { useT } from "../../src/i18n";
+import { ask } from "../../src/lib/ask";
 import { errorText } from "../../src/lib/error-text";
 import { haptic } from "../../src/lib/haptics";
 import { photoNow } from "../../src/lib/keep-photo";
@@ -99,7 +100,7 @@ export default function NewShopScreen() {
     haptic("error");
     setRefusal(outcome.result === "refused" ? outcome.why : null);
     if (outcome.result === "refused") { notify.error(outcome.why); return; }
-    Alert.alert(
+    ask(
       t("Магазин НЕ сохранён", "Do'kon SAQLANMADI"),
       t("На телефоне нет места. Освободите место и нажмите «Создать» ещё раз — повтор не создаст второй магазин.", "Telefonda joy yo'q. Joy bo'shating va «Yaratish»ni yana bosing — ikkinchi do'kon yaratilmaydi."),
     );

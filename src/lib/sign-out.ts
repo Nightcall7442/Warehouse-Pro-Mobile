@@ -1,5 +1,5 @@
-import { Alert } from "react-native";
 import { tt } from "../i18n";
+import { ask } from "./ask";
 import { unsentNow, unsentWords } from "./unsent";
 
 /**
@@ -16,7 +16,7 @@ export function confirmSignOut(signOut: () => void): void {
   const stay = { text: tt("Остаться", "Qolish"), style: "cancel" as const };
 
   if (total + refused === 0) {
-    Alert.alert(tt("Выйти из аккаунта?", "Hisobdan chiqilsinmi?"), tt("Чтобы войти снова, понадобится пароль.", "Qayta kirish uchun parol kerak bo'ladi."), [
+    ask(tt("Выйти из аккаунта?", "Hisobdan chiqilsinmi?"), tt("Чтобы войти снова, понадобится пароль.", "Qayta kirish uchun parol kerak bo'ladi."), [
       stay, { text: tt("Выйти", "Chiqish"), style: "destructive", onPress: signOut },
     ]);
     return;
@@ -25,7 +25,7 @@ export function confirmSignOut(signOut: () => void): void {
     total > 0 && tt(`Ещё не отправлено: ${words}. Это уйдёт, только когда вы снова войдёте на этом телефоне — лучше дождитесь связи.`, `Hali yuborilmagan: ${words}. Bular faqat shu telefonda qayta kirganingizda yuboriladi — yaxshisi, aloqani kuting.`),
     refused > 0 && tt(`Сервер не принял: ${refused}. Посмотрите их перед выходом.`, `Server qabul qilmadi: ${refused} ta. Chiqishdan oldin ko'rib chiqing.`),
   ].filter(Boolean).join("\n\n");
-  Alert.alert(tt("Не всё отправлено", "Hammasi yuborilmagan"), what, [
+  ask(tt("Не всё отправлено", "Hammasi yuborilmagan"), what, [
     stay, { text: tt("Всё равно выйти", "Baribir chiqish"), style: "destructive", onPress: signOut },
   ]);
 }

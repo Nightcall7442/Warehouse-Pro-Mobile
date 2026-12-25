@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useT } from "../i18n";
+import { ask } from "../lib/ask";
 import { errorText } from "../lib/error-text";
 import { haptic } from "../lib/haptics";
 import { dropPhoto, keepPhoto } from "../lib/keep-photo";
@@ -126,7 +126,7 @@ export function useVisitReport({ planId, shopId, shopName }: { planId: number; s
 
       const marked = Object.keys(kept.present).length;
       const shots = kept.photos.length;
-      Alert.alert(
+      ask(
         t("Продолжить черновик?", "Qoralamani davom ettirasizmi?"),
         t(`Отчёт по этому визиту начат, но не отправлен: ${shots} фото, отмечено ${marked} ${plural(marked, "товар", "товара", "товаров")}.`,
           `Bu tashrif hisoboti boshlangan, lekin yuborilmagan: ${shots} ta rasm, ${marked} ta mahsulot belgilangan.`),
@@ -164,7 +164,7 @@ export function useVisitReport({ planId, shopId, shopName }: { planId: number; s
       setState("filling");
       haptic("error");
       if (outcome.result === "refused") notify.error(t(`Отчёт не принят: ${outcome.why}`, `Hisobot qabul qilinmadi: ${outcome.why}`));
-      else Alert.alert(
+      else ask(
         t("Отчёт НЕ сохранён", "Hisobot SAQLANMADI"),
         t("На телефоне нет места. Освободите место и отправьте отчёт ещё раз, не закрывая этот экран.", "Telefonda joy yo'q. Joy bo'shatib, bu ekranni yopmasdan hisobotni qayta yuboring."),
       );

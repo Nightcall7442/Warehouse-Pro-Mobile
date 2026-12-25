@@ -1,7 +1,7 @@
-import { Alert } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { movePlans, removePlans, type Plan } from "../api";
 import { useT } from "../i18n";
+import { ask } from "../lib/ask";
 import { errorText } from "../lib/error-text";
 import { plural } from "../lib/plural";
 import { VISIT_FIGURES } from "../lib/stale-keys";
@@ -55,7 +55,7 @@ export function useVisitChanges(onDone: () => void) {
   const askRemove = (plans: readonly Plan[]) => {
     const n = plans.length;
     if (tooMany(n)) return;
-    Alert.alert(
+    ask(
       n === 1 ? t("Снять визит?", "Tashrif olib tashlansinmi?") : t(`Снять ${n} ${plural(n, "визит", "визита", "визитов")}?`, `${n} ta tashrif olib tashlansinmi?`),
       n === 1 ? t(`«${plans[0].shopName ?? ""}» пропадёт из плана сотрудника.`, `«${plans[0].shopName ?? ""}» xodim rejasidan yo'qoladi.`) : t("Они пропадут из плана сотрудников.", "Ular xodimlar rejasidan yo'qoladi."),
       [

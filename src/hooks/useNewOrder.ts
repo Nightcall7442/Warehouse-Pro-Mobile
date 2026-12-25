@@ -6,11 +6,11 @@
  * после выбора магазина — сразу с проверки: товары уже набраны.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { getRepeatDraft, type Product, type Shop } from "../api";
 import { useT } from "../i18n";
+import { ask } from "../lib/ask";
 import { bumpLine, parseStock, putLine, stepDown, stepUp, type CartLine } from "../lib/cart";
 import { formatQty } from "../lib/units";
 import { haptic } from "../lib/haptics";
@@ -221,7 +221,7 @@ export function useNewOrder() {
       if (fixing) { proceed(); return; }
       const forShop = d.shop ? t(` для ${d.shop.name}`, `: ${d.shop.name}`) : "";
       const n = d.lines.length;
-      Alert.alert(
+      ask(
         t("Продолжить черновик?", "Qoralamani davom ettirasizmi?"),
         t(`Найден неотправленный заказ${forShop} (${n} ${plural(n, "товар", "товара", "товаров")})`, `Yuborilmagan buyurtma topildi${forShop} (${n} ta mahsulot)`),
         [

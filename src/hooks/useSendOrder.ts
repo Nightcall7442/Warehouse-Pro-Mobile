@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
-import { Alert } from "react-native";
 import type { CreateOrderInput } from "../api";
 import { useT } from "../i18n";
+import { ask } from "../lib/ask";
 import type { CartLine } from "../lib/cart";
 import { errorText } from "../lib/error-text";
 import { haptic } from "../lib/haptics";
@@ -80,7 +80,7 @@ export function useSendOrder() {
       // На рабочих телефонах кончается место: заказ остался бы только в памяти и
       // не пережил бы выгрузки приложения. Окно, а не сообщение: сообщение
       // затрёт следующее, а окно закроют рукой — значит прочтут.
-      Alert.alert(
+      ask(
         t("Заказ НЕ сохранён", "Buyurtma SAQLANMADI"),
         t("На телефоне нет места, заказ не записался. Он остался на экране как черновик — освободите место и попробуйте снова или продиктуйте заказ в офис. Не закрывайте экран.", "Telefonda joy yo'q, buyurtma yozilmadi. U ekranda qoralama sifatida qoldi — joy bo'shatib, qayta urinib ko'ring yoki buyurtmani ofisga aytib bering. Ekranni yopmang."),
       );

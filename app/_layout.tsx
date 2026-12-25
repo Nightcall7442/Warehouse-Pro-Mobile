@@ -37,6 +37,7 @@ import { ToastHost } from "../src/components/Toast";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { OfflineBanner } from "../src/components/OfflineBanner";
 import { SheetHost } from "../src/components/kit/SheetHost";
+import { AskHost } from "../src/components/kit/AskHost";
 import { useSheetOpen } from "../src/components/kit/sheet-store";
 import { LockScreen } from "../src/components/LockScreen";
 import { EngineLocator } from "../src/components/gps/EngineLocator";
@@ -243,6 +244,7 @@ export default function RootLayout() {
             </UnderSheet>
             </OfflineBanner>
             <SheetHost />
+            <AskHost />
             {/* Над шторкой: «не удалось» из неё иначе осталось бы под ней. */}
             <ToastHost />
             {/* Поверх всего: экран блокировки по простою. Ниже Stack, чтобы

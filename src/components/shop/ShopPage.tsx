@@ -1,6 +1,6 @@
 /** Карточка магазина: кто это, сколько должен, что с ним можно сделать и что он брал. */
 import React, { useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -12,6 +12,7 @@ import { useScrollBar } from "../../hooks/useScrollBar";
 import { useShopLight } from "../../hooks/useShopLights";
 import { useTodayPlans } from "../../hooks/useTodayPlans";
 import { useT } from "../../i18n";
+import { ask } from "../../lib/ask";
 import { mapUrl } from "../../lib/courier-route";
 import { clock } from "../../lib/dates";
 import { errorText } from "../../lib/error-text";
@@ -71,7 +72,7 @@ export function ShopPage({ shop, role, staleAt, refetch, onEdit }: {
       notify.success(t("Фото обновлено", "Rasm yangilandi"));
     },
     // Окном, а не тостом: человек уже отошёл от витрины, и снимок пропал бы молча.
-    onError: (e: Error, uri) => Alert.alert(t("Фото не загрузилось", "Rasm yuklanmadi"), errorText(e), [
+    onError: (e: Error, uri) => ask(t("Фото не загрузилось", "Rasm yuklanmadi"), errorText(e), [
       { text: t("Отмена", "Bekor"), style: "cancel" },
       { text: t("Повторить", "Qayta urinish"), onPress: () => photo.mutate(uri) },
     ]),
