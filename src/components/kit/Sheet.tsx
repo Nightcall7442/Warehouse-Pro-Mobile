@@ -41,13 +41,15 @@ export interface SheetProps {
   closable?: boolean;
   /** Уехала совсем. */
   onGone?: () => void;
+  /** В ней сразу набирают: клавиатура от поиска под ней переходит к её полю, а не прячется, чтобы тут же встать снова. */
+  typing?: boolean;
   /** Занять почти весь экран сразу: списки с поиском. */
   tall?: boolean;
   testID?: string;
 }
 
 export function Sheet(props: SheetProps) {
-  const { visible, onClose, onGone } = props;
+  const { visible, onClose, onGone, typing } = props;
   const hosted = useSheetHost(s => s.mounted) && Platform.OS !== "ios";
   // Пока шторка уезжает, она ещё на экране — поэтому «показана» живёт дольше «открыта».
   const [shown, setShown] = useState(visible);
@@ -64,8 +66,8 @@ export function Sheet(props: SheetProps) {
   useEffect(() => {
     if (was.current === visible) return;
     was.current = visible;
-    Keyboard.dismiss();
-  }, [visible]);
+    if (!visible || !typing) Keyboard.dismiss();
+  }, [visible, typing]);
   if (!shown) return null;
 
   const body = <OnBackdrop value><SheetBody {...props} hosted={hosted} onGone={gone} /></OnBackdrop>;

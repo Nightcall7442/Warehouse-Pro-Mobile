@@ -198,6 +198,28 @@ describe("шторка", () => {
     dismiss.mockRestore();
   });
 
+  it("в шторке сразу набирают — клавиатура от поиска переходит к её полю, не прячась; закрылась — спрятана", async () => {
+    const dismiss = jest.spyOn(Keyboard, "dismiss");
+    const typing = (visible: boolean) => <><SheetHost /><InputField testID="search" label="Поиск" value="" onChange={noop} /><Sheet visible={visible} typing onClose={noop} testID="sheet"><InputField testID="amount" label="Сколько" value="" onChange={noop} autoFocus /></Sheet></>;
+    const r = render(typing(false));
+    tapField(field("search"));
+    r.rerender(typing(true));
+    await keyboardAway();
+    expect(typingIn()).toBe(field("amount"));
+    expect(dismiss).not.toHaveBeenCalled();
+    r.rerender(typing(false));
+    await keyboardAway();
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("sheet")).toBeNull();
+    expect(hung).toEqual([]);
+    dismiss.mockRestore();
+    // Курсор в такой шторке ставит она сама: без него клавиатура осталась бы от чужого поля.
+    const typers = [...files("app"), ...files("src/components")].filter(file => /<Sheet\b[^>]*\styping\b/.test(read(file)));
+    expect(typers).toEqual(["src/components/goods/AmountWindow.tsx"]);
+    expect(read(typers[0])).toContain("autoFocus={!toDiscount}");
+    expect(read(typers[0])).toContain("autoFocus={toDiscount}");
+  });
+
   it("клавиатура уже стояла — шторка сразу над ней: события об этом не будет", () => {
     const Lift = () => { const { height, lift } = useKeyboardLift(); return <Text testID="lift">{`${height} ${lift.get()}`}</Text>; };
     const kb = Keyboard as unknown as { metrics?: () => { height: number } | undefined };
