@@ -375,7 +375,7 @@ export function PlanCard({ plan, showCity, dimmed, loading, onVisit, onSkip }: {
   const doneInk = readableInk(colors.accent.success);
 
   return (
-    <View style={{ backgroundColor: colors.bg.card, borderRadius: Radii.xl, padding: 14, marginBottom: 10, ...Shadows.panel, opacity: dimmed ? 0.6 : 1 }}>
+    <View collapsable={false} style={{ backgroundColor: colors.bg.card, borderRadius: Radii.xl, padding: 14, marginBottom: 10, ...Shadows.panel, opacity: dimmed ? 0.6 : 1 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: Typography.fontSemibold, fontSize: 15, color: colors.text.primary }}>{plan.shopName ?? t("Магазин", "Do'kon")}</Text>

@@ -128,7 +128,7 @@ export default function MerchandiserVisitScreen() {
         </View>
       ) : <>
         {/* Пока отчёт уходит, правка в него уже не попадёт — форма замирает. */}
-        <View style={{ flex: 1 }} pointerEvents={busy ? "none" : "auto"}>
+        <View collapsable={false} style={{ flex: 1 }} pointerEvents={busy ? "none" : "auto"}>
           <Animated.FlatList
             ref={listRef} testID="visit-checklist" data={shown} keyExtractor={productKey} renderItem={renderItem} extraData={draft}
             onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}

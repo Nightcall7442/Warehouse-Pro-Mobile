@@ -137,10 +137,16 @@ const PUSH = Platform.OS === "android" ? "ios_from_right" : "default";
 /** Страница-карточка («Новый магазин», «Рядом», отчёт) приходит снизу; на iOS так делает сама система. */
 const RISE = { headerShown: false, presentation: "modal", animation: Platform.OS === "android" ? "slide_from_bottom" : "default" } as const;
 
-/** Пока открыта шторка, экран под ней не читается вслух и не ловит фокус. */
+/**
+ * Пока открыта шторка, экран под ней не читается вслух и не ловит фокус.
+ *
+ * collapsable — обязательно: простой View Android не создаёт, пока у него нет
+ * такого признака. Без этого каждая шторка снимала с экрана всё приложение и
+ * ставила заново, уже внутрь него, а закрываясь — ещё раз.
+ */
 function UnderSheet({ children }: { children: React.ReactNode }) {
   const open = useSheetOpen();
-  return <View style={{ flex: 1 }} importantForAccessibility={open ? "no-hide-descendants" : "auto"}>{children}</View>;
+  return <View collapsable={false} style={{ flex: 1 }} importantForAccessibility={open ? "no-hide-descendants" : "auto"}>{children}</View>;
 }
 
 export default function RootLayout() {

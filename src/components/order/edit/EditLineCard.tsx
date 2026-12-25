@@ -39,7 +39,7 @@ export function EditLineCard({ line, product, onStep, onType, onDrop, onReturn }
   return (
     <View testID={`edit-line-${id}`} style={{ paddingHorizontal: Spacing.base, paddingVertical: Spacing.md, gap: Spacing.sm }}>
       <View style={{ flexDirection: "row", gap: Spacing.md }}>
-        <View style={{ opacity: gone ? 0.45 : 1 }}><ProductPic photo={product.photoUrl ?? line.product.photoUrl} size={48} /></View>
+        <View collapsable={false} style={{ opacity: gone ? 0.45 : 1 }}><ProductPic photo={product.photoUrl ?? line.product.photoUrl} size={48} /></View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={2} style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, lineHeight: 20, color: gone ? colors.text.tertiary : colors.text.primary, textDecorationLine: gone ? "line-through" : "none" }}>{name}</Text>
           {gone ? mark(dots(t("Убрано", "Olib tashlandi"), before), colors.status.dangerInk) : <>

@@ -31,7 +31,7 @@ export const GoodRow = React.memo(function GoodRow({ product, value, lastTime, t
   return (
     <View>
       <PressableRow onPress={() => onOpen(product)} accessibilityLabel={name} style={{ flexDirection: "row", gap: Spacing.md, paddingHorizontal: Spacing.md, paddingVertical: 10 }}>
-        <View testID={`${tag}-thumb-${id}`} style={{ opacity: w.has ? 1 : 0.45 }}><ProductPic photo={product.photoUrl} size={60} /></View>
+        <View collapsable={false} testID={`${tag}-thumb-${id}`} style={{ opacity: w.has ? 1 : 0.45 }}><ProductPic photo={product.photoUrl} size={60} /></View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={3} style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, lineHeight: 19, color: w.has ? colors.text.primary : colors.text.secondary }}>{name}</Text>
           {w.until ? <Text testID={`${tag}-sell-first-${id}`} numberOfLines={2} style={[small, { color: colors.status.warningInk }]}>{w.state} {w.until}</Text> : null}

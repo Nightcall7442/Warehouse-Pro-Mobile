@@ -70,7 +70,7 @@ function Profit({ back }: { back: number }) {
   if (!data) return isError ? <Failed title={t("Не удалось посчитать прибыль", "Foydani hisoblab bo'lmadi")} /> : <><ShimmerSkeleton height={190} radius={Radii.xxl} /><ShimmerSkeleton height={260} radius={Radii.xl} /></>;
   return (
     // Пока едет другой месяц, прежние числа приглушены: их легко принять за новые.
-    <View style={{ gap: Spacing.lg, opacity: isPlaceholderData ? 0.45 : 1 }}>
+    <View collapsable={false} style={{ gap: Spacing.lg, opacity: isPlaceholderData ? 0.45 : 1 }}>
       <FadeInItem><ProfitPlate pnl={data} /></FadeInItem>
       <ProfitParts now={data.current} />
       <ProfitDays pnl={data} title={t(`за ${monthTitle(back, lang)}`, `${monthTitle(back, lang)} oyida`)} />
