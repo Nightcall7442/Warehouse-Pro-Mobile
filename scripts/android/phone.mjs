@@ -340,6 +340,29 @@ export async function settled(find) {
   return rows;
 }
 
+/**
+ * Нажать одну из строк списка (all), когда они встали, и дождаться того, что за ней
+ * (next). Строки переставились в тот же миг — приложение такое касание не засчитывает,
+ * и человек нажимает ещё раз. А стояли на месте, и ничего не открылось — беда: люди
+ * так и говорили, «не нажимается».
+ */
+export async function pressRow(what, all, next, choose = rows => rows[0]) {
+  const where = rows => rows.map(n => `${n.id} ${n.y}`).join();
+  let row = null;
+  for (let i = 0; i < 3; i++) {
+    const rows = await settled(all);
+    const now = row ? rows.find(n => n.id === row.id) : choose(rows);
+    if (!now) break;
+    row = now;
+    press(row);
+    if (await see(next, 15)) return row;
+    const moved = where((await screen()).filter(all)) !== where(rows);
+    say(`  ? «${what}»: ${moved ? "строки переставились" : "касание не сработало"}, нажимаем ещё раз`);
+    if (!moved) trouble("касание по строке не сработало", [what], where(rows));
+  }
+  throw new Error(row ? `«${what}» нажали, а дальше не пошло` : `на экране нет «${what}»`);
+}
+
 // ── Вход ───────────────────────────────────────────────────────────────
 
 const fields = ui => ui.filter(isField);

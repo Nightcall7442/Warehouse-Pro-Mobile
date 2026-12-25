@@ -20,10 +20,12 @@
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
 import { came, job, openTab } from "./android/day.mjs";
-import { again, alive, APP, back, byId, finish, front, height, hideKeyboard, keyboard, name, orphan, phoneKeyboard, press, pressOver, reach, ROLE, roll, say, screen, see, settled, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
+import { again, alive, APP, back, byId, finish, front, height, hideKeyboard, keyboard, name, orphan, phoneKeyboard, press, pressOver, pressRow, reach, ROLE, roll, say, screen, see, settled, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
 import { me, newOrders, sql } from "./android/server.mjs";
 
 const SHOP = byId(/^order-shop-\d+$/);
+/** Что за магазином: товары, а набрали в каталоге — сразу проверка. */
+const NEXT = byId(/^(picker-search|order-submit)$/);
 const says = words => n => [n.desc, n.text, ...n.words].some(w => w.includes(words));
 const number = n => n.id.match(/\d+/)[0];
 /** Кому директор отдаёт продажу. */
@@ -57,15 +59,15 @@ async function pickShop(nth) {
   if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
   await fresh();
   if (taken === 0) roll();
-  const rows = inView(await settled(SHOP));
-  if (!rows.length) throw new Error("список пролистали, и магазинов на экране нет");
-  const row = rows[Math.min(nth, rows.length - 1)];
-  press(row);
   clean = false;
-  return number(row);
+  return number(await pressRow("магазин", SHOP, NEXT, rows => inView(rows)[Math.min(nth, inView(rows).length - 1)]));
 }
 
-const pickGoods = async () => { await tap("товар", byId(/^add-\d+$/), 30); await tap("Далее", byId("picker-done")); };
+const pickGoods = async () => {
+  await see(byId(/^add-\d+$/), 30);
+  await pressRow("товар", byId(/^add-\d+$/), byId("picker-done"));
+  await tap("Далее", byId("picker-done"));
+};
 
 /**
  * Магазин и товар — поиском, количество — числом, и клавиатуру при этом никто не

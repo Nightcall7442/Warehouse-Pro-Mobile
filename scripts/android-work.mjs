@@ -15,10 +15,10 @@
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
 import { came, job, openTab, PATIENT_S } from "./android/day.mjs";
-import { adb, APP, byId, finish, name, press, reach, say, screen, see, settled, shell, shot, signIn, sleep, start, tap, trouble } from "./android/phone.mjs";
+import { adb, APP, byId, finish, name, press, pressRow, reach, say, screen, see, settled, shell, shot, signIn, sleep, start, tap, trouble } from "./android/phone.mjs";
 import { connect, me, newOrders, sql } from "./android/server.mjs";
 
-const SHOP = byId(/^order-shop-\d+$/);
+const SHOP = byId(/^order-shop-\d+$/), GOODS = byId(/^(like-last-time|add-\d+)$/);
 /** Сегодня — по Ташкенту, как у приложения. */
 const plans = () => sql(`SELECT id, status, COALESCE(no_order_reason, ''), shop_id FROM daily_plans WHERE agent_id = ${me} AND plan_date = DATE(CONVERT_TZ(NOW(), @@session.time_zone, '+05:00')) ORDER BY id`);
 const planned = () => plans().filter(([, status]) => status === "planned").length;
@@ -39,8 +39,9 @@ async function order(what) {
   const [shop] = await settled(byId(free.id));
   if (!shop) throw new Error("магазин уехал с экрана");
   busy.add(number(shop));
-  press(shop);
-  await tap("товары", byId(/^(like-last-time|add-\d+)$/), 30);
+  await pressRow("магазин", byId(shop.id), GOODS);
+  await see(GOODS, 30);
+  await pressRow("товары", GOODS, byId("picker-done"));
   await tap("Далее", byId("picker-done"));
   if (!(await see(byId("order-submit")))) throw new Error("на экране нет «Подтвердить заказ»");
   shot([what, "проверка"]);

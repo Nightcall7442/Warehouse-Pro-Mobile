@@ -15,7 +15,7 @@
  * На эмуляторе уже стоит прежняя версия. Нужны сервер и DATABASE_URL.
  */
 import { came, job, openTab, PATIENT_S } from "./android/day.mjs";
-import { adb, APP, byId, finish, hideKeyboard, press, say, screen, see, shell, shot, signIn, sleep, start, tap, trouble, width } from "./android/phone.mjs";
+import { adb, APP, back, byId, finish, hideKeyboard, press, say, screen, see, shell, shot, signIn, sleep, start, tap, trouble, width } from "./android/phone.mjs";
 import { connect, newOrders } from "./android/server.mjs";
 
 /** Подпись или любое слово на кнопке: у прежней версии первым на ней стоит значок, и для системы он тоже буква. */
@@ -28,23 +28,32 @@ function shopIn(ui) {
   return ui.find(byId(/^order-shop-\d+$/)) ?? (list && ui.find(n => n.press && n.w > width * 0.7 && n.y > list.top && n.y < list.top + list.h));
 }
 
-/** Товар, который есть на складе: у прежней версии нажимается и пустой, только в заказ не ложится. */
-const goodIn = ui => ui.find(n => /^(add|picker-thumb)-\d+$/.test(n.id) && /^$|[1-9]/.test(ui.find(byId(`picker-stock-${n.id.split("-").pop()}`))?.text ?? ""));
+/**
+ * Товар, который есть на складе: у 1.0.0 нажимается и пустой, только в заказ не ложится.
+ * Там «в заказ» клала сама строка с картинкой, а с 1.1 картинка открывает окно
+ * количества — поэтому кнопка первой, картинка, только если кнопок нет вовсе.
+ */
+const goodIn = ui => [/^add-\d+$/, /^picker-thumb-\d+$/].map(tag => ui.find(n => tag.test(n.id)
+  && /^$|[1-9]/.test(ui.find(byId(`picker-stock-${n.id.split("-").pop()}`))?.text ?? ""))).find(Boolean);
 
 /** Дойти до «Подтвердить заказ». Экраны двух версий разные, слова на кнопках одни. */
 async function fill() {
-  let shop = false, goods = false;
+  // Когда нажали. Экран через шесть секунд тот же — касание пропало, и человек нажимает ещё раз.
+  let shop = 0, goods = 0;
+  const over = at => Date.now() - at > 6000;
   for (const until = Date.now() + 150_000; Date.now() < until;) {
     const ui = await screen(800);
     const ready = ui.find(said("Подтвердить заказ"));
     if (ready) return ready;
-    const item = goods ? null : goodIn(ui);
+    // Вместо «В заказ» открылось количество: закрыть — сперва клавиатуру, потом окно — и нажать снова.
+    if (ui.some(byId("amount-window"))) { goods = 0; back(); await sleep(900); continue; }
     const done = goods ? ui.find(byId("picker-done")) : null;
-    const row = shop || item ? null : shopIn(ui);
+    const item = done || !over(goods) ? null : goodIn(ui);
+    const row = item || !over(shop) ? null : shopIn(ui);
     // «Назад» ради клавиатуры могло закрыть и само окно товаров — тогда открыть его снова.
-    const next = item ?? done ?? row ?? ui.find(said("Продолжить")) ?? (shop && !goods ? ui.find(said("Добавить товар")) : null);
+    const next = done ?? item ?? row ?? ui.find(said("Продолжить")) ?? (shop && !goods ? ui.find(said("Добавить товар")) : null);
     if (!next) continue;
-    if (item) goods = true; else if (row) shop = true;
+    if (next === item) goods = Date.now(); else if (next === row) shop = Date.now();
     press(next);
     await sleep(900);
     hideKeyboard();
