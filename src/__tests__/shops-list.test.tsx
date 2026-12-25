@@ -37,7 +37,7 @@ import type { Shop } from "../api";
 import { useLangStore } from "../i18n";
 import { useAuthStore } from "../store/auth";
 import { useShopQueue } from "../store/shop-queue";
-import { ROUTE_LIMIT, distanceText, matchesShop, routeAround, routeUrl, shopAreas, shopRows, legsKm } from "../lib/shop-list";
+import { ROUTE_LIMIT, distanceText, routeAround, routeUrl, shopAreas, shopFinder, shopRows, legsKm } from "../lib/shop-list";
 
 const api = require("../api") as Record<string, jest.Mock>;
 const gps = require("expo-location") as Record<string, jest.Mock>;
@@ -63,8 +63,8 @@ describe("порядок списка", () => {
   it("поиск по всем магазинам, какой бы район ни стоял; телефон — по цифрам", () => {
     const list = [...all, shop(5, "Оила", 2, { phone: "+998 91 555-10-00" })];
     expect(names(shopRows(list, "area:Хива", "ближ", ME))).toEqual(["# Найдено 1", "Ближний"]);
-    expect(matchesShop(list[4], "91555")).toBe(true);
-    expect(matchesShop(list[4], "91 555 10")).toBe(true);
+    expect(shopFinder("91555")(list[4])).toBe(true);
+    expect(shopFinder("91 555 10")(list[4])).toBe(true);
     // Две цифры есть в любом телефоне — по ним не ищем, а «ул. 5» это адрес.
     expect(names(shopRows(list, "all", "ул. 5", ME))).toEqual(["# Найдено 1", "Оила"]);
   });

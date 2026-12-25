@@ -8,6 +8,7 @@
  */
 import type { MyDebt } from "../api";
 import { localDay } from "./dates";
+import { finder } from "./search-text";
 
 export interface OrderDebt {
   orderId: number;
@@ -83,9 +84,8 @@ export function debtTotals(shops: readonly ShopDebt[]): DebtTotals {
 }
 
 export function findDebts(shops: readonly ShopDebt[], search: string): ShopDebt[] {
-  const needle = search.trim().toLowerCase();
-  if (!needle) return [...shops];
-  return shops.filter(s => s.name.toLowerCase().includes(needle) || (s.address ?? "").toLowerCase().includes(needle) || s.orders.some(o => o.orderNumber.toLowerCase().includes(needle)));
+  const hit = finder(search);
+  return shops.filter(s => hit(s.name, s.address, ...s.orders.map(o => o.orderNumber)));
 }
 
 /** Одна сумма на несколько заказов: сначала закрываются старые. Заказ, до которого не дошло, в ответе — ноль. */
