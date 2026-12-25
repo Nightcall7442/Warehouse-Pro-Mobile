@@ -38,7 +38,8 @@ const apiMock = api as unknown as Record<string, jest.Mock>;
 const SUGAR = { id: 7, name: "Сахар 1 кг", unitPrice: "9000.00", available: "8.000", unit: "kg", tiers: null };
 const LINE = { productId: 7, name: "Сахар 1 кг", unitPrice: 9000, quantity: "12", discount: "0", available: 100, unit: "kg" };
 const WHY = "Недостаточно «Сахар 1 кг»: осталось 8";
-const TOMORROW = new Date(Date.now() + 26 * 3_600_000).toISOString();
+/** Завтра в полдень: «через 26 часов» поздним вечером — уже послезавтра. */
+const TOMORROW = (() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(12, 0, 0, 0); return d.toISOString(); })();
 
 /** Запись очереди: набрана без связи, сервер её потом не принял. */
 const refused = (over: object = {}, input: object = {}) => ({
