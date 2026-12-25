@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { Tabs } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/tabs";
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,6 +15,7 @@ import { CSS_EASE_OUT, SMALL_MS } from "../../src/lib/motion";
 import { PressableScale } from "../../src/components/Animated";
 import { InLanguage } from "../../src/components/InLanguage";
 import { useT } from "../../src/i18n";
+import { FitText } from "../../src/components/kit/FitText";
 
 /*
   Открытая вкладка — значок залитый, остальные — контуром. Это видно боковым
@@ -142,19 +143,20 @@ function CustomTabBar(props: BottomTabBarProps) {
               }} />
               <Ionicons name={isFocused ? icon : `${icon}-outline`} size={22} color={isFocused ? colors.tab.active : colors.tab.inactive} />
             </View>
-            <Text
+            <FitText
+              side="center"
+              least={0.8}
               maxFontSizeMultiplier={1.2}
+              box={{ marginTop: 3 }}
               style={{
                 fontSize: 11,
                 lineHeight: 14,
                 fontFamily: isFocused ? Typography.fontSemibold : Typography.fontMedium,
                 color: isFocused ? colors.text.primary : colors.tab.inactive,
-                marginTop: 3,
               }}
-              numberOfLines={1}
             >
               {label}
-            </Text>
+            </FitText>
           </PressableScale>
         );
       })}

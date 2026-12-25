@@ -1,11 +1,12 @@
 /** Небольшая кнопка внутри карточки: «Повторить», «Готово», «Маршрут». */
 import React from "react";
-import { ActivityIndicator, Text, type StyleProp, type ViewStyle } from "react-native";
+import { ActivityIndicator, type StyleProp, type ViewStyle } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
 import { PressableScale } from "../Animated";
 import { useWell } from "./tone";
+import { FitText } from "./FitText";
 
 /** solid — главное действие карточки, оно одно; brand — рядом с ним; quiet — всё остальное. */
 export type MiniTone = "solid" | "brand" | "quiet" | "danger";
@@ -34,7 +35,7 @@ export function MiniButton({ label, icon, tone = "brand", onPress, busy, disable
       }, style]}
     >
       {busy ? <ActivityIndicator size="small" color={ink} /> : icon ? <Feather name={icon} size={label ? 16 : 18} color={ink} /> : null}
-      {label ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.2} style={{ flexShrink: 1, fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: ink }}>{label}</Text> : null}
+      {label ? <FitText maxFontSizeMultiplier={1.2} box={{ flexShrink: 1 }} style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, color: ink }}>{label}</FitText> : null}
     </PressableScale>
   );
 }

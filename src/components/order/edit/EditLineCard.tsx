@@ -16,6 +16,7 @@ import { PressableScale } from "../../Animated";
 import { AmountControl } from "../../goods/AmountControl";
 import { MiniButton } from "../../kit/MiniButton";
 import { ProductPic } from "../../kit/ProductPic";
+import { FitText } from "../../kit/FitText";
 
 export function EditLineCard({ line, product, onStep, onType, onDrop, onReturn }: {
   line: EditLine;
@@ -60,7 +61,7 @@ export function EditLineCard({ line, product, onStep, onType, onDrop, onReturn }
       {gone ? null : (
         <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>
           <AmountControl line compact id={id} name={name} value={amount} stock={stock} onBump={onStep} onType={onType} />
-          <Text testID={`edit-total-${id}`} accessibilityLabel={dots(name, formatMoney(editLineTotal(line)))} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ flex: 1, minWidth: 0, textAlign: "right", fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(editLineTotal(line))}</Text>
+          <FitText side="right" box={{ flex: 1, minWidth: 0 }} testID={`edit-total-${id}`} accessibilityLabel={dots(name, formatMoney(editLineTotal(line)))} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(editLineTotal(line))}</FitText>
         </View>
       )}
     </View>

@@ -31,6 +31,7 @@ import { OnBackdrop, useWell } from "../../kit/tone";
 import { TopBar } from "../../kit/TopBar";
 import { PromisedDelivery } from "../PromisedDelivery";
 import { OrderLineCard } from "./OrderLineCard";
+import { FitText } from "../../kit/FitText";
 
 /** Товар строки: из каталога магазина, а пока его нет — из самой строки. */
 const productOf = (l: CartLine, known?: Product): Product =>
@@ -111,7 +112,7 @@ export function CheckStep({ order }: { order: NewOrder }) {
         {lines.length > 0 ? (
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: Spacing.md }}>
             <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: Typography.fontMedium, fontSize: Typography.size.base, color: colors.text.secondary }}>{dots(count, units > 0 && t(`${formatQty(units)} ед.`, `${formatQty(units)} birlik`))}</Text>
-            <Text testID="order-total" numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, textAlign: "right", fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xl, lineHeight: 27, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(total)}</Text>
+            <FitText side="right" box={{ flex: 1 }} testID="order-total" style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xl, lineHeight: 27, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(total)}</FitText>
           </View>
         ) : null}
         {blocked ? (
@@ -153,7 +154,7 @@ function PayWays({ value, onChange }: { value: PayWay; onChange: (way: PayWay) =
             style={{ flexGrow: 1, flexBasis: "46%", minHeight: 52, flexDirection: "row", alignItems: "center", gap: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radii.lg, borderCurve: "continuous", backgroundColor: on ? colors.brand.primaryDim : well }}>
             {/* Галочка встаёт на место значка: рядом с ней «Наличные» крупным шрифтом телефона не умещались. */}
             <Feather name={on ? "check" : w.icon} size={18} color={on ? ink : colors.text.secondary} />
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.3} style={{ flex: 1, fontFamily: on ? Typography.fontBold : Typography.fontMedium, fontSize: Typography.size.base, color: ink }}>{w.label}</Text>
+            <FitText box={{ flex: 1 }} maxFontSizeMultiplier={1.3} style={{ fontFamily: on ? Typography.fontBold : Typography.fontMedium, fontSize: Typography.size.base, color: ink }}>{w.label}</FitText>
           </PressableScale>
         );
       })}

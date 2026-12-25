@@ -14,6 +14,7 @@ import { Radii, Typography } from "../../theme";
 import { PressableScale } from "../Animated";
 import { MiniButton } from "../kit/MiniButton";
 import { usePlaceWords } from "./goods-place";
+import { FitText } from "../kit/FitText";
 
 const AMOUNT_HEIGHT = 44;
 
@@ -65,7 +66,7 @@ export function AmountControl({ id, name, value, stock, compact, line, onBump, o
       {step("minus", t("Меньше", "Kamroq"), -1, line === true && value <= 1)}
       <PressableScale testID={line ? `line-amount-${id}` : `amount-${id}`} onPress={onType} haptic="none" accessibilityLabel={t(`${name}: ${qty(value)}. Набрать число`, `${name}: ${qty(value)}. Sonini yozish`)} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
         style={{ flexGrow: compact ? 0 : 1, flexShrink: 1, minWidth: 30, height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center" }}>
-        <Text accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.accent.primary, fontVariant: ["tabular-nums"] }}>{qty(value)}</Text>
+        <FitText accessibilityLiveRegion="polite" maxFontSizeMultiplier={1.2} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.accent.primary, fontVariant: ["tabular-nums"] }}>{qty(value)}</FitText>
       </PressableScale>
       {step("plus", t("Больше", "Ko'proq"), 1, full)}
     </View>

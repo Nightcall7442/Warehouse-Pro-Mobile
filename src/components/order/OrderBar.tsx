@@ -10,6 +10,7 @@ import { Radii, Spacing, Typography } from "../../theme";
 import { FadeInItem, PressableScale } from "../Animated";
 import { usePlaceWords } from "../goods/goods-place";
 import { MiniButton } from "../kit/MiniButton";
+import { FitText } from "../kit/FitText";
 
 export function OrderBar({ count, total, action, onAction, onClear, testID, actionID, style }: {
   count: number;
@@ -32,7 +33,7 @@ export function OrderBar({ count, total, action, onAction, onClear, testID, acti
       <View testID={testID} style={{ flexDirection: "row", alignItems: "center", gap: Spacing.xs, minHeight: 64, paddingLeft: Spacing.base, paddingRight: 10, borderRadius: Radii.xl, borderCurve: "continuous", backgroundColor: bg, boxShadow: isDark ? "0 8px 24px rgba(0,0,0,0.45)" : "0 8px 24px rgba(19,32,30,0.28)" }}>
         <View accessible accessibilityLabel={`${place.taken(goods)}, ${sum}`} style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: quiet }} numberOfLines={1}>{goods}</Text>
-          <Text style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.lg, lineHeight: 23, color: ink, fontVariant: ["tabular-nums"] }} numberOfLines={1} adjustsFontSizeToFit>{sum}</Text>
+          <FitText style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.lg, lineHeight: 23, color: ink, fontVariant: ["tabular-nums"] }}>{sum}</FitText>
         </View>
         {onClear ? (
           <PressableScale accessibilityLabel={t("Очистить корзину", "Savatni tozalash")} onPress={onClear} hitSlop={{ top: 4, bottom: 4, left: 4, right: 0 }} style={{ width: 40, height: 44, alignItems: "center", justifyContent: "center" }}>

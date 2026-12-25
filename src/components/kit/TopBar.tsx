@@ -16,6 +16,7 @@ import { Radii, Spacing, Typography } from "../../theme";
 import { useT } from "../../i18n";
 import { PressableScale } from "../Animated";
 import { TOP_BAR_HEIGHT } from "./sizes";
+import { FitText } from "./FitText";
 
 export function TopBar({ title, subtitle, y, revealAt, onBack, right, children }: {
   title: string;
@@ -53,11 +54,13 @@ export function TopBar({ title, subtitle, y, revealAt, onBack, right, children }
         ) : null}
         <Animated.View aria-hidden={revealAt !== undefined} style={[{ flex: 1, minWidth: 0 }, words]}>
           {onBack ? (
-            <Text accessibilityRole={revealAt === undefined ? "header" : undefined} numberOfLines={1} maxFontSizeMultiplier={1.3}
-              style={{ fontFamily: Typography.fontBold, fontSize: subtitle ? Typography.size.lg : Typography.size.xl, lineHeight: subtitle ? 22 : undefined, color: colors.text.primary }}>{title}</Text>
+            <FitText least={0.8} accessibilityRole={revealAt === undefined ? "header" : undefined} maxFontSizeMultiplier={1.3}
+              style={{ fontFamily: Typography.fontBold, fontSize: subtitle ? Typography.size.lg : Typography.size.xl, lineHeight: subtitle ? 22 : undefined, color: colors.text.primary }}>{title}</FitText>
           ) : (
-            <Animated.Text accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.3}
-              style={[{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size["2xl"], lineHeight: 36, letterSpacing: -0.4, color: colors.text.primary, transformOrigin: "0% 50%" }, heading]}>{title}</Animated.Text>
+            <Animated.View style={[{ transformOrigin: "0% 50%" }, heading]}>
+              <FitText least={0.7} accessibilityRole="header" maxFontSizeMultiplier={1.3}
+                style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size["2xl"], lineHeight: 36, letterSpacing: -0.4, color: colors.text.primary }}>{title}</FitText>
+            </Animated.View>
           )}
           {onBack && subtitle ? <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 17, color: colors.text.secondary }}>{subtitle}</Text> : null}
         </Animated.View>

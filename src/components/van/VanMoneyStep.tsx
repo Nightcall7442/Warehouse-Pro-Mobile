@@ -19,6 +19,7 @@ import { MiniButton } from "../kit/MiniButton";
 import { ShopAvatar } from "../kit/ShopAvatar";
 import { TopBar } from "../kit/TopBar";
 import { OrderLineCard } from "../order/new/OrderLineCard";
+import { FitText } from "../kit/FitText";
 
 export function VanMoneyStep({ sale }: { sale: VanSaleForm }) {
   const { shop, goods, lines, form, set, money, total, problem, ready, selling } = sale;
@@ -32,7 +33,7 @@ export function VanMoneyStep({ sale }: { sale: VanSaleForm }) {
   // Без связи отказ придёт, когда товар уже отдан, — предупреждаем до. Считает всё равно сервер.
   const overLimit = limit !== null && money.credit > 0 && debt + money.credit > limit;
   const word: TextStyle = { fontFamily: Typography.fontMedium, fontSize: Typography.size.base, lineHeight: 20, color: colors.text.secondary };
-  const sum: TextStyle = { flex: 1, textAlign: "right", fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xl, lineHeight: 27, color: colors.text.primary, fontVariant: ["tabular-nums"] };
+  const sum: TextStyle = { fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xl, lineHeight: 27, color: colors.text.primary, fontVariant: ["tabular-nums"] };
 
   return (
     <>
@@ -77,13 +78,13 @@ export function VanMoneyStep({ sale }: { sale: VanSaleForm }) {
           <View>
             <View style={{ flexDirection: "row", alignItems: "baseline", gap: Spacing.md }}>
               <Text numberOfLines={1} style={word}>{t(`${lines.length} ${plural(lines.length, "товар", "товара", "товаров")}`, `${lines.length} xil tovar`)}</Text>
-              <Text testID="van-sale-total" accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit style={sum}>{total === null ? "…" : formatMoney(total)}</Text>
+              <FitText side="right" box={{ flex: 1 }} testID="van-sale-total" accessibilityLiveRegion="polite" style={sum}>{total === null ? "…" : formatMoney(total)}</FitText>
             </View>
             {/* Сколько уйдёт в долг — словами до нажатия: вечером за эти деньги спросят водителя. */}
             {total !== null && money.credit > 0 && !money.problem ? (
               <View style={{ flexDirection: "row", alignItems: "baseline", gap: Spacing.md }}>
                 <Text style={word}>{t("в долг магазину", "do'kon qarziga")}</Text>
-                <Text testID="van-sale-credit" numberOfLines={1} adjustsFontSizeToFit style={[sum, { fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.status.warningInk }]}>{formatMoney(money.credit)}</Text>
+                <FitText side="right" box={{ flex: 1 }} testID="van-sale-credit" style={[sum, { fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.status.warningInk }]}>{formatMoney(money.credit)}</FitText>
               </View>
             ) : null}
           </View>

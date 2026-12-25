@@ -3,7 +3,7 @@
  * срок — в списке те, чьи деньги в него попали.
  */
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { useLang, useT } from "../../i18n";
 import { BUCKETS, type DebtPart, type DebtorTotals } from "../../lib/debtors";
@@ -14,6 +14,7 @@ import { Radii, Spacing, Typography } from "../../theme";
 import { PressableScale } from "../Animated";
 import { Group, Row } from "../kit/Group";
 import { useTone } from "../kit/tone";
+import { FitText } from "../kit/FitText";
 
 export function AgeBar({ totals, value, onChange }: { totals: DebtorTotals; value: DebtPart | null; onChange: (part: DebtPart | null) => void }) {
   const t = useT();
@@ -39,8 +40,8 @@ export function AgeBar({ totals, value, onChange }: { totals: DebtorTotals; valu
                 accessibilityLabel={t(`Долг ${label}: ${formatMoney(sum)}`, `Qarz ${label}: ${formatMoney(sum)}`)} accessibilityState={{ selected: on }}
                 style={{ flex: 1, minHeight: 58, justifyContent: "center", paddingHorizontal: 6, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: on ? colors.brand.primaryDim : undefined }}>
                 <View style={{ width: 16, height: 4, borderRadius: 2, marginBottom: 5, backgroundColor: ink[b.key], opacity: sum > 0 ? 1 : 0.35 }} />
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.15} style={{ fontFamily: Typography.fontMedium, fontSize: 12, lineHeight: 16, color: colors.text.secondary }}>{label}</Text>
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.15} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.base, lineHeight: 20, color: sum > 0 ? colors.text.primary : colors.text.tertiary, fontVariant: ["tabular-nums"] }}>{sum > 0 ? money(sum) : "0"}</Text>
+                <FitText maxFontSizeMultiplier={1.15} style={{ fontFamily: Typography.fontMedium, fontSize: 12, lineHeight: 16, color: colors.text.secondary }}>{label}</FitText>
+                <FitText maxFontSizeMultiplier={1.15} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.base, lineHeight: 20, color: sum > 0 ? colors.text.primary : colors.text.tertiary, fontVariant: ["tabular-nums"] }}>{sum > 0 ? money(sum) : "0"}</FitText>
               </PressableScale>
             );
           })}

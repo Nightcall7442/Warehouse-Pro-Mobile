@@ -12,6 +12,7 @@ import { Radii, Typography, soft } from "../../theme";
 import { PressableScale } from "../Animated";
 import { useStateTone, type StateTone } from "../kit/tone";
 import { usePlateText } from "./plate-text";
+import { FitText } from "../kit/FitText";
 
 export function Plate({ children, wells }: { children: React.ReactNode; wells?: React.ReactNode }) {
   const colors = useThemeColors();
@@ -64,9 +65,9 @@ export function PlateWell({ label, value, of, share, onPress, testID }: { label:
   const body = (
     <>
       <Text numberOfLines={1} style={small}>{label}</Text>
-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2} style={big}>
+      <FitText maxFontSizeMultiplier={1.2} style={big}>
         {value}{of ? <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, letterSpacing: 0, color: colors.hero.inkSoft }}>{of}</Text> : null}
-      </Text>
+      </FitText>
       {share !== undefined ? <View style={{ marginTop: 6 }}><PlateBar share={share} /></View> : null}
     </>
   );

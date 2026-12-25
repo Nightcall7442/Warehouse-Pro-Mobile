@@ -29,6 +29,7 @@ import { StepLayer } from "../../kit/StepLayer";
 import { TopBar } from "../../kit/TopBar";
 import { GoodsPicker } from "../GoodsPicker";
 import { EditLineCard } from "./EditLineCard";
+import { FitText } from "../../kit/FitText";
 
 export function OrderEdit({ order, office, refresh, onClose }: {
   order: OrderDetail;
@@ -75,7 +76,7 @@ export function OrderEdit({ order, office, refresh, onClose }: {
             {edit.changed ? (
               <View testID="order-edit-total" style={{ flexDirection: "row", alignItems: "baseline", gap: Spacing.md }}>
                 <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: Typography.fontMedium, fontSize: Typography.size.base, color: colors.text.secondary, fontVariant: ["tabular-nums"] }}>{t(`Было ${formatMoney(order.total)}`, `Edi ${formatMoney(order.total)}`)}</Text>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, textAlign: "right", fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xl, lineHeight: 27, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(total)}</Text>
+                <FitText side="right" box={{ flex: 1 }} style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xl, lineHeight: 27, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(total)}</FitText>
               </View>
             ) : null}
             {blocked ? (

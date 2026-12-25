@@ -42,6 +42,7 @@ import { formatMoney } from "../../src/store/branding";
 import { useCartStore, useCartSummary, useMyCartLines } from "../../src/store/cart";
 import { useThemeColors, useThemeStore } from "../../src/store/theme";
 import { Radii, Spacing, Typography, safeBottomPadding, soft } from "../../src/theme";
+import { FitText } from "../../src/components/kit/FitText";
 
 const num = (v: number | string | null | undefined): number => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 
@@ -130,9 +131,9 @@ function ProductPage({ product, savedAt }: { product: Product; savedAt: string |
               <View style={{ width: 1, backgroundColor: colors.border.subtle }} />
               <View testID="product-stock" style={{ flex: 1, minWidth: 0 }}>
                 <Text style={small}>{t("Остаток", "Qoldiq")}</Text>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: Typography.fontExtraBold, fontSize: 26, lineHeight: 32, letterSpacing: -0.5, color: w.has ? colors.text.primary : colors.status.dangerInk, fontVariant: ["tabular-nums"] }}>
+                <FitText style={{ fontFamily: Typography.fontExtraBold, fontSize: 26, lineHeight: 32, letterSpacing: -0.5, color: w.has ? colors.text.primary : colors.status.dangerInk, fontVariant: ["tabular-nums"] }}>
                   {w.stock === null ? "—" : formatQty(w.stock)}{w.stock === null ? null : <Text style={{ fontFamily: Typography.fontSemibold, fontSize: 15, letterSpacing: 0, color: colors.text.tertiary }}> {w.unit}</Text>}
-                </Text>
+                </FitText>
               </View>
             </View>
           </Group>
