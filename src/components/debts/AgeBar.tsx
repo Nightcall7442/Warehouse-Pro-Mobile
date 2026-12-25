@@ -4,7 +4,6 @@
  */
 import React from "react";
 import { View } from "react-native";
-import Feather from "@expo/vector-icons/Feather";
 import { useLang, useT } from "../../i18n";
 import { BUCKETS, type DebtPart, type DebtorTotals } from "../../lib/debtors";
 import { money } from "../../lib/monthly-plan";
@@ -48,9 +47,10 @@ export function AgeBar({ totals, value, onChange }: { totals: DebtorTotals; valu
         </View>
       </View>
       {totals.unattributed > 0 ? (
-        // Начислено руками, без заказа: состарить нечем, а присмотреть стоит.
-        <Row title={t("Без заказа, начислено вручную", "Buyurtmasiz, qo'lda yozilgan")} titleLines={2} dim testID="debt-age-none" value={formatMoney(totals.unattributed)} checked={value === "none"} onPress={() => pick("none")}
-          side={value === "none" ? <Feather name="check" size={16} color={colors.accent.primary} /> : undefined} />
+        // Начислено руками, без заказа: состарить нечем, а присмотреть стоит. Выбранное — тем же цветом, что и срок.
+        <View collapsable={false} style={{ backgroundColor: value === "none" ? colors.brand.primaryDim : undefined }}>
+          <Row title={t("Без заказа, начислено вручную", "Buyurtmasiz, qo'lda yozilgan")} titleLines={2} dim testID="debt-age-none" value={formatMoney(totals.unattributed)} checked={value === "none"} onPress={() => pick("none")} />
+        </View>
       ) : null}
     </Group>
   );
