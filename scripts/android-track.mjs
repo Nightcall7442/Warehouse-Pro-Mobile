@@ -15,7 +15,7 @@
  * недавних. Нужны эмулятор и сервер, как у обхода (android-walk.mjs), и
  * DATABASE_URL — точки считаются там, где их увидит руководитель.
  */
-import { adb, APP, back, fell, finish, height, keep, name, press, say, screen, shell, shot, signIn, sleep, start, trouble, width } from "./android/phone.mjs";
+import { adb, APP, back, byId, fell, finish, height, keep, name, press, say, screen, see, shell, shot, signIn, sleep, start, trouble, width } from "./android/phone.mjs";
 import { connect, me, sql } from "./android/server.mjs";
 
 /** Обещано «в пути — раз в две минуты»; столько молчать уже нельзя. */
@@ -77,7 +77,8 @@ async function openGps() {
 /** Как человек: плитка «GPS», переключатель, «Разрешаю», окна системы. */
 async function turnOn() {
   let ui = await openGps();
-  const track = ui.find(n => n.id.endsWith("gps-track"));
+  // Пока согласие читается с диска, переключатель есть, но не нажимается.
+  const track = await see(n => n.press && byId("gps-track")(n));
   if (!track) { trouble("нет переключателя слежения", ["GPS"], ui.map(n => n.text).filter(Boolean).join("\n")); return false; }
   press(track);
   let chosen = false;
@@ -88,7 +89,11 @@ async function turnOn() {
       ?? ui.find(n => ALLOW.test(n.id))
       ?? ui.find(n => n.pkg === "com.google.android.gms" && n.id === "android:id/button1");
     const always = ui.find(n => ALWAYS.test(n.id));
-    if (!button && !always) continue;
+    if (!button && !always) {
+      const same = i % 8 === 7 && ui.find(n => n.press && byId("gps-track")(n));
+      if (same) { say("  ? переключатель не ответил, нажимаем ещё раз"); shot(["переключатель не ответил"]); press(same); }
+      continue;
+    }
     shot(["вопрос", name(button ?? always)]);
     // «Разрешить всегда» — страница настроек: выбрал и вернулся сам.
     if (always) { if (chosen) back(); else press(always); chosen = true; } else press(button);

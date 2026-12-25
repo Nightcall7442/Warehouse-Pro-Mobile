@@ -52,29 +52,37 @@ function parse(xml) {
   return all;
 }
 
+/** «Системный интерфейс не отвечает»: занят эмулятор, а не приложение, и чужое окно закрывает наше. */
+const othersWait = ui => ui.some(n => /Warehouse Pro/.test(n.text)) ? null : ui.find(n => n.id === "android:id/aerr_wait");
+
 /** Снимок дерева. Пока крутится загрузка, система отвечает «не могу дождаться покоя» — спрашиваем ещё. */
 export async function screen(pause = 900) {
   for (let i = 0; i < 5; i++) {
     await sleep(pause);
     const xml = shell("uiautomator dump /sdcard/walk.xml >/dev/null 2>&1; cat /sdcard/walk.xml; rm -f /sdcard/walk.xml");
-    if (xml.includes("<hierarchy")) return parse(xml);
+    if (!xml.includes("<hierarchy")) continue;
+    const ui = parse(xml);
+    const wait = othersWait(ui);
+    if (!wait) return ui;
+    say(`  ? ${ui.find(n => n.text)?.text}`);
+    shell(`input tap ${Math.round(wait.x)} ${Math.round(wait.y)}`);
   }
   return [];
 }
 
-export const height = Number((shell("wm size").match(/x(\d+)/) ?? [])[1] ?? 2340);
-export const width = Number((shell("wm size").match(/(\d+)x/) ?? [])[1] ?? 1080);
+// Экран поуже задают поверх настоящего («Override size»): верна последняя строка.
+export const [width, height] = (shell("wm size").match(/\d+x\d+/g)?.pop() ?? "1080x2340").split("x").map(Number);
 export const name = n => (n.desc || n.text || n.words.slice(0, 2).join(" · ") || n.id || "без подписи").slice(0, 60);
 /** Строки одного списка — одно и то же нажатие: «shop-row-12» и «shop-row-15». */
 export const kind = n => (n.id || name(n)).replace(/\d+/g, "#");
 export const words = ui => ui.filter(n => n.text && n.pkg === APP).map(n => n.text.replace(/[\d\s.,:%]+/g, "")).filter(Boolean);
 export const ours = ui => ui.some(n => n.pkg === APP);
 
-/** Панель вкладок: ряд из трёх и больше кнопок одной высоты у нижнего края. */
+/** Панель вкладок: самый нижний ряд из трёх и больше кнопок одной высоты. */
 export function tabsOf(ui) {
-  const low = ui.filter(n => n.press && n.pkg === APP && n.top > height * 0.86 && n.h < height * 0.12 && n.w < width * 0.45);
-  const row = low.filter(n => low.filter(o => Math.abs(o.top - n.top) < 4).length >= 3);
-  return row.sort((a, b) => a.x - b.x);
+  const low = ui.filter(n => n.press && n.pkg === APP && n.top > height * 0.78 && n.h < height * 0.14 && n.w < width * 0.45);
+  const rows = low.map(n => low.filter(o => Math.abs(o.top - n.top) < 4)).filter(row => row.length >= 3);
+  return (rows.sort((a, b) => b[0].top - a[0].top)[0] ?? []).sort((a, b) => a.x - b.x);
 }
 
 /** Который это экран: открытая вкладка и заголовок. Переключатель и шторка меняют остальное, но не их. */
@@ -116,6 +124,8 @@ export async function fell(path, ui) {
 
 export const press = n => { steps++; shell(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); };
 export const back = () => shell("input keyevent 4");
+/** Клавиатура закрывает нижнюю половину экрана: нажатия ушли бы в неё. */
+export const hideKeyboard = () => { if (shell("dumpsys input_method | grep mInputShown").includes("mInputShown=true")) back(); };
 
 /** По метке из кода экрана: номер в конце у каждой строки свой. */
 export const byId = id => n => (id instanceof RegExp ? id.test(n.id) : n.id === id);
@@ -138,15 +148,31 @@ export async function tap(what, find, seconds) {
 
 // ── Вход ───────────────────────────────────────────────────────────────
 
+const fields = ui => ui.filter(n => n.cls.endsWith("EditText"));
+
+/** Экран входа. Первый запуск на занятой машине долгий, а не открылось вовсе — зовём ещё раз, как человек. */
+async function greeting() {
+  let ui = [];
+  for (let i = 1; i <= 60; i++) {
+    ui = await screen();
+    if (fields(ui).length >= 2) return ui;
+    if (i % 20 === 0) { shot(["экран входа не открылся"]); shell(`am force-stop ${APP}`); await start(); }
+  }
+  trouble("экран входа не открылся", ["вход"], ui.map(n => n.text).filter(Boolean).join("\n") || shell("logcat -d -v brief -t 200 *:E"));
+  return null;
+}
+
 export async function signIn() {
   shell("logcat -b crash -c");
   shell(`pm clear ${APP}`);
   for (const p of PERMISSIONS) shell(`pm grant ${APP} android.permission.${p}`);
   await start();
-  let ui = [];
-  for (let i = 0; i < 20; i++) { ui = await screen(); if (ui.filter(n => n.cls.endsWith("EditText")).length >= 2) break; }
+  let ui = await greeting();
+  if (!ui) return null;
   shot(["вход"]);
-  const field = async i => { press((await screen(300)).filter(n => n.cls.endsWith("EditText"))[i]); await sleep(900); };
+  // Язык выбирают до входа: дальше все экраны на нём.
+  if (process.env.SPEAK) { const lang = ui.find(byId(`login-lang-${process.env.SPEAK}`)); if (lang) { press(lang); await sleep(1500); } }
+  const field = async i => { press(fields(await screen(300))[i] ?? fields(ui)[i]); await sleep(900); };
   await field(0); shell(`input text ${EMAIL}`);
   await field(1); shell(`input text ${PASSWORD}`); shell("input keyevent 66");
   for (let i = 0; i < 25; i++) { ui = await screen(); if (tabsOf(ui).length >= 3) return ui; }

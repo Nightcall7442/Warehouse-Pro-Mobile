@@ -48,7 +48,7 @@ async function look(path, depth, known, stop) {
   if (await fell(path, ui)) return;
   shot(path);
   say(path.join(" → ") + (ui.length ? "" : "  (экран не читается)"));
-  for (const n of ui) if (/^(Не удалось|Не получилось|Ошибка|Нет доступа)/.test(n.text)) say(`  ? ${n.text}`);
+  for (const n of ui) if (/^(Не удалось|Не получилось|Ошибка|Нет доступа|Xatolik)|(yuklanmadi|bo'lmadi)$/.test(n.text)) say(`  ? ${n.text}`);
   for (const [from, to] of [[0.72, 0.28], [0.72, 0.28], [0.28, 0.72], [0.28, 0.72], [0.28, 0.72]]) { shell(`input swipe ${width / 2} ${Math.round(height * from)} ${width / 2} ${Math.round(height * to)} 220`); await sleep(350); }
   ui = await screen(900);
   if (await fell([...path, "прокрутка"], ui)) return;

@@ -16,6 +16,10 @@ export const sql = q => execFileSync("mysql", [`-h${db.hostname}`, `-P${db.port 
 /** Кто вошёл. */
 export const [[me]] = sql(`SELECT id FROM users WHERE email = '${EMAIL}'`);
 
+/** Заказы вошедшего, которых до проверки не было: номер, магазин, сумма, строк. */
+const [[last]] = sql("SELECT COALESCE(MAX(id), 0) FROM orders");
+export const newOrders = () => sql(`SELECT o.id, o.shop_id, o.total, (SELECT COUNT(*) FROM order_items i WHERE i.order_id = o.id) FROM orders o WHERE o.agent_id = ${me} AND o.id > ${last} ORDER BY o.id`);
+
 /** Связь: в подвале нет и сети, и сервера. Режим полёта — чтобы об этом знал сам телефон. */
 export async function connect(on) {
   if (!on) adb("reverse", "--remove", "tcp:3100");
