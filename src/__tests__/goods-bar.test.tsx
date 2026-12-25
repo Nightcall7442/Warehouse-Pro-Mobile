@@ -22,9 +22,10 @@ jest.mock("../lib/pick-photo", () => ({ allowCamera: jest.fn(async () => true) }
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 24, bottom: 48, left: 0, right: 0 }) }));
 
 import React, { useState } from "react";
-import { FlatList, Keyboard } from "react-native";
+import { FlatList, Keyboard, Text } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { Product } from "../api";
+import { BottomBar } from "../components/kit/BottomBar";
 import { GoodsPicker } from "../components/order/GoodsPicker";
 import { settle } from "../__mocks__/screen-doubles";
 
@@ -110,6 +111,19 @@ it("над клавиатурой плашка стоит вплотную: си
   act(() => mockListeners.keyboardDidHide?.());
   act(() => mockListeners.keyboardWillHide?.());
   expect(parseFloat(barFloor())).toBe(without);
+});
+
+it("полоса с главной кнопкой — тоже вплотную к клавиатуре", () => {
+  render(<BottomBar testID="bar"><Text>Создать магазин</Text></BottomBar>);
+  const gap = () => getComputedStyle(screen.getByTestId("bar")).paddingBottom;
+  const without = parseFloat(gap());
+  expect(without).toBeGreaterThan(48);
+  act(() => mockListeners.keyboardDidShow?.());
+  act(() => mockListeners.keyboardWillShow?.());
+  expect(gap()).toBe("12px");
+  act(() => mockListeners.keyboardDidHide?.());
+  act(() => mockListeners.keyboardWillHide?.());
+  expect(parseFloat(gap())).toBe(without);
 });
 
 it("первый миг плашка не нажимается: быстрое второе «+» не уводит в «Далее»", async () => {
