@@ -103,6 +103,12 @@ async function turnOn() {
   return false;
 }
 
+/** Уведомление службы Android показывает не сразу: с двенадцатой версии — секунд через десять. */
+async function noticed() {
+  for (let i = 0; i < 12; i++) { if (shell("dumpsys notification --noredact").includes("Слежение включено")) return true; await sleep(2500); }
+  return false;
+}
+
 const sleepScreen = () => { shell("input keyevent 3"); shell("input keyevent 223"); };
 const wakeScreen = async () => { shell("input keyevent 224"); await sleep(800); shell("wm dismiss-keyguard"); await sleep(1200); };
 
@@ -132,7 +138,7 @@ if (first) {
   if (on) {
     const service = shell(`dumpsys activity services ${APP}`);
     if (!/LocationTaskService/.test(service) || !/isForeground=true/.test(service)) trouble("нет службы слежения", ["GPS", "включили"], service.slice(0, 4000));
-    if (!shell("dumpsys notification --noredact").includes("Слежение включено")) trouble("нет уведомления о слежении", ["GPS", "включили"], "Человек не видит, что за ним следят, а система закрывает службу без уведомления.");
+    if (!(await noticed())) trouble("нет уведомления о слежении", ["GPS", "включили"], "Человек не видит, что за ним следят, а система закрывает службу без уведомления.");
     keep("location.txt", shell("dumpsys location"));
 
     // На зарядке телефон не засыпает — в кармане он не на зарядке.
