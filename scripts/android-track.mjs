@@ -112,6 +112,9 @@ async function noticed() {
 const sleepScreen = () => { shell("input keyevent 3"); shell("input keyevent 223"); };
 const wakeScreen = async () => { shell("input keyevent 224"); await sleep(800); shell("wm dismiss-keyguard"); await sleep(1200); };
 
+/** Приложение в списке недавних: осталось ли, и номер его задачи. */
+const recent = () => shell("dumpsys activity recents").split("\n").find(l => /Recent #\d+/.test(l) && l.includes(APP));
+
 async function swipeAway() {
   await wakeScreen();
   shell("input keyevent 187");
@@ -119,8 +122,11 @@ async function swipeAway() {
   shot(["недавние"]);
   shell(`input swipe ${width / 2} ${Math.round(height * 0.5)} ${width / 2} ${Math.round(height * 0.03)} 200`);
   await sleep(2500);
-  const left = shell("dumpsys activity recents").split("\n").some(l => /Recent #\d+/.test(l) && l.includes(APP));
-  say(left ? "  ? приложение осталось в недавних" : "  приложение смахнули");
+  // Жест у каждой оболочки свой. Не вышел — просим систему о том же, о чём просит он.
+  const task = recent()?.match(/Task\{\S+ #(\d+)/)?.[1];
+  if (task) { shell(`am stack remove ${task}`); await sleep(2500); }
+  if (recent()) trouble("приложение не смахнулось", ["слежение", "смахнули из недавних"], "Проверка ничего не проверила: приложение осталось открытым.");
+  else say(`  приложение смахнули${task ? " командой: жест не сработал" : ""}`);
 }
 
 // ── Поездка ────────────────────────────────────────────────────────────
