@@ -3,9 +3,10 @@
  *
  * Камера открывается поверх нас, и телефон с малой памятью закрывает
  * приложение, пока агент фотографирует. Снимок сделан, приложение запускается
- * заново — и о нём не знало: ни фото, ни отметки визита. Поэтому перед камерой
- * записываем, к какому визиту она открыта, а при запуске забираем снимок у
- * системы: отметка с ним уходит в очередь, а снимок отчёта — в его черновик.
+ * заново — и о нём не знало: ни фото, ни отметки визита, ни анкеты нового
+ * магазина. Поэтому перед камерой записываем, к чему она открыта, а при запуске
+ * забираем снимок у системы: отметка с ним уходит в очередь, а снимок отчёта и
+ * магазина — в их черновики.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
@@ -14,14 +15,23 @@ import type { NoOrderChoice } from "../api";
 import { useVisitQueue } from "../store/visit-queue";
 import { keepPhoto } from "./keep-photo";
 import { reportFrom, type SavedReport } from "./report-draft";
-import { loadUserDraft, saveUserDraft, visitDraftSlot } from "./user-draft";
+import { EMPTY_SHOP, type ShopDraft } from "./shop-input";
+import { loadUserDraft, saveUserDraft, shopDraftSlot, visitDraftSlot } from "./user-draft";
+import { uuidv4 } from "./uuid";
 
 const KEY = "visit_shot";
 /** Дольше суток это уже не «только что»: визит давно закрыт или перенесён. */
 const FRESH_MS = 24 * 60 * 60 * 1000;
+/** А столько — «вышел из камеры и вернулся в приложение». */
+const JUST_NOW_MS = 10 * 60 * 1000;
 
 /** report — снимок к отчёту мерчандайзера: визит им не закрывается. */
-export interface ShotFor { planId: number; ownerId: number; choice?: NoOrderChoice; report?: boolean }
+interface VisitShot { ownerId: number; planId: number; choice?: NoOrderChoice; report?: boolean }
+/** Фото магазина, которого ещё нет. */
+interface ShopShot { ownerId: number; shop: true }
+export type ShotFor = VisitShot | ShopShot;
+/** К чему вернулся снимок. */
+export type Recovered = "visit" | "report" | "shop";
 
 export async function rememberShot(shot: ShotFor): Promise<void> {
   if (Platform.OS !== "android") return;
@@ -33,24 +43,32 @@ export async function forgetShot(): Promise<void> {
   try { await AsyncStorage.removeItem(KEY); } catch { /* запись устареет сама */ }
 }
 
-/** Вернуть потерянный снимок в очередь. Чужой не трогает: телефон мог сменить хозяина. */
-export async function recoverShot(userId: number): Promise<boolean> {
-  if (Platform.OS !== "android") return false;
+/** Вернуть потерянный снимок туда, откуда его делали. Чужой не трогает: телефон мог сменить хозяина. */
+export async function recoverShot(userId: number): Promise<Recovered | null> {
+  if (Platform.OS !== "android") return null;
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    if (!raw) return false;
+    if (!raw) return null;
     const shot = JSON.parse(raw) as ShotFor & { at: number };
-    if (shot.ownerId !== userId) return false;
+    if (shot.ownerId !== userId) return null;
     await AsyncStorage.removeItem(KEY);
-    if (Date.now() - shot.at > FRESH_MS) return false;
+    const ago = Date.now() - shot.at;
+    if (ago > FRESH_MS) return null;
     const result = await ImagePicker.getPendingResultAsync();
     const uri = result && "assets" in result && !result.canceled ? result.assets?.[0]?.uri : undefined;
-    if (!uri) return false;
+    if ("shop" in shot) {
+      const slot = shopDraftSlot(shot.ownerId);
+      const draft = await loadUserDraft<ShopDraft>(slot);
+      // Снимать передумал, а приложения за камерой уже нет: анкету он набирал только что — в неё и вернётся.
+      if (!uri) return draft && ago < JUST_NOW_MS ? "shop" : null;
+      return (await saveUserDraft(slot, { ...(draft ?? { form: EMPTY_SHOP, point: null, key: uuidv4() }), photo: { uri: await keepPhoto(uri, "shop") } })) ? "shop" : null;
+    }
+    if (!uri) return null;
     if (shot.report) {
       const slot = visitDraftSlot(shot.ownerId, String(shot.planId));
       const draft = reportFrom((await loadUserDraft<SavedReport>(slot)) ?? {});
-      return await saveUserDraft(slot, { ...draft, photos: [...draft.photos, { uri: await keepPhoto(uri, "report") }] });
+      return (await saveUserDraft(slot, { ...draft, photos: [...draft.photos, { uri: await keepPhoto(uri, "report") }] })) ? "report" : null;
     }
-    return await useVisitQueue.getState().add({ planId: shot.planId, status: "visited", photoUri: uri, noOrder: shot.choice, ownerId: shot.ownerId });
-  } catch { return false; }
+    return (await useVisitQueue.getState().add({ planId: shot.planId, status: "visited", photoUri: uri, noOrder: shot.choice, ownerId: shot.ownerId })) ? "visit" : null;
+  } catch { return null; }
 }

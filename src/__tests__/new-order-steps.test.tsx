@@ -178,7 +178,7 @@ describe("шаги", () => {
     expect(rows()).toEqual(["order-shop-6", "order-shop-5"]);
     expect(flat(screen.getByTestId("shop-picker-list"))).toMatch(/^Недавние1РЫРынок/);
     fireEvent.click(screen.getByLabelText("Новый магазин"));
-    expect(mockRouter.push).toHaveBeenCalledWith("/shop/new");
+    expect(mockRouter.push).toHaveBeenCalledWith("/shop/new?order=1");
   });
 });
 

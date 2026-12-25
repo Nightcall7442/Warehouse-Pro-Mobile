@@ -13,6 +13,14 @@ export interface ShopForm extends Record<ShopText, string> { territoryId: number
 
 export const EMPTY_SHOP: ShopForm = { name: "", ownerName: "", phone: "", city: "", district: "", address: "", notes: "", territoryId: null };
 
+/** Недописанная анкета. Ключ — чтобы, продолжив, завести тот же магазин, а не второй. */
+export interface ShopDraft {
+  form: ShopForm;
+  photo: { uri: string; url?: string } | null;
+  point: { gpsLat: string; gpsLng: string; accuracy?: number } | null;
+  key: string;
+}
+
 export const formOf = (shop: Shop | CreateShopInput): ShopForm => ({
   name: shop.name, ownerName: shop.ownerName ?? "", phone: shop.phone ?? "", city: shop.city ?? "", district: shop.district ?? "",
   address: shop.address ?? "", notes: shop.notes ?? "", territoryId: shop.territoryId ?? null,

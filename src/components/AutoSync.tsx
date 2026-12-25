@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { keepTracking } from "../backgroundLocation";
 import { sweepPhotos } from "../lib/keep-photo";
 import { recoverShot } from "../lib/lost-shot";
+import { openPlace } from "../lib/open-place";
 import { sendAll } from "../lib/send-all";
 import { onSent } from "../lib/send-lane";
 import { SENT_FIGURES } from "../lib/stale-keys";
@@ -78,8 +79,12 @@ export function AutoSync() {
     if (!authed || userId == null) return;
     void restoreCart(userId);
     void keepTracking(userId);
-    // Снимок визита, сделанный, пока Android выгружал приложение из-под камеры.
-    void recoverShot(userId).then(found => { if (found) void sendAll(); });
+    // Снимок, сделанный, пока Android выгружал приложение из-под камеры. Анкету
+    // нового магазина открываем снова: человек вернулся из камеры — и он в ней.
+    void recoverShot(userId).then(found => {
+      if (found === "shop") openPlace("/shop/new?resume=1");
+      else if (found) void sendAll();
+    });
     const app = AppState.addEventListener("change", (s: AppStateStatus) => { if (s === "active") void keepTracking(userId); });
     return () => app.remove();
   }, [authed, userId]);

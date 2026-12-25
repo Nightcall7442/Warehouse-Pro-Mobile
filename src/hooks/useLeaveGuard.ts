@@ -12,8 +12,10 @@ import { ask } from "../lib/ask";
  * уход, кнопка на экране просто зовёт router.back().
  *
  * Возвращает «ухожу сам»: сохранено — закрывать без вопроса.
+ *
+ * @param onLeave Человек решил бросить набранное.
  */
-export function useLeaveGuard(dirty: boolean, words?: { title: string; text: string }): () => void {
+export function useLeaveGuard(dirty: boolean, words?: { title: string; text: string }, onLeave?: () => void): () => void {
   const t = useT();
   const navigation = useNavigation();
   const done = useRef(false);
@@ -25,7 +27,7 @@ export function useLeaveGuard(dirty: boolean, words?: { title: string; text: str
       words?.text ?? t("Заполненное пропадёт.", "Kiritilganlar yo'qoladi."),
       [
         { text: t("Остаться", "Qolish"), style: "cancel" },
-        { text: t("Выйти", "Chiqish"), style: "destructive", onPress: go },
+        { text: t("Выйти", "Chiqish"), style: "destructive", onPress: () => { onLeave?.(); go(); } },
       ],
     );
   });

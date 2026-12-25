@@ -1,7 +1,7 @@
 // Warehouse Pro — анкета нового магазина.
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import type { CreateShopInput } from "../../src/api";
 import { KeyboardSpace } from "../../src/components/KeyboardSpace";
 import { BottomBar } from "../../src/components/kit/BottomBar";
@@ -11,6 +11,7 @@ import { RefusalNote } from "../../src/components/RefusalNote";
 import { ShopFields } from "../../src/components/shop/ShopFields";
 import { ShopPhotoField } from "../../src/components/shop/ShopPhotoField";
 import { ShopPointField } from "../../src/components/shop/ShopPointField";
+import { useAutoDraft } from "../../src/hooks/useAutoDraft";
 import { useCloseScreen } from "../../src/hooks/useCloseScreen";
 import { useLeaveGuard } from "../../src/hooks/useLeaveGuard";
 import { useNewPhoto } from "../../src/hooks/useNewPhoto";
@@ -20,14 +21,16 @@ import { ask } from "../../src/lib/ask";
 import { errorText } from "../../src/lib/error-text";
 import { haptic } from "../../src/lib/haptics";
 import { photoNow } from "../../src/lib/keep-photo";
+import { handShop } from "../../src/lib/made-shop";
 import { ownerOrThrow } from "../../src/lib/offline-guard";
 import { askPhoto } from "../../src/lib/pick-photo";
 import { isHere } from "../../src/lib/queue-owner";
 import { whyWaiting } from "../../src/lib/send-error";
-import { EMPTY_SHOP, changedIn, formOf, type ShopForm } from "../../src/lib/shop-input";
+import { EMPTY_SHOP, changedIn, formOf, type ShopDraft, type ShopForm } from "../../src/lib/shop-input";
+import { clearUserDraft, loadUserDraft, shopDraftSlot } from "../../src/lib/user-draft";
 import { uuidv4 } from "../../src/lib/uuid";
 import { useAuthStore } from "../../src/store/auth";
-import { useShopQueue } from "../../src/store/shop-queue";
+import { useShopQueue, type PendingShop } from "../../src/store/shop-queue";
 import { useThemeColors } from "../../src/store/theme";
 import { notify } from "../../src/store/toast";
 import { Spacing } from "../../src/theme";
@@ -35,36 +38,96 @@ import { Spacing } from "../../src/theme";
 /** Сколько ждать ответа у прилавка. Дальше магазин уходит без человека, а заказ на него можно оформлять сразу. */
 const PATIENCE_MS = 8_000;
 
+// Одна анкета — один магазин — один ключ: ответ потерялся, нажали «Создать» ещё
+// раз — сервер узнает его по ключу и второго не заведёт.
+const blank = (): ShopDraft => ({ form: EMPTY_SHOP, photo: null, point: null, key: uuidv4() });
+
+function refusedShop({ input, photoUri }: PendingShop): ShopDraft {
+  const { photoUrl, gpsLat, gpsLng } = input;
+  const uri = photoUri ? photoNow(photoUri) : photoUrl;
+  return { form: formOf(input), photo: uri ? { uri, url: photoUrl } : null, point: gpsLat && gpsLng ? { gpsLat, gpsLng } : null, key: input.idempotencyKey };
+}
+
+/**
+ * С чего начинается анкета: пустая, отвергнутая сервером или недописанная.
+ *
+ * Фото магазина снимает камера телефона — поверх нас, и телефон с малой памятью
+ * закрывает приложение, пока человек снимает. Он возвращался на главную: ни
+ * названия, ни места, ни снимка, и заказ на новую точку не оформить.
+ */
 export default function NewShopScreen() {
-  const colors = useThemeColors();
   const t = useT();
-  const close = useCloseScreen();
-  const { fix } = useLocalSearchParams<{ fix?: string }>();
+  // resume — приложение открылось заново из камеры (components/AutoSync); order — магазин заводят ради заказа.
+  const { fix, resume, order } = useLocalSearchParams<{ fix?: string; resume?: string; order?: string }>();
   const userId = useAuthStore(s => s.user?.id);
+  // Чья анкета, до закрытия не меняется: после 401 она ждёт возвращения хозяина, а не сменщика.
+  const [ownerId] = useState(userId);
   /*
     «Исправить» у магазина, который сервер не принял. Ключ прежний, поэтому в
     очереди он встаёт на своё место, а заказы на него остаются при нём.
   */
   const [fixing] = useState(() => (fix ? useShopQueue.getState().shops.find(s => String(s.localId) === fix && isHere(s, userId)) : undefined));
-  const [start] = useState(() => {
-    const { photoUrl, gpsLat, gpsLng } = fixing?.input ?? {};
-    const uri = fixing?.photoUri ? photoNow(fixing.photoUri) : photoUrl;
-    return { form: fixing ? formOf(fixing.input) : EMPTY_SHOP, photo: uri ? { uri, url: photoUrl } : null, point: gpsLat && gpsLng ? { gpsLat, gpsLng } : null };
-  });
+  const [start, setStart] = useState<ShopDraft>(() => (fixing ? refusedShop(fixing) : blank()));
+
+  useEffect(() => {
+    if (fixing) return;
+    let left = false;
+    const slot = shopDraftSlot(ownerId);
+    void loadUserDraft<ShopDraft>(slot).then(draft => {
+      if (left || !draft?.form) return;
+      const proceed = () => setStart({ ...draft, photo: draft.photo && { ...draft.photo, uri: photoNow(draft.photo.uri) } });
+      if (resume) {
+        proceed();
+        notify.info(t("Телефон закрыл приложение, пока вы снимали. Всё набранное на месте.", "Suratga olayotganingizda telefon ilovani yopdi. Kiritilganlarning hammasi joyida."));
+        return;
+      }
+      const name = draft.form.name.trim();
+      ask(
+        t("Продолжить анкету?", "Anketani davom ettirasizmi?"),
+        name ? t(`Магазин «${name}» остался незаконченным.`, `«${name}» do'koni tugallanmay qolgan.`) : t("Новый магазин остался незаконченным.", "Yangi do'kon tugallanmay qolgan."),
+        [
+          { text: t("Начать заново", "Yangidan boshlash"), style: "cancel", onPress: () => { void clearUserDraft(slot); } },
+          { text: t("Продолжить", "Davom etish"), onPress: proceed },
+        ],
+      );
+    });
+    return () => { left = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- спрашивается один раз, при открытии
+  }, []);
+
+  return <NewShopForm key={start.key} start={start} fixing={fixing} ownerId={ownerId} forOrder={order !== undefined} />;
+}
+
+function NewShopForm({ start, fixing, ownerId: author, forOrder }: { start: ShopDraft; fixing?: PendingShop; ownerId?: number; forOrder: boolean }) {
+  const colors = useThemeColors();
+  const t = useT();
+  const close = useCloseScreen();
+  // Ушёл, не дождавшись ответа, — заказ уже выбирает магазин сам, и подменять его нельзя.
+  const here = useRef(false);
+  useFocusEffect(useCallback(() => {
+    here.current = true;
+    return () => { here.current = false; };
+  }, []));
   /** Почему сервер не принял — висит, пока не отправят снова. */
   const [refusal, setRefusal] = useState(fixing?.error || null);
   const [form, setForm] = useState<ShopForm>(start.form);
   const { photo, load: loadPhoto, clear: clearPhoto } = useNewPhoto(start.photo);
   const place = useShopPoint(start.point);
-  // Одна анкета — один магазин — один ключ: ответ потерялся, нажали «Создать»
-  // ещё раз — сервер узнает его по ключу и второго не заведёт.
-  const [idempotencyKey] = useState(() => fixing?.input.idempotencyKey ?? uuidv4());
   /** saved — лежит на телефоне и уходит: терять при уходе с экрана уже нечего. */
   const [state, setState] = useState<"filling" | "sending" | "saved">("filling");
 
   const filled = changedIn(EMPTY_SHOP, form);
+  // Отвергнутый уже лежит в очереди; недописанный — только здесь, и потерять можно его весь.
+  const kept = fixing ? start : null;
   // Точка GPS тоже считается: её получают, стоя у витрины, и потерять её обиднее прочего.
-  const leaving = useLeaveGuard(state !== "saved" && (Object.keys(changedIn(start.form, form)).length > 0 || photo?.uri !== start.photo?.uri || place.point !== start.point));
+  const dirty = Object.keys(changedIn(kept?.form ?? EMPTY_SHOP, form)).length > 0 || photo?.uri !== kept?.photo?.uri || place.point !== (kept?.point ?? null);
+  const slot = useMemo(() => (fixing ? null : shopDraftSlot(author)), [fixing, author]);
+  const draft = useMemo<ShopDraft | null>(
+    () => (dirty ? { form, photo: photo && { uri: photo.uri, url: photo.url }, point: place.point, key: start.key } : null),
+    [dirty, form, photo, place.point, start.key],
+  );
+  const autoDraft = useAutoDraft(slot, draft, dirty);
+  const leaving = useLeaveGuard(state !== "saved" && dirty, undefined, autoDraft.sent);
 
   const create = async () => {
     if (state !== "filling") return;
@@ -77,11 +140,13 @@ export default function NewShopScreen() {
     setState("sending");
     const input: CreateShopInput & { idempotencyKey: string } = {
       ...filled, name: form.name.trim(), territoryId: form.territoryId ?? undefined, photoUrl: photo?.url,
-      gpsLat: place.point?.gpsLat, gpsLng: place.point?.gpsLng, idempotencyKey,
+      gpsLat: place.point?.gpsLat, gpsLng: place.point?.gpsLng, idempotencyKey: start.key,
     };
-    const outcome = await useShopQueue.getState().submit(input, photo?.uri, ownerId, { patience: PATIENCE_MS, onSaved: () => setState("saved") });
+    const outcome = await useShopQueue.getState().submit(input, photo?.uri, ownerId, { patience: PATIENCE_MS, onSaved: () => { setState("saved"); autoDraft.sent(); } });
 
     if (outcome.result === "sent" || outcome.result === "waiting") {
+      const id = outcome.result === "sent" ? outcome.value.id : useShopQueue.getState().shops.find(s => s.input.idempotencyKey === start.key)?.localId;
+      if (forOrder && here.current && id !== undefined) handShop({ ...input, id });
       haptic("success");
       if (outcome.result === "waiting") {
         const why = whyWaiting(outcome.failure, outcome.why);
@@ -97,6 +162,7 @@ export default function NewShopScreen() {
     }
     // Анкета осталась на экране: исправить или повторить может только человек.
     setState("filling");
+    autoDraft.back();
     haptic("error");
     setRefusal(outcome.result === "refused" ? outcome.why : null);
     if (outcome.result === "refused") { notify.error(outcome.why); return; }
@@ -107,6 +173,7 @@ export default function NewShopScreen() {
   };
 
   const named = form.name.trim() !== "";
+  const pickPhoto = () => askPhoto(t("Фото магазина", "Do'kon rasmi"), uri => { void loadPhoto(uri); }, slot && author != null ? { ownerId: author, shop: true } : undefined);
   return (
     <KeyboardSpace style={{ backgroundColor: colors.bg.primary }}>
       {/* Набранное сторожит useLeaveGuard — и от стрелки, и от системной «назад». */}
@@ -115,7 +182,7 @@ export default function NewShopScreen() {
         // Первое касание при открытой клавиатуре иначе уходит на её закрытие: «Создать» жали дважды.
         keyboardShouldPersistTaps="handled">
         <RefusalNote why={refusal} />
-        <ShopPhotoField photo={photo} onPick={() => askPhoto(t("Фото магазина", "Do'kon rasmi"), uri => { void loadPhoto(uri); })} onClear={clearPhoto} />
+        <ShopPhotoField photo={photo} onPick={pickPhoto} onClear={clearPhoto} />
         <ShopFields value={form} onChange={patch => setForm(f => ({ ...f, ...patch }))} point={<ShopPointField place={place} />}
           nameHint={named ? null : t("Остальное можно дописать потом", "Qolganini keyin yozsa ham bo'ladi")} />
       </ScrollView>
