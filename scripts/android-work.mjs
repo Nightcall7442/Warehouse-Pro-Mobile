@@ -53,8 +53,10 @@ async function visit(what) {
   await openTab("Главная");
   await tap("Маршрут", n => n.desc === "Маршрут");
   await tap("Готово", n => name(n) === "Готово" && n.w > 200);
-  await tap("причина", byId(/^no-order-(closed|no_money|has_stock)$/));
-  await tap("Закрыть визит", byId("no-order-confirm"));
+  // Был сегодня заказ (в засеве случается) — причину приложение не спрашивает и отмечает сразу.
+  const why = await see(byId(/^no-order-(closed|no_money|has_stock)$/));
+  if (why) { press(why); await tap("Закрыть визит", byId("no-order-confirm")); }
+  else say("  причину не спросили: сегодня заказ уже был");
   await sleep(1500);
   shot([what, "отмечен"]);
 }

@@ -222,6 +222,8 @@ jobs:
           sudo apt-get install -y -q imagemagick > /dev/null
           find walk -name '*.png' -print0 | xargs -0 -r -P4 -I{} sh -c 'convert "$1" -resize 420x -quality 72 "${1%.png}.webp" && rm "$1"' _ {}
           tail -30 /tmp/server.log || true
+          # Телефон на этой машине бывает, что падает сам: по его журналу видно, он это или приложение.
+          tail -80 /tmp/emulator.log > "walk/${{ matrix.check }}-${{ matrix.phone }}/${{ matrix.role }}/emulator.txt" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

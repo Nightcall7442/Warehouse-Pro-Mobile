@@ -15,10 +15,11 @@
  * На эмуляторе уже стоит прежняя версия. Нужны сервер и DATABASE_URL.
  */
 import { came, job, openTab, PATIENT_S } from "./android/day.mjs";
-import { adb, APP, byId, finish, hideKeyboard, name, press, say, screen, see, shell, shot, signIn, sleep, start, tap, trouble, width } from "./android/phone.mjs";
+import { adb, APP, byId, finish, hideKeyboard, press, say, screen, see, shell, shot, signIn, sleep, start, tap, trouble, width } from "./android/phone.mjs";
 import { connect, newOrders } from "./android/server.mjs";
 
-const said = word => n => n.press && name(n).startsWith(word);
+/** Подпись или любое слово на кнопке: у прежней версии первым на ней стоит значок, и для системы он тоже буква. */
+const said = word => n => n.press && [n.desc, n.text, ...n.words].some(w => w.startsWith(word));
 const version = () => (shell(`dumpsys package ${APP}`).match(/versionName=(\S+)/) ?? [])[1] ?? "?";
 
 /** Магазины: у нынешних строк есть метка, у прежних она только у списка. */
@@ -27,6 +28,9 @@ function shopIn(ui) {
   return ui.find(byId(/^order-shop-\d+$/)) ?? (list && ui.find(n => n.press && n.w > width * 0.7 && n.y > list.top && n.y < list.top + list.h));
 }
 
+/** Товар, который есть на складе: у прежней версии нажимается и пустой, только в заказ не ложится. */
+const goodIn = ui => ui.find(n => /^(add|picker-thumb)-\d+$/.test(n.id) && /^$|[1-9]/.test(ui.find(byId(`picker-stock-${n.id.split("-").pop()}`))?.text ?? ""));
+
 /** Дойти до «Подтвердить заказ». Экраны двух версий разные, слова на кнопках одни. */
 async function fill() {
   let shop = false, goods = false;
@@ -34,10 +38,11 @@ async function fill() {
     const ui = await screen(800);
     const ready = ui.find(said("Подтвердить заказ"));
     if (ready) return ready;
-    const item = goods ? null : ui.find(byId(/^(add|picker-thumb)-\d+$/));
+    const item = goods ? null : goodIn(ui);
     const done = goods ? ui.find(byId("picker-done")) : null;
     const row = shop || item ? null : shopIn(ui);
-    const next = item ?? done ?? row ?? ui.find(said("Продолжить"));
+    // «Назад» ради клавиатуры могло закрыть и само окно товаров — тогда открыть его снова.
+    const next = item ?? done ?? row ?? ui.find(said("Продолжить")) ?? (shop && !goods ? ui.find(said("Добавить товар")) : null);
     if (!next) continue;
     if (item) goods = true; else if (row) shop = true;
     press(next);

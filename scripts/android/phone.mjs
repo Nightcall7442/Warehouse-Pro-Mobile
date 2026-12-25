@@ -198,6 +198,9 @@ export function inside(file) {
 }
 
 export function trouble(what, path, log) {
+  // Молчит сам эмулятор: приложение тут ни при чём, и спрашивать больше некого.
+  const dead = !shell("echo жив").includes("жив");
+  if (dead) [what, log] = ["эмулятор перестал отвечать", "Не отвечает сама машина с телефоном: эту проверку надо повторить."];
   const where = path.join(" → ");
   troubles.push(`${what}: ${where}`);
   writeFileSync(join(dir, `trouble-${troubles.length}.txt`), `${what}\n${where}\n\n${log}`);
@@ -205,6 +208,7 @@ export function trouble(what, path, log) {
   // Пометка видна на странице прогона всем, а журнал — только вошедшим.
   console.log(`::error title=${ROLE}: ${what}::${`${where}%0A${log.slice(0, 2600)}`.replace(/\r?\n/g, "%0A")}`);
   say(`!!! ${what}: ${where}`);
+  if (dead) finish(false);
 }
 
 /** Живо ли. Закрылось — записать отчёт системы и открыть заново. */
@@ -228,6 +232,8 @@ export const back = () => shell("input keyevent 4");
 export const keyboard = () => shell("dumpsys input_method | grep mInputShown").includes("mInputShown=true");
 /** Клавиатура закрывает нижнюю половину экрана: нажатия ушли бы в неё. */
 export const hideKeyboard = () => { if (keyboard()) back(); };
+/** Показывает ли её этот телефон вообще: узнаём на входе. С подключёнными клавишами её не бывает. */
+export const phoneKeyboard = { shown: false };
 export const isField = n => n.cls.endsWith("EditText");
 /** Где она начинается: ниже касание достанется ей. Не сказала система — берём с запасом. */
 export function keyboardTop() {
@@ -283,6 +289,34 @@ export async function reach(what, find, way = "down") {
 }
 
 /**
+ * Нажать, когда на экране клавиатура или плашка внизу (over — её кнопка). Что они
+ * закрыли, человеку не нажать: касание досталось бы им. На телефоне 360×800 так и
+ * было — «1 товар → Далее» ложилась на «− 1 +». Поэтому закрытое — беда, а дальше
+ * идём, как человек: двигаем список, и клавиатура уходит.
+ */
+export async function pressOver(what, find, over = () => false) {
+  await see(n => n.press && find(n));
+  const rows = await settled(n => (n.press && find(n)) || over(n));
+  let node = rows.find(n => n.press && find(n));
+  const bar = rows.find(over), edge = keyboard() ? keyboardTop() : height;
+  // Кнопка плашки ниже её самой: края — ещё по пятой части кнопки.
+  const lid = node && (node.y + node.h / 2 >= edge ? "клавиатура"
+    : bar && node.y > bar.top - bar.h * 0.2 && node.y < bar.top + bar.h * 1.2 ? "плашка внизу" : "");
+  if (lid) {
+    shot([what, "закрыто"]);
+    trouble(`«${what}» не нажать: закрыла ${lid}`, [what], `кнопка: ${Math.round(node.top)}…${Math.round(node.top + node.h)}, плашка: ${bar ? Math.round(bar.top) : "нет"}, клавиатура: ${edge < height ? edge : "нет"}`);
+    const x = Math.round(width / 2), from = Math.round(Math.min(edge, height * 0.75) - 60);
+    shell(`input swipe ${x} ${from} ${x} ${Math.round(from - height * 0.12)} 300`);
+    await sleep(800);
+    hideKeyboard();
+    node = (await settled(n => n.press && find(n)))[0];
+  }
+  if (!node) throw new Error(`на экране нет «${what}»`);
+  press(node);
+  return node;
+}
+
+/**
  * Длинный список — до конца и обратно, рывками, как листает палец. По самому краю,
  * мимо строк: занятый эмулятор теряет середину рывка, остаётся касание — и на
  * Android 9 оно открыло «Маршрут», а с ним чужие карты.
@@ -328,7 +362,10 @@ async function fillIn() {
       if (!at) break;
       press(at);
       await sleep(900);
-      if (go === 1 && i === 0) say(keyboard() ? `  клавиатура: с ${keyboardTop()} из ${height}` : "  ? клавиатуры система не показывает: зависшую здесь не поймать");
+      if (go === 1 && i === 0) {
+        phoneKeyboard.shown = keyboard();
+        say(phoneKeyboard.shown ? `  клавиатура: с ${keyboardTop()} из ${height}` : "  ? клавиатуры система не показывает: зависшую здесь не поймать");
+      }
       shell(`input keyevent 123 ${"67 ".repeat(at.text.length + 2)}`);
       shell(`input text ${text}`);
       // У прежней версии она закрывает поле пароля, и пароль уходил в почту.

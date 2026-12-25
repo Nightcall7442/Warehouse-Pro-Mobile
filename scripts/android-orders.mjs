@@ -20,7 +20,7 @@
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
 import { came, job, openTab } from "./android/day.mjs";
-import { again, APP, back, byId, finish, front, hideKeyboard, keyboard, name, orphan, press, reach, ROLE, roll, say, screen, see, settled, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
+import { again, APP, back, byId, finish, front, height, hideKeyboard, keyboard, name, orphan, phoneKeyboard, press, pressOver, reach, ROLE, roll, say, screen, see, settled, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
 import { me, newOrders, sql } from "./android/server.mjs";
 
 const SHOP = byId(/^order-shop-\d+$/);
@@ -31,6 +31,8 @@ const [[agent, agentName]] = sql("SELECT id, name FROM users WHERE email = 'agen
 let taken = 0;
 /** Начатое доведено до конца: черновику взяться неоткуда. */
 let clean = true;
+/** Застряло раньше — и ждёт ответа даже после заказа из каталога: тот о черновике не спрашивает. */
+let stuck = false;
 
 // В засеве три десятка магазинов, у настоящей фирмы — сотни; на длинном списке прежняя версия и закрывалась.
 sql(`INSERT INTO shops (tenant_id, name, owner_name, phone, address, city, district, gps_lat, gps_lng, agent_id, status)
@@ -39,18 +41,23 @@ sql(`INSERT INTO shops (tenant_id, name, owner_name, phone, address, city, distr
 
 /** Прошлое дело застряло — отвечаем «Начать заново», чтобы не потянуло за собой следующее. А ушло — вопроса быть не должно. */
 async function fresh() {
+  stuck ||= !clean;
   const asked = (await screen()).find(n => n.press && says("Начать заново")(n));
   if (!asked) return;
-  if (clean) trouble("ушло, а черновик остался", ["новый заказ"], (await screen()).map(n => n.text).filter(Boolean).join("\n"));
+  if (!stuck) trouble("ушло, а черновик остался", ["новый заказ"], (await screen()).map(n => n.text).filter(Boolean).join("\n"));
   press(asked);
+  stuck = false;
 }
+
+/** Строки на виду: верхнюю наполовину закрывает заголовок, и касание достаётся ему. */
+const inView = rows => rows.filter(n => n.top > height * 0.3 && n.y < height * 0.85);
 
 /** Магазин по счёту. Место уточняется уже на экране, и строки меняются местами — ждём, пока встанут. */
 async function pickShop(nth) {
   if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
   await fresh();
   if (taken === 0) roll();
-  const rows = await settled(SHOP);
+  const rows = inView(await settled(SHOP));
   if (!rows.length) throw new Error("список пролистали, и магазинов на экране нет");
   const row = rows[Math.min(nth, rows.length - 1)];
   press(row);
@@ -75,14 +82,15 @@ async function searchGoods(what) {
   let found = [];
   for (let i = 0; i < 15 && found.length !== 1; i++) found = (await screen(700)).filter(byId(/^add-\d+$/));
   if (found.length !== 1) throw new Error("товар по коду не нашёлся");
-  press(found[0]);
-  await tap("количество", byId(`amount-${number(found[0])}`));
+  // Набирают, не двигая список: ни «В заказ», ни «− 1 +» не закрыты.
+  await pressOver("В заказ", byId(found[0].id), byId("picker-done"));
+  await pressOver("количество", byId(`amount-${number(found[0])}`), byId("picker-done"));
   if (!(await see(byId("amount-input")))) throw new Error("окно с количеством не открылось");
   await sleep(1200);
   shell("input text 3");
   await sleep(800);
-  const open = keyboard();
-  shot([what, open ? "сколько" : "сколько, без клавиатуры"]);
+  shot([what, "сколько"]);
+  if (phoneKeyboard.shown && !keyboard()) trouble("в окне с количеством стоит курсор, а клавиатуры нет", [what, "сколько"], "Окно открыли из поиска: клавиатура ушла вместе с ним.");
   // Кнопка под клавиатурой не нажмётся: касание уйдёт в клавишу.
   await tap("Готово", byId("amount-save"));
   for (let i = 0; i < 8 && (await screen(500)).some(byId("amount-save")); i++) if (i === 7) throw new Error("окно с количеством не закрылось: кнопка под клавиатурой");
@@ -153,7 +161,7 @@ async function createShop(what, title) {
 
 // ── Камера ─────────────────────────────────────────────────────────────
 
-/** Открыть камеру. На Android 7–9 она просит ещё и доступ к памяти. */
+/** Открыть камеру. На Android 7–9 она просит ещё и доступ к памяти. Камера эмулятора бывает, что падает сама, — тогда false. */
 async function openCamera() {
   // Своё камера эмулятора спросила бы сама, а на Android 10 после ответа падает.
   for (const p of ["CAMERA", "RECORD_AUDIO", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]) shell(`pm grant com.android.camera2 android.permission.${p}`);
@@ -163,20 +171,23 @@ async function openCamera() {
     const allow = (await screen(500)).find(n => n.press && /permission_allow/.test(n.id));
     if (allow) { say(`  телефон спросил: ${name(allow)}`); press(allow); }
   }
-  if (!/camera/i.test(front())) throw new Error("камера не открылась");
+  if (/camera/i.test(front())) return true;
+  if (!/launcher/i.test(front())) throw new Error("камера не открылась");
+  say("  ? камера упала сама, снимка не будет");
+  return false;
 }
 
 /** Мало памяти: система закрывает то, что не на виду. Черновик пишется, когда нас свернули. */
-async function die() {
+async function die(camera) {
   await sleep(2500);
-  shot(["камера открыта"]);
+  shot([camera ? "камера открыта" : "камера упала"]);
   const was = shell(`pidof ${APP}`).trim();
   shell(`am kill ${APP}`);
   await sleep(1000);
   if (shell(`pidof ${APP}`).trim() === was) shell(`su 0 kill -9 ${was}`);
   await sleep(1000);
   if (shell(`pidof ${APP}`).trim() === was) throw new Error("приложение не закрылось — проверять нечего");
-  say("  приложение закрыто, камера на экране");
+  say(`  приложение закрыто, ${camera ? "камера на экране" : "на экране рабочий стол"}`);
 }
 
 /** У каждой версии Android камера своя: затвор, потом «готово», — пока сверху снова не окажемся мы. */
@@ -221,7 +232,7 @@ if (first) {
     await openTab("Магазины");
     if (!(await see(byId(/^shop-row-\d+$/), 30))) throw new Error("на экране нет магазинов");
     roll();
-    const [row] = await settled(byId(/^shop-row-\d+$/));
+    const [row] = inView(await settled(byId(/^shop-row-\d+$/)));
     if (!row) throw new Error("список пролистали, и магазинов на экране нет");
     press(row);
     await tap("Заказ", byId("shop-new-order"), 30);
@@ -251,9 +262,9 @@ if (first) {
     await openTab("Заказы");
     await tap("Новый заказ", byId("orders-new"));
     await fillShop(title);
-    await openCamera();
-    await die();
-    const snapped = await shoot();
+    const camera = await openCamera();
+    await die(camera);
+    const snapped = camera && await shoot();
     await again();
     const form = await see(byId("shop-name"), 60);
     if (form?.text !== title) {
