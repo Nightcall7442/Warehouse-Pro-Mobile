@@ -45,6 +45,7 @@ import { usePushNotifications } from "../src/hooks/usePushNotifications";
 import { useAutoLock } from "../src/hooks/useAutoLock";
 import { CONTENT_MAX } from "../src/hooks/useContentWidth";
 import { useSessionCheck } from "../src/hooks/useSessionCheck";
+import { useSplash } from "../src/hooks/useSplash";
 import { useVisitReminders } from "../src/hooks/useVisitReminders";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -178,7 +179,7 @@ export default function RootLayout() {
     не загрузился — открываемся системным: раньше заставка не уходила никогда.
   */
   const ready = (fontsLoaded || fontsFailed != null) && dressed && known;
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  useSplash(ready);
   if (!ready) return null;
 
   return (
