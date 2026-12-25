@@ -10,7 +10,7 @@ export function CheckMark({ on, some, off, box = 36 }: { on: boolean; /** Выб
   const colors = useThemeColors();
   const lit = on || some;
   return (
-    <View style={{ width: box, height: box, alignItems: "center", justifyContent: "center", opacity: off ? 0.35 : 1 }}>
+    <View collapsable={false} style={{ width: box, height: box, alignItems: "center", justifyContent: "center", opacity: off ? 0.35 : 1 }}>
       <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", borderColor: lit ? colors.brand.primary : colors.border.strong, borderWidth: 2, backgroundColor: lit ? colors.brand.primary : undefined }}>
         {lit ? <Feather name={on ? "check" : "minus"} size={14} color={colors.brand.ink} /> : null}
       </View>

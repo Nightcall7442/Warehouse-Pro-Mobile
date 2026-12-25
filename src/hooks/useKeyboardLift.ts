@@ -11,8 +11,10 @@ import { EASE_OUT } from "../lib/motion";
  * добавляет тот, кто двигается: полоса уже учтена в его отступе.
  */
 export function useKeyboardLift() {
-  const [height, setHeight] = useState(0);
-  const lift = useSharedValue(0);
+  // Открыли поверх клавиатуры: о том, что она уже стоит, события не будет.
+  const [first] = useState(() => Keyboard.metrics?.()?.height ?? 0);
+  const [height, setHeight] = useState(first);
+  const lift = useSharedValue(first);
   useEffect(() => {
     const ios = Platform.OS === "ios";
     const move = (to: number, duration: number) => {

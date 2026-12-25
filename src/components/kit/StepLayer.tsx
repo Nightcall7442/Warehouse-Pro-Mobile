@@ -22,8 +22,8 @@ export function StepLayer({ top, dir, testID, children }: {
   const motion = useStepMotion(top ? dir : 0);
   return (
     <Animated.View testID={testID} style={[{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }, motion]}>
-      {/* Нижний шаг не нажимается и вслух не читается. */}
-      <View pointerEvents={top ? "auto" : "none"} aria-hidden={!top} style={{ flex: 1, backgroundColor: colors.bg.primary }}>{children}</View>
+      {/* Нижний шаг не нажимается и вслух не читается. collapsable — чтобы список шага не пересобирался в миг переезда. */}
+      <View collapsable={false} pointerEvents={top ? "auto" : "none"} aria-hidden={!top} style={{ flex: 1, backgroundColor: colors.bg.primary }}>{children}</View>
     </Animated.View>
   );
 }

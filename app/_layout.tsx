@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider, focusManager, onlineManager } from "@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as SplashScreen from "expo-splash-screen";
 import NetInfo from "@react-native-community/netinfo";
-import { AppState, Platform, View, type AppStateStatus } from "react-native";
+import { AppState, Keyboard, Platform, View, type AppStateStatus } from "react-native";
 /*
   Manrope вместо DM Sans, JetBrains Mono вместо DM Mono.
 
@@ -37,6 +37,7 @@ import { ToastHost } from "../src/components/Toast";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { OfflineBanner } from "../src/components/OfflineBanner";
 import { SheetHost } from "../src/components/kit/SheetHost";
+import { AskHost } from "../src/components/kit/AskHost";
 import { useSheetOpen } from "../src/components/kit/sheet-store";
 import { LockScreen } from "../src/components/LockScreen";
 import { EngineLocator } from "../src/components/gps/EngineLocator";
@@ -44,6 +45,7 @@ import { usePushNotifications } from "../src/hooks/usePushNotifications";
 import { useAutoLock } from "../src/hooks/useAutoLock";
 import { CONTENT_MAX } from "../src/hooks/useContentWidth";
 import { useSessionCheck } from "../src/hooks/useSessionCheck";
+import { useSplash } from "../src/hooks/useSplash";
 import { useVisitReminders } from "../src/hooks/useVisitReminders";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -136,10 +138,19 @@ const PUSH = Platform.OS === "android" ? "ios_from_right" : "default";
 /** Страница-карточка («Новый магазин», «Рядом», отчёт) приходит снизу; на iOS так делает сама система. */
 const RISE = { headerShown: false, presentation: "modal", animation: Platform.OS === "android" ? "slide_from_bottom" : "default" } as const;
 
-/** Пока открыта шторка, экран под ней не читается вслух и не ловит фокус. */
+/** Поиск на странице, поверх которой открыли другую, оставлял клавиатуру на ней: страница лежит под новой целиком. */
+const LEFT = { blur: () => Keyboard.dismiss(), beforeRemove: () => Keyboard.dismiss() };
+
+/**
+ * Пока открыта шторка, экран под ней не читается вслух и не ловит фокус.
+ *
+ * collapsable — обязательно: простой View Android не создаёт, пока у него нет
+ * такого признака. Без этого каждая шторка снимала с экрана всё приложение и
+ * ставила заново, уже внутрь него, а закрываясь — ещё раз.
+ */
 function UnderSheet({ children }: { children: React.ReactNode }) {
   const open = useSheetOpen();
-  return <View style={{ flex: 1 }} importantForAccessibility={open ? "no-hide-descendants" : "auto"}>{children}</View>;
+  return <View collapsable={false} style={{ flex: 1 }} importantForAccessibility={open ? "no-hide-descendants" : "auto"}>{children}</View>;
 }
 
 export default function RootLayout() {
@@ -171,7 +182,7 @@ export default function RootLayout() {
     не загрузился — открываемся системным: раньше заставка не уходила никогда.
   */
   const ready = (fontsLoaded || fontsFailed != null) && dressed && known;
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  useSplash(ready);
   if (!ready) return null;
 
   return (
@@ -186,6 +197,7 @@ export default function RootLayout() {
             <UnderSheet>
             <View style={{ flex: 1, width: "100%", maxWidth: CONTENT_MAX, alignSelf: "center" }}>
             <Stack
+              screenListeners={LEFT}
               screenOptions={{
                 headerStyle: { backgroundColor: colors.bg.secondary },
                 headerTintColor: colors.text.primary,
@@ -243,6 +255,7 @@ export default function RootLayout() {
             </UnderSheet>
             </OfflineBanner>
             <SheetHost />
+            <AskHost />
             {/* Над шторкой: «не удалось» из неё иначе осталось бы под ней. */}
             <ToastHost />
             {/* Поверх всего: экран блокировки по простою. Ниже Stack, чтобы

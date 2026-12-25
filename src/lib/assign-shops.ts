@@ -1,5 +1,6 @@
 /** Магазины для назначения визитов: по территориям, с поиском и отметкой «уже в плане». */
 import type { Plan, ShopSummary } from "../api";
+import { finder } from "./search-text";
 
 export interface ShopArea {
   key: string;
@@ -36,12 +37,11 @@ export function shopAreas(shops: readonly ShopSummary[]): ShopArea[] {
 
 /** Нашлась территория — показываем её целиком, нашёлся магазин — только его. */
 export function findShops(areas: readonly ShopArea[], search: string): ShopArea[] {
-  const words = search.trim().toLowerCase();
-  if (!words) return [...areas];
-  const has = (v: string | null | undefined) => (v ?? "").toLowerCase().includes(words);
+  if (!search.trim()) return [...areas];
+  const hit = finder(search);
   return areas.flatMap(a => {
-    if (has(a.name)) return [a];
-    const shops = a.shops.filter(s => has(s.name) || has(s.address));
+    if (hit(a.name)) return [a];
+    const shops = a.shops.filter(s => hit(s.name, s.address));
     return shops.length ? [{ ...a, shops }] : [];
   });
 }

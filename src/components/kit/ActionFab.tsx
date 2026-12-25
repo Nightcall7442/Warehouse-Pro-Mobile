@@ -5,7 +5,7 @@
  * закрывать суммы в строках; потянули вверх — подпись возвращается. Раньше
  * здесь висел круг без подписи, а такая же кнопка стояла ещё и в шапке.
  */
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedReaction, useReducedMotion, useSharedValue, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -14,6 +14,7 @@ import { useThemeColors } from "../../store/theme";
 import { Spacing, Typography } from "../../theme";
 import { CSS_EASE_OUT, PRESS_MS, SMALL_MS } from "../../lib/motion";
 import { haptic } from "../../lib/haptics";
+import { useBox } from "../../hooks/useBox";
 import { FAB_SIZE as SIZE } from "./sizes";
 
 const PAD = 18;
@@ -41,6 +42,8 @@ export function ActionFab({ y, icon = "plus", label, onPress, testID }: {
   const reduced = useReducedMotion();
   const folded = useFolded(y);
   const [full, setFull] = useState(0);
+  const body = useRef<View>(null);
+  const onLayout = useBox(body, box => setFull(Math.ceil(box.width)));
   const [pressed, setPressed] = useState(false);
   const small = folded && full > 0;
   const move = { transitionDuration: reduced ? 0 : SMALL_MS, transitionTimingFunction: CSS_EASE_OUT } as const;
@@ -61,7 +64,7 @@ export function ActionFab({ y, icon = "plus", label, onPress, testID }: {
         position: "absolute", top: 0, bottom: 0, right: 0, width: width || "100%", borderRadius: 18, borderCurve: "continuous", backgroundColor: colors.brand.cta,
         boxShadow: "0 6px 18px rgba(0,0,0,0.28)", transitionProperty: "width", ...move,
       }} />
-      <View pointerEvents="none" onLayout={e => setFull(Math.ceil(e.nativeEvent.layout.width))} style={{ height: SIZE, flexDirection: "row", alignItems: "center", gap: 9, paddingLeft: PAD, paddingRight: PAD + 4 }}>
+      <View ref={body} pointerEvents="none" onLayout={onLayout} style={{ height: SIZE, flexDirection: "row", alignItems: "center", gap: 9, paddingLeft: PAD, paddingRight: PAD + 4 }}>
         <Animated.View style={{ transform: [{ translateX: small ? full - SIZE / 2 - PAD - ICON / 2 : 0 }], transitionProperty: "transform", ...move }}>
           <Feather name={icon} size={ICON} color={colors.brand.ctaInk} />
         </Animated.View>

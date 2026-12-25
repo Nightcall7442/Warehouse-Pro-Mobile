@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Linking } from "react-native";
 import * as Location from "expo-location";
-import { currentFix, type Fix } from "../lib/fix";
+import { currentFix, knownGoogleless, type Fix } from "../lib/fix";
 import { tt } from "../i18n";
 
 export interface LocationCoords {
@@ -27,6 +27,8 @@ interface UseLocationResult {
   loading: boolean;
   /** Не разрешено — в отличие от «не нашлось»: просить надо другое. */
   denied: boolean;
+  /** Геолокация выключена в самом телефоне. */
+  off: boolean;
   /** По просьбе человека: спросит разрешение ещё раз, а когда система уже не спрашивает — откроет настройки. */
   refresh: () => Promise<LocationCoords | null>;
   /** Перечитать, если место определено раньше, чем ageMs назад; свежее не трогает. */
@@ -34,8 +36,10 @@ interface UseLocationResult {
 }
 
 const WAIT_MS = 15_000;
+/** Хуже этого — не «рядом»: по вышкам за городом выходит километр-другой. */
+const ROUGH_M = 500;
 /** Недавнее место система отдаёт сразу; годится, чтобы список «рядом» не ждал спутников. */
-const RECENT = { maxAge: 10 * 60 * 1000, requiredAccuracy: 500 };
+const RECENT = { maxAge: 10 * 60 * 1000, requiredAccuracy: ROUGH_M };
 /** Сдвиг меньше этого — та же улица: порядок магазинов от него не меняется, а список дёрнулся бы. */
 const SAME_PLACE_KM = 0.05;
 
@@ -43,6 +47,8 @@ const SAME_PLACE_KM = 0.05;
 class Denied extends Error {
   constructor(readonly final: boolean) { super("denied"); }
 }
+/** Выключено в самом телефоне: ждать ответа неоткуда. */
+class Off extends Error {}
 
 const coordsOf = (pos: Fix): LocationCoords =>
   ({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy ?? 999 });
@@ -54,8 +60,17 @@ async function whereAmI(accuracy: Location.Accuracy, ask: boolean, asked: boolea
   if (allowed.status !== "granted") throw new Denied(allowed.canAskAgain === false);
   const recent = await Location.getLastKnownPositionAsync(RECENT).catch(() => null);
   if (recent) onRecent(coordsOf(recent));
+  const now = await Location.getProviderStatusAsync().catch(() => null);
+  if (!asked && !recent && now?.locationServicesEnabled === false) throw new Off();
+  // Чего не хватает, включает окно Google. Только по его нажатию: само оно
+  // вставало поверх «Магазинов» при каждом заходе, и отказ ничего не менял.
+  const quick = !asked && now?.networkAvailable === false ? null : await currentFix({ accuracy, mayShowUserSettingsDialog: asked }, WAIT_MS);
+  if (quick && (quick.coords.accuracy ?? 0) <= ROUGH_M) return coordsOf(quick);
   // Под крышей спутников нет, а где был минуту назад — известно: это лучше, чем «не определить».
-  const at = (await currentFix({ accuracy }, WAIT_MS)) ?? recent;
+  if (!quick && recent) return coordsOf(recent);
+  // Вышки и Wi-Fi не ответили или ошиблись на километр — спросить спутники.
+  if (quick) onRecent(coordsOf(quick));
+  const at = (knownGoogleless() ? null : await currentFix({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: false }, WAIT_MS)) ?? quick;
   if (!at) throw new Error("no fix");
   return coordsOf(at);
 }
@@ -69,7 +84,7 @@ async function whereAmI(accuracy: Location.Accuracy, ask: boolean, asked: boolea
 export function useLocation(options: UseLocationOptions = {}): UseLocationResult {
   const { enabled = true, accuracy = Location.Accuracy.Balanced, ask = true } = options;
   const [location, setLocation] = useState<LocationCoords | null>(null);
-  const [problem, setProblem] = useState<"denied" | "lost" | null>(null);
+  const [problem, setProblem] = useState<"denied" | "off" | "lost" | null>(null);
   const [loading, setLoading] = useState(enabled);
   const alive = useRef(true);
   const running = useRef<Promise<LocationCoords | null> | null>(null);
@@ -95,8 +110,9 @@ export function useLocation(options: UseLocationOptions = {}): UseLocationResult
         if (alive.current) setProblem(null);
         return at;
       } catch (e) {
+        const off = e instanceof Off || (!(e instanceof Denied) && !(await Location.hasServicesEnabledAsync().catch(() => true)));
         if (!alive.current) return null;
-        setProblem(e instanceof Denied ? "denied" : "lost");
+        setProblem(e instanceof Denied ? "denied" : off ? "off" : "lost");
         if (asked && e instanceof Denied && e.final) Linking.openSettings?.().catch(() => {});
         return null;
       } finally {
@@ -128,8 +144,9 @@ export function useLocation(options: UseLocationOptions = {}): UseLocationResult
   }, [find]);
 
   const error = problem === "denied" ? tt("Геолокация не разрешена", "Joylashuvga ruxsat berilmagan")
+    : problem === "off" ? tt("Геолокация в телефоне выключена", "Telefonda geolokatsiya o'chirilgan")
     : problem === "lost" ? tt("Не удалось понять, где вы", "Joylashuv aniqlanmadi") : null;
-  return { location, error, denied: problem === "denied", loading, refresh, refreshIfOlder };
+  return { location, error, denied: problem === "denied", off: problem === "off", loading, refresh, refreshIfOlder };
 }
 
 /**

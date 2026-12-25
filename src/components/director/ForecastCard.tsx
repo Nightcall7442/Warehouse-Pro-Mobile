@@ -20,6 +20,7 @@ import { Group, Row, SectionHead, StatePill } from "../kit/Group";
 import { ShopAvatar } from "../kit/ShopAvatar";
 import { useWell } from "../kit/tone";
 import { Failed } from "../home/Overview";
+import { FitText } from "../kit/FitText";
 
 export function ForecastCard({ onTeam }: { onTeam: () => void }) {
   const t = useT();
@@ -66,9 +67,9 @@ function Company({ data: { company, days, month } }: { data: PlanForecast }) {
   return (
     <View style={{ paddingHorizontal: Spacing.lg, paddingVertical: Spacing.base, gap: Spacing.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>
-        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ flex: 1, fontFamily: Typography.fontExtraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>
+        <FitText box={{ flex: 1 }} style={{ fontFamily: Typography.fontExtraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>
           {fact}<Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.md, letterSpacing: 0, color: colors.text.secondary }}>{t(" из ", " / ") + plan}</Text>
-        </Text>
+        </FitText>
         <StatePill label={forecastWord(company.tone, t)} tone={FORECAST_TONE[company.tone]} />
       </View>
       <View

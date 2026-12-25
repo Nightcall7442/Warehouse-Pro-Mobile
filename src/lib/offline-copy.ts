@@ -31,9 +31,9 @@ import { capAtMarkdown, type Markdown } from "./sell-first";
 /**
  * plans — маршрут на сегодня: { day, plans } (hooks/useTodayPlans); route — рейс
  * курьера: { orders } (hooks/useRoute); debts — долги своих заказов: { debts }
- * (hooks/useMyDebts).
+ * (hooks/useMyDebts); sellers — кому офис засчитывает продажу.
  */
-export type OfflineKind = "shops" | "products" | "plans" | "route" | "debts";
+export type OfflineKind = "shops" | "products" | "plans" | "route" | "debts" | "sellers";
 
 interface Stored<T> {
   data: T;

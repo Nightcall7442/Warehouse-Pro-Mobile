@@ -15,6 +15,7 @@ import { AmountControl } from "../../goods/AmountControl";
 import { usePlaceWords } from "../../goods/goods-place";
 import { ProductPic } from "../../kit/ProductPic";
 import { useWell } from "../../kit/tone";
+import { FitText } from "../../kit/FitText";
 
 export const OrderLineCard = React.memo(function OrderLineCard({ line, photo, lastTime, onStep, onType, onDrop }: {
   line: CartLine; photo?: string | null; lastTime?: number;
@@ -61,7 +62,7 @@ export const OrderLineCard = React.memo(function OrderLineCard({ line, photo, la
         </PressableScale>}
         <View style={{ flex: 1, minWidth: 0, alignItems: "flex-end" }}>
           {off > 0 ? <Text numberOfLines={1} style={{ fontFamily: Typography.fontMedium, fontSize: 12, lineHeight: 15, color: colors.text.tertiary, textDecorationLine: "line-through", fontVariant: ["tabular-nums"] }}>{formatMoney(lineTotalBeforeDiscount(line))}</Text> : null}
-          <Text testID={`line-total-${id}`} accessibilityLabel={dots(name, formatMoney(lineTotal(line)))} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(lineTotal(line))}</Text>
+          <FitText side="right" testID={`line-total-${id}`} accessibilityLabel={dots(name, formatMoney(lineTotal(line)))} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(lineTotal(line))}</FitText>
         </View>
       </View>
     </View>

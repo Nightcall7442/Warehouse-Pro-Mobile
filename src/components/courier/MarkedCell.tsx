@@ -6,8 +6,9 @@
  * отметку или потеряли.
  */
 import React from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useT } from "../../i18n";
+import { ask } from "../../lib/ask";
 import type { RouteItem } from "../../lib/route-rows";
 import { dots } from "../../lib/text";
 import { sendNote } from "../../lib/unsent";
@@ -23,7 +24,7 @@ export const MarkedCell = React.memo(function MarkedCell({ item: { stop: { order
   const retry = useOfflineStore(s => s.retryDeliveryAction);
   const discard = useOfflineStore(s => s.discardDeliveryAction);
   const note = sendNote(mark);
-  const askDiscard = () => Alert.alert(
+  const askDiscard = () => ask(
     t("Убрать отметку?", "Belgi olib tashlansinmi?"),
     t(`Заказ ${order.orderNumber} вернётся в список, отметку придётся поставить заново.`, `Buyurtma ${order.orderNumber} ro'yxatga qaytadi, belgini qaytadan qo'yish kerak bo'ladi.`),
     [

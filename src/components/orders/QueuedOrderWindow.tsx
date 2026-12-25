@@ -65,6 +65,7 @@ export function QueuedOrderWindow({ order, why, bad, onFix, onClose }: {
           </Group>
           <Group>
             {paymentMethod ? <FactRow icon="credit-card" label={t("Оплата", "To'lov")} value={paymentMethodLabel(paymentMethod)} /> : null}
+            {it.sellerName ? <FactRow icon="user" label={t("Продажа засчитывается", "Sotuv hisobga olinadi")} value={it.sellerName} /> : null}
             {promisedDeliveryAt ? <FactRow icon="clock" label={t("Обещали привезти", "Yetkazish va'dasi")} value={formatPromise(promisedDeliveryAt, new Date(), lang)} /> : null}
             {notes ? <FactRow icon="message-square" label={t("Примечание", "Izoh")} value={notes} /> : null}
           </Group>

@@ -48,7 +48,7 @@ export const GoodTile = React.memo(function GoodTile({ product, value, lastTime,
     <View style={{ width, padding: PAD, borderRadius: Radii.xl, borderCurve: "continuous", backgroundColor: colors.bg.card, ...soft(isDark).raisedSm }}>
       <PressableScale onPress={() => onOpen(product)} scaleTo={0.98} haptic="none" hitSlop={{ top: PAD, bottom: 0, left: PAD, right: PAD }} accessibilityLabel={name} style={{ flexGrow: 1 }}>
         <View testID={`${tag}-thumb-${id}`} style={{ height: Math.round((width - PAD * 2) * 0.8), borderRadius: Radii.md, borderCurve: "continuous", overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: well }}>
-          <View style={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center", opacity: w.has ? 1 : 0.45 }}>
+          <View collapsable={false} style={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center", opacity: w.has ? 1 : 0.45 }}>
             {product.photoUrl
               ? <SecureImage uri={product.photoUrl} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
               : <Feather name="package" size={32} color={colors.text.tertiary} />}

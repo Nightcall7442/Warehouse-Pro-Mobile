@@ -105,12 +105,11 @@ describe("точку снимает кто-то один", () => {
   });
 });
 
-describe("автоматическая съёмка не будит спутники", () => {
-  it("точность взята сберегающая, а не наивысшая", () => {
+describe("автоматическая съёмка не держит спутниковый приёмник включённым", () => {
+  it("точность нигде не наивысшая", () => {
     /*
-      Accuracy.Balanced берётся по вышкам и Wi-Fi — это десятки метров в
-      городе и почти даром. Highest/BestForNavigation держат приёмник
-      включённым, и на пятиминутном опросе это заметно за день.
+      Highest и BestForNavigation держат приёмник включённым всё время — это
+      заметно за день. High с промежутком в две минуты включает его на секунды.
     */
     const offenders: string[] = [];
     for (const f of FILES) {
@@ -150,7 +149,12 @@ describe("автоматическая съёмка не будит спутни
     expect(BG).toContain("timeInterval: 120_000");
     // iOS сам ставит обновления на паузу у стоящего агента и не возобновляет.
     expect(BG).toContain("pausesUpdatesAutomatically: false");
-    expect(BG).toContain("Accuracy.Balanced");
+    /*
+      На Android «сберегающая» точность — это вышки и Wi-Fi без спутников: за
+      городом километр, и такую точку сервер не берёт. Спутники — раз в две
+      минуты; iPhone решает сам.
+    */
+    expect(BG).toContain('Platform.OS === "android" ? Location.Accuracy.High : Location.Accuracy.Balanced');
   });
 });
 

@@ -56,6 +56,7 @@ jest.mock("expo-location", () => ({
   })),
   getLastKnownPositionAsync: jest.fn(async () => null),
   hasServicesEnabledAsync: jest.fn(async () => true),
+  getProviderStatusAsync: jest.fn(async () => ({ locationServicesEnabled: true, networkAvailable: true, gpsAvailable: true })),
 }));
 
 /** Отпечатка у стенда нет: замок (lib/idle-lock) при запуске ничего не запирает. */

@@ -57,6 +57,12 @@ beforeEach(() => {
   mockRouter.push.mockClear(); mockRouter.navigate.mockClear(); alert.mockClear();
 });
 
+it("директор берёт заказ прямо с главной", async () => {
+  home();
+  fireEvent.click(await screen.findByText("Новый заказ"));
+  expect(mockRouter.push).toHaveBeenLastCalledWith("/order/new");
+});
+
 describe("ждёт вашего решения", () => {
   it("заказ с причиной; «Подтвердить» пускает его в работу", async () => {
     api.getCompanyOrders.mockResolvedValue({ data: [held(7)], total: 1 });

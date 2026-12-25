@@ -16,7 +16,7 @@ import { ViewButton } from "../../src/components/goods/ViewButton";
 import { EmptyNote } from "../../src/components/kit/EmptyNote";
 import { SearchField } from "../../src/components/kit/SearchField";
 import { FilterChips } from "../../src/components/kit/Segmented";
-import { CART_BAR_ROOM, SCREEN_END } from "../../src/components/kit/sizes";
+import { CART_BAR_ROOM } from "../../src/components/kit/sizes";
 import { BarButton, TopBar } from "../../src/components/kit/TopBar";
 import { CartBar } from "../../src/components/order/CartBar";
 import { StaleNote } from "../../src/components/StaleNote";
@@ -78,8 +78,8 @@ export default function CatalogScreen({ over }: { /** Открыт поверх 
           : <GoodsSkeleton />
       ) : (
         <GoodsList
-          ref={listRef} tag="catalog" rows={filter.rows} values={values} onScroll={onScroll} refreshControl={control}
-          onOpen={open} onBump={add} onType={setTyping} room={floor + (lines.length ? CART_BAR_ROOM : SCREEN_END)}
+          ref={listRef} tag="catalog" rows={filter.rows} asked={filter.asked} values={values} onScroll={onScroll} refreshControl={control}
+          y={y} onOpen={open} onBump={add} onType={setTyping} room={floor + CART_BAR_ROOM}
           header={savedAt ? <StaleNote at={Date.parse(savedAt)} /> : null}
           empty={filter.narrowed
             ? <EmptyNote icon="search" title={t("Товары не найдены", "Mahsulot topilmadi")} text={t("Попробуйте изменить запрос", "So'rovni o'zgartirib ko'ring")} />

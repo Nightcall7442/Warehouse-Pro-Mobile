@@ -15,6 +15,8 @@ jest.mock("../api", () => ({
 }));
 jest.mock("../backgroundLocation", () => ({ keepTracking: jest.fn(async () => {}), stopBackgroundTracking: jest.fn(async () => {}) }));
 jest.mock("../lib/track-points", () => ({ flushPendingLocations: jest.fn(async () => {}) }));
+jest.mock("../lib/lost-shot", () => ({ recoverShot: jest.fn(async () => null) }));
+jest.mock("../lib/open-place", () => ({ openPlace: jest.fn() }));
 // Настоящий, но считаем, сколько раз позвали.
 jest.mock("../lib/send-all", () => {
   const real = jest.requireActual("../lib/send-all");
@@ -28,6 +30,8 @@ import { act, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as api from "../api";
 import { AutoSync } from "../components/AutoSync";
+import { recoverShot } from "../lib/lost-shot";
+import { openPlace } from "../lib/open-place";
 import { sendAll } from "../lib/send-all";
 import { myCartLines, useCartStore } from "../store/cart";
 import { useOfflineStore } from "../store/offline";
@@ -135,6 +139,26 @@ describe("AutoSync — когда отправлять", () => {
     await tick(1);
     expect(apiMock.createOrder).toHaveBeenCalledTimes(1);
     expect(keepTracking).toHaveBeenCalledWith(1);
+  });
+
+  it("приложение закрыли из-под камеры: фото магазина открывает его анкету, фото визита — уходит с визитом", async () => {
+    signIn();
+    await mount();
+    expect(recoverShot).toHaveBeenCalledWith(1);
+    // Камера ни при чём: обычный запуск никуда не уводит.
+    expect(openPlace).not.toHaveBeenCalled();
+    all.mockClear();
+
+    (recoverShot as jest.Mock).mockResolvedValueOnce("shop");
+    await mount();
+    expect(openPlace).toHaveBeenCalledWith("/shop/new?resume=1");
+    const usual = all.mock.calls.length;
+
+    (recoverShot as jest.Mock).mockResolvedValueOnce("visit");
+    all.mockClear();
+    await mount();
+    expect(openPlace).toHaveBeenCalledTimes(1);
+    expect(all).toHaveBeenCalledTimes(usual + 1);
   });
 
   it("связь вернулась, приложение открыли — отправляем; «связь есть» повторно — нет", async () => {

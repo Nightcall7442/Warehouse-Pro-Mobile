@@ -5,10 +5,10 @@
  * заказ становится новым и уходит в работу, «нет» — отменяется, товар
  * освобождается. Отдельной ручки у сервера нет: решение и есть смена статуса.
  */
-import { Alert } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { setOrderStatus } from "../api";
 import { useT } from "../i18n";
+import { ask } from "../lib/ask";
 import { errorText } from "../lib/error-text";
 import { haptic } from "../lib/haptics";
 import { ORDER_FIGURES } from "../lib/stale-keys";
@@ -28,7 +28,7 @@ export function useOrderDecision(order: { id: number; orderNumber: string; shopN
     onError: e => { haptic("error"); notify.error(errorText(e)); },
   });
 
-  const decline = () => Alert.alert(
+  const decline = () => ask(
     t("Отклонить заказ?", "Buyurtma rad etilsinmi?"),
     [order.shopName, order.orderNumber].filter(Boolean).join(" · "),
     [

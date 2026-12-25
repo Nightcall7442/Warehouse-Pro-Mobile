@@ -18,6 +18,7 @@ import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
 import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
+import { useStickyHeads } from "../../src/hooks/useStickyHeads";
 import { useShopLights } from "../../src/hooks/useShopLights";
 import { useT } from "../../src/i18n";
 import { shopAreas, shopRows, type ShopRowItem, type ShopView } from "../../src/lib/shop-list";
@@ -52,7 +53,7 @@ export default function ShopsScreen() {
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<ShopView>("near");
   const [sheet, setSheet] = useState<"zones" | "route" | null>(null);
-  const { location, error: whyNoPlace, denied, loading: looking, refresh: findMe, refreshIfOlder } = useLocation();
+  const { location, error: whyNoPlace, denied, off, loading: looking, refresh: findMe, refreshIfOlder } = useLocation();
   useFocusEffect(useCallback(() => { void refreshIfOlder(FRESH_MS); }, [refreshIfOlder]));
 
   const { data: workZones } = useQuery({ queryKey: ["myWorkZones"], queryFn: getMyWorkZones, enabled: isAgent });
@@ -84,8 +85,7 @@ export default function ShopsScreen() {
   useScrollTopOnChange(listRef, [search, view]);
 
   const rows = useMemo(() => shopRows(all, view, search, location), [all, view, search, location]);
-  // Прилипает район; +1 — над списком стоят ждущие отправки (ListHeaderComponent).
-  const sticky = useMemo(() => rows.flatMap((r, i) => (r.type === "head" ? [i + 1] : [])), [rows]);
+  const sticky = useStickyHeads(rows, "head");
   const { control } = usePullQueries(KEYS);
   useRefreshOnFocus(KEYS, FRESH_MS);
 
@@ -119,13 +119,13 @@ export default function ShopsScreen() {
         ref={listRef} data={rows} keyExtractor={row => row.key} renderItem={renderItem}
         onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        stickyHeaderIndices={sticky} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={9}
+        {...sticky} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={9}
         contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: SCREEN_END }}
         ListHeaderComponent={
           <>
             {/* Заведённые без связи — наверху, пока не ушли: с них и заказ, и «Повторить». */}
             <PendingShops />
-            {view === "near" && !location && (looking || whyNoPlace) && all.length > 0 && !search.trim() ? <NoPlace why={looking ? null : whyNoPlace} action={denied ? t("Разрешить", "Ruxsat berish") : t("Ещё раз", "Qayta")} onAgain={() => { void findMe(); }} /> : null}
+            {view === "near" && !location && (looking || whyNoPlace) && all.length > 0 && !search.trim() ? <NoPlace why={looking ? null : whyNoPlace} action={denied ? t("Разрешить", "Ruxsat berish") : off ? t("Включить", "Yoqish") : t("Ещё раз", "Qayta")} onAgain={() => { void findMe(); }} /> : null}
           </>
         }
         ListEmptyComponent={

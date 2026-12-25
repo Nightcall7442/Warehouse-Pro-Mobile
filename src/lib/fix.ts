@@ -21,6 +21,9 @@ let asked = false;
 /** Уже выяснено, что служб Google здесь нет. */
 export const knownGoogleless = () => googleless;
 
+/** Разрешено только примерное место: до двух километров в сторону. На карту и к визиту сервер такую точку не берёт. */
+export const isRough = (allowed: Location.LocationPermissionResponse) => allowed.android?.accuracy === "coarse" || allowed.ios?.accuracy === "reduced";
+
 /** null — не нашлось за отведённое время. */
 async function inTime<T>(work: Promise<T>, ms: number): Promise<T | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -62,7 +65,7 @@ export async function currentFix(options: Location.LocationOptions, waitMs: numb
 export async function discoverGoogleless(): Promise<boolean> {
   if (Platform.OS !== "android" || googleless || asked) return false;
   asked = true;
-  try { await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }); }
+  try { await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low, mayShowUserSettingsDialog: false }); }
   catch (e) { googleless = saysNoGoogle(e); }
   return googleless;
 }

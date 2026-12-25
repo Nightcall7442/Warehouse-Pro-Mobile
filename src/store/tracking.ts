@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 /** Что мешает слежению. expo_go — фоновой геолокации в чужом приложении на iPhone не бывает; google — в телефоне нет его служб. */
-export type TrackTrouble = "permission" | "service" | "expo_go" | "google" | "failed";
+export type TrackTrouble = "permission" | "service" | "expo_go" | "google" | "failed" | "rough";
 
 /** Слежение молчало, а человек тем временем уехал (lib/track-gap). */
 export interface TrackGap { ownerId: number; from: number; to: number; km: number }

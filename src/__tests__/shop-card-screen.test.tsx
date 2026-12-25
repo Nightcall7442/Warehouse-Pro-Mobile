@@ -44,6 +44,7 @@ import * as Picker from "expo-image-picker";
 import ShopScreen from "../../app/shop/[id]";
 import NewShopScreen from "../../app/shop/new";
 import { answer, settle, signIn } from "../__mocks__/screen-doubles";
+import { keyboardAway, tapField, typingIn, watchKeyboard } from "../__mocks__/typing-double";
 import { useLangStore } from "../i18n";
 import { saveOfflineCopy } from "../lib/offline-copy";
 import { useToastStore } from "../store/toast";
@@ -386,5 +387,34 @@ describe("уход с формы", () => {
       expect(mockGuard.options).toHaveBeenLastCalledWith({ gestureEnabled: true });
       expect(mockRouter.back).not.toHaveBeenCalled();
     } finally { Platform.OS = os; heard.mockRestore(); }
+  });
+});
+
+describe("клавиатура", () => {
+  const hung = watchKeyboard();
+  const name = () => screen.getByTestId("shop-name");
+
+  it("сохранили с курсором в поле — над карточкой она не остаётся", async () => {
+    show(<ShopScreen />);
+    await edit();
+    tapField(name());
+    type("name", "Хумо 2");
+    fireEvent.click(screen.getByText("Сохранить"));
+    await closed();
+    expect(api.updateShop).toHaveBeenCalledWith(5, { name: "Хумо 2" });
+    expect(hung).toEqual([]);
+  });
+
+  it("ничего не поправили — «Сохранить» и стрелка тоже", async () => {
+    show(<ShopScreen />);
+    for (const leave of [() => fireEvent.click(screen.getByText("Сохранить")), arrow]) {
+      await edit();
+      tapField(name());
+      leave();
+      expect(typingIn()).toBeNull();
+      await keyboardAway();
+      await closed();
+    }
+    expect(hung).toEqual([]);
   });
 });

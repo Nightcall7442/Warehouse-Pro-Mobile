@@ -5,10 +5,11 @@
  * своё, и правка коллеги, сделанная за это время, остаётся на месте.
  */
 import { useCallback, useMemo, useState } from "react";
-import { Alert, Keyboard } from "react-native";
+import { Keyboard } from "react-native";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { getProducts, updateOrder, updateOrderItems, type OrderDetail, type Product } from "../api";
 import { useT } from "../i18n";
+import { ask } from "../lib/ask";
 import { parseStock } from "../lib/cart";
 import { errorText } from "../lib/error-text";
 import { haptic } from "../lib/haptics";
@@ -82,7 +83,7 @@ export function useOrderEdit(order: OrderDetail, { onDone, refresh }: { onDone: 
     onSettled: refresh,
   });
 
-  const empty = () => Alert.alert(t("Пустой заказ", "Bo'sh buyurtma"), t("В заказе должна остаться хотя бы одна позиция. Если заказ не нужен — отмените его целиком.", "Buyurtmada kamida bitta pozitsiya qolishi kerak. Buyurtma kerak bo'lmasa — uni butunlay bekor qiling."));
+  const empty = () => ask(t("Пустой заказ", "Bo'sh buyurtma"), t("В заказе должна остаться хотя бы одна позиция. Если заказ не нужен — отмените его целиком.", "Buyurtmada kamida bitta pozitsiya qolishi kerak. Buyurtma kerak bo'lmasa — uni butunlay bekor qiling."));
   const drop = (l: EditLine) => { if (kept.length === 1 && l.amount > 0) empty(); else put(l.product, 0); };
   const submit = () => {
     if (kept.length === 0) { empty(); return; }
@@ -96,7 +97,7 @@ export function useOrderEdit(order: OrderDetail, { onDone, refresh }: { onDone: 
     // Запрос уже ушёл: закрыть сейчас — не узнать, сохранилось ли.
     if (save.isPending) return;
     if (!dirty) { onDone(); return; }
-    Alert.alert(t("Закрыть без сохранения?", "Saqlamasdan yopasizmi?"), t("Изменения в заказе пропадут.", "Buyurtmadagi o'zgarishlar yo'qoladi."), [
+    ask(t("Закрыть без сохранения?", "Saqlamasdan yopasizmi?"), t("Изменения в заказе пропадут.", "Buyurtmadagi o'zgarishlar yo'qoladi."), [
       { text: t("Остаться", "Qolish"), style: "cancel" },
       { text: t("Закрыть", "Yopish"), style: "destructive", onPress: onDone },
     ]);

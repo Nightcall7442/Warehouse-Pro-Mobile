@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getTenantBranding, getTenantMoneySettings } from "../api";
+import { currentLang, useLang, type Lang } from "../i18n";
 import { TenantTheme, useThemeStore } from "./theme";
 
 const BRANDING_CACHE_KEY = "tenant_branding";
@@ -44,6 +45,19 @@ const DEFAULT_BRANDING: TenantBranding = {
   currencySymbol: "сум", // i18n-ignore: знак валюты — настройка арендатора с сервера, умолчание совпадает с ней
   symbolPosition: "after",
 };
+
+/**
+ * Слово валюты на языке экрана.
+ *
+ * У организации валюта записана одним словом — «сум», а язык каждый выбирает на
+ * своём телефоне: в узбекском «52 000 сум» — русское слово посреди узбекского
+ * экрана. Чужие знаки ($, €, ₸) не трогаются. То же правило на сайте.
+ */
+const SUM = ["сум", "сўм", "so'm", "so‘m", "soʻm", "so’m", "soʼm"]; // i18n-ignore: как это слово пишут в настройках
+export function currencyWord(stored: string, lang: Lang): string {
+  if (!SUM.includes(stored.trim().toLowerCase())) return stored;
+  return lang === "uz" ? "so'm" : "сум"; // i18n-ignore: пара выбирается по языку здесь же
+}
 
 /** Тема и цвет из бренда — в оформление приложения. */
 function applyToTheme(branding: TenantBranding) {
@@ -127,8 +141,9 @@ export function formatMoney(value: string | number | null | undefined): string {
     ? value
     : Number(String(value ?? "").replace(/[^\d.,-]/g, "").replace(",", "."));
   const { currencySymbol, symbolPosition } = useBrandingStore.getState().branding;
+  const word = currencyWord(currencySymbol, currentLang());
   const shown = Number.isFinite(num) ? num.toLocaleString("ru") : "0";
-  return symbolPosition === "before" ? `${currencySymbol} ${shown}` : `${shown} ${currencySymbol}`;
+  return symbolPosition === "before" ? `${word} ${shown}` : `${shown} ${word}`;
 }
 
 /** Сумма без знака валюты — в столбце, где она у всех одна и только отнимает место у имени. */
@@ -137,4 +152,7 @@ export function formatAmount(value: number): string {
 }
 
 /** Один знак валюты — для подписей вроде «Норма выручки (сум)». */
-export const useCurrencySymbol = () => useBrandingStore(s => s.branding.currencySymbol);
+export function useCurrencySymbol(): string {
+  const lang = useLang();
+  return currencyWord(useBrandingStore(s => s.branding.currencySymbol), lang);
+}

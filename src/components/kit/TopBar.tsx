@@ -14,8 +14,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
 import { useT } from "../../i18n";
+import { afterKeyboard } from "../../lib/keyboard";
 import { PressableScale } from "../Animated";
 import { TOP_BAR_HEIGHT } from "./sizes";
+import { FitText } from "./FitText";
 
 export function TopBar({ title, subtitle, y, revealAt, onBack, right, children }: {
   title: string;
@@ -46,18 +48,20 @@ export function TopBar({ title, subtitle, y, revealAt, onBack, right, children }
     <View style={{ paddingTop: insets.top, backgroundColor: colors.bg.primary, zIndex: 2 }}>
       <View style={{ height: TOP_BAR_HEIGHT, flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingLeft: onBack ? Spacing.sm : Spacing.lg, paddingRight: Spacing.lg }}>
         {onBack ? (
-          <PressableScale onPress={onBack} haptic="none" hitSlop={{ top: 4, bottom: 4, left: 8, right: 4 }} accessibilityLabel={t("Назад", "Orqaga")}
+          <PressableScale onPress={() => afterKeyboard(onBack)} haptic="none" hitSlop={{ top: 4, bottom: 4, left: 8, right: 4 }} accessibilityLabel={t("Назад", "Orqaga")}
             style={{ width: 44, height: 44, borderRadius: Radii.full, alignItems: "center", justifyContent: "center" }}>
             <Feather name="arrow-left" size={22} color={colors.text.primary} />
           </PressableScale>
         ) : null}
         <Animated.View aria-hidden={revealAt !== undefined} style={[{ flex: 1, minWidth: 0 }, words]}>
           {onBack ? (
-            <Text accessibilityRole={revealAt === undefined ? "header" : undefined} numberOfLines={1} maxFontSizeMultiplier={1.3}
-              style={{ fontFamily: Typography.fontBold, fontSize: subtitle ? Typography.size.lg : Typography.size.xl, lineHeight: subtitle ? 22 : undefined, color: colors.text.primary }}>{title}</Text>
+            <FitText least={0.8} accessibilityRole={revealAt === undefined ? "header" : undefined} maxFontSizeMultiplier={1.3}
+              style={{ fontFamily: Typography.fontBold, fontSize: subtitle ? Typography.size.lg : Typography.size.xl, lineHeight: subtitle ? 22 : undefined, color: colors.text.primary }}>{title}</FitText>
           ) : (
-            <Animated.Text accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.3}
-              style={[{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size["2xl"], lineHeight: 36, letterSpacing: -0.4, color: colors.text.primary, transformOrigin: "0% 50%" }, heading]}>{title}</Animated.Text>
+            <Animated.View style={[{ transformOrigin: "0% 50%" }, heading]}>
+              <FitText least={0.7} accessibilityRole="header" maxFontSizeMultiplier={1.3}
+                style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size["2xl"], lineHeight: 36, letterSpacing: -0.4, color: colors.text.primary }}>{title}</FitText>
+            </Animated.View>
           )}
           {onBack && subtitle ? <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 17, color: colors.text.secondary }}>{subtitle}</Text> : null}
         </Animated.View>

@@ -22,6 +22,7 @@ import React from "react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import OrdersScreen from "../../app/(tabs)/orders";
 import { flat, settle, showScreen, signIn } from "../__mocks__/screen-doubles";
+import { keyboardAway, tapField, typingIn, watchKeyboard } from "../__mocks__/typing-double";
 import { useLangStore } from "../i18n";
 import { useOfflineStore } from "../store/offline";
 import { useOrderView } from "../store/order-view";
@@ -115,4 +116,19 @@ it("сбой связи — не «заказов нет»", async () => {
   showScreen(<OrdersScreen />);
   expect(await screen.findByText("Заказов нет")).toBeTruthy();
   await settle();
+});
+
+describe("клавиатура", () => {
+  const hung = watchKeyboard();
+
+  it("закрыли поиск — она уходит раньше его поля", async () => {
+    showScreen(<OrdersScreen />);
+    fireEvent.click(await screen.findByTestId("company-orders-search-open"));
+    tapField(await screen.findByTestId("company-orders-search"));
+    fireEvent.click(screen.getByTestId("company-orders-search-open"));
+    expect(typingIn()).toBeNull();
+    await keyboardAway();
+    expect(screen.queryByTestId("company-orders-search")).toBeNull();
+    expect(hung).toEqual([]);
+  });
 });

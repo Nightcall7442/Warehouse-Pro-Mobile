@@ -3,8 +3,8 @@
  *
  * Раньше директор открывал главную супервайзера: подсказки, плитки, графики.
  * Сколько сегодня наторговали, она не говорила, а заказ, который стоит до его
- * слова, подтвердить было негде. Теперь по порядку: день фирмы, что ждёт
- * решения, успевает ли месяц, кто должен — и только потом графики.
+ * слова, подтвердить было негде. Теперь по порядку: день фирмы, новый заказ,
+ * что ждёт решения, успевает ли месяц, кто должен — и только потом графики.
  */
 import React from "react";
 import { useRouter } from "expo-router";
@@ -16,6 +16,7 @@ import { ForecastCard } from "../director/ForecastCard";
 import { CompanyPlate } from "./CompanyPlate";
 import { Decisions } from "./Decisions";
 import { HomeScroll } from "./HomeScroll";
+import { MainButton } from "./MainButton";
 import { MoneyRows } from "./MoneyRows";
 import { DECISION_KEYS, MONEY_KEYS, OVERVIEW_KEYS } from "./money-keys";
 import { LastOrders, Sales, Statuses } from "./Overview";
@@ -37,6 +38,7 @@ export function CeoHome() {
   return (
     <HomeScroll title={t("Главная", "Bosh sahifa")} keys={KEYS}>
       <CompanyPlate onOrders={() => orders("all")} onDelivered={() => orders("done")} />
+      <MainButton icon="plus" label={t("Новый заказ", "Yangi buyurtma")} onPress={() => router.push("/order/new")} />
       <Decisions alerts={alerts ?? []} />
       <QuickTiles items={[
         { key: "map", icon: "map-pin", tone: "green", label: t("Слежение", "Kuzatuv"), onPress: () => router.push("/team/map") },

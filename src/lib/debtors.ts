@@ -1,4 +1,5 @@
 import type { AgeBucket, ReceivablesAging, ShopAging } from "../api";
+import { finder } from "./search-text";
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Долги магазинов: отбор, порядок и итоги.
@@ -65,7 +66,7 @@ export interface DebtorFilter {
  * той же причине.
  */
 export function sortDebtors(shops: ShopAging[], f: DebtorFilter): Debtor[] {
-  const needle = f.search.trim().toLowerCase();
+  const hit = finder(f.search);
 
   const filtered = shops.map((shop): Debtor => ({ shop, sum: debtPart(shop, f.part) })).filter(({ shop: s, sum }) => {
     /*
@@ -83,11 +84,9 @@ export function sortDebtors(shops: ShopAging[], f: DebtorFilter): Debtor[] {
       магазины на полмиллиона, и куда ехать за остальным, не узнать.
     */
     if (!(sum > 0)) return false;
-    if (!needle) return true;
     // Ищем и по магазину, и по агенту: супервайзер спрашивает и «где Нодира»,
     // и «что у Отабека».
-    return s.shopName.toLowerCase().includes(needle)
-      || (s.agentName ?? "").toLowerCase().includes(needle);
+    return hit(s.shopName, s.agentName);
   });
 
   /*

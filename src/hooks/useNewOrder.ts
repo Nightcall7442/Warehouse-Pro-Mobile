@@ -6,11 +6,11 @@
  * после выбора магазина — сразу с проверки: товары уже набраны.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { getRepeatDraft, type Product, type Shop } from "../api";
+import { getRepeatDraft, type AgentSummary, type Product, type Shop } from "../api";
 import { useT } from "../i18n";
+import { ask } from "../lib/ask";
 import { bumpLine, parseStock, putLine, stepDown, stepUp, type CartLine } from "../lib/cart";
 import { formatQty } from "../lib/units";
 import { haptic } from "../lib/haptics";
@@ -47,6 +47,7 @@ interface OrderDraft {
   paymentMethod: string;
   /* Необязательное: черновики прежних сборок обязаны восстанавливаться. */
   promisedAt?: string | null;
+  seller?: AgentSummary | null;
   /** Ключ заказа: продолженный черновик — тот же заказ, а не второй. */
   orderKey?: string;
   /** Строки из корзины каталога: заказ уйдёт — корзина опустеет. */
@@ -92,6 +93,8 @@ export function useNewOrder() {
     и просрочкой, которой не было.
   */
   const [promisedAt, setPromisedAt] = useState<string | null>(() => stillAhead(fixing?.input.promisedDeliveryAt));
+  /** За кем числится продажа; null — за тем, кто оформляет. Выбирает только офис. */
+  const [seller, setSeller] = useState<AgentSummary | null>(() => (fixing?.input.agentId ? { id: fixing.input.agentId, name: fixing.sellerName ?? `№ ${fixing.input.agentId}` } : null));
   /** Открыт с готовыми строками — корзина, повтор: предлагать поверх них черновик незачем. */
   const seeded = !!(params.fromCart || params.repeatLines);
   const [draftChecked, setDraftChecked] = useState(seeded);
@@ -110,6 +113,8 @@ export function useNewOrder() {
   const { data: active } = useQuery<Shop[]>({ queryKey: ["availableShops"], queryFn: skipToken });
   const { data: mine } = useQuery<Shop[]>({ queryKey: ["shops"], queryFn: skipToken });
   const shop = picked && ((active ?? mine)?.find(s => s.id === sid) ?? picked);
+  // Список для заказа пришёл без закрепления — его знает раздел «Магазины».
+  const shopAgentId = shop?.agentId ?? mine?.find(s => s.id === sid)?.agentId;
   const pickShop = (next: Shop) => {
     setPicked(next);
     // Недавние — удобство: не записались, выбор всё равно состоялся.
@@ -163,7 +168,7 @@ export function useNewOrder() {
     в среднем за три последних заказа этого агента. Только подсказка: не пришла —
     экран тот же, что без неё, поэтому ни ошибки, ни повтора, ни копии.
   */
-  const { data: repeatHint } = useQuery({
+  const { data: repeatHint, isLoading: hintComing } = useQuery({
     queryKey: ["repeatDraft", "shop", shopId ?? 0],
     queryFn: () => getRepeatDraft({ shopId: shopId as number }),
     enabled: shopId != null,
@@ -184,8 +189,8 @@ export function useNewOrder() {
 
   // ── Черновик ──────────────────────────────────────────────────────────────
   const draft = useMemo<OrderDraft | null>(
-    () => (draftChecked && lines.length > 0 ? { shop: picked, lines, notes, paymentMethod: payWay, promisedAt, orderKey, fromCart } : null),
-    [draftChecked, picked, lines, notes, payWay, promisedAt, orderKey, fromCart],
+    () => (draftChecked && lines.length > 0 ? { shop: picked, lines, notes, paymentMethod: payWay, promisedAt, seller, orderKey, fromCart } : null),
+    [draftChecked, picked, lines, notes, payWay, promisedAt, seller, orderKey, fromCart],
   );
   const draftAbout = fixing ? orderKey : picked?.id;
   const draftSlot = useMemo(() => orderDraftSlot(ownerId, draftAbout), [ownerId, draftAbout]);
@@ -214,6 +219,7 @@ export function useNewOrder() {
         setNotes(d.notes);
         setPayWay(d.paymentMethod as PayWay);
         setPromisedAt(stillAhead(d.promisedAt));
+        setSeller(d.seller ?? null);
         setFromCart(d.fromCart === true);
         if (d.orderKey) setOrderKey(d.orderKey);
         if (d.shop) go("check");
@@ -221,7 +227,7 @@ export function useNewOrder() {
       if (fixing) { proceed(); return; }
       const forShop = d.shop ? t(` для ${d.shop.name}`, `: ${d.shop.name}`) : "";
       const n = d.lines.length;
-      Alert.alert(
+      ask(
         t("Продолжить черновик?", "Qoralamani davom ettirasizmi?"),
         t(`Найден неотправленный заказ${forShop} (${n} ${plural(n, "товар", "товара", "товаров")})`, `Yuborilmagan buyurtma topildi${forShop} (${n} ta mahsulot)`),
         [
@@ -269,12 +275,13 @@ export function useNewOrder() {
       shopId: resolveShopId(picked.id), notes, paymentMethod: payWay,
       idempotencyKey: orderKey,
       promisedDeliveryAt: promisedAt ?? undefined,
+      agentId: seller?.id,
       discount,
       items: lines.map(l => ({ productId: l.productId, quantity: Number(l.quantity), unitPrice: linePrice(l), discount: Math.max(0, Number(l.discount || 0)) })),
     };
     // quotedTotal — сумма, которую агент видит и называет: в очередь уходит она,
     // иначе при отправке «цена изменилась» на ровном месте.
-    const sent = await send({ input, shopName: picked.name ?? "", quotedTotal: total, lines, takenAt: fixing?.createdAt }, autoDraft.sent);
+    const sent = await send({ input, shopName: picked.name ?? "", quotedTotal: total, lines, sellerName: seller?.name, takenAt: fixing?.createdAt }, autoDraft.sent);
     if (!sent) return;
     // Отказ или нет места: набранное остаётся на экране и снова черновиком.
     if (!sent.gone) { setRefusal(sent.why ?? null); autoDraft.back(); return; }
@@ -286,12 +293,12 @@ export function useNewOrder() {
 
   return {
     steps, dir, go, back,
-    shop, pickShop, catalog, hint, likeLastTime,
+    shop, shopAgentId, pickShop, catalog, hint, hintComing, likeLastTime,
     fixing: fixing !== undefined, refusal,
     repeatOf: params.repeatOf, repeatSkipped: useMemo(() => skippedFromParam(params.repeatSkipped), [params.repeatSkipped]),
     lines, values: useMemo(() => new Map(lines.map(l => [l.productId, Number(l.quantity || 0)])), [lines]),
     bump, put, step, drop,
-    notes, setNotes, payWay, setPayWay, promisedAt, setPromisedAt,
+    notes, setNotes, payWay, setPayWay, promisedAt, setPromisedAt, seller, setSeller,
     total, before, units, blocked, sending, submit,
   };
 }

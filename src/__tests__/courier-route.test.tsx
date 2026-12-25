@@ -77,7 +77,7 @@ const choose = async (text: string) => {
 const question = () => (alert.mock.calls.at(-1)?.slice(0, 2) ?? []).join(" ").replace(/\s/g, " ");
 /** «Не доставлено» с причиной. */
 const failWith = async (label = "Магазин закрыт") => {
-  fireEvent.click(screen.getByText("Не доставлено"));
+  fireEvent.click(screen.getByLabelText("Не доставлено"));
   fireEvent.click(await screen.findByText(label));
   press("fail-confirm");
   await settle(5);
@@ -145,7 +145,7 @@ describe("точка", () => {
 
   it("не взятую со склада не сдать и не вернуть", async () => {
     await open(...assigned(1));
-    for (const gone of ["Доставлено", "Возврат", "Не доставлено"]) expect(screen.queryByText(gone)).toBeNull();
+    for (const gone of ["Доставлено", "Возврат", "Не доставлено"]) expect(screen.queryByLabelText(gone)).toBeNull();
   });
 });
 
@@ -213,7 +213,7 @@ it("пока отметка уходит, занята только её точ�
 describe("«Не доставлено»", () => {
   it("без причины не уходит; причина доходит до сервера", async () => {
     await open(stop(1));
-    fireEvent.click(screen.getByText("Не доставлено"));
+    fireEvent.click(screen.getByLabelText("Не доставлено"));
     expect((await screen.findByTestId("fail-hint")).textContent).toBe("Выберите причину — её увидит офис");
     press("fail-confirm");
     await settle(5);
@@ -225,7 +225,7 @@ describe("«Не доставлено»", () => {
 
   it("своя причина — не пустая и не длиннее, чем принимает сервер", async () => {
     await open(stop(1));
-    fireEvent.click(screen.getByText("Не доставлено"));
+    fireEvent.click(screen.getByLabelText("Не доставлено"));
     fireEvent.click(await screen.findByTestId("fail-other"));
     press("fail-confirm");
     await settle(5);
@@ -239,12 +239,12 @@ describe("«Не доставлено»", () => {
 
   it("причина прошлой точки к следующей не прилипает", async () => {
     await open(stop(1), stop(2));
-    fireEvent.click(screen.getByText("Не доставлено"));
+    fireEvent.click(screen.getByLabelText("Не доставлено"));
     fireEvent.click(await screen.findByText("Нет денег"));
     fireEvent.click(screen.getAllByLabelText("Закрыть").at(-1)!);
     await settle(400);
     press("stop-2");
-    fireEvent.click(screen.getByText("Не доставлено"));
+    fireEvent.click(screen.getByLabelText("Не доставлено"));
     await screen.findByText("ORD-2 · Лавка 2");
     press("fail-confirm");
     await settle(5);

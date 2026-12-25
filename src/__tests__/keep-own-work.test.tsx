@@ -552,7 +552,7 @@ describe("ответ 401 на само действие: работа остаё
       mockServer.replies = { "courier.listMyDeliveries": [delivery("out_for_delivery")], "kpi.courierKpi": null };
       await signIn(A);
       show(<Deliveries />);
-      fireEvent.click(await screen.findByText("Не доставлено"));
+      fireEvent.click(await screen.findByLabelText("Не доставлено"));
       fireEvent.click(await screen.findByText("Магазин закрыт"));
       expireSilently();
       fireEvent.click(screen.getByTestId("fail-confirm"));
@@ -1035,7 +1035,7 @@ describe("действие без вошедшего: не отправляем,
       mockServer.replies = { "courier.listMyDeliveries": [delivery("out_for_delivery")], "kpi.courierKpi": null };
       await pressWithoutSession(async () => {
         show(<Deliveries />);
-        fireEvent.click(await screen.findByText("Не доставлено"));
+        fireEvent.click(await screen.findByLabelText("Не доставлено"));
         fireEvent.click(await screen.findByText("Магазин закрыт"));
       }, async () => { fireEvent.click(screen.getByTestId("fail-confirm")); }, "courier.markFailed");
     }, 15_000);

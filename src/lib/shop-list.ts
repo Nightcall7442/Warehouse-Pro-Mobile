@@ -5,6 +5,7 @@
  */
 import type { Shop } from "../api";
 import { tt } from "../i18n";
+import { finder } from "./search-text";
 import { kmBetween, routeLink, spotFrom, wayFrom, type Spot } from "./way";
 
 export type { Spot };
@@ -33,12 +34,11 @@ export function distanceText(km: number): string {
 }
 
 /** Имя, хозяин, район, адрес; телефон — по цифрам, как бы его ни записали. */
-export function matchesShop(s: Shop, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  if ([s.name, s.ownerName, s.district, s.city, s.address].some(x => x?.toLowerCase().includes(q))) return true;
-  const digits = q.replace(/\D/g, "");
-  return digits.length >= 4 && digits.length === q.replace(/[\s()+-]/g, "").length && (s.phone ?? "").replace(/\D/g, "").includes(digits);
+export function shopFinder(query: string): (s: Shop) => boolean {
+  const hit = finder(query);
+  const digits = query.replace(/\D/g, "");
+  const phone = digits.length >= 4 && digits.length === query.replace(/[\s()+-]/g, "").length;
+  return s => hit(s.name, s.ownerName, s.district, s.city, s.address) || (phone && (s.phone ?? "").replace(/\D/g, "").includes(digits));
 }
 
 interface Placed { shop: Shop; km: number | null }
@@ -56,7 +56,8 @@ export function shopRows(shops: readonly Shop[], view: ShopView, query: string, 
 
   // Ищут по всем магазинам, какой бы чип ни стоял: набрал имя — оно нашлось.
   if (query.trim()) {
-    block(tt("Найдено", "Topildi"), placed.filter(p => matchesShop(p.shop, query)).sort(byWay), true);
+    const found = shopFinder(query);
+    block(tt("Найдено", "Topildi"), placed.filter(p => found(p.shop)).sort(byWay), true);
     return out;
   }
   if (view === "near" && me) {

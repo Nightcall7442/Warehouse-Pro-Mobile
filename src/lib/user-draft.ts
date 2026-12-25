@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 /**
- * Черновики заказа и отчёта о визите — у каждого человека свои.
+ * Черновики заказа, отчёта о визите и анкеты магазина — у каждого человека свои.
  *
  * ── Что было ────────────────────────────────────────────────────────────────
  *
@@ -28,7 +28,7 @@ const LEGACY_ORDER = "order_draft";
 /** Старый ключ визита — «visit_draft_<план>», без номера человека. */
 const LEGACY_VISIT = /^visit_draft_[^_]+$/;
 
-export interface DraftSlot { key: string; legacy: string }
+export interface DraftSlot { key: string; /** Ключ прежних сборок. */ legacy?: string }
 
 /**
  * Без человека черновика нет: писать его некуда и показывать некому.
@@ -43,6 +43,9 @@ export const orderDraftSlot = (userId?: number | null, about?: number | string |
 
 export const visitDraftSlot = (userId: number | null | undefined, planId: string): DraftSlot | null =>
   userId == null ? null : { key: `visit_draft_${userId}_${planId}`, legacy: `visit_draft_${planId}` };
+
+/** Анкета нового магазина — одна: вторую начинают, когда закончили или бросили первую. */
+export const shopDraftSlot = (userId?: number | null): DraftSlot | null => (userId == null ? null : { key: `shop_draft:${userId}` });
 
 /**
  * Заказ из очереди ушёл или удалён — начатые к нему правки больше ни к чему.
@@ -66,7 +69,7 @@ export async function saveUserDraft<T extends object>(slot: DraftSlot | null, dr
 export async function loadUserDraft<T>(slot: DraftSlot | null): Promise<(T & { savedAt: number }) | null> {
   if (!slot) return null;
   try {
-    const raw = (await AsyncStorage.getItem(slot.key)) ?? (await AsyncStorage.getItem(slot.legacy));
+    const raw = (await AsyncStorage.getItem(slot.key)) ?? (slot.legacy ? await AsyncStorage.getItem(slot.legacy) : null);
     if (!raw) return null;
     const draft = JSON.parse(raw) as T & { savedAt: number };
     // Суточный черновик скорее запутает, чем поможет.
@@ -94,7 +97,7 @@ export async function ownOrderDrafts<T>(userId?: number | null): Promise<{ slot:
 
 export async function clearUserDraft(slot: DraftSlot | null): Promise<void> {
   if (!slot) return;
-  try { await AsyncStorage.multiRemove([slot.key, slot.legacy]); } catch { /* см. выше */ }
+  try { await AsyncStorage.multiRemove(slot.legacy ? [slot.key, slot.legacy] : [slot.key]); } catch { /* см. выше */ }
 }
 
 /**
@@ -106,7 +109,7 @@ export async function clearUserDraft(slot: DraftSlot | null): Promise<void> {
  */
 export async function sweepDrafts(): Promise<void> {
   try {
-    const keys = (await AsyncStorage.getAllKeys()).filter(k => k.startsWith(LEGACY_ORDER) || k.startsWith("visit_draft_") || k.startsWith("cart:"));
+    const keys = (await AsyncStorage.getAllKeys()).filter(k => k.startsWith(LEGACY_ORDER) || k.startsWith("visit_draft_") || k.startsWith("shop_draft:") || k.startsWith("cart:"));
     if (keys.length === 0) return;
     const dead = (await AsyncStorage.multiGet(keys))
       .filter(([k, raw]) => k === LEGACY_ORDER || LEGACY_VISIT.test(k) || !isFresh(raw))

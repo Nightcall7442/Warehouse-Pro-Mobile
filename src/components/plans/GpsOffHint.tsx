@@ -7,6 +7,7 @@ import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
 import { PressableScale } from "../Animated";
 import { IconTile } from "../kit/Group";
+import { isRough } from "../../lib/fix";
 import { openAppSettings, openLocationSwitch } from "../../lib/outside";
 import { useT } from "../../i18n";
 
@@ -23,8 +24,7 @@ async function whatIsOff(): Promise<{ problem: Problem; canAsk: boolean }> {
   ]);
   if (allowed.status !== "granted") return { problem: "permission", canAsk: allowed.canAskAgain === true };
   if (on === false) return { problem: "service", canAsk: false };
-  const rough = allowed.android?.accuracy === "coarse" || allowed.ios?.accuracy === "reduced";
-  return { problem: rough ? "rough" : null, canAsk: Platform.OS === "android" };
+  return { problem: isRough(allowed) ? "rough" : null, canAsk: Platform.OS === "android" };
 }
 
 /**

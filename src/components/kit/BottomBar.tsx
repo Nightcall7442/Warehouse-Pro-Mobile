@@ -7,6 +7,7 @@
 import React from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useKeyboardOpen } from "../../hooks/useKeyboardOpen";
 import { useThemeColors } from "../../store/theme";
 import { Spacing, safeBottomPadding } from "../../theme";
 import { OnBackdrop } from "./tone";
@@ -20,8 +21,10 @@ export function BottomBar({ children, above, testID }: {
 }) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  // Клавиатура закрывает и системную полосу: запас под неё на экране 360×800 съедал целую строку анкеты.
+  const floor = useKeyboardOpen() ? Spacing.md : safeBottomPadding(insets.bottom, Spacing.md);
   return (
-    <View testID={testID} style={{ gap: Spacing.md, paddingTop: Spacing.md, paddingHorizontal: Spacing.lg, paddingBottom: safeBottomPadding(insets.bottom, Spacing.md), borderTopWidth: 1, borderTopColor: colors.border.default, backgroundColor: colors.bg.secondary }}>
+    <View testID={testID} style={{ gap: Spacing.md, paddingTop: Spacing.md, paddingHorizontal: Spacing.lg, paddingBottom: floor, borderTopWidth: 1, borderTopColor: colors.border.default, backgroundColor: colors.bg.secondary }}>
       <OnBackdrop value>
         {above}
         <View style={{ flexDirection: "row", gap: Spacing.sm }}>{children}</View>

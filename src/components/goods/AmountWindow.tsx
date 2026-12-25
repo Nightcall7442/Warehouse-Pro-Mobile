@@ -64,7 +64,7 @@ function Amount({ product, value, lastTime, discount, toDiscount, visible, onSav
   const save = () => { onSave(product, amount, discount === undefined ? undefined : off || "0"); onClose(); };
   return (
     <Sheet
-      visible={visible} onClose={onClose} title={product.name} testID="amount-window"
+      visible={visible} typing onClose={onClose} title={product.name} testID="amount-window"
       footer={
         <View style={{ flexDirection: "row" }}>
           <MiniButton testID="amount-save" tone={drop ? "danger" : "solid"} grow height={52} disabled={over || (amount <= 0 && !drop)} onPress={save}

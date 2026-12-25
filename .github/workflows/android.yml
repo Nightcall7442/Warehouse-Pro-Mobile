@@ -1,0 +1,256 @@
+# Приложение на настоящем Android: вход каждой ролью, обход всех экранов, заказы
+# агента и директора каждой дверью, рабочий день агента и рейс курьера без связи,
+# поездка со слежением, установка поверх прежней версии.
+#
+# Проверки в ci.yml идут в браузере и падений самого телефона не видят. Так
+# директору и ушёл APK 1.1.0, который закрывался на вкладке «Заказы». Здесь
+# собирается настоящий APK, ставится на эмулятор и проходится пальцем
+# (scripts/android-walk.mjs) с настоящим сервером на засеве. Агент и директор
+# берут заказы (scripts/android-orders.mjs); агент оформляет заказ без связи и
+# закрывает приложение (scripts/android-work.mjs) и едет с включённым слежением и
+# телефоном в кармане (scripts/android-track.mjs), а курьер сдаёт заказ с деньгами
+# без связи (scripts/android-courier.mjs). Поверх прежней версии с неотправленным
+# заказом новая ставится в scripts/android-update.mjs.
+#
+# Репозиторий открытый — минуты GitHub бесплатны. Прогон — около часа.
+name: Android
+
+on:
+  pull_request:
+    branches: [master]
+    paths: ["app/**", "src/**", "plugins/**", "assets/**", "app.json", "index.js", "package-lock.json", "scripts/android*", "scripts/android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Сборка, которая сейчас стоит у людей: с неё и проверяется обновление.
+  # Раздали новую — впишите сюда её коммит.
+  SHIPPED: 5132a11a4d4d1ab8063124e173f90453c363efeb
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        # before — то, что уже стоит на телефонах (SHIPPED): новую версию кладут поверх.
+        as: [now, before]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.as == 'before' && env.SHIPPED || '' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+
+      # Тот же проект, что собирает Expo, с двумя отличиями для эмулятора: он
+      # x86_64 (телефонам этот набор не вкладываем) и ходит на сервер по http.
+      - name: Проект Android
+        run: |
+          npx expo prebuild --platform android --no-install
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+          grep -c 'usesCleartextTraffic="true"' android/app/src/main/AndroidManifest.xml
+
+      - name: Сборка APK
+        env:
+          EXPO_PUBLIC_API_URL: http://127.0.0.1:3100
+        run: bash scripts/ci-run.sh "Сборка APK" bash -c "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease --console=plain"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.as }}
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 3
+
+  walk:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Телефоны:
+        #   usual  — Android 14, обычный;
+        #   old    — Android 10, узкий экран, крупный шрифт, 2 ГБ памяти: таких
+        #            в поле много. Обход на нём — на втором языке, узбекском;
+        #   latest — Android 16: «назад» и края экрана там по новым правилам;
+        #   nine   — Android 9: камера просит ещё и доступ к памяти;
+        #   twelve — Android 12: первый с заставкой системы, внизу три кнопки.
+        # Разом GitHub ведёт двадцать проверок — заказы стоят первыми.
+        include:
+          - { check: orders, role: agent, phone: usual }
+          - { check: orders, role: agent, phone: old }
+          - { check: orders, role: agent, phone: latest }
+          - { check: orders, role: agent, phone: nine }
+          - { check: orders, role: ceo, phone: usual }
+          - { check: orders, role: ceo, phone: latest }
+          - { check: orders, role: ceo, phone: twelve }
+          - { check: work, role: agent, phone: usual }
+          - { check: track, role: agent, phone: usual }
+          - { check: update, role: agent, phone: usual }
+          - { check: courier, role: courier, phone: usual }
+          - { check: walk, role: ceo, phone: usual }
+          - { check: walk, role: agent, phone: usual }
+          - { check: walk, role: operator, phone: usual }
+          - { check: walk, role: courier, phone: usual }
+          - { check: walk, role: ceo, phone: old }
+          - { check: walk, role: agent, phone: old }
+          - { check: walk, role: supervisor, phone: usual }
+          - { check: walk, role: merchandiser, phone: usual }
+          - { check: walk, role: courier, phone: old }
+          - { check: walk, role: ceo, phone: latest }
+          - { check: walk, role: agent, phone: latest }
+    services:
+      mysql:
+        image: mysql:9.7
+        env:
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_DATABASE: warehouse_walk
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ptest"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DATABASE_URL: mysql://root:test@127.0.0.1:3306/warehouse_walk
+      APP_SECRET: android-walk-ephemeral-secret-not-used-anywhere-else
+      APP_URL: http://127.0.0.1:3100
+      RATE_LIMIT_GLOBAL_MAX: "5000"
+      PORT: "3100"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Nightcall7442/Warehouse-Pro
+          ref: ${{ vars.SERVER_REF || 'main' }}
+          path: server
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-now
+          path: now
+      - uses: actions/download-artifact@v4
+        if: matrix.check == 'update'
+        with:
+          name: apk-before
+          path: before
+
+      # Тот же путь, что у съёмки «Справки» в репозитории сервера.
+      - name: Сервер с засевом
+        working-directory: server
+        run: |
+          npm ci --legacy-peer-deps
+          npx drizzle-kit push --force
+          node scripts/e2e-baseline-journal.mjs
+          npm run db:seed
+          npm run build
+          NODE_ENV=production nohup node dist/boot.js > /tmp/server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:3100/health/ready && break; sleep 2; done
+          curl -sf http://127.0.0.1:3100/health/ready || { echo "::error::сервер не поднялся"; tail -50 /tmp/server.log; exit 1; }
+
+      - name: Телефон
+        env:
+          PHONE: ${{ matrix.phone }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          # adb на машине GitHub есть, но не на виду; эмулятор и avdmanager ищут
+          # телефон в разных папках, пока не названа одна.
+          export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_AVD_HOME="$HOME/.android/avd"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          mkdir -p "$ANDROID_AVD_HOME"
+          BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
+          API=34 MEMORY=4096
+          case "$PHONE" in
+            old) API=29 MEMORY=2048 ;;
+            latest) API=36 ;;
+            nine) API=28 MEMORY=3072 ;;
+            twelve) API=31 ;;
+          esac
+          IMAGE="system-images;android-$API;google_apis;x86_64"
+          yes | "$BIN/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
+          echo no | "$BIN/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated -memory "$MEMORY" -cores 4 > /tmp/emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 2; done
+          [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::эмулятор не загрузился"; tail -40 /tmp/emulator.log; exit 1; }
+          if [ "$PHONE" = old ]; then
+            adb shell wm size 720x1600
+            adb shell wm density 320
+            adb shell settings put system font_scale 1.3
+          fi
+          if [ "$PHONE" = twelve ]; then adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton || true; fi
+          # «Pixel Launcher не отвечает» на занятой машине ложилось поверх входа.
+          # Настройку система перечитывает только со сменой оформления.
+          adb shell settings put global hide_error_dialogs 1
+          adb shell cmd uimode night yes || true; sleep 2; adb shell cmd uimode night no || true
+          adb shell input keyevent 82
+          adb emu geo fix 69.2401 41.2995
+          adb reverse tcp:3100 tcp:3100
+          adb install -r ${{ matrix.check == 'update' && 'before' || 'now' }}/app-release.apk
+
+      - name: Проверка
+        env:
+          APK: now/app-release.apk
+          # Обход подписей не читает, остальные ищут кнопки по русским.
+          SPEAK: ${{ matrix.check == 'walk' && matrix.phone == 'old' && 'uz' || 'ru' }}
+        run: |
+          command -v mysql > /dev/null || sudo apt-get install -y -q mysql-client > /dev/null
+          node scripts/android-${{ matrix.check }}.mjs ${{ matrix.role }} walk/${{ matrix.check }}-${{ matrix.phone }}
+
+      # Полный размер ради чтения не нужен: шесть ролей — это сотни снимков.
+      - name: Снимки поменьше
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick > /dev/null
+          find walk -name '*.png' -print0 | xargs -0 -r -P4 -I{} sh -c 'convert "$1" -resize 420x -quality 72 "${1%.png}.webp" && rm "$1"' _ {}
+          tail -30 /tmp/server.log || true
+          # Телефон на этой машине бывает, что падает сам: по его журналу видно, он это или приложение.
+          tail -80 /tmp/emulator.log > "walk/${{ matrix.check }}-${{ matrix.phone }}/${{ matrix.role }}/emulator.txt" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: walk-${{ matrix.check }}-${{ matrix.phone }}-${{ matrix.role }}
+          path: walk
+          retention-days: 7
+
+  # Снимки — в отдельную ветку без истории: артефакт без входа не скачать, а
+  # посмотреть глазами на все экраны нужно до раздачи APK.
+  shots:
+    needs: walk
+    if: always() && needs.walk.result != 'skipped' && !github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: walk-*
+          merge-multiple: true
+          path: shots
+      - name: Ветка android-shots
+        run: |
+          cd shots
+          git init -q -b android-shots
+          git config user.name "android-walk-bot"
+          git config user.email "android-walk-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Снимки обхода на Android: ${{ github.sha }}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-shots

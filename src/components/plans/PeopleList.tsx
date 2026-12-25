@@ -6,6 +6,7 @@ import { useVisitors } from "../../hooks/useVisitors";
 import { useT } from "../../i18n";
 import { errorText } from "../../lib/error-text";
 import { plural } from "../../lib/plural";
+import { finder } from "../../lib/search-text";
 import { dots } from "../../lib/text";
 import { Spacing } from "../../theme";
 import { PersonFace } from "../director/PersonFace";
@@ -29,8 +30,8 @@ export function PeopleList({ value, onPick, except, load }: {
   const [search, setSearch] = useState("");
   const people = useMemo(() => (data ?? []).filter(p => p.id !== except), [data, except]);
   const found = useMemo(() => {
-    const words = search.trim().toLowerCase();
-    return words ? people.filter(p => p.name.toLowerCase().includes(words)) : people;
+    const hit = finder(search);
+    return people.filter(p => hit(p.name));
   }, [people, search]);
 
   if (!data) {

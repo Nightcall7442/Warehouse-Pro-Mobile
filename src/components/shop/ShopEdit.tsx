@@ -6,13 +6,14 @@
  * всегда на виду.
  */
 import React, { useState } from "react";
-import { Alert, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateShop, type Shop } from "../../api";
 import { useHardwareBack } from "../../hooks/useHardwareBack";
 import { useLeaveGuard } from "../../hooks/useLeaveGuard";
 import { useShopPoint } from "../../hooks/useShopPoint";
 import { useT } from "../../i18n";
+import { ask } from "../../lib/ask";
 import { errorText } from "../../lib/error-text";
 import { haptic } from "../../lib/haptics";
 import { changedIn, formOf } from "../../lib/shop-input";
@@ -45,7 +46,7 @@ export function ShopEdit({ shop, office, onClose }: {
 
   const cancel = () => {
     if (!dirty) { onClose(); return; }
-    Alert.alert(t("Отменить правку?", "Tahrir bekor qilinsinmi?"), t("Изменённое пропадёт.", "O'zgartirilganlar yo'qoladi."), [
+    ask(t("Отменить правку?", "Tahrir bekor qilinsinmi?"), t("Изменённое пропадёт.", "O'zgartirilganlar yo'qoladi."), [
       { text: t("Продолжить правку", "Tahrirni davom ettirish"), style: "cancel" },
       { text: t("Отменить", "Bekor qilish"), style: "destructive", onPress: onClose },
     ]);

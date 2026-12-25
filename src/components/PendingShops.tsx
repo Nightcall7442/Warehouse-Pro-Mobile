@@ -1,8 +1,9 @@
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Spacing, Typography } from "../theme";
 import { useThemeColors } from "../store/theme";
 import { useT } from "../i18n";
+import { ask } from "../lib/ask";
 import { plural } from "../lib/plural";
 import { dots } from "../lib/text";
 import { sendNote } from "../lib/unsent";
@@ -44,7 +45,7 @@ function PendingShopCard({ shop, page }: { shop: PendingShop; page: boolean }) {
     const what = waiting > 0
       ? t(`«${name}» и ${waiting} ${plural(waiting, "заказ", "заказа", "заказов")} на него не будут отправлены.`, `«${name}» va unga ${waiting} ta buyurtma yuborilmaydi.`)
       : t(`«${name}» не будет отправлен.`, `«${name}» yuborilmaydi.`);
-    Alert.alert(
+    ask(
       t("Убрать магазин?", "Do'konni olib tashlaysizmi?"),
       t(`${what} Отменить нельзя.`, `${what} Qaytarib bo'lmaydi.`),
       [

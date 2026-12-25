@@ -1,11 +1,12 @@
 /** Количество: меньше, сколько есть, больше. Нажали на число — набрать его. */
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useThemeColors } from "../../store/theme";
 import { Spacing, Typography } from "../../theme";
 import { useT } from "../../i18n";
 import { PressableScale } from "../Animated";
 import { MiniButton } from "./MiniButton";
+import { FitText } from "./FitText";
 
 export function Stepper({ value, onLess, onMore, onType, lessOff, moreOff, testID }: {
   /** Как показать: «3 шт». */
@@ -18,7 +19,7 @@ export function Stepper({ value, onLess, onMore, onType, lessOff, moreOff, testI
   const colors = useThemeColors();
   const t = useT();
   const off = { opacity: 0.4 };
-  const shown = <Text testID={testID && `${testID}-value`} accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit style={{ textAlign: "center", fontFamily: Typography.fontBold, fontSize: Typography.size.lg, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{value}</Text>;
+  const shown = <FitText testID={testID && `${testID}-value`} accessibilityLiveRegion="polite" side="center" style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.lg, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{value}</FitText>;
   return (
     <View testID={testID} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>
       <MiniButton tone="quiet" icon="minus" height={44} accessibilityLabel={t("Меньше", "Kamroq")} onPress={onLess} disabled={lessOff} style={lessOff && off} />

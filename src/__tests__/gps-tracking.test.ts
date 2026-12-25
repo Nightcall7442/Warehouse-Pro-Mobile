@@ -16,6 +16,7 @@ jest.mock("../api", () => ({ saveLocation: jest.fn(async () => {}), saveLocation
 
 import { readFileSync } from "node:fs";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 import * as api from "../api";
@@ -89,6 +90,38 @@ describe("человек включает сам", () => {
     await setTracking(7, true);
     expect(start).toHaveBeenCalledTimes(1);
     expect(status()).toEqual({ on: true, always: false, trouble: null });
+  });
+
+  /*
+    «Сберегающая» точность на Android — вышки и Wi-Fi без спутников: за городом
+    километр, а хуже двухсот метров сервер точку не берёт. Переключатель горел,
+    на карте не было ничего.
+  */
+  it("на Android место — со спутников, раз в две минуты; iPhone решает сам", async () => {
+    await setTracking(7, true);
+    expect(start.mock.calls[0][1]).toMatchObject({ accuracy: Location.Accuracy.Balanced, timeInterval: 120_000, distanceInterval: 50 });
+    await setTracking(7, false);
+    const os = jest.replaceProperty(Platform, "OS", "android");
+    try {
+      await setTracking(7, true);
+      expect(start.mock.calls[1][1]).toMatchObject({ accuracy: Location.Accuracy.High, timeInterval: 120_000, distanceInterval: 0 });
+    } finally { os.restore(); }
+  });
+
+  it("разрешил только примерное место — спросим точное; не дал — следим, но не говорим «работает»", async () => {
+    near.mockResolvedValue({ status: "granted", android: { accuracy: "coarse" } });
+    askNear.mockResolvedValue({ status: "granted", android: { accuracy: "coarse" } });
+    await setTracking(7, true);
+    expect(askNear).toHaveBeenCalledTimes(1);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(status()).toEqual({ on: true, always: true, trouble: "rough" });
+    // Сами, без нажатия, — не спрашиваем.
+    await keepTracking(7);
+    expect(askNear).toHaveBeenCalledTimes(1);
+    // Переключил в настройках — при возврате в приложение это уже видно.
+    near.mockResolvedValue({ status: "granted", android: { accuracy: "fine" } });
+    await keepTracking(7);
+    expect(status()).toEqual({ on: true, always: true, trouble: null });
   });
 
   it("выключил — съёмка снята сразу и сама не вернётся", async () => {

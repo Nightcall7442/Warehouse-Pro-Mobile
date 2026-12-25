@@ -6,11 +6,12 @@
  * дороги у него нет. Правило то же, что на сайте.
  */
 import React from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { setReturnStatus, type Return } from "../../api";
 import { useLang, useT } from "../../i18n";
+import { ask } from "../../lib/ask";
 import { dayMonth, moment } from "../../lib/dates";
 import { errorText } from "../../lib/error-text";
 import { haptic } from "../../lib/haptics";
@@ -46,13 +47,13 @@ export function ReturnCard({ item: r }: { item: Return }) {
     onError: e => { haptic("error"); notify.error(errorText(e)); },
   });
 
-  const ask = (title: string, text: string, yes: string, step: Step) => Alert.alert(title, text, [
+  const sure = (title: string, text: string, yes: string, step: Step) => ask(title, text, [
     { text: t("Нет", "Yo'q"), style: "cancel" },
     { text: yes, style: "destructive", onPress: () => mutate(step) },
   ]);
-  const reject = () => ask(t("Отклонить возврат?", "Qaytarish rad etilsinmi?"), dots(r.shopName, formatMoney(r.totalAmount)), t("Да, отклонить", "Ha, rad etish"), { status: "rejected" });
-  const restock = () => ask(t("Вернуть товар на склад?", "Tovar omborga qaytarilsinmi?"), t("Долг магазина уменьшится. Отменить это нельзя.", "Do'kon qarzi kamayadi. Buni bekor qilib bo'lmaydi."), t("На склад", "Omborga"), { status: "completed", disposition: "restock" });
-  const writeOff = () => ask(t("Списать товар?", "Tovar hisobdan chiqarilsinmi?"), t("На склад он не попадёт, долг магазина уменьшится. Отменить это нельзя.", "Omborga tushmaydi, do'kon qarzi kamayadi. Buni bekor qilib bo'lmaydi."), t("Списать", "Hisobdan chiqarish"), { status: "completed", disposition: "write_off" });
+  const reject = () => sure(t("Отклонить возврат?", "Qaytarish rad etilsinmi?"), dots(r.shopName, formatMoney(r.totalAmount)), t("Да, отклонить", "Ha, rad etish"), { status: "rejected" });
+  const restock = () => sure(t("Вернуть товар на склад?", "Tovar omborga qaytarilsinmi?"), t("Долг магазина уменьшится. Отменить это нельзя.", "Do'kon qarzi kamayadi. Buni bekor qilib bo'lmaydi."), t("На склад", "Omborga"), { status: "completed", disposition: "restock" });
+  const writeOff = () => sure(t("Списать товар?", "Tovar hisobdan chiqarilsinmi?"), t("На склад он не попадёт, долг магазина уменьшится. Отменить это нельзя.", "Omborga tushmaydi, do'kon qarzi kamayadi. Buni bekor qilib bo'lmaydi."), t("Списать", "Hisobdan chiqarish"), { status: "completed", disposition: "write_off" });
 
   const at = moment(r.createdAt);
   const state = returnState(r.status, t);

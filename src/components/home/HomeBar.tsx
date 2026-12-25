@@ -66,7 +66,7 @@ export function Hello() {
   const greeting = hour < 5 || hour >= 18 ? t("Добрый вечер", "Xayrli kech") : hour < 12 ? t("Доброе утро", "Xayrli tong") : t("Добрый день", "Xayrli kun");
   const name = (user?.name ?? "").trim().split(" ")[0];
   return (
-    <View style={{ paddingHorizontal: 4, marginTop: -2 }}>
+    <View style={{ marginTop: -2 }}>
       <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.base, lineHeight: 20, color: colors.text.secondary }}>
         {name ? `${greeting}, ${name}` : greeting}<Text style={{ color: colors.text.tertiary }}>{` · ${dayLong(now, lang)}`}</Text>
       </Text>

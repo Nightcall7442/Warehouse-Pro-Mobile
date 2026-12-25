@@ -31,17 +31,23 @@ function windowColors(config, { light, dark }) {
   return paint(withAndroidColorsNight, dark)(paint(withAndroidColors, light)(config));
 }
 
-/**
- * MIUI, HyperOS и ColorOS «затемняют» чужие программы сами: белое сереет, свои
- * цвета выворачиваются. У нас тёмная тема своя — просим не трогать.
- */
+const THEME = [
+  ["colorAccent", "@color/appAccent"],
+  // MIUI, HyperOS и ColorOS «затемняют» чужие программы сами: белое сереет, свои
+  // цвета выворачиваются. У нас тёмная тема своя — просим не трогать.
+  ["android:forceDarkAllowed", "false", "29"],
+  // Кнопки «назад» и «домой» видны на любом экране. Библиотека заставки на
+  // Android 10 и 11 это выключает и назад не включает — а React Native красит
+  // кнопки, только когда включено: в светлой теме они были белыми на белом.
+  ["android:enforceNavigationBarContrast", "true", "29"],
+];
+
+/** Чего в теме окна нет у шаблона. */
+const ownTheme = styles => THEME.reduce((all, [name, value, targetApi]) => AndroidConfig.Styles.assignStylesValue(all, { add: true, parent: AndroidConfig.Styles.getAppThemeGroup(), name, value, targetApi }), styles);
+
 function ownStyles(config) {
   return withAndroidStyles(config, c => {
-    const put = (name, value, targetApi) => {
-      c.modResults = AndroidConfig.Styles.assignStylesValue(c.modResults, { add: true, parent: AndroidConfig.Styles.getAppThemeGroup(), name, value, targetApi });
-    };
-    put("colorAccent", "@color/appAccent");
-    put("android:forceDarkAllowed", "false", "29");
+    c.modResults = ownTheme(c.modResults);
     return c;
   });
 }
@@ -107,3 +113,4 @@ function locationSwitch(config) {
 module.exports = (config, props) => locationSwitch(barButtons(ownStyles(windowColors(onlyPhones(config), props))));
 module.exports.repaintActivity = repaintActivity;
 module.exports.askAhead = askAhead;
+module.exports.ownTheme = ownTheme;

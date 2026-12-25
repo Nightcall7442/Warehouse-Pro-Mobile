@@ -56,6 +56,21 @@ describe("свой плагин сборки", () => {
     });
   });
 
+  it("тема окна: чужое «затемнение» выключено, кнопки телефона видны и на Android 10–11", () => {
+    const { ownTheme } = require("../../plugins/with-real-phones") as { ownTheme: (styles: object) => { resources: { style: { item: { _: string; $: Record<string, string> }[] }[] } } };
+    const theme = () => ({ resources: { style: [{ $: { name: "AppTheme", parent: "Theme.AppCompat.DayNight.NoActionBar" }, item: [{ _: "@color/colorPrimary", $: { name: "colorPrimary" } }] }] } });
+    const items = (s: ReturnType<typeof ownTheme>) => s.resources.style[0].item.map(i => [i.$.name, i._, i.$["tools:targetApi"]]);
+    const once = ownTheme(theme());
+    expect(items(once)).toEqual([
+      ["colorPrimary", "@color/colorPrimary", undefined],
+      ["colorAccent", "@color/appAccent", undefined],
+      ["android:forceDarkAllowed", "false", "29"],
+      ["android:enforceNavigationBarContrast", "true", "29"],
+    ]);
+    // Второй раз — то же самое, а не ещё три строки.
+    expect(items(ownTheme(once))).toHaveLength(4);
+  });
+
   it("перекраска кнопок вставлена один раз и со своими импортами", () => {
     const once = repaintActivity(template);
     expect(once).toMatch(/^package com\.warehousepro\.agent\n\nimport android\.content\.res\.Configuration\n/);

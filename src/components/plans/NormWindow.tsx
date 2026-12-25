@@ -6,10 +6,11 @@
  * Мерчандайзер заказов не берёт: у него только визиты.
  */
 import React, { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createSalesTarget, type NormRow, type Visitor } from "../../api";
 import { useLang, useT } from "../../i18n";
+import { ask } from "../../lib/ask";
 import { dayMonth, monthName } from "../../lib/dates";
 import { errorText } from "../../lib/error-text";
 import { money } from "../../lib/monthly-plan";
@@ -72,14 +73,14 @@ export function NormWindow({ visible, person, norm, from, to, onClose }: {
     onError: e => notify.error(errorText(e)),
     onSettled: () => { for (const queryKey of NORM_FIGURES) void qc.invalidateQueries({ queryKey }); },
   });
-  const askOff = () => Alert.alert(t("Снять норму?", "Norma olib tashlansinmi?"), t(`${person.name}: с месяца «${month}» нормы не будет.`, `${person.name}: ${month} oyidan norma bo'lmaydi.`), [
+  const askOff = () => ask(t("Снять норму?", "Norma olib tashlansinmi?"), t(`${person.name}: с месяца «${month}» нормы не будет.`, `${person.name}: ${month} oyidan norma bo'lmaydi.`), [
     { text: t("Отмена", "Bekor"), style: "cancel" },
     { text: t("Снять", "Olib tashlash"), style: "destructive", onPress: () => save.mutate(true) },
   ]);
   const close = () => {
     if (save.isPending) return;
     if (!dirty) { onClose(); return; }
-    Alert.alert(t("Закрыть без сохранения?", "Saqlamasdan yopasizmi?"), t("Новая норма не сохранится.", "Yangi norma saqlanmaydi."), [
+    ask(t("Закрыть без сохранения?", "Saqlamasdan yopasizmi?"), t("Новая норма не сохранится.", "Yangi norma saqlanmaydi."), [
       { text: t("Остаться", "Qolish"), style: "cancel" },
       { text: t("Закрыть", "Yopish"), style: "destructive", onPress: onClose },
     ]);

@@ -6,13 +6,15 @@
  * выглядел как «Нет магазинов», а закрытое мимоходом окно теряло выбор молча.
  */
 import React, { useCallback, useMemo, useState } from "react";
-import { Alert, FlatList, TextInput, View } from "react-native";
+import { FlatList, TextInput, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createPlans, getAllShops, getPlans, type ShopSummary } from "../../api";
 import { useLang, useT } from "../../i18n";
+import { ask } from "../../lib/ask";
 import { assignRows, findShops, plannedShops, shopAreas, type AssignRow, type ShopArea } from "../../lib/assign-shops";
 import { errorText } from "../../lib/error-text";
 import { dayMonth } from "../../lib/dates";
+import { afterKeyboard } from "../../lib/keyboard";
 import { plural } from "../../lib/plural";
 import { VISIT_FIGURES } from "../../lib/stale-keys";
 import { dayDate, shiftDay } from "../../lib/team-plans";
@@ -102,7 +104,7 @@ export function CreatePlanModal({ visible, day, today, person, onClose, onCreate
     if (step === "person") { setStep("shops"); return; }
     if (assign.isPending) return;
     if (!dirty) { onClose(); return; }
-    Alert.alert(t("Закрыть, не назначив?", "Belgilamasdan yopilsinmi?"), t("Выбранные магазины и заметка пропадут.", "Tanlangan do'konlar va izoh yo'qoladi."), [
+    ask(t("Закрыть, не назначив?", "Belgilamasdan yopilsinmi?"), t("Выбранные магазины и заметка пропадут.", "Tanlangan do'konlar va izoh yo'qoladi."), [
       { text: t("Остаться", "Qolish"), style: "cancel" },
       { text: t("Закрыть", "Yopish"), style: "destructive", onPress: onClose },
     ]);
@@ -138,11 +140,11 @@ export function CreatePlanModal({ visible, day, today, person, onClose, onCreate
         </View>
       )}
     >
-      {step === "person" ? <PeopleList value={who?.id ?? null} load={load} onPick={p => { setWho(p); setStep("shops"); }} /> : (
+      {step === "person" ? <PeopleList value={who?.id ?? null} load={load} onPick={p => afterKeyboard(() => { setWho(p); setStep("shops"); })} /> : (
         <View style={{ flex: 1, gap: Spacing.md }}>
           <Group style={{ marginHorizontal: Spacing.lg }}>
             <Row
-              testID="assign-who" chevron onPress={() => setStep("person")} lead={who ? <PersonFace id={who.id} name={who.name} size={40} /> : <IconTile icon="user" size={40} />}
+              testID="assign-who" chevron onPress={() => afterKeyboard(() => setStep("person"))} lead={who ? <PersonFace id={who.id} name={who.name} size={40} /> : <IconTile icon="user" size={40} />}
               title={who?.name ?? t("Кому назначить", "Kimga belgilansin")}
               subtitle={who ? (load ? t(`${load.get(who.id) ?? 0} ${plural(load.get(who.id) ?? 0, "визит", "визита", "визитов")} на этот день уже есть`, `shu kunga ${load.get(who.id) ?? 0} ta tashrif bor`) : null) : t("Агент или мерчандайзер", "Agent yoki merchandayzer")}
             />

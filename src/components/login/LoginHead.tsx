@@ -5,7 +5,7 @@
  * сжимается до двух строк: поля и «Войти» видно всегда. Раньше полэкрана
  * держал лозунг, и кнопка на невысоком телефоне уходила за край.
  */
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Text, View } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,6 +13,8 @@ import { useLang, useLangStore, useT, type Lang } from "../../i18n";
 import { useBrandingStore } from "../../store/branding";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
+import { useBox } from "../../hooks/useBox";
+import { afterKeyboard } from "../../lib/keyboard";
 import { PressableScale } from "../Animated";
 import { SecureImage } from "../SecureImage";
 import { BrandLines, BrandMark } from "./BrandMark";
@@ -34,13 +36,15 @@ export function LoginHead({ title, note, tight, onBack, busy }: {
   const isDark = useThemeStore(s => s.isDark);
   const insets = useSafeAreaInsets();
   const [room, setRoom] = useState(0);
+  const space = useRef<View>(null);
+  const onLayout = useBox(space, box => setRoom(Math.round(box.height)));
   const letter = Math.min(MOST, room - Spacing["2xl"] * 2);
   return (
     // Поля в минус: в тёмной теме у плашки линия по краю, и видно должно быть только нижнюю.
     <View style={{ flexGrow: 1, marginTop: -1, marginHorizontal: -1, paddingTop: insets.top + Spacing.md, paddingBottom: tight ? Spacing.lg : Spacing["2xl"], paddingHorizontal: Spacing.xl, borderBottomLeftRadius: Radii["2xl"], borderBottomRightRadius: Radii["2xl"], borderCurve: "continuous", overflow: "hidden", backgroundColor: hero.bg, ...(isDark ? soft(true).raised : null) }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: MARK }}>
         {onBack ? (
-          <PressableScale testID="login-back" onPress={onBack} disabled={busy} haptic="light" accessibilityLabel={t("Назад", "Orqaga")}
+          <PressableScale testID="login-back" onPress={() => afterKeyboard(onBack)} disabled={busy} haptic="light" accessibilityLabel={t("Назад", "Orqaga")}
             style={{ width: MARK, height: MARK, borderRadius: Radii.full, alignItems: "center", justifyContent: "center", backgroundColor: hero.ink + "1f" }}>
             <Feather name="arrow-left" size={21} color={hero.ink} />
           </PressableScale>
@@ -48,7 +52,7 @@ export function LoginHead({ title, note, tight, onBack, busy }: {
         <OrgName />
         <LangSwitch />
       </View>
-      <View pointerEvents="none" onLayout={e => setRoom(Math.round(e.nativeEvent.layout.height))} style={{ flexGrow: 1, flexBasis: Spacing.lg, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+      <View ref={space} pointerEvents="none" onLayout={onLayout} style={{ flexGrow: 1, flexBasis: Spacing.lg, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
         {letter >= LEAST ? <View style={{ position: "absolute" }}><BrandLines height={letter} color={hero.ink} /></View> : null}
       </View>
       <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size["2xl"], lineHeight: 35, letterSpacing: -0.6, color: hero.ink }}>{title}</Text>

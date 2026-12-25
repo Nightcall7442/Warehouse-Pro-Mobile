@@ -23,6 +23,7 @@ import { ShimmerSkeleton } from "./Animated";
 import { Group, IconTile, Row, StatePill } from "./kit/Group";
 import { MiniButton } from "./kit/MiniButton";
 import { useWell, type StateTone } from "./kit/tone";
+import { FitText } from "./kit/FitText";
 
 export function MonthlyPlanCard({ quiet = false }: { /** Нормы нет — ничего не рисовать: у мерчандайзера её обычно и не ставят. */ quiet?: boolean }) {
   const t = useT();
@@ -71,7 +72,7 @@ function Norm({ quota, overall }: { quota: MyQuota; overall: number }) {
   return (
     <View style={{ paddingHorizontal: Spacing.lg, paddingVertical: Spacing.base, gap: Spacing.md }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>
-        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ flex: 1, fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, color: colors.text.primary }}>{t("План месяца", "Oylik reja")}</Text>
+        <FitText least={0.8} box={{ flex: 1 }} style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, color: colors.text.primary }}>{t("План месяца", "Oylik reja")}</FitText>
         {state ? <StatePill label={state.label} tone={state.tone} /> : null}
         <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: Typography.fontExtraBold, fontSize: Typography.size.xl, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{overall}%</Text>
       </View>
@@ -89,9 +90,9 @@ function Norm({ quota, overall }: { quota: MyQuota; overall: number }) {
         {parts.map(p => { const [done, norm] = show(p); return (
           <View key={p.key} style={{ flex: p.key === "revenue" ? 1.5 : 1, minWidth: 0 }}>
             <Text numberOfLines={1} style={{ fontFamily: Typography.fontRegular, fontSize: 12.5, lineHeight: 17, color: colors.text.secondary }}>{label[p.key]}</Text>
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>
+            <FitText style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>
               {done}<Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.tertiary }}>{" / " + norm}</Text>
-            </Text>
+            </FitText>
           </View>
         ); })}
       </View>

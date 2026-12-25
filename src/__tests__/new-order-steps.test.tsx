@@ -44,6 +44,7 @@ import { useCartStore } from "../store/cart";
 import { useOfflineStore } from "../store/offline";
 import { addRecentShop } from "../store/recentShops";
 import { flat, settle, showScreen, signIn, typeAmount } from "../__mocks__/screen-doubles";
+import { keyboardAway, tapField, typingIn, watchKeyboard } from "../__mocks__/typing-double";
 
 const api = realApi as unknown as Record<"createOrder" | "getProducts" | "getAvailableShops" | "getRepeatDraft", jest.Mock>;
 const VODA = { id: 1, name: "Вода 0,5", code: "V", barcode: "4780000000017", unitPrice: "3000.00", basePrice: "3000.00", unit: "pcs", available: "3.000", packSize: null };
@@ -178,7 +179,7 @@ describe("шаги", () => {
     expect(rows()).toEqual(["order-shop-6", "order-shop-5"]);
     expect(flat(screen.getByTestId("shop-picker-list"))).toMatch(/^Недавние1РЫРынок/);
     fireEvent.click(screen.getByLabelText("Новый магазин"));
-    expect(mockRouter.push).toHaveBeenCalledWith("/shop/new");
+    expect(mockRouter.push).toHaveBeenCalledWith("/shop/new?order=1");
   });
 });
 
@@ -361,5 +362,44 @@ describe("без связи", () => {
     expect(screen.queryByTestId("stale-note")).toBeNull();
     await settle(2_700);
     expect(screen.getByTestId("stale-note")).toBeTruthy();
+  });
+});
+
+describe("клавиатура", () => {
+  const hung = watchKeyboard();
+  const find = async (id: string, words: string) => { const field = await screen.findByTestId(id); tapField(field); fireEvent.change(field, { target: { value: words } }); return field; };
+
+  it("искали по названию и магазин, и товар — на следующем шаге её уже нет", async () => {
+    await open();
+    await find("order-shop-search", "Лавка");
+    fireEvent.click(await screen.findByTestId("order-shop-5"));
+    expect(typingIn()).toBeNull();
+    await keyboardAway();
+    expect(top()).toBe("goods");
+    const goods = await find("picker-search", "сок");
+    await waitFor(() => expect(screen.queryByTestId("picker-thumb-1")).toBeNull());
+    // «+» набирать не мешает: следом ищут второй товар.
+    fireEvent.click(screen.getByTestId("add-2"));
+    expect(typingIn()).toBe(goods);
+    fireEvent.click(screen.getByTestId("picker-done"));
+    expect(typingIn()).toBeNull();
+    await keyboardAway();
+    expect(top()).toBe("check");
+    expect(hung).toEqual([]);
+  });
+
+  it("стрелка с набранным поиском и камера на месте поиска", async () => {
+    await open();
+    fireEvent.click(await screen.findByTestId("order-shop-5"));
+    await find("picker-search", "сок");
+    fireEvent.click(screen.getByTestId("picker-scan"));
+    await keyboardAway();
+    expect(screen.queryByTestId("picker-search")).toBeNull();
+    fireEvent.click(screen.getByTestId("picker-scan"));
+    await find("picker-search", "чай");
+    back();
+    await keyboardAway();
+    expect(top()).toBe("shop");
+    expect(hung).toEqual([]);
   });
 });

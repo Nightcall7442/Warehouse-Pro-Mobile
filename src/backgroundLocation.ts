@@ -3,7 +3,7 @@ import * as Location from "expo-location";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { batteryPercent } from "./lib/battery";
-import { discoverGoogleless, knownGoogleless } from "./lib/fix";
+import { discoverGoogleless, isRough, knownGoogleless } from "./lib/fix";
 import { markRunning, readGap } from "./lib/track-gap";
 import { flushPendingLocations, keepWorthy, sendPoints, sessionOwner, type PendingPoint } from "./lib/track-points";
 import { sendAll } from "./lib/send-all";
@@ -54,7 +54,14 @@ TaskManager.defineTask(TASK, async ({ data, error }) => {
 });
 
 const options = (): Location.LocationTaskOptions => ({
-  accuracy: Location.Accuracy.Balanced,
+  /*
+    Android в сберегающем режиме спутники почти не включает, место — по вышкам и
+    Wi-Fi: в городе это десятки метров, на трассе и в кишлаке — километр. Точку
+    хуже двухсот метров сервер не берёт ни на карту, ни в проверку визита, и след
+    пропадал как раз там, где ездят. Спутники раз в две минуты — это не приёмник,
+    включённый весь день. iPhone при сотне метров зовёт их сам, когда вышек мало.
+  */
+  accuracy: Platform.OS === "android" ? Location.Accuracy.High : Location.Accuracy.Balanced,
   // Android: и у стоящего раз в две минуты, лишнее отсеет keepWorthy. iPhone
   // без порога снимал бы точку каждую секунду.
   distanceInterval: Platform.OS === "android" ? 0 : 50,
@@ -101,7 +108,8 @@ async function start(ask: boolean): Promise<TrackStatus> {
   const no = (trouble: TrackTrouble): TrackStatus => ({ on: false, always, trouble });
   try {
     let allowed = await Location.getForegroundPermissionsAsync();
-    if (ask && allowed.status !== "granted") allowed = await Location.requestForegroundPermissionsAsync();
+    // Разрешено примерное место — система предложит сменить его на точное.
+    if (ask && (allowed.status !== "granted" || isRough(allowed))) allowed = await Location.requestForegroundPermissionsAsync();
     if (allowed.status !== "granted") return no("permission");
     // Отказ от «Всегда» — не отказ от слежения: с уведомлением в шторке система
     // отдаёт точки и так, пока приложение не закрыли совсем.
@@ -120,7 +128,7 @@ async function start(ask: boolean): Promise<TrackStatus> {
       await Location.startLocationUpdatesAsync(TASK, options());
       startedAt = Date.now();
     }
-    return { on: true, always, trouble: null };
+    return { on: true, always, trouble: isRough(allowed) ? "rough" : null };
   } catch (e) {
     const expoGo = `${(e as { code?: string } | null)?.code ?? ""} ${String(e)}`.includes("ERR_LOCATION_INFO_PLIST");
     if (__DEV__ && !expoGo) console.warn("Failed to start background tracking:", e);

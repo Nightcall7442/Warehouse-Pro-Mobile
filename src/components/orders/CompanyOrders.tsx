@@ -20,9 +20,11 @@ import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
 import { useScrollBar } from "../../hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../hooks/useScrollTopOnChange";
 import { useScrollTopOnFocus } from "../../hooks/useScrollTopOnFocus";
+import { useStickyHeads } from "../../hooks/useStickyHeads";
 import { useT } from "../../i18n";
 import { COMPANY_VIEWS, askFor, countOf, wholeDays, type CompanyView } from "../../lib/company-orders";
 import { clock } from "../../lib/dates";
+import { afterKeyboard } from "../../lib/keyboard";
 import { rowsByDay, type DayRow } from "../../lib/order-days";
 import { orderStatusLabel } from "../../lib/order-status";
 import { orderTone } from "../../lib/order-tone";
@@ -102,8 +104,7 @@ export function CompanyOrders() {
     return rowsByDay([...seen.values()], "all");
   }, [data]);
   const whole = useMemo(() => wholeDays(rows, hasNextPage), [rows, hasNextPage]);
-  // +1 — над списком стоит очередь неотправленного.
-  const sticky = useMemo(() => rows.flatMap((r, i) => (r.type === "day" ? [i + 1] : [])), [rows]);
+  const sticky = useStickyHeads(rows, "day");
 
   const open = useCallback((id: number) => router.push({ pathname: "/order/[id]", params: { id: String(id) } }), [router]);
   const renderItem = useCallback(({ item }: { item: ListRow }) => {
@@ -120,7 +121,7 @@ export function CompanyOrders() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
       <TopBar title={agent ? agent.name : t("Заказы", "Buyurtmalar")} y={y} onBack={agent ? () => show("all") : undefined}
-        right={<BarButton icon={searching ? "x" : "search"} label={searching ? t("Закрыть поиск", "Qidiruvni yopish") : t("Поиск", "Qidiruv")} active={searching} onPress={() => (searching ? closeSearch() : setSearching(true))} testID="company-orders-search-open" />}>
+        right={<BarButton icon={searching ? "x" : "search"} label={searching ? t("Закрыть поиск", "Qidiruvni yopish") : t("Поиск", "Qidiruv")} active={searching} onPress={() => (searching ? afterKeyboard(closeSearch) : setSearching(true))} testID="company-orders-search-open" />}>
         {searching ? <SearchField autoFocus value={typed} onChange={setTyped} placeholder={t("Номер, магазин, телефон", "Raqam, do'kon, telefon")} testID="company-orders-search" /> : null}
         <FilterChips testID="company-orders-filter" items={chips} value={view} onChange={key => show(key, agent)} />
       </TopBar>
@@ -128,7 +129,7 @@ export function CompanyOrders() {
         ref={listRef} data={rows} keyExtractor={row => row.key} renderItem={renderItem}
         onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        stickyHeaderIndices={sticky} initialNumToRender={14} maxToRenderPerBatch={12} windowSize={9}
+        {...sticky} initialNumToRender={14} maxToRenderPerBatch={12} windowSize={9}
         onEndReachedThreshold={0.6} onEndReached={() => { if (hasNextPage && !isFetchingNextPage) void fetchNextPage(); }}
         style={{ opacity: isPlaceholderData ? 0.5 : 1 }}
         contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: FAB_ROOM }}

@@ -16,6 +16,7 @@ import { PressableScale } from "../../Animated";
 import { AmountControl } from "../../goods/AmountControl";
 import { MiniButton } from "../../kit/MiniButton";
 import { ProductPic } from "../../kit/ProductPic";
+import { FitText } from "../../kit/FitText";
 
 export function EditLineCard({ line, product, onStep, onType, onDrop, onReturn }: {
   line: EditLine;
@@ -39,7 +40,7 @@ export function EditLineCard({ line, product, onStep, onType, onDrop, onReturn }
   return (
     <View testID={`edit-line-${id}`} style={{ paddingHorizontal: Spacing.base, paddingVertical: Spacing.md, gap: Spacing.sm }}>
       <View style={{ flexDirection: "row", gap: Spacing.md }}>
-        <View style={{ opacity: gone ? 0.45 : 1 }}><ProductPic photo={product.photoUrl ?? line.product.photoUrl} size={48} /></View>
+        <View collapsable={false} style={{ opacity: gone ? 0.45 : 1 }}><ProductPic photo={product.photoUrl ?? line.product.photoUrl} size={48} /></View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={2} style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, lineHeight: 20, color: gone ? colors.text.tertiary : colors.text.primary, textDecorationLine: gone ? "line-through" : "none" }}>{name}</Text>
           {gone ? mark(dots(t("Убрано", "Olib tashlandi"), before), colors.status.dangerInk) : <>
@@ -60,7 +61,7 @@ export function EditLineCard({ line, product, onStep, onType, onDrop, onReturn }
       {gone ? null : (
         <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>
           <AmountControl line compact id={id} name={name} value={amount} stock={stock} onBump={onStep} onType={onType} />
-          <Text testID={`edit-total-${id}`} accessibilityLabel={dots(name, formatMoney(editLineTotal(line)))} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ flex: 1, minWidth: 0, textAlign: "right", fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(editLineTotal(line))}</Text>
+          <FitText side="right" box={{ flex: 1, minWidth: 0 }} testID={`edit-total-${id}`} accessibilityLabel={dots(name, formatMoney(editLineTotal(line)))} style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>{formatMoney(editLineTotal(line))}</FitText>
         </View>
       )}
     </View>
