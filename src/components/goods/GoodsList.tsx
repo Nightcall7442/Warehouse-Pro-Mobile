@@ -2,7 +2,7 @@
 import React, { useCallback, type RefObject } from "react";
 import type { FlatList } from "react-native";
 import { View } from "react-native";
-import Animated, { type AnimatedScrollViewProps } from "react-native-reanimated";
+import Animated, { type AnimatedScrollViewProps, type SharedValue } from "react-native-reanimated";
 import type { Product } from "../../api";
 import { useContentWidth } from "../../hooks/useContentWidth";
 import { useGoodsView } from "../../store/goods-view";
@@ -11,6 +11,7 @@ import { ShimmerSkeleton } from "../Animated";
 import { GroupedCell, RowsSkeleton } from "../kit/Group";
 import { GoodRow } from "./GoodRow";
 import { GoodTile, type GoodProps } from "./GoodTile";
+import { KeepInSight, useKeepInSight } from "./keep-in-sight";
 
 const GAP = 12;
 
@@ -21,22 +22,25 @@ function useTiles() {
   return { columns, width: Math.floor((width - Spacing.lg * 2 - GAP * (columns - 1)) / columns) };
 }
 
-export function GoodsList({ rows, values, lastTime, ref, onScroll, refreshControl, header, empty, room, ...actions }: Pick<GoodProps, "tag" | "onOpen" | "onBump" | "onType"> & {
+export function GoodsList({ rows, values, lastTime, ref, y, onScroll, refreshControl, header, empty, room, ...actions }: Pick<GoodProps, "tag" | "onOpen" | "onBump" | "onType"> & {
   rows: Product[];
   /** Сколько чего в заказе. */
   values: ReadonlyMap<number, number>;
   lastTime?: ReadonlyMap<number, { quantity: number | string }>;
   ref: RefObject<FlatList<Product> | null>;
+  /** Насколько список прокручен. */
+  y: SharedValue<number>;
   onScroll: AnimatedScrollViewProps["onScroll"];
   refreshControl?: React.ComponentProps<typeof Animated.FlatList>["refreshControl"];
   header?: React.ReactElement | null;
   empty: React.ReactElement;
-  /** Воздух под последней строкой. */
+  /** Место под последней строкой: плашка набранного и воздух над ней. */
   room: number;
 }) {
   const view = useGoodsView(s => s.view);
   const tiles = useTiles();
   const last = rows.length - 1;
+  const keep = useKeepInSight(ref, y, room);
   const { tag, onOpen, onBump, onType } = actions;
 
   const renderItem = useCallback(({ item, index }: { item: Product; index: number }) => {
@@ -49,16 +53,18 @@ export function GoodsList({ rows, values, lastTime, ref, onScroll, refreshContro
 
   const grid = view === "tiles";
   return (
-    <Animated.FlatList
-      // Число колонок на ходу не меняют: у другого вида — другой список.
-      key={grid ? `tiles-${tiles.columns}` : "rows"} numColumns={grid ? tiles.columns : 1} columnWrapperStyle={grid ? { gap: GAP } : undefined}
-      ref={ref} data={rows} keyExtractor={p => String(p.id)} renderItem={renderItem}
-      onScroll={onScroll} scrollEventThrottle={16} refreshControl={refreshControl} showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-      initialNumToRender={grid ? 4 : 10} maxToRenderPerBatch={grid ? 4 : 10} windowSize={9}
-      style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingTop: 2, paddingBottom: room, gap: grid ? GAP : 0 }}
-      ListHeaderComponent={header} ListEmptyComponent={empty}
-    />
+    <KeepInSight value={keep}>
+      <Animated.FlatList
+        // Число колонок на ходу не меняют: у другого вида — другой список.
+        key={grid ? `tiles-${tiles.columns}` : "rows"} numColumns={grid ? tiles.columns : 1} columnWrapperStyle={grid ? { gap: GAP } : undefined}
+        ref={ref} data={rows} keyExtractor={p => String(p.id)} renderItem={renderItem}
+        onScroll={onScroll} scrollEventThrottle={16} refreshControl={refreshControl} showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+        initialNumToRender={grid ? 4 : 10} maxToRenderPerBatch={grid ? 4 : 10} windowSize={9}
+        style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingTop: 2, paddingBottom: room, gap: grid ? GAP : 0 }}
+        ListHeaderComponent={header} ListEmptyComponent={empty}
+      />
+    </KeepInSight>
   );
 }
 

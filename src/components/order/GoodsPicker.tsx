@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Product } from "../../api";
 import { useGoodsFilter } from "../../hooks/useGoodsFilter";
 import { useHardwareBack } from "../../hooks/useHardwareBack";
+import { useKeyboardOpen } from "../../hooks/useKeyboardOpen";
 import { useScrollBar } from "../../hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../hooks/useScrollTopOnChange";
 import { useT } from "../../i18n";
@@ -21,7 +22,7 @@ import { ViewButton } from "../goods/ViewButton";
 import { EmptyNote } from "../kit/EmptyNote";
 import { SearchField } from "../kit/SearchField";
 import { FilterChips } from "../kit/Segmented";
-import { CART_BAR_ROOM, SCREEN_END } from "../kit/sizes";
+import { CART_BAR_ROOM } from "../kit/sizes";
 import { BarButton, TopBar } from "../kit/TopBar";
 import { OrderBar } from "./OrderBar";
 import { ScanStrip } from "./new/ScanStrip";
@@ -55,7 +56,14 @@ export function GoodsPicker({ title, subtitle, top, products, query, values, cou
   const [scanning, setScanning] = useState(false);
   const filter = useGoodsFilter(products as Product[] | undefined);
   useScrollTopOnChange(listRef, [filter.search, filter.chip]);
-  const floor = safeBottomPadding(insets.bottom, Spacing.md);
+  const floor = useKeyboardOpen() ? Spacing.md : safeBottomPadding(insets.bottom, Spacing.md);
+  /*
+    Ищут словом — ряд категорий уступает место: на телефоне пониже найденный
+    товар не умещался между ним и плашкой над клавиатурой, и «В заказ» было не
+    нажать. Выбранная категория остаётся на виду: из-за неё не всё и находится.
+  */
+  const everywhere = filter.chip === ALL_GOODS;
+  const chips = filter.chips.length > 1 && !(everywhere && filter.search.trim());
 
   const scan = async () => {
     if (scanning) { setScanning(false); return; }
@@ -73,7 +81,7 @@ export function GoodsPicker({ title, subtitle, top, products, query, values, cou
           : (
             <>
               <SearchField testID="picker-search" value={filter.search} onChange={filter.setSearch} placeholder={t("Название, код или штрих-код", "Nomi, kodi yoki shtrix-kodi")} />
-              {filter.chips.length > 1 ? <FilterChips testID="picker-chip" items={filter.chips} value={filter.chip} home={ALL_GOODS} onChange={filter.setChip} /> : null}
+              {chips ? <FilterChips testID="picker-chip" items={filter.chips} value={filter.chip} home={ALL_GOODS} onChange={filter.setChip} /> : null}
             </>
           )}
       </TopBar>
@@ -85,10 +93,10 @@ export function GoodsPicker({ title, subtitle, top, products, query, values, cou
       ) : (
         <GoodsList
           ref={listRef} tag="picker" rows={filter.rows} values={values} lastTime={lastTime} onScroll={onScroll}
-          onOpen={setTyping} onBump={onBump} onType={setTyping} room={floor + (count ? CART_BAR_ROOM : SCREEN_END)}
+          y={y} onOpen={setTyping} onBump={onBump} onType={setTyping} room={floor + CART_BAR_ROOM}
           header={filter.search.trim() ? null : header}
           empty={filter.narrowed
-            ? <EmptyNote icon="search" title={t("Товар не найден", "Mahsulot topilmadi")} text={t("Попробуйте другое слово или категорию", "Boshqa so'z yoki turkumni sinab ko'ring")} />
+            ? <EmptyNote icon="search" title={t("Товар не найден", "Mahsulot topilmadi")} text={everywhere ? t("Попробуйте другое слово", "Boshqa so'zni sinab ko'ring") : t("Попробуйте другое слово или категорию", "Boshqa so'z yoki turkumni sinab ko'ring")} />
             : <EmptyNote icon="package" title={place.empty} text={place.emptyWhy} />}
         />
       )}

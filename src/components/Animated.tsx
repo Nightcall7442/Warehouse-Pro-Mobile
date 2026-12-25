@@ -6,7 +6,7 @@
 // потоке интерфейса (react-native-reanimated), поэтому не рвётся, пока JS
 // занят, и не держит процессор, когда ничего не меняется.
 import React, { useState } from "react";
-import { Platform, Pressable, View, type AccessibilityState, type Insets, type StyleProp, type ViewStyle } from "react-native";
+import { Platform, Pressable, View, type AccessibilityState, type Insets, type StyleProp, type ViewProps, type ViewStyle } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useThemeStore } from "../store/theme";
 import { APPEAR_MS, CSS_EASE_OUT, PRESS_MS, SMALL_MS } from "../lib/motion";
@@ -138,11 +138,12 @@ const APPEAR = { from: { opacity: 0, transform: [{ translateY: 8 }] }, to: { opa
  * Очередь короткая: дольше 160 мс последний блок ждать незачем. В строках
  * длинных списков не ставить — они рождаются заново при каждой прокрутке.
  */
-export function FadeInItem({ children, delay = 0, style }: { children: React.ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
+export function FadeInItem({ children, delay = 0, style, pointerEvents }: { children: React.ReactNode; delay?: number; style?: StyleProp<ViewStyle>; pointerEvents?: ViewProps["pointerEvents"] }) {
   const reduced = useReducedMotion();
-  if (reduced) return <View style={style}>{children}</View>;
+  if (reduced) return <View collapsable={false} pointerEvents={pointerEvents} style={style}>{children}</View>;
   return (
     <Animated.View
+      pointerEvents={pointerEvents}
       style={[
         style,
         {

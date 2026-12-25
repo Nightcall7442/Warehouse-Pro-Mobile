@@ -4,7 +4,7 @@
  * Высота одна в обоих видах, поэтому карточка под пальцем не прыгает. Нажатие
  * на само число открывает набор: сорок ящиков плюсом не набирают.
  */
-import React from "react";
+import React, { use, useRef } from "react";
 import { Text, View } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { useT } from "../../i18n";
@@ -15,6 +15,7 @@ import { PressableScale } from "../Animated";
 import { MiniButton } from "../kit/MiniButton";
 import { usePlaceWords } from "./goods-place";
 import { FitText } from "../kit/FitText";
+import { KeepInSight } from "./keep-in-sight";
 
 const AMOUNT_HEIGHT = 44;
 
@@ -38,6 +39,9 @@ export function AmountControl({ id, name, value, stock, compact, line, onBump, o
   const colors = useThemeColors();
   const t = useT();
   const place = usePlaceWords();
+  const box = useRef<View>(null);
+  const keep = use(KeepInSight);
+  const bump = (delta: number) => { onBump(delta); keep(box); };
 
   if (value <= 0 && !line) {
     if (stock !== null && stock <= 0) {
@@ -49,20 +53,20 @@ export function AmountControl({ id, name, value, stock, compact, line, onBump, o
     }
     return (
       <MiniButton testID={`add-${id}`} tone={compact ? "brand" : "quiet"} icon="plus" height={AMOUNT_HEIGHT} label={compact ? undefined : place.add}
-        accessibilityLabel={`${place.add}: ${name}`} onPress={() => onBump(1)} />
+        accessibilityLabel={`${place.add}: ${name}`} onPress={() => bump(1)} />
     );
   }
 
   const full = stock !== null && value >= stock;
   const tag = line ? "line" : "stepper";
   const step = (icon: "minus" | "plus", label: string, delta: number, off: boolean) => (
-    <PressableScale testID={`${tag}-${icon}-${id}`} onPress={() => onBump(delta)} disabled={off} accessibilityLabel={`${label}: ${name}`} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
+    <PressableScale testID={`${tag}-${icon}-${id}`} onPress={() => bump(delta)} disabled={off} accessibilityLabel={`${label}: ${name}`} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
       style={{ width: AMOUNT_HEIGHT, height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center", opacity: off ? 0.35 : 1 }}>
       <Feather name={icon} size={18} color={colors.accent.primary} />
     </PressableScale>
   );
   return (
-    <View testID={`${tag}-${id}`} style={{ flexDirection: "row", alignItems: "center", height: AMOUNT_HEIGHT, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: colors.brand.primaryDim }}>
+    <View ref={box} testID={`${tag}-${id}`} style={{ flexDirection: "row", alignItems: "center", height: AMOUNT_HEIGHT, borderRadius: Radii.md, borderCurve: "continuous", backgroundColor: colors.brand.primaryDim }}>
       {step("minus", t("Меньше", "Kamroq"), -1, line === true && value <= 1)}
       <PressableScale testID={line ? `line-amount-${id}` : `amount-${id}`} onPress={onType} haptic="none" accessibilityLabel={t(`${name}: ${qty(value)}. Набрать число`, `${name}: ${qty(value)}. Sonini yozish`)} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
         style={{ flexGrow: compact ? 0 : 1, flexShrink: 1, minWidth: 30, height: AMOUNT_HEIGHT, alignItems: "center", justifyContent: "center" }}>
