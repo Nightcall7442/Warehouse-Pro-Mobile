@@ -28,19 +28,22 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # ВРЕМЕННО, на один прогон: before — код APK 1.1.0, который закрывался на
-    # «Заказах». Обход обязан это увидеть, иначе его зелёный цвет ничего не значит.
+    # ВРЕМЕННО, на один прогон: before — старые беды на месте: 1.1.0 закрывалось на
+    # «Заказах», а место в фоне спрашивалось без спутников. Проверки обязаны это
+    # увидеть, иначе их зелёный цвет ничего не значит.
     strategy:
       fail-fast: false
       matrix:
         as: [now, before]
     steps:
       - uses: actions/checkout@v4
-      - name: Вернуть падение 1.1.0
+      - name: Вернуть старые беды
         if: matrix.as == 'before'
         run: |
           sed -i '/removeClippedSubviews: false,/d' src/hooks/useStickyHeads.ts
+          sed -i 's/Platform.OS === "android" ? Location.Accuracy.High : Location.Accuracy.Balanced/Location.Accuracy.Balanced/' src/backgroundLocation.ts
           ! grep -q 'removeClippedSubviews: false' src/hooks/useStickyHeads.ts
+          ! grep -q 'Location.Accuracy.High' src/backgroundLocation.ts
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -79,11 +82,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        as: [now]
         check: [walk]
         role: [ceo, operator, supervisor, agent, merchandiser, courier]
         include:
-          - { check: work, role: agent }
-          - { check: track, role: agent }
+          - { as: now, check: work, role: agent }
+          - { as: now, check: track, role: agent }
+          - { as: before, check: walk, role: ceo }
+          - { as: before, check: walk, role: agent }
+          - { as: before, check: track, role: agent }
     services:
       mysql:
         image: mysql:9.7
@@ -154,7 +161,7 @@ jobs:
       - name: Обход, рабочий день или поездка
         run: |
           command -v mysql > /dev/null || sudo apt-get install -y -q mysql-client > /dev/null
-          node scripts/android-${{ matrix.check }}.mjs ${{ matrix.role }} walk/${{ matrix.check }}
+          node scripts/android-${{ matrix.check }}.mjs ${{ matrix.role }} walk/${{ matrix.as }}-${{ matrix.check }}
 
       # Полный размер ради чтения не нужен: шесть ролей — это сотни снимков.
       - name: Снимки поменьше
@@ -166,7 +173,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: walk-${{ matrix.check }}-${{ matrix.role }}
+          name: walk-${{ matrix.as }}-${{ matrix.check }}-${{ matrix.role }}
           path: walk
           retention-days: 7
 
