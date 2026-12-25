@@ -15,7 +15,7 @@
  * недавних. Нужны эмулятор и сервер, как у обхода (android-walk.mjs), и
  * DATABASE_URL — точки считаются там, где их увидит руководитель.
  */
-import { adb, APP, back, byId, fell, finish, height, keep, name, press, say, screen, see, shell, shot, signIn, sleep, start, trouble, width } from "./android/phone.mjs";
+import { adb, APP, back, byId, fell, finish, height, inside, keep, name, press, say, screen, see, shell, shot, signIn, sleep, start, trouble, width } from "./android/phone.mjs";
 import { connect, me, sql } from "./android/server.mjs";
 
 /** Обещано «в пути — раз в две минуты»; столько молчать уже нельзя. */
@@ -91,7 +91,7 @@ async function turnOn() {
     const always = ui.find(n => ALWAYS.test(n.id));
     if (!button && !always) {
       const same = i % 8 === 7 && ui.find(n => n.press && byId("gps-track")(n));
-      if (same) { say("  ? переключатель не ответил, нажимаем ещё раз"); shot(["переключатель не ответил"]); press(same); }
+      if (same) { say("  ? переключатель не ответил, нажимаем ещё раз"); shot(["переключатель не ответил"]); inside(`не ответил ${i}`); press(same); }
       continue;
     }
     shot(["вопрос", name(button ?? always)]);

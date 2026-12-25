@@ -52,8 +52,8 @@ function parse(xml) {
   return all;
 }
 
-/** «Системный интерфейс не отвечает»: занят эмулятор, а не приложение, и чужое окно закрывает наше. */
-const othersWait = ui => ui.some(n => /Warehouse Pro/.test(n.text)) ? null : ui.find(n => n.id === "android:id/aerr_wait");
+/** «Pixel Launcher не отвечает»: занят эмулятор, а не приложение, и чужое окно закрывает наше. «Подождать» его возвращает — закрываем. */
+const othersWindow = ui => ui.some(n => /Warehouse Pro/.test(n.text)) ? null : ui.find(n => n.id === "android:id/aerr_close") ?? ui.find(n => n.id === "android:id/aerr_wait");
 
 /** Снимок дерева. Пока крутится загрузка, система отвечает «не могу дождаться покоя» — спрашиваем ещё. */
 export async function screen(pause = 900) {
@@ -62,10 +62,10 @@ export async function screen(pause = 900) {
     const xml = shell("uiautomator dump /sdcard/walk.xml >/dev/null 2>&1; cat /sdcard/walk.xml; rm -f /sdcard/walk.xml");
     if (!xml.includes("<hierarchy")) continue;
     const ui = parse(xml);
-    const wait = othersWait(ui);
-    if (!wait) return ui;
+    const other = othersWindow(ui);
+    if (!other) return ui;
     say(`  ? ${ui.find(n => n.text)?.text}`);
-    shell(`input tap ${Math.round(wait.x)} ${Math.round(wait.y)}`);
+    shell(`input tap ${Math.round(other.x)} ${Math.round(other.y)}`);
   }
   return [];
 }
@@ -119,10 +119,21 @@ export function shot(path) {
 
 export const start = async () => { shell(`am start -n ${APP}/.MainActivity`); await sleep(4000); pid = shell(`pidof ${APP}`).trim(); };
 
+/**
+ * Что у телефона внутри, когда приложение не отвечает. Дерево uiautomator
+ * молчит о прозрачном и уехавшем за край, а оно и ловит нажатия; потоки
+ * показывают, не завис ли сам JavaScript.
+ */
+export function inside(file) {
+  keep(`${file}-views.txt`, shell("dumpsys activity top"));
+  keep(`${file}-threads.txt`, shell(`su 0 debuggerd -b ${shell(`pidof ${APP}`).trim()}`));
+}
+
 export function trouble(what, path, log) {
   const where = path.join(" → ");
   troubles.push(`${what}: ${where}`);
   writeFileSync(join(dir, `trouble-${troubles.length}.txt`), `${what}\n${where}\n\n${log}`);
+  inside(`trouble-${troubles.length}`);
   // Пометка видна на странице прогона всем, а журнал — только вошедшим.
   console.log(`::error title=${ROLE}: ${what}::${`${where}%0A${log.slice(0, 2600)}`.replace(/\r?\n/g, "%0A")}`);
   say(`!!! ${what}: ${where}`);
@@ -184,6 +195,24 @@ async function greeting() {
   return null;
 }
 
+/** Набрать почту и пароль. Клавиатура сдвигает форму, и нажатие попадает в соседнее поле, — поэтому смотрим, что набралось. */
+async function fillIn() {
+  for (let go = 1; go <= 4; go++) {
+    for (const [i, text] of [[0, EMAIL], [1, PASSWORD]]) {
+      const at = fields(await screen(700))[i];
+      if (!at) break;
+      press(at);
+      await sleep(900);
+      shell(`input keyevent 123 ${"67 ".repeat(at.text.length + 2)}`);
+      shell(`input text ${text}`);
+    }
+    const [mail, pass] = fields(await screen(700));
+    if (mail?.text === EMAIL && pass?.text.length === PASSWORD.length) return true;
+    say("  ? набралось не туда, ещё раз");
+  }
+  return false;
+}
+
 export async function signIn() {
   shell("logcat -b crash -c");
   shell(`pm clear ${APP}`);
@@ -194,9 +223,7 @@ export async function signIn() {
   shot(["вход"]);
   // Язык выбирают до входа: дальше все экраны на нём.
   if (process.env.SPEAK) { const lang = ui.find(byId(`login-lang-${process.env.SPEAK}`)); if (lang) { press(lang); await sleep(1500); } }
-  const field = async i => { press(fields(await screen(300))[i] ?? fields(ui)[i]); await sleep(900); };
-  await field(0); shell(`input text ${EMAIL}`);
-  await field(1); shell(`input text ${PASSWORD}`); shell("input keyevent 66");
+  if (await fillIn()) shell("input keyevent 66");
   for (let i = 0; i < 25; i++) { ui = await screen(); if (tabsOf(ui).length >= 3) return ui; }
   shot(["не вошли"]);
   trouble("вход не прошёл", ["вход"], ui.map(n => n.text).filter(Boolean).join("\n"));

@@ -20,15 +20,20 @@ import { connect, me, newOrders, sql } from "./android/server.mjs";
 
 const SHOP = byId(/^order-shop-\d+$/);
 /** Сегодня — по Ташкенту, как у приложения. */
-const plans = () => sql(`SELECT id, status, COALESCE(no_order_reason, '') FROM daily_plans WHERE agent_id = ${me} AND plan_date = DATE(CONVERT_TZ(NOW(), @@session.time_zone, '+05:00')) ORDER BY id`);
+const plans = () => sql(`SELECT id, status, COALESCE(no_order_reason, ''), shop_id FROM daily_plans WHERE agent_id = ${me} AND plan_date = DATE(CONVERT_TZ(NOW(), @@session.time_zone, '+05:00')) ORDER BY id`);
 const planned = () => plans().filter(([, status]) => status === "planned").length;
+
+/** Магазины из сегодняшнего плана: заказ в них сам отметит визит, и отмечать без связи станет нечего. */
+const inPlan = new Set(plans().map(([, , , shop]) => shop));
 
 /** Магазин по счёту: у каждого заказа свой, иначе второй не отличить от повтора первого. */
 async function order(what, nth) {
   await openTab("Заказы");
   await tap("Новый заказ", byId("orders-new"));
   if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
-  const shops = (await screen()).filter(SHOP);
+  const all = (await screen()).filter(SHOP);
+  const free = all.filter(n => !inPlan.has(n.id.match(/\d+/)[0]));
+  const shops = free.length > nth ? free : all;
   press(shops[Math.min(nth, shops.length - 1)]);
   await tap("товары", byId(/^(like-last-time|add-\d+)$/), 30);
   await tap("Далее", byId("picker-done"));
