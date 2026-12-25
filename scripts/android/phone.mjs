@@ -139,25 +139,40 @@ let slips = 0;
 /** Сколько раз приложение не успело забрать заставку за отведённые системой две секунды. */
 const late = new Set();
 
+/** Окно открылось: встало ли на место. Сползло — записать, что о нём знает система. */
+async function landed() {
+  await sleep(4000);
+  let slip = slipped();
+  for (let i = 0; i < 3 && slip; i++) { await sleep(2000); slip = slipped(); }
+  for (const line of shell("logcat -d -v time -s ActivityTaskManager:W").split("\n")) if (/splash screen timeout/i.test(line)) late.add(line);
+  if (!slip) return true;
+  slips++;
+  say(`  ? окно сползло (${slip})`);
+  shot(["окно сползло"]);
+  keep(`slip-${slips}.txt`, `${slip}\n\n${shell("dumpsys SurfaceFlinger --list")}\n\n${shell("dumpsys window windows")}\n\n${shell("logcat -d -v time -t 1500 *:W")}`);
+  return false;
+}
+
 export const start = async () => {
   for (let go = 1; go <= 3; go++) {
     starts++;
     shell(`am start -n ${APP}/.MainActivity`);
-    await sleep(4000);
-    let slip = slipped();
-    for (let i = 0; i < 3 && slip; i++) { await sleep(2000); slip = slipped(); }
-    for (const line of shell("logcat -d -v time -s ActivityTaskManager:W").split("\n")) if (/splash screen timeout/i.test(line)) late.add(line);
-    if (!slip) break;
-    slips++;
-    say(`  ? окно сползло (${slip}), ${go === 1 ? "сворачиваем и возвращаемся" : "открываем заново"}`);
-    shot(["окно сползло"]);
-    keep(`slip-${slips}.txt`, `${slip}\n\n${shell("dumpsys SurfaceFlinger --list")}\n\n${shell("dumpsys window windows")}\n\n${shell("logcat -d -v time -t 1500 *:W")}`);
+    if (await landed()) break;
     // Свернуть и вернуться — слежение при этом живо; не помогло — закрываем совсем.
     shell(go === 1 ? "input keyevent 3" : `am force-stop ${APP}`);
     await sleep(1500);
   }
   pid = shell(`pidof ${APP}`).trim();
 };
+
+/** Приложение закрыл и открыл сам телефон (вернулся из камеры). Окно у него новое и сползти может, как при запуске. */
+export async function again() {
+  for (let i = 0; i < 20 && !(pid = shell(`pidof ${APP}`).trim()); i++) await sleep(1000);
+  if (await landed()) return;
+  shell("input keyevent 3");
+  await sleep(1500);
+  await start();
+}
 
 /**
  * Что у телефона внутри, когда приложение не отвечает. Дерево uiautomator
@@ -217,6 +232,23 @@ export async function tap(what, find, seconds) {
   const node = await see(n => n.press && find(n), seconds);
   if (!node) throw new Error(`на экране нет «${what}»`);
   press(node);
+}
+
+/** Долистать до нужного: то, что за краем экрана, дерево не показывает. */
+export async function reach(what, find, way = "down") {
+  const [from, to] = way === "down" ? [0.7, 0.4] : [0.4, 0.7];
+  for (let i = 0; i < 8; i++) {
+    const node = (await screen(700)).find(n => n.press && n.h > 40 && find(n));
+    if (node) return node;
+    shell(`input swipe ${Math.round(width / 2)} ${Math.round(height * from)} ${Math.round(width / 2)} ${Math.round(height * to)} 400`);
+  }
+  throw new Error(`на экране нет «${what}»`);
+}
+
+/** Длинный список — до конца и обратно, рывками, как листает палец. */
+export function roll() {
+  const x = Math.round(width / 2), low = Math.round(height * 0.72), high = Math.round(height * 0.32);
+  for (const [from, to] of [[low, high], [high, low]]) for (let i = 0; i < 14; i++) shell(`input swipe ${x} ${from} ${x} ${to} 120`);
 }
 
 // ── Вход ───────────────────────────────────────────────────────────────

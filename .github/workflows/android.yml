@@ -1,17 +1,18 @@
-# Приложение на настоящем Android: вход каждой ролью, обход всех экранов,
-# рабочий день агента и рейс курьера без связи, поездка со слежением, установка
-# поверх прежней версии.
+# Приложение на настоящем Android: вход каждой ролью, обход всех экранов, заказы
+# агента и директора каждой дверью, рабочий день агента и рейс курьера без связи,
+# поездка со слежением, установка поверх прежней версии.
 #
 # Проверки в ci.yml идут в браузере и падений самого телефона не видят. Так
 # директору и ушёл APK 1.1.0, который закрывался на вкладке «Заказы». Здесь
 # собирается настоящий APK, ставится на эмулятор и проходится пальцем
-# (scripts/android-walk.mjs) с настоящим сервером на засеве. Отдельно агент
-# оформляет заказ без связи и закрывает приложение (scripts/android-work.mjs) и
-# едет с включённым слежением и телефоном в кармане (scripts/android-track.mjs),
-# а курьер сдаёт заказ с деньгами без связи (scripts/android-courier.mjs). Поверх
-# прежней версии с неотправленным заказом новая ставится в scripts/android-update.mjs.
+# (scripts/android-walk.mjs) с настоящим сервером на засеве. Агент и директор
+# берут заказы (scripts/android-orders.mjs); агент оформляет заказ без связи и
+# закрывает приложение (scripts/android-work.mjs) и едет с включённым слежением и
+# телефоном в кармане (scripts/android-track.mjs), а курьер сдаёт заказ с деньгами
+# без связи (scripts/android-courier.mjs). Поверх прежней версии с неотправленным
+# заказом новая ставится в scripts/android-update.mjs.
 #
-# Репозиторий открытый — минуты GitHub бесплатны. Прогон — около получаса.
+# Репозиторий открытый — минуты GitHub бесплатны. Прогон — около часа.
 name: Android
 
 on:
@@ -27,19 +28,23 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Сборка, которая сейчас стоит у людей: с неё и проверяется обновление.
+  # Раздали новую — впишите сюда её коммит.
+  SHIPPED: 48e51903e36d46abb25321c1a4aa94a4e63e6c6c
+
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       matrix:
-        # before — то, что уже стоит на телефонах: новую версию кладут поверх.
+        # before — то, что уже стоит на телефонах (SHIPPED): новую версию кладут поверх.
         as: [now, before]
     steps:
       - uses: actions/checkout@v4
         with:
-          # ВРЕМЕННО, на один прогон: у арендаторов стоит 1.0.0 с прежним видом, проверяем поверх неё.
-          ref: ${{ matrix.as == 'before' && '48e51903e36d46abb25321c1a4aa94a4e63e6c6c' || '' }}
+          ref: ${{ matrix.as == 'before' && env.SHIPPED || '' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -78,25 +83,37 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [walk]
-        role: [ceo, operator, supervisor, agent, merchandiser, courier]
-        phone: [usual]
+        # Телефоны:
+        #   usual  — Android 14, обычный;
+        #   old    — Android 10, узкий экран, крупный шрифт, 2 ГБ памяти: таких
+        #            в поле много. Обход на нём — на втором языке, узбекском;
+        #   latest — Android 16: «назад» и края экрана там по новым правилам;
+        #   nine   — Android 9: камера просит ещё и доступ к памяти;
+        #   twelve — Android 12: первый с заставкой системы, внизу три кнопки.
+        # Разом GitHub ведёт двадцать проверок — заказы стоят первыми.
         include:
-          # Телефон попроще — таких в поле много: Android 10, узкий экран,
-          # крупный шрифт, 2 ГБ памяти. И язык второй — узбекский.
-          - { check: walk, role: ceo, phone: old }
-          - { check: walk, role: agent, phone: old }
-          - { check: walk, role: courier, phone: old }
-          # Android 16: «назад» и края экрана там по новым правилам.
-          - { check: walk, role: ceo, phone: latest }
-          - { check: walk, role: agent, phone: latest }
-          # ВРЕМЕННО: Android 17 — разовый взгляд.
-          - { check: walk, role: ceo, phone: next }
-          - { check: walk, role: agent, phone: next }
+          - { check: orders, role: agent, phone: usual }
+          - { check: orders, role: agent, phone: old }
+          - { check: orders, role: agent, phone: latest }
+          - { check: orders, role: agent, phone: nine }
+          - { check: orders, role: ceo, phone: usual }
+          - { check: orders, role: ceo, phone: latest }
+          - { check: orders, role: ceo, phone: twelve }
           - { check: work, role: agent, phone: usual }
-          - { check: courier, role: courier, phone: usual }
           - { check: track, role: agent, phone: usual }
           - { check: update, role: agent, phone: usual }
+          - { check: courier, role: courier, phone: usual }
+          - { check: walk, role: ceo, phone: usual }
+          - { check: walk, role: agent, phone: usual }
+          - { check: walk, role: operator, phone: usual }
+          - { check: walk, role: courier, phone: usual }
+          - { check: walk, role: ceo, phone: old }
+          - { check: walk, role: agent, phone: old }
+          - { check: walk, role: supervisor, phone: usual }
+          - { check: walk, role: merchandiser, phone: usual }
+          - { check: walk, role: courier, phone: old }
+          - { check: walk, role: ceo, phone: latest }
+          - { check: walk, role: agent, phone: latest }
     services:
       mysql:
         image: mysql:9.7
@@ -161,13 +178,16 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
           API=34 MEMORY=4096
-          if [ "$PHONE" = old ]; then API=29 MEMORY=2048; fi
-          if [ "$PHONE" = latest ]; then API=36; fi
-          if [ "$PHONE" = next ]; then API=37.2; fi
+          case "$PHONE" in
+            old) API=29 MEMORY=2048 ;;
+            latest) API=36 ;;
+            nine) API=28 MEMORY=3072 ;;
+            twelve) API=31 ;;
+          esac
           IMAGE="system-images;android-$API;google_apis;x86_64"
           yes | "$BIN/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
           echo no | "$BIN/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory "$MEMORY" -cores 4 > /tmp/emulator.log 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated -memory "$MEMORY" -cores 4 > /tmp/emulator.log 2>&1 &
           timeout 300 adb wait-for-device
           for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 2; done
           [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::эмулятор не загрузился"; tail -40 /tmp/emulator.log; exit 1; }
@@ -176,6 +196,11 @@ jobs:
             adb shell wm density 320
             adb shell settings put system font_scale 1.3
           fi
+          if [ "$PHONE" = twelve ]; then adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton || true; fi
+          # «Pixel Launcher не отвечает» на занятой машине ложилось поверх входа.
+          # Настройку система перечитывает только со сменой оформления.
+          adb shell settings put global hide_error_dialogs 1
+          adb shell cmd uimode night yes || true; sleep 2; adb shell cmd uimode night no || true
           adb shell input keyevent 82
           adb emu geo fix 69.2401 41.2995
           adb reverse tcp:3100 tcp:3100
@@ -184,7 +209,8 @@ jobs:
       - name: Проверка
         env:
           APK: now/app-release.apk
-          SPEAK: ${{ matrix.phone == 'old' && 'uz' || 'ru' }}
+          # Обход подписей не читает, остальные ищут кнопки по русским.
+          SPEAK: ${{ matrix.check == 'walk' && matrix.phone == 'old' && 'uz' || 'ru' }}
         run: |
           command -v mysql > /dev/null || sudo apt-get install -y -q mysql-client > /dev/null
           node scripts/android-${{ matrix.check }}.mjs ${{ matrix.role }} walk/${{ matrix.check }}-${{ matrix.phone }}
