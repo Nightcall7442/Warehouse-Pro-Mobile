@@ -5,11 +5,12 @@
  * приложение, пока агент фотографирует. Снимок сделан, приложение запускается
  * заново — и о нём не знало: ни фото, ни отметки визита, ни анкеты нового
  * магазина. Поэтому перед камерой записываем, к чему она открыта, а при запуске
- * забираем снимок у системы: отметка с ним уходит в очередь, а снимок отчёта и
- * магазина — в их черновики.
+ * забираем снимок: отметка с ним уходит в очередь, а снимок отчёта и магазина —
+ * в их черновики.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
 import type { NoOrderChoice } from "../api";
 import { useVisitQueue } from "../store/visit-queue";
@@ -43,6 +44,23 @@ export async function forgetShot(): Promise<void> {
   try { await AsyncStorage.removeItem(KEY); } catch { /* запись устареет сама */ }
 }
 
+/**
+ * Файл, который камера записала сама.
+ *
+ * Ответ камеры Android отдаёт только живому приложению: закрыл его целиком — и
+ * getPendingResultAsync пуст (проверено на Android 12 и 14). Но файл под снимок
+ * заведён до камеры, и пишет в него она. Пустой — не сняли; старше открытой
+ * камеры — от прошлого снимка.
+ */
+async function writtenByCamera(since: number): Promise<string | undefined> {
+  const dir = `${FileSystem.cacheDirectory}ImagePicker/`;
+  try {
+    const files = await Promise.all((await FileSystem.readDirectoryAsync(dir)).map(name => FileSystem.getInfoAsync(dir + name)));
+    const made = files.flatMap(file => (file.exists && file.size > 0 && file.modificationTime * 1000 > since ? [file] : []));
+    return made.sort((a, b) => b.modificationTime - a.modificationTime)[0]?.uri;
+  } catch { return undefined; }
+}
+
 /** Вернуть потерянный снимок туда, откуда его делали. Чужой не трогает: телефон мог сменить хозяина. */
 export async function recoverShot(userId: number): Promise<Recovered | null> {
   if (Platform.OS !== "android") return null;
@@ -55,7 +73,7 @@ export async function recoverShot(userId: number): Promise<Recovered | null> {
     const ago = Date.now() - shot.at;
     if (ago > FRESH_MS) return null;
     const result = await ImagePicker.getPendingResultAsync();
-    const uri = result && "assets" in result && !result.canceled ? result.assets?.[0]?.uri : undefined;
+    const uri = result && "assets" in result ? result.assets?.[0]?.uri : await writtenByCamera(shot.at);
     if ("shop" in shot) {
       const slot = shopDraftSlot(shot.ownerId);
       const draft = await loadUserDraft<ShopDraft>(slot);

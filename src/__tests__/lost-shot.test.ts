@@ -6,13 +6,25 @@
  * снимка, ни отметки, и визит оставался неотмеченным.
  *
  * Нарочные поломки: не сверять хозяина — падает «чужой»; не убирать запись —
- * падает «один раз»; не смотреть на давность — падает «вчерашний».
+ * падает «один раз»; не смотреть на давность — падает «вчерашний»; брать из
+ * кэша любой файл — падает «приложение закрыли целиком».
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 
 const mockPending = jest.fn();
 jest.mock("expo-image-picker", () => ({ getPendingResultAsync: (...args: unknown[]) => mockPending(...args) }));
+/** Папка камеры: имя → размер и секунды, как отвечает телефон. */
+let mockCache: Record<string, { size: number; at: number }> | null = null;
+jest.mock("expo-file-system/legacy", () => ({
+  cacheDirectory: "file:///cache/",
+  documentDirectory: null,
+  readDirectoryAsync: async (dir: string) => { if (!mockCache || dir !== "file:///cache/ImagePicker/") throw new Error("папки нет"); return Object.keys(mockCache); },
+  getInfoAsync: async (uri: string) => {
+    const file = mockCache?.[uri.slice("file:///cache/ImagePicker/".length)];
+    return file ? { exists: true, uri, size: file.size, isDirectory: false, modificationTime: file.at } : { exists: false, uri, isDirectory: false };
+  },
+}));
 jest.mock("../api", () => ({}));
 
 import { forgetShot, recoverShot, rememberShot } from "../lib/lost-shot";
@@ -28,6 +40,7 @@ beforeEach(async () => {
   (Platform as { OS: string }).OS = "android";
   await AsyncStorage.clear();
   mockPending.mockReset().mockResolvedValue(shot);
+  mockCache = null;
   useVisitQueue.setState({ actions: [], loaded: true, syncing: false });
 });
 afterAll(() => { (Platform as { OS: string }).OS = was; });
@@ -65,6 +78,26 @@ it("вчерашний, отменённый и сорвавшийся — не 
     expect(await recoverShot(AGENT)).toBeNull();
   }
   expect(useVisitQueue.getState().actions).toEqual([]);
+});
+
+describe("приложение закрыли целиком: ответа камеры нет, а файл она записала", () => {
+  const sec = () => Date.now() / 1000;
+  beforeEach(() => { mockPending.mockResolvedValue(null); });
+
+  it("берём снимок этой камеры, а не прошлый и не пустой", async () => {
+    mockCache = { "old.jpeg": { size: 900, at: sec() - 60 } };
+    await rememberShot({ planId: 5, ownerId: AGENT });
+    mockCache = { ...mockCache, "first.jpeg": { size: 700, at: sec() + 4 }, "last.jpeg": { size: 800, at: sec() + 9 }, "empty.jpeg": { size: 0, at: sec() + 12 } };
+    expect(await recoverShot(AGENT)).toBe("visit");
+    expect(useVisitQueue.getState().actions).toEqual([expect.objectContaining({ planId: 5, status: "visited", photoUri: "file:///cache/ImagePicker/last.jpeg" })]);
+  });
+
+  it("из камеры вышли ни с чем — визит не закрывается", async () => {
+    mockCache = { "old.jpeg": { size: 900, at: sec() - 60 }, "empty.jpeg": { size: 0, at: sec() + 1 } };
+    await rememberShot({ planId: 5, ownerId: AGENT });
+    expect(await recoverShot(AGENT)).toBeNull();
+    expect(useVisitQueue.getState().actions).toEqual([]);
+  });
 });
 
 it("на iPhone приложение камеру переживает — ничего не пишем", async () => {
