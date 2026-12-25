@@ -66,7 +66,7 @@ beforeEach(() => {
 it("номера заголовков — со сдвигом на шапку списка, отсечение выключено вместе с ними", () => {
   const rows = [{ type: "day" }, { type: "order" }, { type: "order" }, { type: "day" }, { type: "order" }];
   expect(renderHook(() => useStickyHeads(rows, "day")).result.current).toEqual({ stickyHeaderIndices: [1, 4], removeClippedSubviews: false });
-  expect(renderHook(() => useStickyHeads([], "day")).result.current).toEqual({ stickyHeaderIndices: [], removeClippedSubviews: false });
+  expect(renderHook(() => useStickyHeads<{ type: string }>([], "day")).result.current).toEqual({ stickyHeaderIndices: [], removeClippedSubviews: false });
 });
 
 it.each([
