@@ -29,6 +29,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { SupervisorPlansView } from "../components/plans";
 import { answer, flat, settle, signIn } from "../__mocks__/screen-doubles";
+import { keyboardAway, tapField, typingIn, watchKeyboard } from "../__mocks__/typing-double";
 import { useLangStore } from "../i18n";
 import { useToastStore } from "../store/toast";
 
@@ -378,5 +379,26 @@ describe("назначить", () => {
     fireEvent.click(screen.getAllByLabelText("Закрыть").at(-1)!);
     answer(alert, true);
     await waitFor(() => expect(screen.queryByTestId("assign-window")).toBeNull());
+  });
+});
+
+describe("клавиатура", () => {
+  const hung = watchKeyboard();
+
+  it("искали магазин, потом человека — каждое поле уходит без неё", async () => {
+    api.getVisitors.mockResolvedValue([...VISITORS, ...Array.from({ length: 9 }, (_, i) => ({ ...VISITORS[0], id: 80 + i, name: `Сотрудник ${i}` }))]);
+    await open();
+    press("plans-assign");
+    tapField(await screen.findByTestId("assign-search"));
+    press("assign-who");
+    expect(typingIn()).toBeNull();
+    await keyboardAway();
+    expect(screen.queryByTestId("assign-search")).toBeNull();
+    tapField(await screen.findByTestId("people-search"));
+    press("person-5");
+    expect(typingIn()).toBeNull();
+    await keyboardAway();
+    expect(await screen.findByTestId("assign-search")).toBeTruthy();
+    expect(hung).toEqual([]);
   });
 });

@@ -37,6 +37,7 @@ import { getMe, login, TenantChoiceRequired, TotpCodeRequired } from "../api";
 import { useLangStore } from "../i18n";
 import { useAuthStore } from "../store/auth";
 import { settle, showScreen } from "../__mocks__/screen-doubles";
+import { keyboardAway, tapField, typingIn, watchKeyboard } from "../__mocks__/typing-double";
 
 const send = login as jest.Mock;
 const me = getMe as jest.Mock;
@@ -216,4 +217,24 @@ it("вышел сам — лишнего не говорит", async () => {
   await open();
   expect(screen.queryByTestId("login-ended")).toBeNull();
   expect(field("you@company.com").value).toBe("");
+});
+
+describe("клавиатура", () => {
+  const hung = watchKeyboard();
+
+  it("отказ — пароль правят дальше; спросили, куда входим, — её уже нет: полей там нет", async () => {
+    await open();
+    type("you@company.com", "ali@firma.uz");
+    type("••••••••", "secret");
+    const password = field("••••••••");
+    tapField(password);
+    send.mockRejectedValueOnce(new Error("Неверный email или пароль"));
+    await press("Войти");
+    expect(typingIn()).toBe(password);
+    send.mockRejectedValueOnce(new TenantChoiceRequired("Выберите организацию", [{ tenantId: 3, name: "Восток" }, { tenantId: 4, name: "Запад" }]));
+    await press("Войти");
+    await keyboardAway();
+    expect(screen.getByText("Куда входим?")).toBeTruthy();
+    expect(hung).toEqual([]);
+  });
 });

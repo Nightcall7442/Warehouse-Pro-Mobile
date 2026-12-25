@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider, focusManager, onlineManager } from "@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as SplashScreen from "expo-splash-screen";
 import NetInfo from "@react-native-community/netinfo";
-import { AppState, Platform, View, type AppStateStatus } from "react-native";
+import { AppState, Keyboard, Platform, View, type AppStateStatus } from "react-native";
 /*
   Manrope вместо DM Sans, JetBrains Mono вместо DM Mono.
 
@@ -138,6 +138,9 @@ const PUSH = Platform.OS === "android" ? "ios_from_right" : "default";
 /** Страница-карточка («Новый магазин», «Рядом», отчёт) приходит снизу; на iOS так делает сама система. */
 const RISE = { headerShown: false, presentation: "modal", animation: Platform.OS === "android" ? "slide_from_bottom" : "default" } as const;
 
+/** Поиск на странице, поверх которой открыли другую, оставлял клавиатуру на ней: страница лежит под новой целиком. */
+const LEFT = { blur: () => Keyboard.dismiss(), beforeRemove: () => Keyboard.dismiss() };
+
 /**
  * Пока открыта шторка, экран под ней не читается вслух и не ловит фокус.
  *
@@ -194,6 +197,7 @@ export default function RootLayout() {
             <UnderSheet>
             <View style={{ flex: 1, width: "100%", maxWidth: CONTENT_MAX, alignSelf: "center" }}>
             <Stack
+              screenListeners={LEFT}
               screenOptions={{
                 headerStyle: { backgroundColor: colors.bg.secondary },
                 headerTintColor: colors.text.primary,

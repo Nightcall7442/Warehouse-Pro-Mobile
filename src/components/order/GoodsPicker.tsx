@@ -10,6 +10,7 @@ import { useScrollTopOnChange } from "../../hooks/useScrollTopOnChange";
 import { useT } from "../../i18n";
 import { errorText } from "../../lib/error-text";
 import { ALL_GOODS } from "../../lib/goods";
+import { afterKeyboard } from "../../lib/keyboard";
 import { allowCamera } from "../../lib/pick-photo";
 import type { LastTimeHint } from "../../lib/repeat-order";
 import { Spacing, safeBottomPadding } from "../../theme";
@@ -66,7 +67,7 @@ export function GoodsPicker({ title, subtitle, top, products, query, values, cou
   return (
     <>
       <TopBar title={title} subtitle={subtitle} y={y} onBack={onBack}
-        right={<><ViewButton /><BarButton testID="picker-scan" icon="maximize" active={scanning} label={t("Сканировать штрих-код", "Shtrix-kodni skanerlash")} onPress={() => { void scan(); }} /></>}>
+        right={<><ViewButton /><BarButton testID="picker-scan" icon="maximize" active={scanning} label={t("Сканировать штрих-код", "Shtrix-kodni skanerlash")} onPress={() => afterKeyboard(() => { void scan(); })} /></>}>
         {scanning && top
           ? <ScanStrip products={products} values={values} onAdd={p => onBump(p, 1)} onClose={() => setScanning(false)} />
           : (

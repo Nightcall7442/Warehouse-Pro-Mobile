@@ -17,6 +17,7 @@ import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
 import { useLang, useT } from "../../i18n";
 import type { NoOrderChoice } from "../../api";
+import { afterKeyboard } from "../../lib/keyboard";
 import { NO_ORDER_NOTE_MAX, NO_ORDER_REASONS, noOrderInputError, noOrderReasonLabel, type NoOrderReason } from "../../lib/no-order-reason";
 import { PressableRow } from "../Animated";
 import { IconTile } from "../kit/Group";
@@ -83,7 +84,7 @@ export function NoOrderReasonSheet({ visible = true, shopName, onCancel, onConfi
             <View key={r}>
               {i > 0 ? <View style={{ height: 1, marginLeft: Spacing.lg + 34 + Spacing.md, backgroundColor: colors.border.subtle }} /> : null}
               <PressableRow
-                testID={`no-order-${r}`} haptic="selection" onPress={() => setReason(r)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+                testID={`no-order-${r}`} haptic="selection" onPress={() => afterKeyboard(() => setReason(r))} accessibilityRole="radio" accessibilityState={{ checked: on }}
                 style={{ minHeight: 54, flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, backgroundColor: on ? colors.brand.primaryDim : undefined }}
               >
                 <IconTile icon={icon} tone={tone} size={34} />

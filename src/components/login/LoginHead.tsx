@@ -14,6 +14,7 @@ import { useBrandingStore } from "../../store/branding";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
 import { useBox } from "../../hooks/useBox";
+import { afterKeyboard } from "../../lib/keyboard";
 import { PressableScale } from "../Animated";
 import { SecureImage } from "../SecureImage";
 import { BrandLines, BrandMark } from "./BrandMark";
@@ -43,7 +44,7 @@ export function LoginHead({ title, note, tight, onBack, busy }: {
     <View style={{ flexGrow: 1, marginTop: -1, marginHorizontal: -1, paddingTop: insets.top + Spacing.md, paddingBottom: tight ? Spacing.lg : Spacing["2xl"], paddingHorizontal: Spacing.xl, borderBottomLeftRadius: Radii["2xl"], borderBottomRightRadius: Radii["2xl"], borderCurve: "continuous", overflow: "hidden", backgroundColor: hero.bg, ...(isDark ? soft(true).raised : null) }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: MARK }}>
         {onBack ? (
-          <PressableScale testID="login-back" onPress={onBack} disabled={busy} haptic="light" accessibilityLabel={t("Назад", "Orqaga")}
+          <PressableScale testID="login-back" onPress={() => afterKeyboard(onBack)} disabled={busy} haptic="light" accessibilityLabel={t("Назад", "Orqaga")}
             style={{ width: MARK, height: MARK, borderRadius: Radii.full, alignItems: "center", justifyContent: "center", backgroundColor: hero.ink + "1f" }}>
             <Feather name="arrow-left" size={21} color={hero.ink} />
           </PressableScale>

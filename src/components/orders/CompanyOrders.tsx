@@ -24,6 +24,7 @@ import { useStickyHeads } from "../../hooks/useStickyHeads";
 import { useT } from "../../i18n";
 import { COMPANY_VIEWS, askFor, countOf, wholeDays, type CompanyView } from "../../lib/company-orders";
 import { clock } from "../../lib/dates";
+import { afterKeyboard } from "../../lib/keyboard";
 import { rowsByDay, type DayRow } from "../../lib/order-days";
 import { orderStatusLabel } from "../../lib/order-status";
 import { orderTone } from "../../lib/order-tone";
@@ -120,7 +121,7 @@ export function CompanyOrders() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
       <TopBar title={agent ? agent.name : t("Заказы", "Buyurtmalar")} y={y} onBack={agent ? () => show("all") : undefined}
-        right={<BarButton icon={searching ? "x" : "search"} label={searching ? t("Закрыть поиск", "Qidiruvni yopish") : t("Поиск", "Qidiruv")} active={searching} onPress={() => (searching ? closeSearch() : setSearching(true))} testID="company-orders-search-open" />}>
+        right={<BarButton icon={searching ? "x" : "search"} label={searching ? t("Закрыть поиск", "Qidiruvni yopish") : t("Поиск", "Qidiruv")} active={searching} onPress={() => (searching ? afterKeyboard(closeSearch) : setSearching(true))} testID="company-orders-search-open" />}>
         {searching ? <SearchField autoFocus value={typed} onChange={setTyped} placeholder={t("Номер, магазин, телефон", "Raqam, do'kon, telefon")} testID="company-orders-search" /> : null}
         <FilterChips testID="company-orders-filter" items={chips} value={view} onChange={key => show(key, agent)} />
       </TopBar>

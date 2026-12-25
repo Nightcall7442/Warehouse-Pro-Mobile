@@ -36,6 +36,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { usePreventRemove } from "expo-router/react-navigation";
 import OrderDetailScreen from "../../app/order/[id]";
 import { answer, flat, settle, signIn, typeAmount } from "../__mocks__/screen-doubles";
+import { keyboardAway, tapField, typingIn, watchKeyboard } from "../__mocks__/typing-double";
 import { useLangStore } from "../i18n";
 import { useToastStore } from "../store/toast";
 
@@ -402,5 +403,22 @@ describe("выход", () => {
       Platform.OS = os;
       heard.mockRestore();
     }
+  });
+});
+
+describe("клавиатура", () => {
+  const hung = watchKeyboard();
+
+  it("искали товар — «Готово» и стрелка забирают её вместе со списком", async () => {
+    await edit("agent", two);
+    for (const leave of [() => fireEvent.click(screen.getByTestId("picker-done")), () => fireEvent.click(within(screen.getByTestId("order-adding")).getByLabelText("Назад"))]) {
+      fireEvent.click(screen.getByTestId("order-add-goods"));
+      tapField(await screen.findByTestId("picker-search"));
+      leave();
+      expect(typingIn()).toBeNull();
+      await keyboardAway();
+      expect(screen.queryByTestId("order-adding")).toBeNull();
+    }
+    expect(hung).toEqual([]);
   });
 });

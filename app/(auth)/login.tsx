@@ -27,6 +27,7 @@ import { useStepMotion } from "../../src/hooks/useStepMotion";
 import { useT } from "../../src/i18n";
 import { luminance } from "../../src/lib/contrast";
 import { errorText } from "../../src/lib/error-text";
+import { afterKeyboard } from "../../src/lib/keyboard";
 import { sessionKey } from "../../src/lib/session";
 import { useAuthStore } from "../../src/store/auth";
 import { useBrandingStore } from "../../src/store/branding";
@@ -71,7 +72,8 @@ export default function LoginScreen() {
   /** Куда сейчас входят: кружок крутится на нажатой строке, а не на всех. */
   const [trying, setTrying] = useState<number | undefined>();
 
-  const go = (at: Step, way: -1 | 1) => { setError(""); setTried(false); setStep({ at, dir: way }); };
+  // Полей на следующем шаге может и не быть — выбор организации: клавиатура осталась бы на нём.
+  const go = (at: Step, way: -1 | 1) => afterKeyboard(() => { setError(""); setTried(false); setStep({ at, dir: way }); });
   const back = () => {
     if (loading) return;
     setCode(""); setOrgId(undefined);
@@ -133,7 +135,7 @@ export default function LoginScreen() {
     org: [t("Куда входим?", "Qayerga kiramiz?"), t("Эта почта есть в нескольких организациях", "Bu email bir nechta tashkilotda bor")],
     code: [t("Код из приложения", "Ilovadagi kod"), t("Шесть цифр из приложения-аутентификатора на вашем телефоне", "Telefoningizdagi autentifikator ilovasidagi olti raqam")],
   }[step];
-  const enter = <MiniButton testID="login-submit" tone="solid" height={54} label={t("Войти", "Kirish")} busy={loading} onPress={() => handleLogin()} />;
+  const enter = <MiniButton testID="login-submit" tone="solid" keepKeyboard height={54} label={t("Войти", "Kirish")} busy={loading} onPress={() => handleLogin()} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>

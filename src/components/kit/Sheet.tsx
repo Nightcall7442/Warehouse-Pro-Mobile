@@ -7,7 +7,7 @@
  * что за неё можно тянуть, и ничего не делала.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BackHandler, Modal, Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { BackHandler, Keyboard, Modal, Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -55,6 +55,17 @@ export function Sheet(props: SheetProps) {
   const left = useRef(onGone);
   useEffect(() => { left.current = onGone; });
   const gone = useCallback(() => { setShown(false); left.current?.(); }, []);
+  /*
+    Клавиатура уходит при каждой смене. Под открытой шторкой она осталась бы от
+    поиска на странице и закрыла бы кнопки, а за закрытой — от поля в ней, и
+    висела бы без поля вовсе (lib/keyboard).
+  */
+  const was = useRef(false);
+  useEffect(() => {
+    if (was.current === visible) return;
+    was.current = visible;
+    Keyboard.dismiss();
+  }, [visible]);
   if (!shown) return null;
 
   const body = <OnBackdrop value><SheetBody {...props} hosted={hosted} onGone={gone} /></OnBackdrop>;

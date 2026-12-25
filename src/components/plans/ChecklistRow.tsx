@@ -1,6 +1,7 @@
 import React, { memo } from "react";
 import { Text, TextInput, View, useWindowDimensions, type TextStyle } from "react-native";
 import { useT } from "../../i18n";
+import { afterKeyboard } from "../../lib/keyboard";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { Radii, Spacing, Typography, soft } from "../../theme";
 import { PressableScale } from "../Animated";
@@ -55,7 +56,7 @@ export const ChecklistRow = memo(function ChecklistRow({ productId, productName,
     const on = present === value;
     const [bg, ink] = !on ? [well, colors.text.secondary] : value ? [colors.status.successDim, colors.status.successInk] : [colors.status.dangerDim, colors.status.dangerInk];
     return (
-      <PressableScale onPress={() => onMark(productId, value)} haptic="selection" accessibilityLabel={`${label}: ${productName}`} accessibilityState={{ selected: on }}
+      <PressableScale onPress={() => { if (value) onMark(productId, value); else afterKeyboard(() => onMark(productId, value)); }} haptic="selection" accessibilityLabel={`${label}: ${productName}`} accessibilityState={{ selected: on }}
         style={{ minWidth: 48, height: 44, paddingHorizontal: Spacing.sm, borderRadius: Radii.md, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: bg }}>
         <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: on ? Typography.fontBold : Typography.fontSemibold, fontSize: Typography.size.base, color: ink }}>{label}</Text>
       </PressableScale>

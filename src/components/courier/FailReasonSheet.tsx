@@ -10,6 +10,7 @@ import Feather from "@expo/vector-icons/Feather";
 import type { Delivery } from "../../api";
 import { useT } from "../../i18n";
 import { FAIL_REASONS, FAIL_REASON_MAX, failReason, failReasonLabel } from "../../lib/courier-route";
+import { afterKeyboard } from "../../lib/keyboard";
 import { dots } from "../../lib/text";
 import { useThemeColors } from "../../store/theme";
 import { Spacing, Typography } from "../../theme";
@@ -60,7 +61,7 @@ export function FailReasonSheet({ order, onCancel, onConfirm }: {
             const [icon, tone] = FACE[i] ?? ["edit-3", "pink"];
             return (
               <Row
-                key={r} testID={`fail-${i < FACE.length ? i : "other"}`} radio checked={on} onPress={() => setChoice(r)} lead={<IconTile icon={icon} tone={tone} size={34} />} title={r === "other" ? t("Другое", "Boshqa") : failReasonLabel(r)}
+                key={r} testID={`fail-${i < FACE.length ? i : "other"}`} radio checked={on} onPress={() => afterKeyboard(() => setChoice(r))} lead={<IconTile icon={icon} tone={tone} size={34} />} title={r === "other" ? t("Другое", "Boshqa") : failReasonLabel(r)}
                 side={<View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.brand.primary : colors.bg.primary }}>{on ? <Feather name="check" size={15} color={colors.brand.ink} /> : null}</View>}
               />
             );

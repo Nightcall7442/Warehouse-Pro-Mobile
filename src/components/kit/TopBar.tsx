@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../store/theme";
 import { Radii, Spacing, Typography } from "../../theme";
 import { useT } from "../../i18n";
+import { afterKeyboard } from "../../lib/keyboard";
 import { PressableScale } from "../Animated";
 import { TOP_BAR_HEIGHT } from "./sizes";
 import { FitText } from "./FitText";
@@ -47,7 +48,7 @@ export function TopBar({ title, subtitle, y, revealAt, onBack, right, children }
     <View style={{ paddingTop: insets.top, backgroundColor: colors.bg.primary, zIndex: 2 }}>
       <View style={{ height: TOP_BAR_HEIGHT, flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingLeft: onBack ? Spacing.sm : Spacing.lg, paddingRight: Spacing.lg }}>
         {onBack ? (
-          <PressableScale onPress={onBack} haptic="none" hitSlop={{ top: 4, bottom: 4, left: 8, right: 4 }} accessibilityLabel={t("Назад", "Orqaga")}
+          <PressableScale onPress={() => afterKeyboard(onBack)} haptic="none" hitSlop={{ top: 4, bottom: 4, left: 8, right: 4 }} accessibilityLabel={t("Назад", "Orqaga")}
             style={{ width: 44, height: 44, borderRadius: Radii.full, alignItems: "center", justifyContent: "center" }}>
             <Feather name="arrow-left" size={22} color={colors.text.primary} />
           </PressableScale>
