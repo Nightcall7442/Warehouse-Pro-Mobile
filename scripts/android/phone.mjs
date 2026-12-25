@@ -197,9 +197,11 @@ export function inside(file) {
   keep(`${file}-threads.txt`, shell(`su 0 debuggerd -b ${shell(`pidof ${APP}`).trim()}`));
 }
 
+export const alive = () => shell("echo жив").includes("жив");
+
 export function trouble(what, path, log) {
   // Молчит сам эмулятор: приложение тут ни при чём, и спрашивать больше некого.
-  const dead = !shell("echo жив").includes("жив");
+  const dead = !alive();
   if (dead) [what, log] = ["эмулятор перестал отвечать", "Не отвечает сама машина с телефоном: эту проверку надо повторить."];
   const where = path.join(" → ");
   troubles.push(`${what}: ${where}`);

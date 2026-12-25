@@ -20,7 +20,7 @@
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
 import { came, job, openTab } from "./android/day.mjs";
-import { again, APP, back, byId, finish, front, height, hideKeyboard, keyboard, name, orphan, phoneKeyboard, press, pressOver, reach, ROLE, roll, say, screen, see, settled, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
+import { again, alive, APP, back, byId, finish, front, height, hideKeyboard, keyboard, name, orphan, phoneKeyboard, press, pressOver, reach, ROLE, roll, say, screen, see, settled, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
 import { me, newOrders, sql } from "./android/server.mjs";
 
 const SHOP = byId(/^order-shop-\d+$/);
@@ -194,6 +194,7 @@ async function die(camera) {
 async function shoot() {
   for (let i = 0; i < 20 && front() !== APP; i++) {
     if (/launcher/i.test(front())) break;
+    if (!alive()) return false;
     const ui = (await screen(1000)).filter(n => n.press);
     const at = ui.find(n => /done|confirm|permission_allow/i.test(n.id)) ?? ui.find(n => /^(done|next|ok|got it|allow|готово)$/i.test(name(n))) ?? ui.find(n => /shutter/i.test(n.id + n.desc));
     if (at) press(at);
@@ -265,6 +266,12 @@ if (first) {
     const camera = await openCamera();
     await die(camera);
     const snapped = camera && await shoot();
+    // Камера вешает машину с Android 9 целиком. Приложение в этот миг закрыто — виновато не оно, а остальное уже проверено.
+    if (!alive()) {
+      console.log(`::warning title=${ROLE}: снимок не проверен::Машина с телефоном зависла на камере, приложение было закрыто. Заказы до этого дошли.`);
+      say("  ? машина с телефоном зависла на камере: снимок не проверен");
+      return;
+    }
     await again();
     const form = await see(byId("shop-name"), 60);
     if (form?.text !== title) {
