@@ -2,7 +2,7 @@
  * Дела человека на настоящем телефоне: общее у рабочего дня агента
  * (android-work.mjs) и рейса курьера (android-courier.mjs).
  */
-import { back, fell, name, press, say, screen, shot, sleep, tabsOf, trouble } from "./phone.mjs";
+import { APP, back, fell, name, press, say, screen, shell, shot, sleep, start, tabsOf, trouble } from "./phone.mjs";
 
 /** Пока приложение открыто, накопленное пробует уйти раз в полминуты, потом в минуту, в две. */
 export const PATIENT_S = 150;
@@ -24,7 +24,12 @@ export async function job(what, work) {
   try { return await work(); }
   catch (e) {
     const ui = await screen();
-    if (!(await fell([what], ui))) { shot([what, "застряли"]); trouble(`застряли: ${e.message}`, [what], ui.map(n => n.text).filter(Boolean).join("\n")); }
+    if (await fell([what], ui)) return;
+    shot([what, "застряли"]);
+    trouble(`застряли: ${e.message}`, [what], ui.map(n => n.text).filter(Boolean).join("\n"));
+    // Открытая анкета с вопросом «Выйти без сохранения?» держала бы и следующее дело.
+    shell(`am force-stop ${APP}`);
+    await start();
   }
 }
 

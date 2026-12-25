@@ -20,7 +20,7 @@
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
 import { came, job, openTab } from "./android/day.mjs";
-import { again, APP, back, byId, finish, hideKeyboard, name, press, reach, ROLE, roll, say, screen, see, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
+import { again, APP, back, byId, finish, front, hideKeyboard, keyboard, name, orphan, press, reach, ROLE, roll, say, screen, see, settled, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
 import { me, newOrders, sql } from "./android/server.mjs";
 
 const SHOP = byId(/^order-shop-\d+$/);
@@ -50,13 +50,8 @@ async function pickShop(nth) {
   if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
   await fresh();
   if (taken === 0) roll();
-  let rows = [];
-  for (let i = 0, was = ""; i < 8; i++) {
-    rows = (await screen()).filter(SHOP);
-    const now = rows.map(n => `${n.id} ${n.y}`).join();
-    if (now && now === was) break;
-    was = now;
-  }
+  const rows = await settled(SHOP);
+  if (!rows.length) throw new Error("список пролистали, и магазинов на экране нет");
   const row = rows[Math.min(nth, rows.length - 1)];
   press(row);
   clean = false;
@@ -65,9 +60,40 @@ async function pickShop(nth) {
 
 const pickGoods = async () => { await tap("товар", byId(/^add-\d+$/), 30); await tap("Далее", byId("picker-done")); };
 
+/**
+ * Магазин и товар — поиском, количество — числом, и клавиатуру при этом никто не
+ * прячет: на месте её тоже не прячут. Она оставалась поверх «Товаров» и
+ * «Подтвердить заказ», а окно с числом вставало под неё.
+ */
+async function type(what, field, text) {
+  await tap(what, byId(field), 30);
+  await sleep(1200);
+  shell(`input text ${text}`);
+}
+async function searchGoods(what) {
+  await type("поиск товара", "picker-search", "MLK-001");
+  let found = [];
+  for (let i = 0; i < 15 && found.length !== 1; i++) found = (await screen(700)).filter(byId(/^add-\d+$/));
+  if (found.length !== 1) throw new Error("товар по коду не нашёлся");
+  press(found[0]);
+  await tap("количество", byId(`amount-${number(found[0])}`));
+  if (!(await see(byId("amount-input")))) throw new Error("окно с количеством не открылось");
+  await sleep(1200);
+  shell("input text 3");
+  await sleep(800);
+  const open = keyboard();
+  shot([what, open ? "сколько" : "сколько, без клавиатуры"]);
+  // Кнопка под клавиатурой не нажмётся: касание уйдёт в клавишу.
+  await tap("Готово", byId("amount-save"));
+  for (let i = 0; i < 8 && (await screen(500)).some(byId("amount-save")); i++) if (i === 7) throw new Error("окно с количеством не закрылось: кнопка под клавиатурой");
+  await orphan([what, "количество"]);
+  await tap("Далее", byId("picker-done"));
+}
+
 /** Проверка и «Подтвердить»; дальше слово за базой: заказ один, на этот магазин и за этим человеком. */
 async function confirm(what, shop, whose = me) {
   if (!(await see(byId("order-submit")))) throw new Error("на экране нет «Подтвердить заказ»");
+  await orphan([what, "проверка"]);
   if (whose !== me) {
     press(await reach("Продажа засчитывается", byId("order-seller")));
     await tap(agentName, n => says(agentName)(n) && n.id !== "order-seller");
@@ -98,8 +124,21 @@ async function fillShop(title) {
   await sleep(800);
   shell(`input text ${title}`);
   hideKeyboard();
+  await findPlace();
+}
+
+/** Место. На Android 9 и 16 поверх встаёт окно Google «включите точное место»: человек соглашается, а ответ приложение ждёт недолго. */
+async function findPlace() {
+  let asked = 0;
   press(await reach("Место на карте", byId("shop-point")));
-  if (!(await see(says("Место найдено"), 40))) throw new Error("место не найдено");
+  for (const until = Date.now() + 90_000; Date.now() < until;) {
+    const ui = await screen(700);
+    if (ui.some(says("Место найдено"))) return;
+    const agree = ui.find(n => n.pkg === "com.google.android.gms" && /^(turn on|ok|agree|yes|включить|ок)$/i.test(n.text || n.desc));
+    if (agree) { say(`  Google спросил о месте: ${name(agree)}`); press(agree); }
+    else if (ui.some(says("Место не нашлось")) && asked++ < 2) press(await reach("Место на карте", byId("shop-point")));
+  }
+  throw new Error("место не найдено");
 }
 const shops = title => sql(`SELECT id, photo_url IS NOT NULL, gps_lat IS NOT NULL FROM shops WHERE name = '${title}'`);
 async function createShop(what, title) {
@@ -114,11 +153,10 @@ async function createShop(what, title) {
 
 // ── Камера ─────────────────────────────────────────────────────────────
 
-/** Чьё окно сверху: камера — чужое приложение, и дерево экрана у неё своё. */
-const front = () => (shell("dumpsys activity activities").match(/ResumedActivity[:=] ?ActivityRecord\{\S+ u\d+ ([\w.]+)\//) ?? [])[1] ?? "";
-
 /** Открыть камеру. На Android 7–9 она просит ещё и доступ к памяти. */
 async function openCamera() {
+  // Своё камера эмулятора спросила бы сама, а на Android 10 после ответа падает.
+  for (const p of ["CAMERA", "RECORD_AUDIO", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]) shell(`pm grant com.android.camera2 android.permission.${p}`);
   press(await reach("Фото", byId("shop-photo"), "up"));
   await tap("Сделать фото", says("Сделать фото"));
   for (let i = 0; i < 20 && !/camera/i.test(front()); i++) {
@@ -144,6 +182,7 @@ async function die() {
 /** У каждой версии Android камера своя: затвор, потом «готово», — пока сверху снова не окажемся мы. */
 async function shoot() {
   for (let i = 0; i < 20 && front() !== APP; i++) {
+    if (/launcher/i.test(front())) break;
     const ui = (await screen(1000)).filter(n => n.press);
     const at = ui.find(n => /done|confirm|permission_allow/i.test(n.id)) ?? ui.find(n => /^(done|next|ok|got it|allow|готово)$/i.test(name(n))) ?? ui.find(n => /shutter/i.test(n.id + n.desc));
     if (at) press(at);
@@ -151,7 +190,7 @@ async function shoot() {
   if (front() === APP) return true;
   say("  ? снять не вышло, выходим из камеры без снимка");
   shot(["камера не сняла"]);
-  for (let i = 0; i < 4 && front() !== APP; i++) { back(); await sleep(1500); }
+  for (let i = 0; i < 4 && front() !== APP && !/launcher/i.test(front()); i++) { back(); await sleep(1500); }
   return false;
 }
 
@@ -174,7 +213,7 @@ if (first) {
     await openTab("Заказы");
     await tap("Новый заказ", byId("orders-new"));
     const shop = await pickShop(1);
-    await pickGoods();
+    await searchGoods("заказ из «Заказов»");
     await confirm("заказ из «Заказов»", shop);
   });
 
@@ -182,7 +221,7 @@ if (first) {
     await openTab("Магазины");
     if (!(await see(byId(/^shop-row-\d+$/), 30))) throw new Error("на экране нет магазинов");
     roll();
-    const row = await see(byId(/^shop-row-\d+$/));
+    const [row] = await settled(byId(/^shop-row-\d+$/));
     if (!row) throw new Error("список пролистали, и магазинов на экране нет");
     press(row);
     await tap("Заказ", byId("shop-new-order"), 30);
@@ -229,11 +268,10 @@ if (first) {
     if (snapped && !photo) trouble("снимок не дошёл до сервера", ["камера"], title);
     await openTab("Заказы");
     await tap("Новый заказ", byId("orders-new"));
-    await tap("поиск", byId("order-shop-search"));
-    await sleep(800);
-    shell(`input text ${title}`);
-    hideKeyboard();
+    await type("поиск магазина", "order-shop-search", title);
     await tap(title, byId(`order-shop-${id}`), 30);
+    if (!(await see(byId(/^add-\d+$/), 30))) throw new Error("на экране нет «товар»");
+    await orphan(["заказ на точку с фото", "товары"]);
     await pickGoods();
     await confirm("заказ на точку с фото", id);
   });

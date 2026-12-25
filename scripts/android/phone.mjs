@@ -44,7 +44,7 @@ function parse(xml) {
     if (m[0] === "</node>") { open.pop(); continue; }
     const attr = k => plain((m[1].match(new RegExp(`(?:^| )${k}="([^"]*)"`)) ?? [])[1] ?? "");
     const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = (attr("bounds").match(/-?\d+/g) ?? []).map(Number);
-    const node = { text: attr("text"), desc: attr("content-desc"), id: attr("resource-id"), cls: attr("class"), pkg: attr("package"), press: attr("clickable") === "true" && attr("enabled") === "true", picked: attr("selected") === "true", x: (x1 + x2) / 2, y: (y1 + y2) / 2, top: y1, w: x2 - x1, h: y2 - y1, words: [] };
+    const node = { text: attr("text"), desc: attr("content-desc"), id: attr("resource-id"), cls: attr("class"), pkg: attr("package"), press: attr("clickable") === "true" && attr("enabled") === "true", picked: attr("selected") === "true", focused: attr("focused") === "true", x: (x1 + x2) / 2, y: (y1 + y2) / 2, top: y1, w: x2 - x1, h: y2 - y1, words: [] };
     if (node.text || node.desc) for (const up of open) up.words.push(node.text || node.desc);
     all.push(node);
     if (!m[2]) open.push(node);
@@ -78,11 +78,18 @@ export const kind = n => (n.id || name(n)).replace(/\d+/g, "#");
 export const words = ui => ui.filter(n => n.text && n.pkg === APP).map(n => n.text.replace(/[\d\s.,:%]+/g, "")).filter(Boolean);
 export const ours = ui => ui.some(n => n.pkg === APP);
 
-/** Панель вкладок: самый нижний ряд из трёх и больше кнопок одной высоты. */
+let barTop;
+/**
+ * Панель вкладок: самый нижний ряд из трёх и больше кнопок одной высоты, где одна
+ * выбрана. Без выбранной — только на том же месте: «Позвонить · Заказ · Маршрут»
+ * на карточке магазина — тоже ряд, и обход принимал его за вкладки.
+ */
 export function tabsOf(ui) {
   const low = ui.filter(n => n.press && n.pkg === APP && n.top > height * 0.78 && n.h < height * 0.14 && n.w < width * 0.45);
   const rows = low.map(n => low.filter(o => Math.abs(o.top - n.top) < 4)).filter(row => row.length >= 3);
-  return (rows.sort((a, b) => b[0].top - a[0].top)[0] ?? []).sort((a, b) => a.x - b.x);
+  const bar = rows.filter(row => row.some(n => n.picked) || Math.abs(row[0].top - barTop) < 4).sort((a, b) => b[0].top - a[0].top)[0] ?? [];
+  if (bar.length) barTop ??= bar[0].top;
+  return bar.sort((a, b) => a.x - b.x);
 }
 
 /**
@@ -165,9 +172,15 @@ export const start = async () => {
   pid = shell(`pidof ${APP}`).trim();
 };
 
+/** Чьё окно сверху: у чужого приложения — камеры, карты — и дерево экрана своё. */
+export const front = () => (shell("dumpsys activity activities").match(/ResumedActivity[:=] ?ActivityRecord\{\S+ u\d+ ([\w.]+)\//) ?? [])[1] ?? "";
+
 /** Приложение закрыл и открыл сам телефон (вернулся из камеры). Окно у него новое и сползти может, как при запуске. */
 export async function again() {
-  for (let i = 0; i < 20 && !(pid = shell(`pidof ${APP}`).trim()); i++) await sleep(1000);
+  const returned = () => front() === APP && (pid = shell(`pidof ${APP}`).trim());
+  for (let i = 0; i < 20 && !returned(); i++) await sleep(1000);
+  // Упала сама камера — телефон остаётся на рабочем столе, и приложение открывает человек.
+  if (!returned()) { say("  ? телефон сам не вернулся, открываем приложение"); return start(); }
   if (await landed()) return;
   shell("input keyevent 3");
   await sleep(1500);
@@ -212,8 +225,32 @@ export async function fell(path, ui) {
 
 export const press = n => { steps++; shell(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); };
 export const back = () => shell("input keyevent 4");
+export const keyboard = () => shell("dumpsys input_method | grep mInputShown").includes("mInputShown=true");
 /** Клавиатура закрывает нижнюю половину экрана: нажатия ушли бы в неё. */
-export const hideKeyboard = () => { if (shell("dumpsys input_method | grep mInputShown").includes("mInputShown=true")) back(); };
+export const hideKeyboard = () => { if (keyboard()) back(); };
+export const isField = n => n.cls.endsWith("EditText");
+/** Где она начинается: ниже касание достанется ей. Не сказала система — берём с запасом. */
+export function keyboardTop() {
+  const top = Math.min(...[...shell("dumpsys window InputMethod | grep 'touchable region'").matchAll(/\(\d+,(\d+),\d+,\d+\)/g)].map(m => Number(m[1])));
+  return top > height * 0.3 && top < height ? top : Math.round(height * 0.55);
+}
+
+/**
+ * Клавиатура есть, а поля под неё нет: шаг или шторка ушли, она осталась — поверх
+ * «Подтвердить заказ». Уходит она не мигом, поэтому спрашиваем трижды.
+ */
+export async function orphan(path) {
+  let ui = [];
+  for (let i = 0; i < 3; i++) {
+    if (!keyboard()) return false;
+    ui = await screen(700);
+    if (!ours(ui) || ui.some(n => n.focused && isField(n))) return false;
+  }
+  shot([...path, "клавиатура"]);
+  trouble("клавиатура осталась без поля", path, ui.map(n => n.text).filter(Boolean).join("\n"));
+  hideKeyboard();
+  return true;
+}
 
 /** По метке из кода экрана: номер в конце у каждой строки свой. */
 export const byId = id => n => (id instanceof RegExp ? id.test(n.id) : n.id === id);
@@ -245,15 +282,31 @@ export async function reach(what, find, way = "down") {
   throw new Error(`на экране нет «${what}»`);
 }
 
-/** Длинный список — до конца и обратно, рывками, как листает палец. */
+/**
+ * Длинный список — до конца и обратно, рывками, как листает палец. По самому краю,
+ * мимо строк: занятый эмулятор теряет середину рывка, остаётся касание — и на
+ * Android 9 оно открыло «Маршрут», а с ним чужие карты.
+ */
 export function roll() {
-  const x = Math.round(width / 2), low = Math.round(height * 0.72), high = Math.round(height * 0.32);
+  const x = Math.round(width * 0.02), low = Math.round(height * 0.72), high = Math.round(height * 0.32);
   for (const [from, to] of [[low, high], [high, low]]) for (let i = 0; i < 14; i++) shell(`input swipe ${x} ${from} ${x} ${to} 120`);
+}
+
+/** Дождаться, пока строки встанут: касание по едущему списку его только останавливает. */
+export async function settled(find) {
+  let rows = [];
+  for (let i = 0, was = ""; i < 10; i++) {
+    rows = (await screen()).filter(find);
+    const now = rows.map(n => `${n.id} ${n.y}`).join();
+    if (now && now === was) break;
+    was = now;
+  }
+  return rows;
 }
 
 // ── Вход ───────────────────────────────────────────────────────────────
 
-const fields = ui => ui.filter(n => n.cls.endsWith("EditText"));
+const fields = ui => ui.filter(isField);
 
 /** Экран входа. Первый запуск на занятой машине долгий, а не открылось вовсе — зовём ещё раз, как человек. */
 async function greeting() {
@@ -275,8 +328,11 @@ async function fillIn() {
       if (!at) break;
       press(at);
       await sleep(900);
+      if (go === 1 && i === 0) say(keyboard() ? `  клавиатура: с ${keyboardTop()} из ${height}` : "  ? клавиатуры система не показывает: зависшую здесь не поймать");
       shell(`input keyevent 123 ${"67 ".repeat(at.text.length + 2)}`);
       shell(`input text ${text}`);
+      // У прежней версии она закрывает поле пароля, и пароль уходил в почту.
+      if (i === 0) hideKeyboard();
     }
     const [mail, pass] = fields(await screen(700));
     if (mail?.text === EMAIL && pass?.text.length === PASSWORD.length) return true;
