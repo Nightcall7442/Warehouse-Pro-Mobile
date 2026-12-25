@@ -13,6 +13,7 @@ import { tabsOf } from "../../src/lib/tabs";
 import { retap } from "../../src/lib/retap";
 import { CSS_EASE_OUT, SMALL_MS } from "../../src/lib/motion";
 import { PressableScale } from "../../src/components/Animated";
+import { InLanguage } from "../../src/components/InLanguage";
 import { useT } from "../../src/i18n";
 
 /*
@@ -182,6 +183,7 @@ export default function TabsLayout() {
       backBehavior="history"
       tabBar={(props) => <CustomTabBar {...props} />}
       screenOptions={screenOptions}
+      screenLayout={({ route, children }) => <InLanguage screen={route.name}>{children}</InLanguage>}
     >
       <Tabs.Screen
         name="index"
