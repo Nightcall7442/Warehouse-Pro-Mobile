@@ -85,6 +85,28 @@ export function tabsOf(ui) {
   return (rows.sort((a, b) => b[0].top - a[0].top)[0] ?? []).sort((a, b) => a.x - b.x);
 }
 
+/**
+ * Слои: сколько открыто шторок и что лежит в верхней. Подложка шторки закрывает
+ * весь экран: нажатие на то, что под ней, только закрыло бы её.
+ */
+export function layers(ui) {
+  const lids = ui.flatMap((n, i) => (n.press && /^(Закрыть|Yopish)$/.test(n.desc) && n.w > width * 0.9 && n.h > height * 0.5 ? [i] : []));
+  return { depth: lids.length, top: ui.slice((lids.at(-1) ?? -1) + 1) };
+}
+
+/** Закрыть шторки. «Назад» не помог — она ждёт ответа: последняя кнопка в ней «Отмена», «Понятно» или «Продолжить». */
+export async function uncover(ui) {
+  for (let i = 0; i < 5 && layers(ui).depth > 0; i++) {
+    const { depth } = layers(ui);
+    hideKeyboard();
+    back();
+    ui = await screen(600);
+    const last = layers(ui).depth < depth ? null : layers(ui).top.filter(n => n.press && n.pkg === APP).at(-1);
+    if (last) { press(last); ui = await screen(600); }
+  }
+  return ui;
+}
+
 /** Который это экран: открытая вкладка и заголовок. Переключатель и шторка меняют остальное, но не их. */
 export const place = ui => `${tabsOf(ui).findIndex(n => n.picked)} ${words(ui)[0] ?? ""}`;
 

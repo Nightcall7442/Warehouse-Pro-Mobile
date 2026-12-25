@@ -16,11 +16,11 @@
  * порту 3100 (adb reverse tcp:3100 tcp:3100). Поднимает всё это
  * .github/workflows/android.yml.
  */
-import { APP, back, fell, finish, height, kind, name, ours, place, press, ROLE, say, screen, shell, shot, signIn, sleep, start, tabsOf, troubles, width, words } from "./android/phone.mjs";
+import { APP, back, fell, finish, height, kind, layers, name, ours, place, press, ROLE, say, screen, shell, shot, signIn, sleep, start, tabsOf, troubles, uncover, width, words } from "./android/phone.mjs";
 
-const until = Date.now() + Number(process.env.MINUTES ?? 18) * 60_000;
+const until = Date.now() + Number(process.env.MINUTES ?? 24) * 60_000;
 /** Сколько кнопок нажать на экране: вкладка, открытый с неё экран, экран с него. */
-const PRESSES = [26, 10, 4];
+const PRESSES = [36, 16, 6];
 /** Выход из учётной записи закончил бы обход. */
 const LEAVE_ALONE = /sign-out/;
 
@@ -55,18 +55,27 @@ async function look(path, depth, known, stop) {
 
   const where = place(ui);
   const base = new Set(ui.map(kind));
+  /** Чем открыли шторки, которые сейчас на экране. */
+  const openers = [];
   for (let left = PRESSES[depth] ?? 0; left > 0 && Date.now() < stop; left--) {
     const bar = tabsOf(ui);
-    const can = ui.filter(n => n.press && n.pkg === APP && n.w > 20 && n.h > 20 && n.y > height * 0.04 && n.y < height * 0.98 && !bar.includes(n) && !LEAVE_ALONE.test(n.id) && !known.has(kind(n)));
+    const { depth: lids, top } = layers(ui);
+    const can = top.filter(n => n.press && n.pkg === APP && n.w > 20 && n.h > 20 && n.y > height * 0.04 && n.y < height * 0.98 && !bar.includes(n) && !LEAVE_ALONE.test(n.id) && !known.has(kind(n)));
     // Сначала то, чего на экране не было: это открылась шторка, и она закрывает остальное.
     const next = can.find(n => !base.has(kind(n))) ?? can[0];
-    if (!next) break;
+    if (!next && lids === 0) break;
+    // В шторке нажато всё — закрыть её и дальше по экрану.
+    if (!next) { ui = await uncover(ui); openers.length = 0; continue; }
     known.add(kind(next));
     const before = words(ui).join("|");
     press(next);
     const step = [...path, name(next)];
     ui = await screen();
     if (await fell(step, ui)) return;
+    const now = layers(ui).depth;
+    if (now > lids) openers.push(next);
+    // Закрылась, а в ней остались ненажатые («Нет» нажато, «Да, отменить» — ещё нет): откроем снова.
+    for (const by of openers.splice(now)) if (can.length > 1) known.delete(kind(by));
     if (place(ui) === where) { if (words(ui).join("|") !== before) shot(step); continue; }
     if (depth < 2 && ours(ui)) await look(step, depth + 1, known, stop); else shot(step);
     ui = await returnTo(where);
@@ -76,7 +85,7 @@ async function look(path, depth, known, stop) {
 
 /** Открыть вкладку по счёту. Ушли глубоко и не вернулись — с начала: вход уже сохранён. */
 async function openTab(i) {
-  let bar = tabsOf(await screen(500));
+  let bar = tabsOf(await uncover(await screen(500)));
   if (bar.length < 3) { shell(`am force-stop ${APP}`); await start(); bar = tabsOf(await screen(2500)); }
   if (bar[i]) press(bar[i]);
   return bar[i] ? name(bar[i]) : null;
