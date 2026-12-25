@@ -1,12 +1,15 @@
 # Приложение на настоящем Android: вход каждой ролью, обход всех экранов,
-# рабочий день без связи и поездка со слежением.
+# рабочий день агента и рейс курьера без связи, поездка со слежением, установка
+# поверх прежней версии.
 #
 # Проверки в ci.yml идут в браузере и падений самого телефона не видят. Так
 # директору и ушёл APK 1.1.0, который закрывался на вкладке «Заказы». Здесь
 # собирается настоящий APK, ставится на эмулятор и проходится пальцем
 # (scripts/android-walk.mjs) с настоящим сервером на засеве. Отдельно агент
 # оформляет заказ без связи и закрывает приложение (scripts/android-work.mjs) и
-# едет с включённым слежением и телефоном в кармане (scripts/android-track.mjs).
+# едет с включённым слежением и телефоном в кармане (scripts/android-track.mjs),
+# а курьер сдаёт заказ с деньгами без связи (scripts/android-courier.mjs). Поверх
+# прежней версии с неотправленным заказом новая ставится в scripts/android-update.mjs.
 #
 # Репозиторий открытый — минуты GitHub бесплатны. Прогон — около получаса.
 name: Android
@@ -28,22 +31,15 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # ВРЕМЕННО, на один прогон: before — старые беды на месте: 1.1.0 закрывалось на
-    # «Заказах», а место в фоне спрашивалось без спутников. Проверки обязаны это
-    # увидеть, иначе их зелёный цвет ничего не значит.
     strategy:
-      fail-fast: false
       matrix:
+        # before — то, что уже стоит на телефонах: новую версию кладут поверх.
         as: [now, before]
     steps:
       - uses: actions/checkout@v4
-      - name: Вернуть старые беды
-        if: matrix.as == 'before'
-        run: |
-          sed -i '/removeClippedSubviews: false,/d' src/hooks/useStickyHeads.ts
-          sed -i 's/Platform.OS === "android" ? Location.Accuracy.High : Location.Accuracy.Balanced/Location.Accuracy.Balanced/' src/backgroundLocation.ts
-          ! grep -q 'removeClippedSubviews: false' src/hooks/useStickyHeads.ts
-          ! grep -q 'Location.Accuracy.High' src/backgroundLocation.ts
+        with:
+          # ВРЕМЕННО, на один прогон: у арендаторов стоит 1.0.0 с прежним видом, проверяем поверх неё.
+          ref: ${{ matrix.as == 'before' && '48e51903e36d46abb25321c1a4aa94a4e63e6c6c' || '' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -82,15 +78,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        as: [now]
         check: [walk]
         role: [ceo, operator, supervisor, agent, merchandiser, courier]
+        phone: [usual]
         include:
-          - { as: now, check: work, role: agent }
-          - { as: now, check: track, role: agent }
-          - { as: before, check: walk, role: ceo }
-          - { as: before, check: walk, role: agent }
-          - { as: before, check: track, role: agent }
+          # Телефон попроще — таких в поле много: Android 10, узкий экран,
+          # крупный шрифт, 2 ГБ памяти. И язык второй — узбекский.
+          - { check: walk, role: ceo, phone: old }
+          - { check: walk, role: agent, phone: old }
+          - { check: walk, role: courier, phone: old }
+          # Android 16: «назад» и края экрана там по новым правилам.
+          - { check: walk, role: ceo, phone: latest }
+          - { check: walk, role: agent, phone: latest }
+          # ВРЕМЕННО: Android 17 — разовый взгляд.
+          - { check: walk, role: ceo, phone: next }
+          - { check: walk, role: agent, phone: next }
+          - { check: work, role: agent, phone: usual }
+          - { check: courier, role: courier, phone: usual }
+          - { check: track, role: agent, phone: usual }
+          - { check: update, role: agent, phone: usual }
     services:
       mysql:
         image: mysql:9.7
@@ -121,7 +127,13 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - uses: actions/download-artifact@v4
         with:
-          name: apk-${{ matrix.as }}
+          name: apk-now
+          path: now
+      - uses: actions/download-artifact@v4
+        if: matrix.check == 'update'
+        with:
+          name: apk-before
+          path: before
 
       # Тот же путь, что у съёмки «Справки» в репозитории сервера.
       - name: Сервер с засевом
@@ -137,6 +149,8 @@ jobs:
           curl -sf http://127.0.0.1:3100/health/ready || { echo "::error::сервер не поднялся"; tail -50 /tmp/server.log; exit 1; }
 
       - name: Телефон
+        env:
+          PHONE: ${{ matrix.phone }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -146,22 +160,34 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           mkdir -p "$ANDROID_AVD_HOME"
           BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
-          IMAGE="system-images;android-34;google_apis;x86_64"
+          API=34 MEMORY=4096
+          if [ "$PHONE" = old ]; then API=29 MEMORY=2048; fi
+          if [ "$PHONE" = latest ]; then API=36; fi
+          if [ "$PHONE" = next ]; then API=37.2; fi
+          IMAGE="system-images;android-$API;google_apis;x86_64"
           yes | "$BIN/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
           echo no | "$BIN/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emulator.log 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory "$MEMORY" -cores 4 > /tmp/emulator.log 2>&1 &
           timeout 300 adb wait-for-device
           for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 2; done
           [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::эмулятор не загрузился"; tail -40 /tmp/emulator.log; exit 1; }
+          if [ "$PHONE" = old ]; then
+            adb shell wm size 720x1600
+            adb shell wm density 320
+            adb shell settings put system font_scale 1.3
+          fi
           adb shell input keyevent 82
           adb emu geo fix 69.2401 41.2995
           adb reverse tcp:3100 tcp:3100
-          adb install -r app-release.apk
+          adb install -r ${{ matrix.check == 'update' && 'before' || 'now' }}/app-release.apk
 
-      - name: Обход, рабочий день или поездка
+      - name: Проверка
+        env:
+          APK: now/app-release.apk
+          SPEAK: ${{ matrix.phone == 'old' && 'uz' || 'ru' }}
         run: |
           command -v mysql > /dev/null || sudo apt-get install -y -q mysql-client > /dev/null
-          node scripts/android-${{ matrix.check }}.mjs ${{ matrix.role }} walk/${{ matrix.as }}-${{ matrix.check }}
+          node scripts/android-${{ matrix.check }}.mjs ${{ matrix.role }} walk/${{ matrix.check }}-${{ matrix.phone }}
 
       # Полный размер ради чтения не нужен: шесть ролей — это сотни снимков.
       - name: Снимки поменьше
@@ -173,7 +199,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: walk-${{ matrix.as }}-${{ matrix.check }}-${{ matrix.role }}
+          name: walk-${{ matrix.check }}-${{ matrix.phone }}-${{ matrix.role }}
           path: walk
           retention-days: 7
 
