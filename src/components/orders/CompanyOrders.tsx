@@ -20,6 +20,7 @@ import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
 import { useScrollBar } from "../../hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../hooks/useScrollTopOnChange";
 import { useScrollTopOnFocus } from "../../hooks/useScrollTopOnFocus";
+import { useStickyHeads } from "../../hooks/useStickyHeads";
 import { useT } from "../../i18n";
 import { COMPANY_VIEWS, askFor, countOf, wholeDays, type CompanyView } from "../../lib/company-orders";
 import { clock } from "../../lib/dates";
@@ -102,8 +103,7 @@ export function CompanyOrders() {
     return rowsByDay([...seen.values()], "all");
   }, [data]);
   const whole = useMemo(() => wholeDays(rows, hasNextPage), [rows, hasNextPage]);
-  // +1 — над списком стоит очередь неотправленного.
-  const sticky = useMemo(() => rows.flatMap((r, i) => (r.type === "day" ? [i + 1] : [])), [rows]);
+  const sticky = useStickyHeads(rows, "day");
 
   const open = useCallback((id: number) => router.push({ pathname: "/order/[id]", params: { id: String(id) } }), [router]);
   const renderItem = useCallback(({ item }: { item: ListRow }) => {
@@ -128,7 +128,7 @@ export function CompanyOrders() {
         ref={listRef} data={rows} keyExtractor={row => row.key} renderItem={renderItem}
         onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        stickyHeaderIndices={sticky} initialNumToRender={14} maxToRenderPerBatch={12} windowSize={9}
+        {...sticky} initialNumToRender={14} maxToRenderPerBatch={12} windowSize={9}
         onEndReachedThreshold={0.6} onEndReached={() => { if (hasNextPage && !isFetchingNextPage) void fetchNextPage(); }}
         style={{ opacity: isPlaceholderData ? 0.5 : 1 }}
         contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: FAB_ROOM }}

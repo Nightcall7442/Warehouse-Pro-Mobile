@@ -26,6 +26,7 @@ import { usePullRefresh } from "../../src/hooks/usePullRefresh";
 import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
+import { useStickyHeads } from "../../src/hooks/useStickyHeads";
 import { ActionFab } from "../../src/components/kit/ActionFab";
 import { FAB_ROOM } from "../../src/components/kit/sizes";
 import { EmptyNote } from "../../src/components/kit/EmptyNote";
@@ -95,8 +96,7 @@ function MyOrders() {
   useScrollTopOnChange(listRef, [filter]);
 
   const rows = useMemo(() => rowsByDay(orders ?? [], filter), [orders, filter]);
-  // Прилипает день; +1 — над списком стоит очередь (ListHeaderComponent).
-  const sticky = useMemo(() => rows.flatMap((r, i) => (r.type === "day" ? [i + 1] : [])), [rows]);
+  const sticky = useStickyHeads(rows, "day");
 
   const open = useCallback((id: number) => router.push({ pathname: "/order/[id]", params: { id: String(id) } }), [router]);
   const renderItem = useCallback(({ item }: { item: ListRow }) => (
@@ -111,7 +111,7 @@ function MyOrders() {
       <Animated.FlatList
         ref={listRef} data={rows} keyExtractor={row => row.key} renderItem={renderItem}
         onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={sticky} initialNumToRender={14} maxToRenderPerBatch={12} windowSize={9}
+        {...sticky} initialNumToRender={14} maxToRenderPerBatch={12} windowSize={9}
         contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: FAB_ROOM }}
         ListHeaderComponent={<OrderQueue />}
         ListEmptyComponent={

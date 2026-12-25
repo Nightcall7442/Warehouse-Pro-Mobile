@@ -18,6 +18,7 @@ import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
 import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
+import { useStickyHeads } from "../../src/hooks/useStickyHeads";
 import { useShopLights } from "../../src/hooks/useShopLights";
 import { useT } from "../../src/i18n";
 import { shopAreas, shopRows, type ShopRowItem, type ShopView } from "../../src/lib/shop-list";
@@ -84,8 +85,7 @@ export default function ShopsScreen() {
   useScrollTopOnChange(listRef, [search, view]);
 
   const rows = useMemo(() => shopRows(all, view, search, location), [all, view, search, location]);
-  // Прилипает район; +1 — над списком стоят ждущие отправки (ListHeaderComponent).
-  const sticky = useMemo(() => rows.flatMap((r, i) => (r.type === "head" ? [i + 1] : [])), [rows]);
+  const sticky = useStickyHeads(rows, "head");
   const { control } = usePullQueries(KEYS);
   useRefreshOnFocus(KEYS, FRESH_MS);
 
@@ -119,7 +119,7 @@ export default function ShopsScreen() {
         ref={listRef} data={rows} keyExtractor={row => row.key} renderItem={renderItem}
         onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        stickyHeaderIndices={sticky} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={9}
+        {...sticky} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={9}
         contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: SCREEN_END }}
         ListHeaderComponent={
           <>
