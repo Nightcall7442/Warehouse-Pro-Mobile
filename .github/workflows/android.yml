@@ -17,8 +17,6 @@
 name: Android
 
 on:
-  push:
-    branches: [feature/self-update]
   pull_request:
     branches: [master]
     paths: ["app/**", "src/**", "plugins/**", "modules/**", "assets/**", "app.json", "index.js", "package-lock.json", "scripts/android*", "scripts/android/**", ".github/workflows/android.yml"]
