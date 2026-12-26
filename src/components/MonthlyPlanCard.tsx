@@ -89,7 +89,7 @@ function Norm({ quota, overall }: { quota: MyQuota; overall: number }) {
       <View style={{ flexDirection: "row", gap: Spacing.md }}>
         {parts.map(p => { const [done, norm] = show(p); return (
           <View key={p.key} style={{ flex: p.key === "revenue" ? 1.5 : 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ fontFamily: Typography.fontRegular, fontSize: 12.5, lineHeight: 17, color: colors.text.secondary }}>{label[p.key]}</Text>
+            <FitText least={0.7} style={{ fontFamily: Typography.fontRegular, fontSize: 12.5, lineHeight: 17, color: colors.text.secondary }}>{label[p.key]}</FitText>
             <FitText style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary, fontVariant: ["tabular-nums"] }}>
               {done}<Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, color: colors.text.tertiary }}>{" / " + norm}</Text>
             </FitText>

@@ -78,10 +78,17 @@ describe("MonthlyPlanCard", () => {
     expect(screen.queryByText("Визиты")).toBeNull();
     expect(screen.getByText("План месяца")).toBeTruthy();
     // Единица одна на двоих: «40 млн / 100 млн» на узком телефоне не помещалось.
-    expect(screen.getByText("Выручка").nextElementSibling?.textContent).toBe("40 / 100\u00a0млн");
+    expect(screen.getByText("Выручка").parentElement?.nextElementSibling?.textContent).toBe("40 / 100\u00a0млн");
     // 60 млн за 10 дней — по 6 млн в день.
     expect(screen.getByText("Осталось 60 млн · по 6 млн в день")).toBeTruthy();
     expect(screen.getByText("Отстаёте")).toBeTruthy();
+  });
+
+  it("подпись графы ужимается, а не обрезается до «Buyurtm…»", async () => {
+    mockedQuota.mockResolvedValue(quota({ orders: { target: 20, actual: 12, pct: 60 } }));
+    renderCard();
+    // Обычная строка занимает не больше своего места (100 %) и дальше ставит многоточие.
+    expect((await screen.findByText("Заказы")).style.maxWidth).toBe("143%");
   });
 
   it("сервер назвал рабочие дни — видно, сколько их осталось и по сколько в день", async () => {
