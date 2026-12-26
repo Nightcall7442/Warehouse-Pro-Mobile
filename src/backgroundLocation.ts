@@ -1,6 +1,6 @@
 import * as TaskManager from "expo-task-manager";
 import * as Location from "expo-location";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { batteryPercent } from "./lib/battery";
 import { discoverGoogleless, isRough, knownGoogleless } from "./lib/fix";
@@ -90,12 +90,14 @@ async function leave({ data, error }: TaskManager.TaskManagerTaskBody): Promise<
 }
 
 const listening = (work: (body: TaskManager.TaskManagerTaskBody) => Promise<void>) => async (body: TaskManager.TaskManagerTaskBody): Promise<void> => {
+  void keepPace();
   try { await work(body); } finally { await keepListening(); }
 };
 TaskManager.defineTask(TASK, listening(take));
 TaskManager.defineTask(CIRCLE, listening(leave));
 
-const options = (): Location.LocationTaskOptions => ({
+/** Как часто и насколько точно снимать. */
+const pace = (): Location.LocationTaskOptions => ({
   /*
     Android в сберегающем режиме спутники почти не включает, место — по вышкам и
     Wi-Fi: в городе это десятки метров, на трассе и в кишлаке — километр. Точку
@@ -116,6 +118,9 @@ const options = (): Location.LocationTaskOptions => ({
   // приложение не откроют.
   pausesUpdatesAutomatically: false,
   activityType: Location.ActivityType.OtherNavigation,
+});
+const options = (): Location.LocationTaskOptions => ({
+  ...pace(),
   foregroundService: {
     notificationTitle: "Warehouse Pro",
     notificationBody: tt("Слежение включено — маршрут видит руководитель", "Kuzatuv yoqilgan — yo'lingizni rahbar ko'radi"),
@@ -143,6 +148,28 @@ function inTurn<T>(fn: () => Promise<T>): Promise<T> {
   const next = turn.then(fn, fn);
   turn = next.catch(() => undefined);
   return next;
+}
+
+/**
+ * Код запустил телефон, а не человек: съёмку библиотека подняла сама, но промежуток
+ * потеряла (сохранённое целое она ждёт длинным, а читает коротким — LocationArguments.kt).
+ * Место снималось каждые две секунды вместо двух минут, пока приложение не откроют, и
+ * садилась батарея. Просим о своём снова, один раз на запуск.
+ *
+ * Без уведомления: с ним закрытому приложению откажут. Поэтому же открытое не трогаем:
+ * там обо всём просит start(), а такой запрос поверх него снял бы службу.
+ */
+let paced = Platform.OS !== "android";
+async function keepPace(): Promise<void> {
+  if (paced) return;
+  paced = true;
+  await inTurn(async () => {
+    if (startedAt || AppState.currentState === "active" || !(await TaskManager.isTaskRegisteredAsync(TASK))) return;
+    await Location.startLocationUpdatesAsync(TASK, pace());
+  }).catch(e => {
+    // «Всегда» не разрешено — и просить без уведомления нельзя.
+    if (__DEV__) console.log("Failed to keep the tracking pace:", e);
+  });
 }
 
 async function start(ask: boolean): Promise<TrackStatus> {
