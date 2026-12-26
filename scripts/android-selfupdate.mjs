@@ -146,6 +146,7 @@ if (first) {
   if (newOrders().length > had) trouble("связь не пропала", ["заказ без связи"], "Заказ дошёл, хотя телефон был без сети: проверка ничего не проверила.");
   await job("включили нажатием на главной", async () => {
     await openTab("Главная");
+    await see(byId("update-ready"));
     shot(["главная", "вышла новая"]);
     await tap("Вышла версия", byId("update-ready"));
     await sleep(1500);

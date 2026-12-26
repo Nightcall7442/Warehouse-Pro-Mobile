@@ -43,9 +43,13 @@ describe("в установочный файл едет только нужно�
     const fonts = (plugin("expo-font") as unknown as { android: { fonts: string[] } }).android.fonts;
     for (const font of fonts) expect(fs.existsSync(path.join(root, font))).toBe(true);
     const inApk = fonts.map(f => path.basename(f, ".ttf")).sort();
-    const wanted = [.../useFonts\(\{([^}]*)\}/.exec(read("app/_layout.tsx"))![1].matchAll(/\w+/g)].map(m => m[0]).sort();
+    const wanted = [.../useFonts\(\{([^}]*)\}/.exec(read("app/_layout.tsx"))![1].replace(/\.\.\.[\w.]+/g, "").matchAll(/\w+/g)].map(m => m[0]).sort();
     if (app.version === app.runtimeVersion) expect(inApk).toEqual(wanted);
     else expect(wanted.filter(name => !inApk.includes(name) && !fs.existsSync(path.join(root, "assets/fonts", `${name}.ttf`)))).toEqual([]);
+  });
+
+  it("первый кадр — уже со значками: их шрифта заставка ждёт вместе с буквами", () => {
+    expect(read("app/_layout.tsx")).toMatch(/useFonts\(\{[^}]*\.\.\.Feather\.font,/);
   });
 });
 

@@ -22,6 +22,7 @@ import { AppState, Keyboard, Platform, View, type AppStateStatus } from "react-n
   (expo-font) вместо него: вшитый ждать не приходится.
 */
 import { useFonts } from "expo-font";
+import Feather from "@expo/vector-icons/Feather";
 import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
 import ManropeUz_400Regular from "../assets/fonts/ManropeUz_400Regular.ttf";
 import ManropeUz_500Medium from "../assets/fonts/ManropeUz_500Medium.ttf";
@@ -171,6 +172,8 @@ export default function RootLayout() {
   const [fontsLoaded, fontsFailed] = useFonts({
     ManropeUz_400Regular, ManropeUz_500Medium, ManropeUz_600SemiBold, ManropeUz_700Bold, ManropeUz_800ExtraBold,
     JetBrainsMono_400Regular,
+    // Значки — тоже шрифт: догружаясь сами, они оставляли первый кадр с пустыми плитками.
+    ...Feather.font,
   });
 
   useEffect(() => {
