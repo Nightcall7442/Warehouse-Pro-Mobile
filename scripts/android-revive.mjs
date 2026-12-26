@@ -68,7 +68,7 @@ function revive(what, openAfter) {
     `was=$(pidof ${APP} || echo нет); now="$(date +'%m-%d %H:%M:%S.000')"`,
     `su 0 kill -9 $was; sleep 0.5; [ "$(pidof ${APP})" = "$was" ] && echo жив && exit`,
     `su 0 am broadcast -n ${APP}/${POST} -a ${POST} -d '?appId=${APP}&taskName=background-location-task' > /dev/null`,
-    `i=0; until logcat -d -T "$now" | grep -q 'Loading JS Bundle'; do i=$((i+1)); [ $i -gt 150 ] && exit; sleep 0.1; done`,
+    `until logcat -d -T "$now" | grep -q 'Loading JS Bundle'; do [ $SECONDS -gt 40 ] && exit; sleep 0.1; done`,
     ...(openAfter ? [`sleep ${openAfter}; am start -n ${APP}/.MainActivity > /dev/null`] : []),
     "echo поднялся",
   ].join("; "));
