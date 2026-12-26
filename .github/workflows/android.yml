@@ -7,8 +7,9 @@
 # собирается настоящий APK, ставится на эмулятор и проходится пальцем
 # (scripts/android-walk.mjs) с настоящим сервером на засеве. Агент и директор
 # берут заказы (scripts/android-orders.mjs); агент оформляет заказ без связи и
-# закрывает приложение (scripts/android-work.mjs) и едет с включённым слежением и
-# телефоном в кармане (scripts/android-track.mjs), а курьер сдаёт заказ с деньгами
+# закрывает приложение (scripts/android-work.mjs), едет с включённым слежением и
+# телефоном в кармане (scripts/android-track.mjs) и открывает приложение, которое
+# телефон закрыл сам (scripts/android-revive.mjs), а курьер сдаёт заказ с деньгами
 # без связи (scripts/android-courier.mjs). Поверх прежней версии с неотправленным
 # заказом новая ставится в scripts/android-update.mjs, а сама приезжает — и
 # возвращает прежнюю, если сломана, — в scripts/android-selfupdate.mjs.
@@ -127,6 +128,8 @@ jobs:
           - { check: orders, role: ceo, phone: twelve }
           - { check: work, role: agent, phone: usual }
           - { check: track, role: agent, phone: usual }
+          - { check: revive, role: agent, phone: usual }
+          - { check: revive, role: agent, phone: old }
           - { check: update, role: agent, phone: usual }
           - { check: selfupdate, role: agent, phone: usual }
           - { check: selfupdate, role: agent, phone: old }

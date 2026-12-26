@@ -1,7 +1,7 @@
 /**
  * Дела человека на настоящем телефоне: общее у рабочего дня агента
- * (android-work.mjs), рейса курьера (android-courier.mjs) и новой версии
- * (android-selfupdate.mjs).
+ * (android-work.mjs), рейса курьера (android-courier.mjs), новой версии
+ * (android-selfupdate.mjs) и приложения, закрытого телефоном (android-revive.mjs).
  */
 import { APP, back, byId, fell, name, press, pressRow, reach, say, screen, see, settled, shell, shot, sleep, start, tabsOf, tap, trouble } from "./phone.mjs";
 
@@ -32,6 +32,12 @@ export async function job(what, work) {
     shell(`am force-stop ${APP}`);
     await start();
   }
+}
+
+/** Открылось ли: видны вкладки. */
+export async function opened(seconds) {
+  for (const end = Date.now() + seconds * 1000; Date.now() < end;) if (tabsOf(await screen()).length >= 3) return true;
+  return false;
 }
 
 /** У вкладки бывает счётчик, поэтому по началу подписи. */

@@ -27,7 +27,7 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
-import { came, job, openTab, order, PATIENT_S } from "./android/day.mjs";
+import { came, job, opened, openTab, order, PATIENT_S } from "./android/day.mjs";
 import { go, sleepScreen, startFrom, turnOn, wakeScreen } from "./android/gps.mjs";
 import { adb, APP, byId, finish, front, inside, keep, press, reach, ROLE, say, screen, see, shell, shot, signIn, sleep, start, tabsOf, tap, trouble } from "./android/phone.mjs";
 import { connect, fullStock, newOrders, pointsSince } from "./android/server.mjs";
@@ -46,7 +46,6 @@ async function until(what, ready, seconds) {
 const pid = () => shell(`pidof ${APP}`).trim();
 const text = n => [n.desc, n.text, ...n.words].join(" ");
 const ROW = byId("profile-version-row");
-const tabs = async seconds => { for (const end = Date.now() + seconds * 1000; Date.now() < end;) if (tabsOf(await screen()).length >= 3) return true; return false; };
 
 /** Профиль: какая версия работает и что о новой сказано под ней. */
 async function version() {
@@ -151,7 +150,7 @@ if (first) {
     await tap("Вышла версия", byId("update-ready"));
     await sleep(1500);
     shot(["включаем"]);
-    if (!(await tabs(90))) throw new Error("после включения приложение не открылось");
+    if (!(await opened(90))) throw new Error("после включения приложение не открылось");
     shot(["главная", "новая версия"]);
     await works("9.9.9");
     await openTab("Заказы");
