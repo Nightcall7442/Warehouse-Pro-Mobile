@@ -21,7 +21,7 @@ import { join, relative } from "path";
 const IN_APK = {
   runtimeVersion: "1.1.4",
   settings: "c079d257bf98",
-  own: "f069cfc42580",
+  own: "00eda04e9e71",
   pictures: "5562e8861ee6",
   packages: "05eaecb7ba24",
 };

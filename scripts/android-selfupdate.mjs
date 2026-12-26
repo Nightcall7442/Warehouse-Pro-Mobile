@@ -2,7 +2,8 @@
 /**
  * Новая версия приезжает сама — на настоящем Android: скачалась, ничего не
  * перезапустив; включилась по нажатию, и заказ без связи со слежением это
- * пережили. Потом приезжает сломанная — и телефон сам возвращается к прежней.
+ * пережили. Потом приезжает сломанная — и телефон сам возвращается к прежней,
+ * не застряв на заставке: включили её нажатием или она включилась при запуске.
  *
  * ── Зачем ─────────────────────────────────────────────────────────────
  *
@@ -21,7 +22,7 @@ import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { came, job, openTab, order, PATIENT_S } from "./android/day.mjs";
 import { go, sleepScreen, startFrom, turnOn, wakeScreen } from "./android/gps.mjs";
-import { adb, APP, byId, finish, keep, press, reach, say, screen, see, shell, shot, signIn, sleep, start, tabsOf, tap, trouble } from "./android/phone.mjs";
+import { adb, APP, byId, finish, front, inside, keep, press, reach, say, screen, see, shell, shot, signIn, sleep, start, tabsOf, tap, trouble } from "./android/phone.mjs";
 import { connect, me, newOrders, sql } from "./android/server.mjs";
 
 const updates = spawn(process.execPath, [fileURLToPath(new URL("android/update-server.mjs", import.meta.url)), process.env.UPDATES ?? "update"], { stdio: ["ignore", "pipe", "inherit"] });
@@ -63,6 +64,30 @@ async function works(number) {
 }
 const reopen = async () => { shell(`am force-stop ${APP}`); await start(); };
 
+/** Окна приложения нет: закрылось. Пока оно открывается заново, его тоже не видно, — смотрим дважды. */
+const closed = async () => { for (let i = 0; i < 2; i++) { if (front() === APP) return false; await sleep(2500); } return true; };
+/**
+ * Открыть после сломанной версии и больше ничего не трогать: прежняя должна
+ * показаться сама. Закрылось — человек откроет ещё раз; стоит на заставке — беда:
+ * со слежением процесс живёт сутками, и стояла бы она до перезагрузки телефона.
+ */
+async function comesBack(number, tries) {
+  for (let i = 1; i <= tries; i++) {
+    const from = Date.now();
+    await start();
+    while (Date.now() - from < 90_000 && !(await closed())) if (tabsOf(await screen()).length >= 3) {
+      say(`  прежняя открылась: раз ${i}, за ${Math.round((Date.now() - from) / 1000)} с`);
+      return works(number);
+    }
+    const how = front() === APP ? "стоит" : "закрылась";
+    shot([how, number, String(i)]);
+    keep(`${how}-${number}-${i}.txt`, shell("logcat -d -v time -t 4000 *:W"));
+    if (how === "стоит") { inside(how); throw new Error("после сломанной версии приложение стоит и не открывается"); }
+    say(`  ? закрылась, раз ${i}`);
+  }
+  throw new Error("после сломанной версии приложение закрывается");
+}
+
 /** В пути, с погашенным экраном: точка, снятая уже после этой минуты. */
 async function tracked(what) {
   const since = Math.round(Date.now() / 1000);
@@ -76,6 +101,8 @@ async function tracked(what) {
 
 console.log("::group::Новая версия приезжает сама");
 adb("reverse", "tcp:3200", "tcp:3200");
+// Журнал мал, и Android первыми выбрасывает из него строки самого разговорчивого — нашего приложения.
+shell("logcat -G 16M");
 const first = await signIn();
 if (first) {
   startFrom({ lat: 41.5530, lng: 60.6318 });
@@ -136,13 +163,8 @@ if (first) {
     await until("сломанная версия не закрыла приложение", () => pid() !== was, 40);
     shot(["сломанная закрылась"]);
   });
-  await job("открыли снова — работает прежняя", async () => {
-    let opened = false;
-    // Человек пробует ещё и ещё. Больше трёх раз — уже звонит.
-    for (let i = 1; i <= 3 && !opened; i++) { say(`  открываем, раз ${i}`); await start(); opened = await tabs(45); if (!opened) { shot(["не открылось", String(i)]); shell(`am force-stop ${APP}`); } }
-    if (!opened) throw new Error("после сломанной версии приложение не открывается");
-    await works("9.9.9");
-  });
+  // Слежение заводит приложение и без окна — могло успеть разобраться раньше нас, а могло и помешать.
+  await job("открыли снова — работает прежняя", () => comesBack("9.9.9", 2));
   await job("сломанную больше не предлагают", async () => {
     const was = await questions();
     await reopen();
@@ -163,7 +185,14 @@ if (first) {
     await reopen();
     await works("9.9.11");
   });
-  if (riding) await job("слежение в исправленной", () => tracked("в исправленной версии"));
+  await job("сломанная включилась сама при запуске — открылась прежняя", async () => {
+    await publish("broken", "9.9.12");
+    await offered("9.9.12");
+    // Закрыто совсем: до нас приложение не заведёт никто, и разбираться ему уже с окном.
+    shell(`am force-stop ${APP}`);
+    await comesBack("9.9.11", 1);
+  });
+  if (riding) await job("слежение после возврата к прежней", () => tracked("после возврата к прежней версии"));
   keep("updates.txt", shell("logcat -d -v time -s dev.expo.updates"));
   keep("log.txt", shell("logcat -d -v time -t 3000 *:W"));
 }

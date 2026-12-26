@@ -15,9 +15,9 @@ import * as Updates from "expo-updates";
 
 /** Чаще незачем: в приложение возвращаются сотню раз за день. */
 const EVERY_MS = 60 * 60_000;
-/** Запустить могли в подвале, без связи, — первый раз переспрашиваем скоро. */
-const FIRST_MS = 5 * 60_000;
-let askedAt = Date.now() - EVERY_MS + FIRST_MS;
+/** Не вышло спросить или скачать. Запустить могли и в подвале, без связи, — поэтому и первый раз переспрашиваем скоро. */
+const SOON_MS = 5 * 60_000;
+let dueAt = Date.now() + SOON_MS;
 
 export type UpdateAnswer = "new" | "latest" | "offline";
 
@@ -26,10 +26,11 @@ async function ask(): Promise<UpdateAnswer> {
     const found = await Updates.checkForUpdateAsync();
     // Отозвать неудачное обновление — тоже новость: телефон вернётся к тому, что в APK.
     const got = found.isAvailable || found.isRollBackToEmbedded ? await Updates.fetchUpdateAsync() : null;
-    askedAt = Date.now();
+    dueAt = Date.now() + EVERY_MS;
     return got?.isNew || got?.isRollBackToEmbedded ? "new" : "latest";
   } catch {
-    // Время не отмечаем: появится связь — спросим при первом же возвращении.
+    // При слабой связи скачивание каждый раз начиналось бы заново — даём ей пять минут.
+    dueAt = Date.now() + SOON_MS;
     return "offline";
   }
 }
@@ -44,5 +45,7 @@ export function lookForUpdate(): Promise<UpdateAnswer> {
 
 /** Вернулись в приложение: молча, и не чаще раза в час. */
 export function lookIfDue(): void {
-  if (Date.now() - askedAt >= EVERY_MS) void lookForUpdate();
+  const left = dueAt - Date.now();
+  // Часы перевели назад — до прежнего срока можно ждать сутки.
+  if (left <= 0 || left > EVERY_MS) void lookForUpdate();
 }

@@ -1,10 +1,11 @@
 /**
  * Новая версия приезжает сама: когда спрашивают, что говорят и чего не делают.
  *
- * Нарочные поломки: качать, не спросив, — падает «новой нет»; отмечать время и
- * без связи — «в подвале»; показать строку сразу, как скачалось, — «под пальцем»;
- * перезапустить самим — «само не включается»; верить одному «скачана» — «упавшую
- * при запуске»; убрать вопрос из корня приложения — «корень приложения».
+ * Нарочные поломки: качать, не спросив, — падает «новой нет»; без связи ждать
+ * час или не ждать вовсе — «в подвале»; забыть про часы, переведённые назад, —
+ * «часы»; показать строку сразу, как скачалось, — «под пальцем»; перезапустить
+ * самим — «само не включается»; верить одному «скачана» — «упавшую при запуске»;
+ * убрать вопрос из корня приложения — «корень приложения».
  */
 const mockFocus: { back: () => void } = { back: () => {} };
 jest.mock("expo-router", () => ({
@@ -100,11 +101,22 @@ describe("вернулись в приложение", () => {
     expect(layout).toMatch(/AppState\.addEventListener\("change", \([^)]*\) => \{[^}]*if \(status === "active"\) lookIfDue\(\);/);
   });
 
-  it("в подвале не ответили — спросим при следующем же возвращении, а не через час", async () => {
+  it("в подвале не ответили — спросим через пять минут: не через час и не при каждом возвращении", async () => {
     const { lookIfDue, up } = launch();
     up.checkForUpdateAsync.mockRejectedValueOnce(new Error("Failed to check for update"));
     await later(6 * MIN, lookIfDue);
     await later(MIN, lookIfDue);
+    expect(up.checkForUpdateAsync).toHaveBeenCalledTimes(1);
+    await later(4 * MIN, lookIfDue);
+    expect(up.checkForUpdateAsync).toHaveBeenCalledTimes(2);
+  });
+
+  it("часы спешили на сутки, и их поправили, — спросим сразу, а не через сутки", async () => {
+    const { lookIfDue, up } = launch();
+    await later(6 * MIN, lookIfDue);
+    await later(-24 * 60 * MIN, lookIfDue);
+    expect(up.checkForUpdateAsync).toHaveBeenCalledTimes(2);
+    await later(59 * MIN, lookIfDue);
     expect(up.checkForUpdateAsync).toHaveBeenCalledTimes(2);
   });
 });

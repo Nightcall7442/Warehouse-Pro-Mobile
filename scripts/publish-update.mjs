@@ -6,6 +6,12 @@
  *
  *   npm run publish:update                        собрать и проверить, никуда не отправляя
  *   npm run publish:update -- "Что изменилось"    то же и отправить
+ *   … "Что изменилось" --rollout-percentage 10    отправить каждому десятому
+ *
+ * Лучше сначала каждому десятому: версию, упавшую при запуске, телефон вернёт сам, а
+ * сломавшуюся уже на экране — нет. Всё хорошо — остальным её откроет
+ * npx eas-cli update:edit --rollout-percentage 100, плохо — отзовёт
+ * npx eas-cli update:revert-update-rollout.
  *
  * Перед этим поднимите version в app.json, package.json и package-lock.json:
  * по ней видно, у кого что стоит. runtimeVersion не трогайте — он меняется только
@@ -13,11 +19,11 @@
  *
  * Чего боимся. Адрес сервера и ключ карт попадают в сборку из окружения. Забытый
  * .env с тестовым сервером увёл бы туда все телефоны разом. Поэтому своё
- * окружение сюда не пускаем, берём то, с которым Expo собирает APK, и сверяем
- * готовый файл. И отправляется только влитое в master: его прошли проверки и
+ * окружение сюда не пускаем, берём то, с которым Expo собирает APK, и сверяем и
+ * его, и готовый файл. И отправляется только влитое в master: его прошли проверки и
  * обход на Android.
  *
- * Вышло плохо — npx eas-cli update:rollback вернёт прежнее.
+ * Вышло плохо у всех — npx eas-cli update:rollback вернёт прежнее.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -39,6 +45,9 @@ const run = (args, env) => {
 
 /** Внутри окружения Expo: сюда нас вызывает env:exec ниже. */
 function build() {
+  // По готовому файлу чужой адрес не поймать: живой лежит в коде запасным всегда (src/api.ts).
+  const to = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (to && to !== SERVER) stop(`в окружении ${FROM} на Expo другой адрес сервера: ${to}`);
   // --clear: в кэше сборщика лежит код с прежним адресом и прежним номером версии.
   run(["expo", "export", "--platform", "android", "--output-dir", OUT, "--clear"], process.env);
   const bundles = readdirSync(OUT, { recursive: true }).map(String).filter(file => /\.(hbc|js)$/.test(file));
@@ -49,6 +58,7 @@ function build() {
 
 const [what, ...more] = process.argv.slice(2);
 if (what === "--build") { build(); process.exit(0); }
+if (what?.startsWith("-")) stop("сначала скажите в кавычках, что изменилось, а ключи — после");
 
 const git = (...args) => execFileSync("git", args).toString().trim();
 const { version, runtimeVersion } = JSON.parse(readFileSync("app.json", "utf8")).expo;
@@ -56,6 +66,8 @@ if (version === runtimeVersion) stop(`версия ${version} та же, что 
 if (git("status", "--porcelain")) stop("в папке есть незаписанные правки");
 git("fetch", "--quiet", "origin", "master");
 if (git("rev-parse", "HEAD") !== git("rev-parse", "FETCH_HEAD")) stop("это не то, что влито в master");
+// Влить можно и с красной проверкой, а код, который зовёт родное не из APK, закроет приложение у всех.
+run(["jest", "src/__tests__/native-part.test.ts"], process.env);
 
 const clean = { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("EXPO_PUBLIC_"))), EXPO_NO_DOTENV: "1" };
 run(["eas-cli", "env:exec", FROM, "node scripts/publish-update.mjs --build", "--non-interactive"], clean);
