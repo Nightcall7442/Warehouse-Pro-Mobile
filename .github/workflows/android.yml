@@ -18,13 +18,16 @@
 name: Android
 
 on:
+  # Временно, пока запрос не открыт.
+  push:
+    branches: [feature/self-update]
   pull_request:
     branches: [master]
     paths: ["app/**", "src/**", "plugins/**", "modules/**", "assets/**", "app.json", "index.js", "package-lock.json", "scripts/android*", "scripts/android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 concurrency:
-  group: android-${{ github.head_ref || github.ref }}
+  group: android-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
@@ -130,6 +133,9 @@ jobs:
           - { check: track, role: agent, phone: usual }
           - { check: revive, role: agent, phone: usual }
           - { check: revive, role: agent, phone: old }
+          # Временно: та же проверка на 1.1.4 — без поправки слежения она обязана покраснеть.
+          - { check: revive, role: agent, phone: usual, from: before }
+          - { check: revive, role: agent, phone: old, from: before }
           - { check: update, role: agent, phone: usual }
           - { check: selfupdate, role: agent, phone: usual }
           - { check: selfupdate, role: agent, phone: old }
@@ -178,7 +184,7 @@ jobs:
           name: apk-now
           path: now
       - uses: actions/download-artifact@v4
-        if: matrix.check == 'update' || matrix.check == 'selfupdate'
+        if: matrix.check == 'update' || matrix.check == 'selfupdate' || matrix.from == 'before'
         with:
           name: apk-before
           path: before
@@ -244,7 +250,7 @@ jobs:
           # Обновление приедет в APK, который уже у людей, — в нём его и проверяем.
           # Поднят runtimeVersion — тому APK эту версию не предложат: берём свой.
           FROM=now
-          if [ "$CHECK" = update ]; then FROM=before; fi
+          if [ "$CHECK" = update ] || [ "${{ matrix.from }}" = before ]; then FROM=before; fi
           if [ "$CHECK" = selfupdate ] && cmp -s now/runtime.txt before/runtime.txt; then FROM=before; fi
           echo "Ставим $FROM: runtimeVersion $(cat "$FROM/runtime.txt")"
           adb install -r "$FROM/app-release.apk"
@@ -256,7 +262,7 @@ jobs:
           SPEAK: ${{ matrix.check == 'walk' && matrix.phone == 'old' && 'uz' || 'ru' }}
         run: |
           command -v mysql > /dev/null || sudo apt-get install -y -q mysql-client > /dev/null
-          node scripts/android-${{ matrix.check }}.mjs ${{ matrix.role }} walk/${{ matrix.check }}-${{ matrix.phone }}
+          node scripts/android-${{ matrix.check }}.mjs ${{ matrix.role }} walk/${{ matrix.check }}-${{ matrix.phone }}${{ matrix.from && '-before' || '' }}
 
       # Полный размер ради чтения не нужен: шесть ролей — это сотни снимков.
       - name: Снимки поменьше
@@ -266,11 +272,11 @@ jobs:
           find walk -name '*.png' -print0 | xargs -0 -r -P4 -I{} sh -c 'convert "$1" -resize 420x -quality 72 "${1%.png}.webp" && rm "$1"' _ {}
           tail -30 /tmp/server.log || true
           # Телефон на этой машине бывает, что падает сам: по его журналу видно, он это или приложение.
-          tail -80 /tmp/emulator.log > "walk/${{ matrix.check }}-${{ matrix.phone }}/${{ matrix.role }}/emulator.txt" || true
+          tail -80 /tmp/emulator.log > "walk/${{ matrix.check }}-${{ matrix.phone }}${{ matrix.from && '-before' || '' }}/${{ matrix.role }}/emulator.txt" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: walk-${{ matrix.check }}-${{ matrix.phone }}-${{ matrix.role }}
+          name: walk-${{ matrix.check }}-${{ matrix.phone }}-${{ matrix.role }}${{ matrix.from && '-before' || '' }}
           path: walk
           retention-days: 7
 
