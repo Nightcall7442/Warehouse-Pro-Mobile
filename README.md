@@ -134,7 +134,7 @@ flowchart TB
 | Хранилище | Secure Store (сессия), AsyncStorage (очереди, копии каталога, черновики) |
 | Устройство | expo-location + task-manager, expo-camera, expo-local-authentication, expo-notifications, expo-battery |
 | Карты | Яндекс.Карты в WebView (ключ — `EXPO_PUBLIC_YANDEX_MAPS_API_KEY`) |
-| Шрифты | Manrope, JetBrains Mono — с кириллицей |
+| Шрифты | Manrope с дорисованными Ғ, Қ, Ҳ (`assets/fonts`), JetBrains Mono |
 | Проверки | Jest (jest-expo, jsdom), Testing Library |
 | Сборка | EAS Build, TypeScript 6 |
 
@@ -189,6 +189,7 @@ npm test             # проверки (Jest)
 ```bash
 npm run build:apk       # APK для внутренней раздачи (профиль preview)
 npm run build:android   # сборка для магазина (app-bundle, профиль production)
+npm run publish:update  # собрать обновление и проверить; с текстом в кавычках — и отправить
 ```
 
 ---
@@ -234,7 +235,9 @@ npm run build:android   # сборка для магазина (app-bundle, пр
 │   ├── backgroundLocation.ts фоновая задача геолокации
 │   ├── i18n.ts              русский и узбекский
 │   └── __tests__/           проверки
+├── modules/close-on-crash/  своё на Kotlin: грубая ошибка закрывает приложение, а не оставляет пустой экран
 ├── assets/brand/            логотип, значки, заставка
+├── assets/fonts/            Manrope с узбекскими буквами, их рисует scripts/fonts/uzbek-letters.mjs
 ├── docs/store-release.md    публикация в Google Play и App Store
 ├── app.json · eas.json      конфигурация Expo и профили сборки
 └── .github/workflows/ci.yml
@@ -270,6 +273,8 @@ npx eas-cli@latest build --platform android --profile preview --non-interactive 
 | `production` | app-bundle для Google Play, номер версии ведёт сервер EAS |
 
 Проект EAS принадлежит владельцу (`owner` в `app.json`). Сборка под другой учётной записью получит **другой ключ подписи**, и приложение не встанет обновлением — его придётся сносить с каждого телефона. Перед сборкой проверьте вход: `npx eas-cli@latest whoami`.
+
+**Обновление без установки.** Код, картинки и слова телефон скачивает сам и включает при следующем запуске или по нажатию на строку «Вышла версия…». Выпускает его `npm run publish:update` — из влитого в `master`, с поднятой `version` и только с согласия владельца. Сначала каждому десятому (`--rollout-percentage 10`), потом всем: версию, упавшую при запуске, телефон вернёт сам (Android 10 — со второго открытия; слежение после такого возврата продолжится со следующего запуска), а сломавшуюся уже на экране вылечит только следующая. Новое разрешение, значок, плагин или библиотека с родной частью так не доедут — для них нужен новый APK с новым `runtimeVersion`; забыть об этом не даст [native-part.test.ts](src/__tests__/native-part.test.ts). APK с прежним номером пересобирайте только из текущего `master`: он моложе уже выпущенных обновлений и не возьмёт их.
 
 Публикация в магазины — отдельный документ с тем, что готово, что делает владелец руками и где могут отклонить: [docs/store-release.md](docs/store-release.md). Главный риск там не технический: приложение записывает местоположение сотрудника в фоне, и оба магазина проверяют такие приложения пристальнее всего остального.
 

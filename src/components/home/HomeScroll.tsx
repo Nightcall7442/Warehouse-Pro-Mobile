@@ -13,6 +13,7 @@ import { TrackGapNote } from "../gps/TrackGapNote";
 import { SCREEN_END } from "../kit/sizes";
 import { useScrollBar } from "../../hooks/useScrollBar";
 import { Hello, HomeBar } from "./HomeBar";
+import { UpdateReady } from "./UpdateReady";
 
 export function HomeScroll({ title, keys, children }: {
   title: string;
@@ -36,6 +37,7 @@ export function HomeScroll({ title, keys, children }: {
         <Hello />
         {/* Объявления платформы — всем ролям, под шапкой (components/Announcements). */}
         <Announcements />
+        <UpdateReady />
         <TrackGapNote />
         {children}
       </Animated.ScrollView>

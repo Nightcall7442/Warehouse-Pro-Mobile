@@ -27,10 +27,14 @@ jest.mock("../storage", () => ({
   },
 }));
 
+jest.mock("../lib/prepare-photo", () => ({ preparePhoto: jest.fn(async (uri: string) => ({ dataUrl: `data:image/jpeg;base64,${uri}` })) }));
+
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { AppState } from "react-native";
 
 import { uploadFile, MAX_UPLOAD_BYTES } from "../api";
+import { sendPhoto } from "../lib/send-photo";
 
 function ok(url = "https://s3/x.jpg") {
   return { status: 200, data: { result: { data: { json: { url } } } } };
@@ -101,6 +105,53 @@ describe("uploadFile", () => {
     await expect(uploadFile(payload(MAX_UPLOAD_BYTES + 500_000), "shops"))
       .rejects.toThrow(/слишком большое/);
     expect(mockPost).not.toHaveBeenCalled();
+  });
+});
+
+/*
+  У свёрнутого приложения часы стоят. Снимок сорвался в кармане — пауза перед новой
+  попыткой не кончалась, пока приложение не откроют, и всё это время за снимком
+  стояла вся очередь: отметки визитов, заказы, оплаты.
+*/
+describe("снимок из очереди", () => {
+  let window = "active";
+  let change = (_to: string) => {};
+  const ticks = async () => { for (let i = 0; i < 40; i++) await new Promise<void>(done => { process.nextTick(done); }); };
+  beforeEach(() => {
+    mockPost.mockReset();
+    jest.useFakeTimers({ doNotFake: ["nextTick", "queueMicrotask"] });
+    window = "active";
+    jest.spyOn(AppState, "currentState", "get").mockImplementation(() => window as never);
+    jest.spyOn(AppState, "addEventListener").mockImplementation(((_: string, fn: (to: string) => void) => { change = fn; return { remove: () => { change = () => {}; } }; }) as never);
+  });
+  afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks(); });
+
+  it("в кармане не ждёт: сорвался — очередь идёт дальше, а со следующей точкой он уходит снова", async () => {
+    window = "background";
+    mockPost.mockRejectedValueOnce(offline()).mockResolvedValueOnce(ok("https://s3/a.jpg"));
+    await expect(sendPhoto("file:///a.jpg", "visits")).rejects.toThrow("Network Error");
+    expect(mockPost).toHaveBeenCalledTimes(1);
+    await expect(sendPhoto("file:///a.jpg", "visits")).resolves.toBe("https://s3/a.jpg");
+  });
+
+  it("убрали в карман посреди паузы — то же", async () => {
+    mockPost.mockRejectedValue(offline());
+    const sent = expect(sendPhoto("file:///b.jpg", "visits")).rejects.toThrow("Network Error");
+    await ticks();
+    expect(mockPost).toHaveBeenCalledTimes(1);
+    change("background");
+    await sent;
+    expect(mockPost).toHaveBeenCalledTimes(1);
+  });
+
+  it("на экране пробует ещё, как и раньше", async () => {
+    mockPost.mockRejectedValueOnce(offline()).mockResolvedValueOnce(ok("https://s3/c.jpg"));
+    const sent = sendPhoto("file:///c.jpg", "shops");
+    await ticks();
+    await jest.advanceTimersByTimeAsync(2999);
+    expect(mockPost).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(1);
+    await expect(sent).resolves.toBe("https://s3/c.jpg");
   });
 });
 

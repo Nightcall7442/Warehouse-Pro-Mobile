@@ -160,7 +160,7 @@ function PastRow({ item, km, busy, on }: VisitCellProps) {
   const why = passed && !plan.hasOrder && plan.noOrderReason ? noOrderReasonLabel(plan.noOrderReason as NoOrderReason, lang) : null;
   return (
     <Row
-      title={name} dim={passed} lead={<RouteMark n={n} status={plan.status} />}
+      title={name} titleLines={passed ? 1 : 2} dim={passed} lead={<RouteMark n={n} status={plan.status} />}
       subtitle={passed ? dots(clock(plan.visitedAt), plan.photoUrl && t("с фото", "rasm bilan"), plan.shopAddress) : where}
       note={why ? { text: t("Без заказа", "Buyurtmasiz") + ": " + (plan.noOrderNote || why).toLowerCase(), color: colors.text.tertiary } : undefined}
       side={passed

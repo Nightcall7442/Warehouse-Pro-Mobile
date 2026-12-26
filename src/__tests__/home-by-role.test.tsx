@@ -41,6 +41,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "../store/auth";
 import { useLangStore } from "../i18n";
+import { useTrackStore } from "../store/tracking";
 import { daysOfRange } from "../lib/sales-days";
 import { officeAnswers } from "../__mocks__/office-answers";
 
@@ -55,13 +56,15 @@ function showHome(role: string) {
   return render(<QueryClientProvider client={client}><Home /></QueryClientProvider>);
 }
 
-const now = new Date();
+/** «Сейчас» — своё у каждой проверки: взятое при загрузке файла, оно после полуночи оставалось вчерашним. */
+let now = new Date();
 const order = (over: object) => ({ id: 1, orderNumber: "ORD-1", shopName: "Навруз", total: "100000", status: "new", createdAt: now.toISOString(), ...over });
 const debt = (shopId: number, remaining: string) => ({ orderId: shopId * 10 + remaining.length, orderNumber: "x", shopId, shopName: "м", remaining, total: remaining, paid: "0" });
 const plan = (id: number, status: string) => ({ id, planDate: "2026-12-23", status, shopId: id, shopName: `Точка ${id}`, shopAddress: "улица", visitedAt: status === "visited" ? now.toISOString() : null });
 
 beforeAll(() => { require("../../app/(tabs)/index"); }, 60_000);
 beforeEach(async () => {
+  now = new Date();
   // Маршрут откладывается на телефон — между проверками память должна быть чистой.
   await AsyncStorage.clear();
   mockRouter.push.mockClear();
@@ -83,6 +86,24 @@ describe("мерчандайзер", () => {
     expect(api.getPlans).toHaveBeenCalled();
     for (const text of ["Новый заказ", "Мои заказы сегодня", "Динамика продаж", "Выручка за сегодня", "Штрих-код"]) expect(screen.queryByText(text)).toBeNull();
     for (const fn of ["getMyOrders", "getRevenueTrend", "getMyDebts", "getMyCash", "getVanStatus", "getReceivablesAging"]) expect(api[fn]).not.toHaveBeenCalled();
+  });
+});
+
+describe("слежение выключено", () => {
+  afterEach(() => useTrackStore.setState({ wants: null }));
+
+  it.each(["agent", "merchandiser"])("%s: строка ведёт туда, где его включают", async role => {
+    useTrackStore.setState({ wants: false });
+    showHome(role);
+    fireEvent.click(await screen.findByTestId("tracking-off"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/(tabs)/gps");
+  });
+
+  it.each([true, null])("включено или ещё не прочитано (%s) — строки нет", async wants => {
+    useTrackStore.setState({ wants });
+    showHome("agent");
+    await screen.findByText("Визиты сегодня");
+    expect(screen.queryByTestId("tracking-off")).toBeNull();
   });
 });
 
@@ -210,6 +231,14 @@ describe("общее", () => {
     fireEvent.click(await screen.findByLabelText("Уведомления: 12"));
     expect(screen.getByText("9+")).toBeTruthy();
     expect(mockRouter.push).toHaveBeenCalledWith("/notifications");
+  });
+
+  it.each(["agent", "merchandiser", "supervisor", "ceo", "operator", "courier"])("вышла новая версия — строка у роли %s", async (role) => {
+    const { useUpdates } = require("expo-updates") as { useUpdates: jest.Mock };
+    useUpdates.mockReturnValue({ isUpdateAvailable: true, isUpdatePending: true, downloadedUpdate: { manifest: { extra: { expoClient: { version: "9.9.9" } } } } });
+    showHome(role);
+    expect((await screen.findByTestId("update-ready")).textContent).toContain("Вышла версия 9.9.9");
+    useUpdates.mockReturnValue({ isUpdateAvailable: false, isUpdatePending: false });
   });
 });
 

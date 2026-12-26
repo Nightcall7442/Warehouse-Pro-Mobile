@@ -1,16 +1,18 @@
 # Приложение на настоящем Android: вход каждой ролью, обход всех экранов, заказы
 # агента и директора каждой дверью, рабочий день агента и рейс курьера без связи,
-# поездка со слежением, установка поверх прежней версии.
+# поездка со слежением, установка поверх прежней версии, обновление без установки.
 #
 # Проверки в ci.yml идут в браузере и падений самого телефона не видят. Так
 # директору и ушёл APK 1.1.0, который закрывался на вкладке «Заказы». Здесь
 # собирается настоящий APK, ставится на эмулятор и проходится пальцем
 # (scripts/android-walk.mjs) с настоящим сервером на засеве. Агент и директор
 # берут заказы (scripts/android-orders.mjs); агент оформляет заказ без связи и
-# закрывает приложение (scripts/android-work.mjs) и едет с включённым слежением и
-# телефоном в кармане (scripts/android-track.mjs), а курьер сдаёт заказ с деньгами
+# закрывает приложение (scripts/android-work.mjs), едет с включённым слежением и
+# телефоном в кармане (scripts/android-track.mjs) и открывает приложение, которое
+# телефон закрыл сам (scripts/android-revive.mjs), а курьер сдаёт заказ с деньгами
 # без связи (scripts/android-courier.mjs). Поверх прежней версии с неотправленным
-# заказом новая ставится в scripts/android-update.mjs.
+# заказом новая ставится в scripts/android-update.mjs, а сама приезжает — и
+# возвращает прежнюю, если сломана, — в scripts/android-selfupdate.mjs.
 #
 # Репозиторий открытый — минуты GitHub бесплатны. Прогон — около часа.
 name: Android
@@ -18,7 +20,7 @@ name: Android
 on:
   pull_request:
     branches: [master]
-    paths: ["app/**", "src/**", "plugins/**", "assets/**", "app.json", "index.js", "package-lock.json", "scripts/android*", "scripts/android/**", ".github/workflows/android.yml"]
+    paths: ["app/**", "src/**", "plugins/**", "modules/**", "assets/**", "app.json", "index.js", "package-lock.json", "scripts/android*", "scripts/android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -31,7 +33,7 @@ permissions:
 env:
   # Сборка, которая сейчас стоит у людей: с неё и проверяется обновление.
   # Раздали новую — впишите сюда её коммит.
-  SHIPPED: 5132a11a4d4d1ab8063124e173f90453c363efeb
+  SHIPPED: f92f66789acd88bc2e08f698ab42cc93fd385e50
 
 jobs:
   apk:
@@ -57,23 +59,48 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
 
-      # Тот же проект, что собирает Expo, с двумя отличиями для эмулятора: он
-      # x86_64 (телефонам этот набор не вкладываем) и ходит на сервер по http.
+      # Тот же проект, что собирает Expo, с тремя отличиями для эмулятора: он
+      # x86_64 (телефонам этот набор не вкладываем), ходит на сервер по http и
+      # новую версию спрашивает у scripts/android/update-server.mjs: с настоящего
+      # сервера обновлений приехал бы код, который ходит на живой сайт.
       - name: Проект Android
         run: |
           npx expo prebuild --platform android --no-install
           sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
           grep -c 'usesCleartextTraffic="true"' android/app/src/main/AndroidManifest.xml
+          sed -i 's#https://u\.expo\.dev/[^"]*#http://127.0.0.1:3200/manifest#' android/app/src/main/AndroidManifest.xml
+          if grep -rn 'u\.expo\.dev' android/app/src/main; then echo "::error::приложение спросит настоящий сервер обновлений"; exit 1; fi
 
       - name: Сборка APK
         env:
           EXPO_PUBLIC_API_URL: http://127.0.0.1:3100
-        run: bash scripts/ci-run.sh "Сборка APK" bash -c "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease --console=plain"
+        run: |
+          bash scripts/ci-run.sh "Сборка APK" bash -c "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease --console=plain"
+          node -p "require('./app.json').expo.runtimeVersion" > android/app/build/outputs/apk/release/runtime.txt
 
       - uses: actions/upload-artifact@v4
         with:
           name: apk-${{ matrix.as }}
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/release/runtime.txt
+          retention-days: 3
+
+      # Что приедет телефону в android-selfupdate.mjs: рабочая версия и та, что падает при запуске.
+      - name: Новая и сломанная версии
+        if: matrix.as == 'now'
+        env:
+          EXPO_PUBLIC_API_URL: http://127.0.0.1:3100
+        run: |
+          pack() { npx expo export --platform android --output-dir "update/$1" && npx expo config --type public --json > "update/$1/app.json"; }
+          pack new
+          echo 'throw new Error("сломанная версия");' > index.js
+          pack broken
+      - uses: actions/upload-artifact@v4
+        if: matrix.as == 'now'
+        with:
+          name: updates
+          path: update
           retention-days: 3
 
   walk:
@@ -101,7 +128,12 @@ jobs:
           - { check: orders, role: ceo, phone: twelve }
           - { check: work, role: agent, phone: usual }
           - { check: track, role: agent, phone: usual }
+          - { check: revive, role: agent, phone: usual }
+          - { check: revive, role: agent, phone: old }
+          - { check: revive, role: agent, phone: latest }
           - { check: update, role: agent, phone: usual }
+          - { check: selfupdate, role: agent, phone: usual }
+          - { check: selfupdate, role: agent, phone: old }
           - { check: courier, role: courier, phone: usual }
           - { check: walk, role: ceo, phone: usual }
           - { check: walk, role: agent, phone: usual }
@@ -147,10 +179,15 @@ jobs:
           name: apk-now
           path: now
       - uses: actions/download-artifact@v4
-        if: matrix.check == 'update'
+        if: matrix.check == 'update' || matrix.check == 'selfupdate'
         with:
           name: apk-before
           path: before
+      - uses: actions/download-artifact@v4
+        if: matrix.check == 'selfupdate'
+        with:
+          name: updates
+          path: update
 
       # Тот же путь, что у съёмки «Справки» в репозитории сервера.
       - name: Сервер с засевом
@@ -168,6 +205,7 @@ jobs:
       - name: Телефон
         env:
           PHONE: ${{ matrix.phone }}
+          CHECK: ${{ matrix.check }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -204,7 +242,13 @@ jobs:
           adb shell input keyevent 82
           adb emu geo fix 69.2401 41.2995
           adb reverse tcp:3100 tcp:3100
-          adb install -r ${{ matrix.check == 'update' && 'before' || 'now' }}/app-release.apk
+          # Обновление приедет в APK, который уже у людей, — в нём его и проверяем.
+          # Поднят runtimeVersion — тому APK эту версию не предложат: берём свой.
+          FROM=now
+          if [ "$CHECK" = update ]; then FROM=before; fi
+          if [ "$CHECK" = selfupdate ] && cmp -s now/runtime.txt before/runtime.txt; then FROM=before; fi
+          echo "Ставим $FROM: runtimeVersion $(cat "$FROM/runtime.txt")"
+          adb install -r "$FROM/app-release.apk"
 
       - name: Проверка
         env:

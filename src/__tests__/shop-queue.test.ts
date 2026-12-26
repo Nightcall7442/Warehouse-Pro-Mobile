@@ -96,7 +96,7 @@ describe("магазин без связи и заказ на него", () => {
     apiMock.uploadFile.mockResolvedValue("https://s3/shops/1.jpg");
     apiMock.createShop.mockResolvedValue({ id: 501, idempotent: false });
     expect(await useShopQueue.getState().sync()).toEqual({ synced: 1, failed: 0 });
-    expect(apiMock.uploadFile).toHaveBeenCalledWith(`data:${shop.photoUri}`, "shops");
+    expect(apiMock.uploadFile).toHaveBeenCalledWith(`data:${shop.photoUri}`, "shops", expect.any(Function));
     expect(apiMock.createShop).toHaveBeenCalledWith(expect.objectContaining({ name: "Новая точка", idempotencyKey: KEY, photoUrl: "https://s3/shops/1.jpg" }));
     expect(useOfflineStore.getState().orders[0].input.shopId).toBe(501);
     const onDisk = JSON.parse((await AsyncStorage.getItem("pending_orders"))!);

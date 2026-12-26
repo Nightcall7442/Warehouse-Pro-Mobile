@@ -55,6 +55,18 @@ export function stepDown(quantity: string): string {
 export const stepUp = (quantity: string): string => String(Math.floor(Number(quantity) || 0) + 1);
 
 /**
+ * «Взять сколько есть»: где набрано больше остатка — ставим остаток, чего нет
+ * вовсе — убираем. Скидка и место строки остаются; неизвестный остаток — не нехватка.
+ */
+export function fitStock(lines: CartLine[], stock: ReadonlyMap<number, number | null>): CartLine[] {
+  return lines.flatMap(l => {
+    const left = stock.get(l.productId) ?? null;
+    if (left === null || Number(l.quantity) <= left) return [l];
+    return left > 0 ? [{ ...l, quantity: String(left) }] : [];
+  });
+}
+
+/**
  * Скан → товар из каталога. Штрих-код поставщика раньше складского кода: цифры
  * своего кода могут совпасть с чужим штрих-кодом.
  */

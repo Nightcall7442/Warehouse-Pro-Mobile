@@ -7,12 +7,13 @@
  * Поэтому место под подсказкой занято с самого начала, а касание, начатое до
  * перестановки, не считается.
  *
- * Нарочные поломки: убрать useSteady из ShopStep и VanShopStep; рисовать строку
+ * Нарочные поломки: убрать useSteady из ShopStep, VanShopStep и вкладки «Магазины»; рисовать строку
  * подсказки, только когда она пришла.
  */
 const mockRouteParams: Record<string, string> = {};
+const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn() };
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => mockRouter,
   useLocalSearchParams: () => mockRouteParams,
   useFocusEffect: (cb: () => void | (() => void)) => { const { useEffect } = require("react"); useEffect(() => cb(), [cb]); },
 }));
@@ -22,24 +23,28 @@ jest.mock("../components/SecureImage", () => ({ SecureImage: () => null }));
 jest.mock("../store/recentShops", () => ({ getRecentShopIds: jest.fn(async () => []), addRecentShop: jest.fn(async () => {}) }));
 jest.mock("../backgroundLocation", () => ({ stopBackgroundTracking: jest.fn(async () => {}) }));
 const mockPlace = require("zustand").create(() => ({ location: null }));
-jest.mock("../hooks/useLocation", () => ({ ...jest.requireActual("../hooks/useLocation"), useLocation: () => ({ location: mockPlace((s: { location: unknown }) => s.location) }) }));
+jest.mock("../hooks/useLocation", () => ({ ...jest.requireActual("../hooks/useLocation"), useLocation: () => ({ location: mockPlace((s: { location: unknown }) => s.location), refresh: jest.fn(), refreshIfOlder: jest.fn() }) }));
 jest.mock("../api", () => ({
   API_BASE: "https://test.local",
   createOrder: jest.fn(), getProducts: jest.fn(), getAvailableShops: jest.fn(), getRepeatDraft: jest.fn(), getVanShops: jest.fn(),
+  getMyShops: jest.fn(), getMyWorkZones: jest.fn(async () => []), getShopLights: jest.fn(async () => []), createShop: jest.fn(),
 }));
 
 import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import * as realApi from "../api";
+import ShopsScreen from "../../app/(tabs)/shops";
 import NewOrder from "../../app/order/new";
 import { VanShopStep } from "../components/van/VanShopStep";
 import { IN_FLIGHT_MS } from "../hooks/useSteady";
 import { useCartStore } from "../store/cart";
 import { useOfflineStore } from "../store/offline";
+import { useShopQueue } from "../store/shop-queue";
 import { settle, showScreen, signIn } from "../__mocks__/screen-doubles";
 
 const api = realApi as unknown as Record<"getProducts" | "getAvailableShops" | "getRepeatDraft" | "getVanShops", jest.Mock>;
+const mine = (realApi as unknown as Record<"getMyShops", jest.Mock>).getMyShops;
 const good = (id: number, name: string, available = "40.000") => ({ id, name, code: `K${id}`, unitPrice: "3000.00", basePrice: "3000.00", unit: "pcs", available });
 /** По имени первой — дальняя, по близости — соседняя. */
 const FAR = { id: 5, name: "Анор", city: "Хива", debt: "0", status: "active", gpsLat: "41.900000", gpsLng: "60.900000" };
@@ -104,6 +109,52 @@ describe("магазины", () => {
     now += IN_FLIGHT_MS;
     fireEvent.click(screen.getByTestId("van-shop-6"));
     expect(pick).toHaveBeenCalledWith(expect.objectContaining({ id: 6 }));
+  });
+});
+
+describe("вкладка «Магазины»", () => {
+  const cart = (name: string) => screen.getByLabelText(`Новый заказ: ${name}`);
+  beforeEach(() => { useShopQueue.setState({ shops: [], loaded: true }); mine.mockReset().mockResolvedValue([FAR, NEAR]); });
+
+  it("строки встали по близости — корзина и карточка соседа не открываются, через миг открываются", async () => {
+    showScreen(<ShopsScreen />);
+    await waitFor(() => expect(cart("Ҳилол")).toBeTruthy());
+    now += IN_FLIGHT_MS;
+    act(() => { mockPlace.setState({ location: HERE }); });
+    fireEvent.click(cart("Ҳилол"));
+    fireEvent.click(screen.getByText("Ҳилол"));
+    expect(mockRouter.push).not.toHaveBeenCalled();
+
+    now += IN_FLIGHT_MS;
+    fireEvent.click(cart("Ҳилол"));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/order/new", params: { shopId: "6", shopName: "Ҳилол" } });
+    fireEvent.click(screen.getByText("Анор"));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/shop/[id]", params: { id: "5" } });
+  });
+
+  // «Ещё летит» длилось бы, пока часы не дойдут до прежнего мига: час кнопки молчали бы.
+  it("часы телефона перевели назад — строки нажимаются", async () => {
+    showScreen(<ShopsScreen />);
+    await waitFor(() => expect(cart("Ҳилол")).toBeTruthy());
+    act(() => { mockPlace.setState({ location: HERE }); });
+    now -= 3_600_000;
+    fireEvent.click(cart("Ҳилол"));
+    expect(mockRouter.push).toHaveBeenCalledTimes(1);
+  });
+
+  it("заведённый без связи ушёл — всё ниже поднялось; своя буква в поиске — не перестановка", async () => {
+    useShopQueue.setState({ shops: [{ localId: -1, input: { name: "Новый", address: "ул. 1" }, attempts: 0, createdAt: new Date(now).toISOString(), ownerId: 1 }] as never, loaded: true });
+    showScreen(<ShopsScreen />);
+    await waitFor(() => expect(cart("Анор")).toBeTruthy());
+    expect(screen.getByText("Новый")).toBeTruthy();
+    act(() => { useShopQueue.setState({ shops: [] }); });
+    fireEvent.click(cart("Анор"));
+    expect(mockRouter.push).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByTestId("shops-search"), { target: { value: "ҳил" } });
+    now += IN_FLIGHT_MS;
+    fireEvent.click(cart("Ҳилол"));
+    expect(mockRouter.push).toHaveBeenCalledTimes(1);
   });
 });
 

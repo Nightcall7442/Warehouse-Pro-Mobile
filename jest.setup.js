@@ -122,6 +122,14 @@ jest.mock("react-native-safe-area-context", () => ({
 jest.mock("@expo/vector-icons/Feather", () => "Feather");
 jest.mock("@expo/vector-icons/Ionicons", () => "Ionicons");
 
+/** Новая версия приезжает сама (lib/app-update): в тестах — «новой нет». Кто проверяет обновление, меняет ответы у себя. */
+jest.mock("expo-updates", () => ({
+  checkForUpdateAsync: jest.fn(async () => ({ isAvailable: false, isRollBackToEmbedded: false })),
+  fetchUpdateAsync: jest.fn(async () => ({ isNew: false, isRollBackToEmbedded: false })),
+  reloadAsync: jest.fn(async () => {}),
+  useUpdates: jest.fn(() => ({ isUpdateAvailable: false, isUpdatePending: false })),
+}));
+
 /** Заливка главной кнопки: родной вид, в jsdom ему стоять негде. */
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 

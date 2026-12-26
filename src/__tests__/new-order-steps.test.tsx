@@ -43,6 +43,7 @@ import { saveOfflineCopy } from "../lib/offline-copy";
 import { useCartStore } from "../store/cart";
 import { useOfflineStore } from "../store/offline";
 import { addRecentShop } from "../store/recentShops";
+import { useToastStore } from "../store/toast";
 import { flat, settle, showScreen, signIn, typeAmount } from "../__mocks__/screen-doubles";
 import { keyboardAway, tapField, typingIn, watchKeyboard } from "../__mocks__/typing-double";
 
@@ -273,6 +274,23 @@ describe("проверка", () => {
     expect(api.createOrder).not.toHaveBeenCalled();
     await typeAmount(1, "3");
     expect(screen.queryByTestId("order-blocked")).toBeNull();
+    expect(screen.queryByTestId("take-what-is")).toBeNull();
+  });
+
+  // Нарочная поломка: убрать кнопку — агенту оптового магазина снова править каждую строку.
+  it("не хватает в нескольких строках — сказано, в скольких, и правится одним нажатием", async () => {
+    await check([line(1, "Вода 0,5", 3000, "7"), line(2, "Сок", 12000, "2"), line(3, "Чай", 9000, "50")]);
+    expect(screen.getByTestId("order-blocked").textContent).toBe("Не хватает на складе: 2 товара");
+    fireEvent.click(screen.getByTestId("take-what-is"));
+    await settle();
+    expect(screen.getByTestId("line-1").textContent).toBe("3");
+    expect(screen.getByTestId("line-2").textContent).toBe("2");
+    // Чая нет совсем — строки нет, и об этом сказано.
+    expect(screen.queryByTestId("line-3")).toBeNull();
+    expect(useToastStore.getState().toast?.message).toBe("Нет на складе, убрано: Чай");
+    expect(screen.queryByTestId("order-blocked")).toBeNull();
+    // Само нажатие ничего не отправляет: сначала видно, что получилось.
+    expect(api.createOrder).not.toHaveBeenCalled();
   });
 
   it("«−» не уводит ниже единицы, убирает крестик; пусто — сказано и есть куда идти", async () => {

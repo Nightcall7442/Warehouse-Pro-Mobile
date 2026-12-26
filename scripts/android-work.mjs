@@ -14,41 +14,19 @@
  *
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
-import { came, job, openTab, PATIENT_S } from "./android/day.mjs";
-import { adb, APP, byId, finish, name, press, pressRow, reach, say, screen, see, settled, shell, shot, signIn, sleep, start, tap, trouble } from "./android/phone.mjs";
-import { connect, me, newOrders, sql } from "./android/server.mjs";
+import { came, job, openTab, order, PATIENT_S } from "./android/day.mjs";
+import { adb, APP, byId, finish, name, press, say, screen, see, shell, shot, signIn, sleep, start, tap, trouble } from "./android/phone.mjs";
+import { connect, fullStock, me, newOrders, sql } from "./android/server.mjs";
 
-const SHOP = byId(/^order-shop-\d+$/), GOODS = byId(/^(like-last-time|add-\d+)$/);
 /** Сегодня — по Ташкенту, как у приложения. */
 const plans = () => sql(`SELECT id, status, COALESCE(no_order_reason, ''), shop_id FROM daily_plans WHERE agent_id = ${me} AND plan_date = DATE(CONVERT_TZ(NOW(), @@session.time_zone, '+05:00')) ORDER BY id`);
 const planned = () => plans().filter(([, status]) => status === "planned").length;
 
-const number = n => n.id.match(/\d+/)[0];
 /**
  * Мимо этих магазинов. Те, что в сегодняшнем плане: заказ в них сам отметит визит, и
  * отмечать без связи станет нечего. И где заказ уже взят: второй от повтора первого не отличить.
  */
 const busy = new Set(plans().map(([, , , shop]) => shop));
-
-async function order(what) {
-  await openTab("Заказы");
-  await tap("Новый заказ", byId("orders-new"));
-  if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
-  await settled(SHOP);
-  const free = await reach("магазин не из плана", n => SHOP(n) && !busy.has(number(n)));
-  const [shop] = await settled(byId(free.id));
-  if (!shop) throw new Error("магазин уехал с экрана");
-  busy.add(number(shop));
-  await pressRow("магазин", byId(shop.id), GOODS);
-  await see(GOODS, 30);
-  await pressRow("товары", GOODS, byId("picker-done"));
-  await tap("Далее", byId("picker-done"));
-  if (!(await see(byId("order-submit")))) throw new Error("на экране нет «Подтвердить заказ»");
-  shot([what, "проверка"]);
-  await tap("Подтвердить заказ", byId("order-submit"));
-  for (let i = 0; i < 25 && (await screen(700)).some(byId("order-submit")); i++) if (i === 24) throw new Error("заказ не ушёл с экрана");
-  shot([what, "отправлен"]);
-}
 
 async function visit(what) {
   await openTab("Главная");
@@ -63,18 +41,19 @@ async function visit(what) {
 }
 
 console.log("::group::Рабочий день агента");
+fullStock();
 const first = await signIn();
 if (first) {
   adb("emu", "geo", "fix", "60.6318", "41.5530");
   await job("заказ со связью", async () => {
-    await order("заказ со связью");
+    await order("заказ со связью", busy);
     await came("заказ со связью", () => newOrders().length === 1, 30);
   });
 
   const had = newOrders().length;
   const left = planned();
   await connect(false);
-  await job("заказ без связи", () => order("заказ без связи"));
+  await job("заказ без связи", () => order("заказ без связи", busy));
   if (left > 0) await job("визит без связи", () => visit("визит без связи"));
   else say("Планов на сегодня нет — визит пропущен");
   if (newOrders().length !== had) trouble("связь не пропала", ["заказ без связи"], "Заказ дошёл, хотя телефон был без сети: проверка ничего не проверила.");

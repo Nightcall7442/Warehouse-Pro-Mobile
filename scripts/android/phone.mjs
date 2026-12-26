@@ -262,6 +262,7 @@ export async function orphan(path) {
 
 /** По метке из кода экрана: номер в конце у каждой строки свой. */
 export const byId = id => n => (id instanceof RegExp ? id.test(n.id) : n.id === id);
+export const says = words => n => [n.desc, n.text, ...n.words].some(w => w.includes(words));
 
 /** Дождаться на экране нужного. Не дождались — null, и вызвавший решает, беда ли это. */
 export async function see(find, seconds = 20) {

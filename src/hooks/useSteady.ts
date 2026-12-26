@@ -23,5 +23,13 @@ export function useSteady(sign: string, own: string): () => boolean {
     if (was.sign && was.sign !== sign && was.own === own) movedAt.current = Date.now();
     shown.current = { sign, own };
   }, [sign, own]);
-  return useCallback(() => Date.now() - movedAt.current >= IN_FLIGHT_MS, []);
+  return useCallback(() => {
+    const passed = Date.now() - movedAt.current;
+    // Часы перевели назад — до прежнего мига можно ждать и сутки, а кнопки всё молчали бы.
+    return passed < 0 || passed >= IN_FLIGHT_MS;
+  }, []);
 }
+
+/** То же действие, но не от касания, начатого до перестановки. */
+export const unlessMoved = (still: () => boolean) =>
+  <A extends unknown[]>(act: (...args: A) => void) => (...args: A): void => { if (still()) act(...args); };

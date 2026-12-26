@@ -1322,8 +1322,16 @@ const UPLOAD_TIMEOUT_MS = 120_000;
 /** Roughly what the server's 5,000,000-character limit allows, in bytes. */
 export const MAX_UPLOAD_BYTES = 3_500_000;
 
-/** Upload a base64 image to S3 via server. Returns the public URL. */
-export async function uploadFile(dataUrl: string, folder: "products" | "shops" | "avatars" | "visits" = "products"): Promise<string> {
+/**
+ * Upload a base64 image to S3 via server. Returns the public URL.
+ *
+ * @param pause Пауза перед новой попыткой; false — больше не пробовать.
+ */
+export async function uploadFile(
+  dataUrl: string,
+  folder: "products" | "shops" | "avatars" | "visits" = "products",
+  pause: (ms: number) => Promise<boolean> = ms => new Promise(resolve => { setTimeout(() => resolve(true), ms); }),
+): Promise<string> {
   // Check before spending a minute of the agent's connection on a body the
   // server is going to refuse anyway, and say so in terms they can act on.
   const base64Length = dataUrl.length - (dataUrl.indexOf(",") + 1);
@@ -1337,7 +1345,7 @@ export async function uploadFile(dataUrl: string, folder: "products" | "shops" |
   // so a couple of spaced retries recover most of these.
   let lastError: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {
-    if (attempt > 0) await new Promise((r) => setTimeout(r, attempt * 3000));
+    if (attempt > 0 && !(await pause(attempt * 3000))) break;
     try {
       const result = await trpcMutation<{ url: string }>(
         "upload.file",

@@ -122,6 +122,7 @@ export function CheckStep({ order }: { order: NewOrder }) {
           <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>
             <Feather name="alert-circle" size={16} color={colors.status.warningInk} />
             <Text testID="order-blocked" accessibilityLiveRegion="polite" style={{ flex: 1, fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.primary }}>{blocked}</Text>
+            {order.short ? <MiniButton testID="take-what-is" label={t("Взять сколько есть", "Borini olish")} onPress={order.takeWhatIs} style={{ maxWidth: "56%" }} /> : null}
           </View>
         ) : null}
       </>}>

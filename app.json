@@ -3,7 +3,7 @@
     "name": "Warehouse Pro",
     "slug": "warehouse-pro-agent",
     "owner": "wwy666",
-    "version": "1.1.3",
+    "version": "1.1.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -129,6 +129,10 @@
     "primaryColor": "#0e4f49",
     "experiments": {
       "reactCompiler": true
+    },
+    "runtimeVersion": "1.1.4",
+    "updates": {
+      "url": "https://u.expo.dev/e5d30f54-2b04-473c-988f-4715f4946a01"
     }
   }
 }

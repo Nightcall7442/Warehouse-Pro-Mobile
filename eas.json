@@ -11,10 +11,12 @@
     },
     "preview": {
       "distribution": "internal",
+      "channel": "production",
       "android": { "buildType": "apk" }
     },
     "production": {
       "autoIncrement": true,
+      "channel": "production",
       "android": {
         "buildType": "app-bundle"
       },

@@ -79,7 +79,7 @@ describe("очередь визитов", () => {
       { id: "p", planId: 3, status: "visited", photoUri: "file:///cam/1.jpg", createdAt: at(1), synced: false, ownerId: 10 },
     ] });
     await useVisitQueue.getState().sync();
-    expect(apiMock.uploadFile).toHaveBeenCalledWith("data:file:///cam/1.jpg", "visits");
+    expect(apiMock.uploadFile).toHaveBeenCalledWith("data:file:///cam/1.jpg", "visits", expect.any(Function));
     // Время отметки — из очереди, чтобы визит стоял в журнале тогда, когда был.
     expect(apiMock.saveVisitPhoto).toHaveBeenCalledWith(3, "https://s3/visits/1.jpg", undefined, at(1));
     expect(apiMock.updatePlanStatus).not.toHaveBeenCalled();

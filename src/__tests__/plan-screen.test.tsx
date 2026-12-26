@@ -8,9 +8,12 @@
  *  • «Готово» на медленной связи уходило дважды.
  *  • Маршрут жил в памяти: приложение выгрузилось без связи — отмечать нечего.
  *  • План клал под ключ «Зарплаты» одно число — и «Зарплата» падала.
+ *  • Отмеченный уезжал вниз, на его место вставал следующий — и второе касание
+ *    закрывало его, ещё не посещённого.
  *  • Сбой связи внизу экрана читался как «Все магазины без задолженности».
  *
  * Нарочные поломки: убрать проверку running в useVisitMark — падает «дважды»;
+ * убрать meant у «Готово» — падает «встал под палец»;
  * выдать копию за другое число — падает «вчерашний маршрут»; вернуть
  * .then(r => r.totalSalary) в запрос — падает «зарплата».
  */
@@ -48,6 +51,7 @@ import { useAuthStore } from "../store/auth";
 import { useVisitQueue } from "../store/visit-queue";
 import { useOfflineStore } from "../store/offline";
 import { useLangStore } from "../i18n";
+import { IN_FLIGHT_MS } from "../hooks/useSteady";
 import { dayKey } from "../lib/dates";
 import PlanScreen from "../../app/(tabs)/plan";
 
@@ -58,6 +62,10 @@ const plan = (id: number, over: object = {}) => ({
   shopPhone: "+998 90 123 45 67", shopGpsLat: String(41 + id / 100), shopGpsLng: "69.2", shopPhotoUrl: null, ...over,
 });
 const settle = () => act(async () => { await new Promise(r => setTimeout(r, 30)); });
+/** Человек увидел, что строки встали иначе, и нажал уже по новой. */
+const clock = Date.now;
+let ahead = 0;
+const lookAgain = () => { ahead += IN_FLIGHT_MS; };
 
 function show(role = "agent") {
   useAuthStore.setState({ user: { id: 10, name: "Агент", role } as never, isAuthenticated: true } as never);
@@ -66,6 +74,8 @@ function show(role = "agent") {
 }
 
 beforeEach(async () => {
+  ahead = 0;
+  jest.spyOn(Date, "now").mockImplementation(() => clock() + ahead);
   await AsyncStorage.clear();
   for (const f of Object.values(mockRouter)) f.mockClear();
   useLangStore.setState({ lang: "ru" });
@@ -126,6 +136,23 @@ describe("визиты", () => {
     expect(screen.getByText("Все визиты пройдены")).toBeTruthy();
   });
 
+  it("следующий встал под палец — второе «Готово» его не закрывает, нажатое по нему закрывает", async () => {
+    api.getPlans.mockResolvedValue([plan(1), plan(2), plan(3)]);
+    show();
+    api.getPlans.mockImplementation(() => new Promise(() => {}));
+    await screen.findByText("1 · следующий визит");
+    fireEvent.click(screen.getAllByText("Готово")[0]);
+    expect(await screen.findByText("2 · следующий визит")).toBeTruthy();
+    for (const name of ["Готово", "Отложить", "Заказ"]) fireEvent.click(screen.getAllByText(name)[0]);
+    await settle();
+    expect(api.updatePlanStatus).toHaveBeenCalledTimes(1);
+    expect(mockRouter.push).not.toHaveBeenCalled();
+    lookAgain();
+    fireEvent.click(screen.getAllByText("Готово")[0]);
+    await waitFor(() => expect(api.updatePlanStatus).toHaveBeenCalledTimes(2));
+    expect(api.updatePlanStatus.mock.calls.map(c => c[0])).toEqual([1, 2]);
+  });
+
   it("«Отложить» не прячет визит насовсем: «Вернуть» — и он снова в плане", async () => {
     api.getPlans.mockResolvedValue([plan(1)]);
     show();
@@ -133,6 +160,7 @@ describe("визиты", () => {
     fireEvent.click(await screen.findByText("Отложить"));
     expect(await screen.findByText("Отложены")).toBeTruthy();
     expect(api.updatePlanStatus).toHaveBeenLastCalledWith(1, "skipped", expect.any(String));
+    lookAgain();
     fireEvent.click(screen.getByText("Вернуть"));
     expect(await screen.findByText("1 · следующий визит")).toBeTruthy();
     expect(api.updatePlanStatus).toHaveBeenLastCalledWith(1, "planned", expect.any(String));

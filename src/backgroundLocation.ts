@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { batteryPercent } from "./lib/battery";
 import { discoverGoogleless, isRough, knownGoogleless } from "./lib/fix";
+import { keepListening } from "./lib/keep-listening";
 import { markRunning, readGap } from "./lib/track-gap";
 import { flushPendingLocations, keepWorthy, sendPoints, sessionOwner, type PendingPoint } from "./lib/track-points";
 import { sendAll } from "./lib/send-all";
@@ -21,7 +22,7 @@ const TASK = "background-location-task";
   крышей склада второй запрос обычно не дожидается ответа. После провала связи
   приходит сразу вся пачка, поэтому берутся все точки, а не последняя.
 */
-TaskManager.defineTask(TASK, async ({ data, error }) => {
+async function take({ data, error }: TaskManager.TaskManagerTaskBody): Promise<void> {
   if (error) {
     if (__DEV__) console.error("Background location task error:", error);
     return;
@@ -51,7 +52,8 @@ TaskManager.defineTask(TASK, async ({ data, error }) => {
   // Связь есть — следом уходят заказы и отметки: у свёрнутого приложения часы
   // стоят, и сделанное в подвале ждало бы, пока телефон не достанут из кармана.
   if (reached) { await wakeSession(); await sendAll(); }
-});
+}
+TaskManager.defineTask(TASK, async body => { try { await take(body); } finally { await keepListening(); } });
 
 const options = (): Location.LocationTaskOptions => ({
   /*

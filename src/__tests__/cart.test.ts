@@ -4,7 +4,7 @@
  * было только закрыв окно, — двадцать позиций означали двадцать открытий.
  */
 import { readFileSync } from "fs";
-import { bumpLine, findScanned, cartSummary, stepDown, stepUp, type CartLine } from "../lib/cart";
+import { bumpLine, findScanned, fitStock, cartSummary, stepDown, stepUp, type CartLine } from "../lib/cart";
 
 const p = { id: 7, name: "Печенье", unitPrice: "12000", available: "50", unit: "pcs", code: "A-1", barcode: "4870001234567" };
 
@@ -73,6 +73,18 @@ describe("cartSummary", () => {
 });
 
 // Набор на шаге товаров, итог с «Далее», камера, «−» и «+» у строки заказа — new-order-steps.test.tsx.
+
+describe("взять сколько есть", () => {
+  const row = (productId: number, quantity: string, discount = "0") => ({ productId, name: `Товар ${productId}`, unitPrice: 100, quantity, discount, available: null });
+
+  it("лишнее — до остатка, чего нет вовсе — убрано; скидка, порядок и строки без остатка на месте", () => {
+    const lines = [row(1, "600", "5"), row(2, "2.5"), row(3, "4"), row(4, "9"), row(5, "7")];
+    const fit = fitStock(lines, new Map([[1, 147], [2, 2.5], [3, 0], [4, null]]));
+    expect(fit.map(l => [l.productId, l.quantity, l.discount])).toEqual([[1, "147", "5"], [2, "2.5", "0"], [4, "9", "0"], [5, "7", "0"]]);
+    // Нетронутая строка — та же самая: список не перерисовывается зря.
+    expect(fit[1]).toBe(lines[1]);
+  });
+});
 
 describe("цели касания", () => {
   it("«−» не уводит ниже единицы — убрать строку есть крестик; вес в полкило от «−» не растёт", () => {

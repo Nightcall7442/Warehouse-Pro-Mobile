@@ -23,9 +23,9 @@ import Notices from "../../app/notifications";
 import { settle, showScreen, signIn } from "../__mocks__/screen-doubles";
 
 const api = realApi as unknown as Record<"getNotifications" | "getNotificationCounts" | "markNotificationRead" | "markAllNotificationsRead", jest.Mock>;
-const now = new Date();
-const today = (h: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, h).toISOString();
-const list = [
+const today = (h: number) => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, h).toISOString(); };
+/** Собирается у каждой проверки заново: взятое при загрузке файла «сегодня» после полуночи — уже вчера. */
+const list = () => [
   { id: 5, type: "order", title: "Заказ ORD-9 доставлен", message: "Дилшод Маркет", titleUz: "ORD-9 yetkazildi", messageUz: null, isRead: false, link: "/orders/9", createdAt: today(3) },
   { id: 4, type: "payment", title: "Оплата получена", message: "Дилшод Маркет внёс 940 000 сум", isRead: false, link: null, createdAt: today(2) },
   { id: 3, type: "system", title: "Вам перенесли визит", message: null, isRead: true, link: "/agent/plans", createdAt: "2026-01-05T05:00:00Z" },
@@ -38,7 +38,7 @@ beforeEach(() => {
   useLangStore.setState({ lang: "ru" });
   useToastStore.setState({ toast: null });
   signIn("agent");
-  api.getNotifications.mockReset().mockResolvedValue({ items: list, hasMore: false });
+  api.getNotifications.mockReset().mockResolvedValue({ items: list(), hasMore: false });
   api.getNotificationCounts.mockReset().mockResolvedValue({ unread: 2, byType: {} });
   api.markNotificationRead.mockReset().mockResolvedValue({ success: true });
   api.markAllNotificationsRead.mockReset().mockResolvedValue({ success: true });
@@ -102,7 +102,7 @@ it("не загрузилось — причина и «Повторить»", a
   showScreen(<Notices />);
   await screen.findByText("Не удалось загрузить уведомления");
   expect(screen.queryByText("Уведомлений нет")).toBeNull();
-  api.getNotifications.mockResolvedValue({ items: list, hasMore: false });
+  api.getNotifications.mockResolvedValue({ items: list(), hasMore: false });
   fireEvent.click(screen.getByText("Повторить"));
   expect(await screen.findByText("Оплата получена")).toBeTruthy();
 });

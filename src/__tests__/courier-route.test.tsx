@@ -24,6 +24,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import Deliveries from "../../app/(tabs)/deliveries";
 import * as api from "../api";
 import { callPhone, openMap } from "../lib/outside";
+import { IN_FLIGHT_MS } from "../hooks/useSteady";
 import { FAIL_REASON_MAX } from "../lib/courier-route";
 import { useOfflineStore } from "../store/offline";
 import { useToastStore } from "../store/toast";
@@ -141,6 +142,22 @@ describe("точка", () => {
     expect(mockRouter.push).toHaveBeenLastCalledWith("/order/4");
     // Ни одна из них сама отметку не ставит.
     expect(marks()).toEqual([]);
+  });
+
+  it("«Взять в доставку» дважды: на месте кнопки встала «Доставлено» — второе касание её не нажимает", async () => {
+    const clock = Date.now;
+    let ahead = 0;
+    const time = jest.spyOn(Date, "now").mockImplementation(() => clock() + ahead);
+    await open(...assigned(1, 2));
+    press("stop-take-1");
+    await waitFor(() => expect(has("stop-done-1")).toBe(true));
+    await settle(5);
+    press("stop-done-1");
+    expect(mockRouter.push).not.toHaveBeenCalled();
+    ahead += IN_FLIGHT_MS;
+    press("stop-done-1");
+    expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/order/deliver", params: { id: "1" } });
+    time.mockRestore();
   });
 
   it("не взятую со склада не сдать и не вернуть", async () => {

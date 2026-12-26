@@ -11,7 +11,7 @@ import { skipToken, useQuery } from "@tanstack/react-query";
 import { getRepeatDraft, type AgentSummary, type Product, type Shop } from "../api";
 import { useT } from "../i18n";
 import { ask } from "../lib/ask";
-import { bumpLine, parseStock, putLine, stepDown, stepUp, type CartLine } from "../lib/cart";
+import { bumpLine, fitStock, parseStock, putLine, stepDown, stepUp, type CartLine } from "../lib/cart";
 import { formatQty } from "../lib/units";
 import { haptic } from "../lib/haptics";
 import { linePrice, lineTotalBeforeDiscount, orderTotals } from "../lib/order-money";
@@ -251,7 +251,17 @@ export function useNewOrder() {
 
   // Ноль на складе тоже ловится здесь. Неизвестный остаток не мешает: это не
   // «ноль», а проверку всё равно повторит сервер.
-  const short = lines.find(l => l.available != null && Number(l.quantity) > l.available);
+  const short = lines.filter(l => l.available != null && Number(l.quantity) > l.available);
+  /**
+   * Всю нехватку одним нажатием: у оптового магазина «как в прошлый раз» бывает
+   * больше остатка в каждой строке, и правили их по одной.
+   */
+  const takeWhatIs = () => {
+    setRaw(was => fitStock(was, new Map(lines.map(l => [l.productId, l.available]))));
+    haptic("success");
+    const gone = short.filter(l => Number(l.available) <= 0).map(l => l.name).join(", ");
+    if (gone) notify.info(t(`Нет на складе, убрано: ${gone}`, `Omborda yo'q, olib tashlandi: ${gone}`));
+  };
   // Новый магазин, который сервер отверг: заказ на него не уйдёт никогда.
   const shops = useShopQueue(s => s.shops);
   const shopsLoaded = useShopQueue(s => s.loaded);
@@ -259,7 +269,8 @@ export function useNewOrder() {
   /** Почему подтвердить нельзя — словами рядом с кнопкой, а не просто погасшей кнопкой. */
   const blocked = lines.length === 0 ? t("Добавьте хотя бы один товар", "Kamida bitta mahsulot qo'shing")
     : lines.length > LINES_MAX ? t(`В одном заказе до ${LINES_MAX} товаров — остальные оформите вторым`, `Bitta buyurtmada ${LINES_MAX} tagacha mahsulot — qolganini ikkinchisida rasmiylashtiring`)
-    : short ? t(`«${short.name}»: на складе ${formatQty(short.available!)}, в заказе ${formatQty(short.quantity)}`, `«${short.name}»: omborda ${formatQty(short.available!)}, buyurtmada ${formatQty(short.quantity)}`)
+    : short.length > 1 ? t(`Не хватает на складе: ${short.length} ${plural(short.length, "товар", "товара", "товаров")}`, `Omborda yetmaydi: ${short.length} ta tovar`)
+    : short.length > 0 ? t(`«${short[0].name}»: на складе ${formatQty(short[0].available!)}, в заказе ${formatQty(short[0].quantity)}`, `«${short[0].name}»: omborda ${formatQty(short[0].available!)}, buyurtmada ${formatQty(short[0].quantity)}`)
     : lines.some(l => !(Number(l.quantity) > 0)) ? t("Укажите количество больше нуля для каждого товара", "Har bir mahsulot uchun noldan katta miqdor kiriting")
     : lost ? t("Этот магазин сервер не принял — выберите другой", "Bu do'konni server qabul qilmadi — boshqasini tanlang")
     : null;
@@ -299,7 +310,7 @@ export function useNewOrder() {
     lines, values: useMemo(() => new Map(lines.map(l => [l.productId, Number(l.quantity || 0)])), [lines]),
     bump, put, step, drop,
     notes, setNotes, payWay, setPayWay, promisedAt, setPromisedAt, seller, setSeller,
-    total, before, units, blocked, sending, submit,
+    total, before, units, blocked, short: short.length > 0 && lines.length <= LINES_MAX, takeWhatIs, sending, submit,
   };
 }
 

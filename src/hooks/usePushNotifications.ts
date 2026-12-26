@@ -10,6 +10,7 @@ import { PUSH_ADDRESS_KEY } from "../lib/push-address";
 import { SecureStore } from "../storage";
 import { useAuthStore } from "../store/auth";
 import { useBrandingStore } from "../store/branding";
+import { AHEAD } from "./useTodayPlans";
 
 /** Канал Android, в который пишет и сервер (push-service.ts), и утреннее напоминание. */
 export const CHANNEL = "default";
@@ -85,7 +86,7 @@ export function openNotification(data: Record<string, unknown> | null | undefine
 function touchedBy(type: unknown): readonly QueryKey[] {
   const always: QueryKey[] = [["notifications"], ["notificationCounts"]];
   if (type === "delivery") return [...always, ["myDeliveries"]];
-  if (type === "plan") return [...always, ["plans"], ["supervisorPlans"]];
+  if (type === "plan") return [...always, ["plans"], [AHEAD], ["supervisorPlans"]];
   if (type === "salary.paid") return [...always, ["mySalary"], ["myPayouts"]];
   if (typeof type === "string" && type.startsWith("order")) return [...always, ["myOrders"], ["companyOrders"], ["orderCounts"], ["order"]];
   return always;

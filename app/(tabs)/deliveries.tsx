@@ -30,6 +30,7 @@ import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useRoute } from "../../src/hooks/useRoute";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
+import { unlessMoved, useSteady } from "../../src/hooks/useSteady";
 import { useT } from "../../src/i18n";
 import { ask } from "../../src/lib/ask";
 import { callPhone, openMap } from "../../src/lib/outside";
@@ -85,12 +86,17 @@ export default function DeliveriesScreen() {
     setPicked(null);
   };
 
-  const on = useMemo<StopHandlers>(() => ({
-    expand: setPicked, way: openMap, call: callPhone, fail: setFailFor,
-    open: order => router.push(`/order/${order.id}`),
-    take: order => { void takeOut(order); },
-    hand: (order, back) => router.push({ pathname: "/order/deliver", params: back ? { id: String(order.id), back: "1" } : { id: String(order.id) } }),
-  }), [router, takeOut]);
+  // Взяли точку — на её место встаёт следующая или «Доставлено» той же: второе касание их не нажимает.
+  const still = useSteady(rows.map(r => r.key).join(), `${picked} ${near?.join()}`);
+  const on = useMemo<StopHandlers>(() => {
+    const meant = unlessMoved(still);
+    return {
+      expand: setPicked, way: openMap, call: callPhone, fail: meant(setFailFor),
+      open: meant((order: Delivery) => router.push(`/order/${order.id}`)),
+      take: meant((order: Delivery) => { void takeOut(order); }),
+      hand: meant((order: Delivery, back?: boolean) => router.push({ pathname: "/order/deliver", params: back ? { id: String(order.id), back: "1" } : { id: String(order.id) } })),
+    };
+  }, [router, still, takeOut]);
 
   const askTakeAll = useCallback(() => {
     const n = toTake.length;

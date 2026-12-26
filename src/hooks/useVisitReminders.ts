@@ -8,7 +8,7 @@ import { dayKey, daysAgo } from "../lib/dates";
 import { walksVisits } from "../lib/tabs";
 import { useAuthStore } from "../store/auth";
 import { CHANNEL } from "./usePushNotifications";
-import { useTodayPlans } from "./useTodayPlans";
+import { AHEAD, useTodayPlans } from "./useTodayPlans";
 
 /**
  * Одно в день, а не «за полчаса до визита»: у плана есть только дата, времени в
@@ -27,7 +27,7 @@ const waiting = (plans: readonly Plan[] | undefined) => plans?.filter(p => p.sta
 /** Сколько визитов ждёт в этот день; undefined — неизвестно. */
 function useWaitingOn(day: string, enabled: boolean): number | undefined {
   const { data } = useQuery({
-    queryKey: ["plans", day],
+    queryKey: [AHEAD, day],
     queryFn: async () => { const r = await getPlans(undefined, day); return Array.isArray(r) ? r : []; },
     enabled, retry: false, staleTime: 60 * 60_000,
   });
