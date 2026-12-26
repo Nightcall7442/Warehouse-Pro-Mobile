@@ -18,12 +18,14 @@ import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
 import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
+import { useSteady } from "../../src/hooks/useSteady";
 import { useStickyHeads } from "../../src/hooks/useStickyHeads";
 import { useShopLights } from "../../src/hooks/useShopLights";
 import { useT } from "../../src/i18n";
 import { shopAreas, shopRows, type ShopRowItem, type ShopView } from "../../src/lib/shop-list";
 import { isOversight } from "../../src/lib/tabs";
 import { useAuthStore } from "../../src/store/auth";
+import { useMyPendingShops } from "../../src/store/shop-queue";
 import { useThemeColors } from "../../src/store/theme";
 import { Spacing, Typography } from "../../src/theme";
 import { PendingShops } from "../../src/components/PendingShops";
@@ -91,13 +93,18 @@ export default function ShopsScreen() {
 
   const open = useCallback((s: Shop) => router.push({ pathname: "/shop/[id]", params: { id: String(s.id) } }), [router]);
   const order = useCallback((s: Shop) => router.push({ pathname: "/order/new", params: { shopId: String(s.id), shopName: s.name ?? "" } }), [router]);
+  // Нашлось место — строки встают по близости; ушёл заведённый без связи — всё ниже поднялось.
+  const unsent = useMyPendingShops().length;
+  const still = useSteady(rows.length ? `${unsent} ${rows.map(r => r.key).join()}` : "", `${view} ${search}`);
+  const openStill = useCallback((s: Shop) => { if (still()) open(s); }, [still, open]);
+  const orderStill = useCallback((s: Shop) => { if (still()) order(s); }, [still, order]);
   // Мерчандайзер смотрит полки и заказов не оформляет.
-  const onOrder = role === "merchandiser" ? undefined : order;
+  const onOrder = role === "merchandiser" ? undefined : orderStill;
   const renderItem = useCallback(({ item }: { item: ShopRowItem }) => (
     item.type === "head"
       ? <AreaHead title={item.title} count={item.count} onRoute={item.route ? () => setSheet("route") : undefined} />
-      : <ShopRow shop={item.shop} km={item.km} light={lights.get(item.shop.id)?.light} first={item.first} last={item.last} onOpen={open} onOrder={onOrder} />
-  ), [lights, open, onOrder]);
+      : <ShopRow shop={item.shop} km={item.km} light={lights.get(item.shop.id)?.light} first={item.first} last={item.last} onOpen={openStill} onOrder={onOrder} />
+  ), [lights, openStill, onOrder]);
 
   const pickView = (next: ShopView) => {
     setPicked(next);
