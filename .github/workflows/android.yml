@@ -73,12 +73,16 @@ jobs:
       - name: Сборка APK
         env:
           EXPO_PUBLIC_API_URL: http://127.0.0.1:3100
-        run: bash scripts/ci-run.sh "Сборка APK" bash -c "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease --console=plain"
+        run: |
+          bash scripts/ci-run.sh "Сборка APK" bash -c "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease --console=plain"
+          node -p "require('./app.json').expo.runtimeVersion" > android/app/build/outputs/apk/release/runtime.txt
 
       - uses: actions/upload-artifact@v4
         with:
           name: apk-${{ matrix.as }}
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/release/runtime.txt
           retention-days: 3
 
       # Что приедет телефону в android-selfupdate.mjs: рабочая версия и та, что падает при запуске.
@@ -171,7 +175,7 @@ jobs:
           name: apk-now
           path: now
       - uses: actions/download-artifact@v4
-        if: matrix.check == 'update'
+        if: matrix.check == 'update' || matrix.check == 'selfupdate'
         with:
           name: apk-before
           path: before
@@ -197,6 +201,7 @@ jobs:
       - name: Телефон
         env:
           PHONE: ${{ matrix.phone }}
+          CHECK: ${{ matrix.check }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -233,7 +238,13 @@ jobs:
           adb shell input keyevent 82
           adb emu geo fix 69.2401 41.2995
           adb reverse tcp:3100 tcp:3100
-          adb install -r ${{ matrix.check == 'update' && 'before' || 'now' }}/app-release.apk
+          # Обновление приедет в APK, который уже у людей, — в нём его и проверяем.
+          # Поднят runtimeVersion — тому APK эту версию не предложат: берём свой.
+          FROM=now
+          if [ "$CHECK" = update ]; then FROM=before; fi
+          if [ "$CHECK" = selfupdate ] && cmp -s now/runtime.txt before/runtime.txt; then FROM=before; fi
+          echo "Ставим $FROM: runtimeVersion $(cat "$FROM/runtime.txt")"
+          adb install -r "$FROM/app-release.apk"
 
       - name: Проверка
         env:

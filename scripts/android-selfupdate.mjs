@@ -21,7 +21,8 @@
  *   UPDATES=<папка с версиями> node scripts/android-selfupdate.mjs agent <папка для снимков>
  *
  * В папке лежат new и broken — их, эмулятор и сервер готовит
- * .github/workflows/android.yml. Нужен DATABASE_URL.
+ * .github/workflows/android.yml. Он же ставит APK: тот, что уже у людей, если
+ * новая версия поедет к нему по воздуху. Нужен DATABASE_URL.
  */
 import { spawn } from "node:child_process";
 import { once } from "node:events";
