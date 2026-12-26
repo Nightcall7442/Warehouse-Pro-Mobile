@@ -19,6 +19,7 @@ import React from "react";
 import { act, renderHook } from "@testing-library/react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useTodayPlans } from "../hooks/useTodayPlans";
 import { useVisitReminders } from "../hooks/useVisitReminders";
 import { dayKey } from "../lib/dates";
 import { useAuthStore } from "../store/auth";
@@ -35,11 +36,13 @@ const days = (counts: Record<string, number | "нет связи">) => getPlans.
   if (n === "нет связи") throw new Error("Network Error");
   return Array.from({ length: n + 1 }, (_, i) => ({ id: i + 1, status: i < n ? "planned" : "visited", planDate: date }));
 });
+const settle = async () => { for (let i = 0; i < 4; i++) await act(async () => { await new Promise(r => setTimeout(r, 15)); }); };
 const run = async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const shown = renderHook(() => useVisitReminders(), { wrapper: ({ children }) => React.createElement(QueryClientProvider, { client }, children) });
-  for (let i = 0; i < 4; i++) await act(async () => { await new Promise(r => setTimeout(r, 15)); });
-  return shown;
+  const wrapper = ({ children }: { children: React.ReactNode }) => React.createElement(QueryClientProvider, { client }, children);
+  const shown = renderHook(() => useVisitReminders(), { wrapper });
+  await settle();
+  return { ...shown, client, wrapper };
 };
 const last = () => { const { identifier, content, trigger } = schedule.mock.calls.at(-1)[0]; return { identifier, body: content.body, day: dayKey(trigger.date), hour: trigger.date.getHours(), channelId: trigger.channelId }; };
 
@@ -106,6 +109,30 @@ describe("напоминание о визитах", () => {
     useAuthStore.setState({ user: null, isAuthenticated: false, isLoading: true });
     await run();
     expect(cancel).not.toHaveBeenCalled();
+  });
+
+  // Главную за день открывают сотню раз, а перечитывались с ней ещё три дня вперёд.
+  it("перечитали сегодняшний маршрут — следующие дни не тронуты", async () => {
+    at("2026-12-24T11:30:00");
+    days({ "2026-12-24": 5 });
+    const { client } = await run();
+    expect(getPlans).toHaveBeenCalledTimes(4);
+    await act(async () => { await client.invalidateQueries({ queryKey: ["plans"] }); });
+    expect(getPlans).toHaveBeenCalledTimes(5);
+  });
+
+  it("наутро связи нет — маршрут, спрошенный с вечера, на месте", async () => {
+    at("2026-12-24T20:00:00");
+    days({ "2026-12-24": 5, "2026-12-25": 3 });
+    const { unmount, wrapper } = await run();
+    unmount();
+    await AsyncStorage.clear();
+    at("2026-12-25T07:40:00");
+    days({ "2026-12-25": "нет связи" });
+    const { result } = renderHook(() => useTodayPlans(), { wrapper });
+    await settle();
+    expect(result.current).toMatchObject({ failed: false, staleAt: new Date("2026-12-24T20:00:00").getTime() });
+    expect(result.current.plans?.filter(p => p.status === "planned")).toHaveLength(3);
   });
 
   it("супервайзеру чужие визиты не считаются", async () => {

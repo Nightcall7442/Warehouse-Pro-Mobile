@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getPlans, type Plan } from "../api";
 import { useQueuedPlans } from "../lib/plan-queue";
 import type { VisitAction } from "../store/visit-queue";
@@ -7,6 +7,14 @@ import { useOfflineCopy } from "./useOfflineCopy";
 import { useToday } from "./useToday";
 
 interface DayPlans { day: string; plans: Plan[] }
+
+/**
+ * Визиты следующих дней — для утреннего напоминания (useVisitReminders), раз в час.
+ *
+ * Ключ свой: под общим «plans» главная, отметка визита и каждый заказ
+ * перечитывали вместе с сегодняшним маршрутом ещё три чужих дня.
+ */
+export const AHEAD = "plansAhead";
 
 export interface TodayPlans {
   /** undefined — показать ещё нечего: едет или не доехало. Пустой список — визитов нет. */
@@ -37,9 +45,13 @@ export interface TodayPlans {
  */
 export function useTodayPlans({ enabled = true, live = false }: { enabled?: boolean; /** Экран открыт: спрашивать раз в минуту. */ live?: boolean } = {}): TodayPlans {
   const day = useToday();
+  const qc = useQueryClient();
   const { data: fresh, isLoading, isError, dataUpdatedAt } = useQuery({
     queryKey: ["plans", day],
     queryFn: async () => { const r = await getPlans(); return Array.isArray(r) ? r : []; },
+    // Полночь прошла без связи — маршрут, спрошенный с вечера, уже здесь.
+    initialData: () => qc.getQueryData<Plan[]>([AHEAD, day]),
+    initialDataUpdatedAt: () => qc.getQueryState([AHEAD, day])?.dataUpdatedAt,
     retry: false,
     enabled,
     refetchInterval: live ? 60_000 : false,
