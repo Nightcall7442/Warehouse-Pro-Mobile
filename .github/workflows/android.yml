@@ -8,11 +8,12 @@
 # (scripts/android-walk.mjs) с настоящим сервером на засеве. Агент и директор
 # берут заказы (scripts/android-orders.mjs); агент оформляет заказ без связи и
 # закрывает приложение (scripts/android-work.mjs), едет с включённым слежением и
-# телефоном в кармане (scripts/android-track.mjs) и открывает приложение, которое
-# телефон закрыл сам (scripts/android-revive.mjs), а курьер сдаёт заказ с деньгами
-# без связи (scripts/android-courier.mjs). Поверх прежней версии с неотправленным
-# заказом новая ставится в scripts/android-update.mjs, а сама приезжает — и
-# возвращает прежнюю, если сломана, — в scripts/android-selfupdate.mjs.
+# телефоном в кармане (scripts/android-track.mjs), едет с навигатором, когда телефон
+# закрыл приложение сам, и открывает его (scripts/android-revive.mjs), а курьер
+# сдаёт заказ с деньгами без связи (scripts/android-courier.mjs). Поверх прежней
+# версии с неотправленным заказом новая ставится в scripts/android-update.mjs, а
+# сама приезжает — и возвращает прежнюю, если сломана, — в
+# scripts/android-selfupdate.mjs.
 #
 # Репозиторий открытый — минуты GitHub бесплатны. Прогон — около часа.
 name: Android
@@ -249,6 +250,10 @@ jobs:
           if [ "$CHECK" = selfupdate ] && cmp -s now/runtime.txt before/runtime.txt; then FROM=before; fi
           echo "Ставим $FROM: runtimeVersion $(cat "$FROM/runtime.txt")"
           adb install -r "$FROM/app-release.apk"
+          if [ "$CHECK" = revive ]; then
+            bash scripts/android/navigator/build.sh /tmp/navigator.apk
+            adb install -g /tmp/navigator.apk
+          fi
 
       - name: Проверка
         env:
