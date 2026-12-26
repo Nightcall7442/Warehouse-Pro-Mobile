@@ -132,6 +132,16 @@ describe("вкладка «Магазины»", () => {
     expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/shop/[id]", params: { id: "5" } });
   });
 
+  // «Ещё летит» длилось бы, пока часы не дойдут до прежнего мига: час кнопки молчали бы.
+  it("часы телефона перевели назад — строки нажимаются", async () => {
+    showScreen(<ShopsScreen />);
+    await waitFor(() => expect(cart("Ҳилол")).toBeTruthy());
+    act(() => { mockPlace.setState({ location: HERE }); });
+    now -= 3_600_000;
+    fireEvent.click(cart("Ҳилол"));
+    expect(mockRouter.push).toHaveBeenCalledTimes(1);
+  });
+
   it("заведённый без связи ушёл — всё ниже поднялось; своя буква в поиске — не перестановка", async () => {
     useShopQueue.setState({ shops: [{ localId: -1, input: { name: "Новый", address: "ул. 1" }, attempts: 0, createdAt: new Date(now).toISOString(), ownerId: 1 }] as never, loaded: true });
     showScreen(<ShopsScreen />);
