@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { batteryPercent } from "./lib/battery";
 import { discoverGoogleless, isRough, knownGoogleless } from "./lib/fix";
-import { keepListening, lookForWindow } from "./lib/keep-listening";
+import { keepListening } from "./lib/keep-listening";
 import { markRunning, readGap } from "./lib/track-gap";
 import { flushPendingLocations, keepWorthy, sendPoints, sessionOwner, type PendingPoint } from "./lib/track-points";
 import { sendAll } from "./lib/send-all";
@@ -54,7 +54,6 @@ async function take({ data, error }: TaskManager.TaskManagerTaskBody): Promise<v
   if (reached) { await wakeSession(); await sendAll(); }
 }
 TaskManager.defineTask(TASK, async body => { try { await take(body); } finally { await keepListening(); } });
-lookForWindow();
 
 const options = (): Location.LocationTaskOptions => ({
   /*

@@ -9,34 +9,21 @@
  * пустая, и так, пока Android не закроет приложение ещё раз
  * (github.com/expo/expo/issues/50060).
  *
- * Пока не закончена хоть одна задача, библиотека никого не забывает. Поэтому код,
- * поднятый точкой, первую свою задачу так и не заканчивает. Обычному запуску это
- * ни к чему: с незаконченной задачей часы приложения идут и в кармане, а это заряд.
+ * Пока не закончена хоть одна задача, библиотека никого не забывает. Поэтому
+ * первую свою задачу код не заканчивает никогда, кто бы его ни запустил: когда
+ * окно и точка приходят в одну секунду, кто был первым, не узнать. Заряда это не
+ * стоит: телефон отпускает задачу сам через пятнадцать секунд, а часы приложения
+ * в кармане стоят и с ней, и без неё.
  *
  * Совсем убрать это можно только в родной части, вместе с новым APK.
  */
-import { Platform, TurboModuleRegistry, type TurboModule } from "react-native";
+import { Platform } from "react-native";
 
-interface Phone extends TurboModule {
-  getCurrentAppState: (answer: (now: { app_state: string }) => void, failed: () => void) => void;
-}
+let kept = Platform.OS !== "android";
 
-let alone = false;
-let kept = false;
-
-/**
- * Открыто ли окно прямо сейчас. Спрашивается у телефона: AppState.currentState,
- * пока код запускается, ещё помнит прежнее — и у человека, открывшего приложение,
- * тоже бывает «background».
- */
-export function lookForWindow(): void {
-  if (Platform.OS !== "android") return;
-  TurboModuleRegistry.get<Phone>("AppState")?.getCurrentAppState(now => { alone = now.app_state !== "active"; }, () => {});
-}
-
-/** Последнее, чего ждёт каждая задача: отпускает сразу — кроме той одной, которую заканчивать нельзя. */
+/** Последнее, чего ждёт каждая задача: отпускает сразу — кроме самой первой, которую заканчивать нельзя. */
 export function keepListening(): Promise<void> {
-  if (!alone || kept) return Promise.resolve();
+  if (kept) return Promise.resolve();
   kept = true;
   return new Promise(() => {});
 }
