@@ -25,6 +25,9 @@ export const newOrders = () => sql(`SELECT o.id, o.shop_id, o.total, (SELECT COU
 /** Склад с запасом: «как в прошлый раз» у оптового магазина — сотни килограммов, а больше остатка приложение взять не даёт. */
 export const fullStock = () => sql(`UPDATE warehouse_stock SET current_stock = reserved + 9000, available = 9000 WHERE available > 0 AND available < 9000 AND tenant_id = (SELECT tenant_id FROM users WHERE id = ${me})`);
 
+/** Сколько точек слежения снято после этого мгновения и дошло. */
+export const pointsSince = when => Number(sql(`SELECT COUNT(*) FROM agent_locations WHERE agent_id = ${me} AND UNIX_TIMESTAMP(COALESCE(recorded_at, created_at)) > ${when / 1000}`)[0][0]);
+
 /** Связь: в подвале нет и сети, и сервера. Режим полёта — чтобы об этом знал сам телефон. */
 export async function connect(on) {
   if (!on) adb("reverse", "--remove", "tcp:3100");

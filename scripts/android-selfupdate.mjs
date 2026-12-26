@@ -12,6 +12,12 @@
  * Включает и возвращает версии родной код (expo-updates и modules/close-on-crash),
  * а проверки в браузере его не видят.
  *
+ * Два известных недостатка родной части APK 1.1.4 здесь жёлтые, а не красные: по
+ * воздуху их не исправить, только новым APK. Android 10 после сломанной версии
+ * может закрыть приложение ещё раз: прежняя начинает раньше, чем убрана сломанная,
+ * — и открывается со второго раза. А вернувшись сама, без перезапуска, прежняя не
+ * следит до следующего запуска: убирая сломанную, библиотека забывает и её.
+ *
  *   UPDATES=<папка с версиями> node scripts/android-selfupdate.mjs agent <папка для снимков>
  *
  * В папке лежат new и broken — их, эмулятор и сервер готовит
@@ -22,8 +28,8 @@ import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { came, job, openTab, order, PATIENT_S } from "./android/day.mjs";
 import { go, sleepScreen, startFrom, turnOn, wakeScreen } from "./android/gps.mjs";
-import { adb, APP, byId, finish, front, inside, keep, press, reach, say, screen, see, shell, shot, signIn, sleep, start, tabsOf, tap, trouble } from "./android/phone.mjs";
-import { connect, fullStock, me, newOrders, sql } from "./android/server.mjs";
+import { adb, APP, byId, finish, front, inside, keep, press, reach, ROLE, say, screen, see, shell, shot, signIn, sleep, start, tabsOf, tap, trouble } from "./android/phone.mjs";
+import { connect, fullStock, newOrders, pointsSince } from "./android/server.mjs";
 
 const updates = spawn(process.execPath, [fileURLToPath(new URL("android/update-server.mjs", import.meta.url)), process.env.UPDATES ?? "update"], { stdio: ["ignore", "pipe", "inherit"] });
 process.on("exit", () => updates.kill());
@@ -84,16 +90,17 @@ async function comesBack(number, tries) {
     keep(`${how}-${number}-${i}.txt`, shell("logcat -d -v time -t 4000 *:W"));
     if (how === "стоит") { inside(how); throw new Error("после сломанной версии приложение стоит и не открывается"); }
     say(`  ? закрылась, раз ${i}`);
+    console.log(`::warning title=${ROLE}: после сломанной версии::Приложение закрылось, прежняя (${number}) откроется со следующего раза.`);
   }
   throw new Error("после сломанной версии приложение закрывается");
 }
 
 /** В пути, с погашенным экраном: точка, снятая уже после этой минуты. */
 async function tracked(what) {
-  const since = Math.round(Date.now() / 1000);
+  const since = Date.now();
   const wheels = setInterval(go, 3000);
   sleepScreen();
-  await came(`точка слежения ${what}`, () => Number(sql(`SELECT COUNT(*) FROM agent_locations WHERE agent_id = ${me} AND UNIX_TIMESTAMP(COALESCE(recorded_at, created_at)) > ${since}`)[0][0]) > 0, 6 * 60);
+  await came(`точка слежения ${what}`, () => pointsSince(since) > 0, 6 * 60);
   clearInterval(wheels);
   await wakeScreen();
   await start();
@@ -191,10 +198,11 @@ if (first) {
     await offered("9.9.12");
     // Закрыто совсем: до нас приложение не заведёт никто, и разбираться ему уже с окном.
     shell(`am force-stop ${APP}`);
-    await comesBack("9.9.11", 1);
+    await comesBack("9.9.11", 2);
   });
-  if (riding) await job("слежение после возврата к прежней", () => tracked("после возврата к прежней версии"));
+  if (riding) await job("слежение после возврата к прежней и нового запуска", async () => { await reopen(); await tracked("после возврата к прежней версии"); });
   keep("updates.txt", shell("logcat -d -v time -s dev.expo.updates"));
+  keep("tasks.txt", shell("logcat -d -v time -s TaskService"));
   keep("log.txt", shell("logcat -d -v time -t 3000 *:W"));
 }
 finish(Boolean(first));
