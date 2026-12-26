@@ -15,7 +15,8 @@
  * недавних. Нужны эмулятор и сервер, как у обхода (android-walk.mjs), и
  * DATABASE_URL — точки считаются там, где их увидит руководитель.
  */
-import { adb, APP, back, byId, fell, finish, height, inside, keep, name, press, say, screen, see, shell, shot, signIn, sleep, start, trouble, width } from "./android/phone.mjs";
+import { go, openGps, road, sleepScreen, turnOn, wakeScreen } from "./android/gps.mjs";
+import { APP, fell, finish, height, keep, say, screen, shell, shot, signIn, sleep, start, trouble, width } from "./android/phone.mjs";
 import { connect, me, sql } from "./android/server.mjs";
 
 /** Обещано «в пути — раз в две минуты»; столько молчать уже нельзя. */
@@ -28,19 +29,6 @@ const MINUTE = Number(process.env.MINUTE_MS ?? 60_000);
 
 const [[already]] = sql("SELECT COALESCE(MAX(id), 0) FROM agent_locations");
 
-// ── Дорога ─────────────────────────────────────────────────────────────
-
-/** Где телефон был на самом деле: с этим сверяются точки. */
-const road = [];
-let at = { lat: 41.2995, lng: 69.2401 };
-let stuck = false;
-/** Тридцать метров на северо-восток раз в три секунды — 36 км/ч. */
-function go() {
-  const m = 30 / Math.SQRT2;
-  at = { lat: at.lat + m / 111_320, lng: at.lng + m / (111_320 * Math.cos(at.lat * Math.PI / 180)) };
-  try { adb("emu", "geo", "fix", at.lng.toFixed(6), at.lat.toFixed(6)); } catch (e) { if (!stuck) trouble("эмулятор не едет", ["слежение"], String(e)); stuck = true; }
-  road.push({ t: Date.now(), ...at });
-}
 const metres = (a, b) => Math.round(Math.hypot((a.lat - b.lat) * 111_320, (a.lng - b.lng) * 111_320 * Math.cos(a.lat * Math.PI / 180)));
 
 /** Точки этой поездки по времени съёмки; off — на сколько метров мимо того места, где телефон был. */
@@ -60,57 +48,11 @@ async function ride(what, minutes) {
 
 // ── Телефон ────────────────────────────────────────────────────────────
 
-/** Кнопки окон системы: «При использовании приложения», «Разрешить всегда», «ОК» у Google. */
-const ALLOW = /permission_allow_foreground_only_button$|permission_allow_button$/;
-const ALWAYS = /allow_always_radio_button$/;
-
-async function openGps() {
-  for (let i = 0; i < 4; i++) {
-    const ui = await screen(1500);
-    const tile = ui.find(n => n.press && n.pkg === APP && n.w < width * 0.6 && (n.desc === "GPS" || n.words.includes("GPS")));
-    if (tile) { press(tile); return screen(1500); }
-    shell(`input swipe ${width / 2} ${Math.round(height * 0.7)} ${width / 2} ${Math.round(height * 0.35)} 300`);
-  }
-  return [];
-}
-
-/** Как человек: плитка «GPS», переключатель, «Разрешаю», окна системы. */
-async function turnOn() {
-  let ui = await openGps();
-  // Пока согласие читается с диска, переключатель есть, но не нажимается.
-  const track = await see(n => n.press && byId("gps-track")(n));
-  if (!track) { trouble("нет переключателя слежения", ["GPS"], ui.map(n => n.text).filter(Boolean).join("\n")); return false; }
-  press(track);
-  let chosen = false;
-  for (let i = 0; i < 25; i++) {
-    ui = await screen(800);
-    if (ui.some(n => n.text === "Слежение работает")) { shot(["слежение включено"]); return true; }
-    const button = ui.find(n => n.press && n.pkg === APP && name(n).startsWith("Разрешаю"))
-      ?? ui.find(n => ALLOW.test(n.id))
-      ?? ui.find(n => n.pkg === "com.google.android.gms" && n.id === "android:id/button1");
-    const always = ui.find(n => ALWAYS.test(n.id));
-    if (!button && !always) {
-      const same = i % 8 === 7 && ui.find(n => n.press && byId("gps-track")(n));
-      if (same) { say("  ? переключатель не ответил, нажимаем ещё раз"); shot(["переключатель не ответил"]); inside(`не ответил ${i}`); press(same); }
-      continue;
-    }
-    shot(["вопрос", name(button ?? always)]);
-    // «Разрешить всегда» — страница настроек: выбрал и вернулся сам.
-    if (always) { if (chosen) back(); else press(always); chosen = true; } else press(button);
-  }
-  shot(["не включилось"]);
-  trouble("слежение не включилось", ["GPS"], ui.map(n => n.text).filter(Boolean).join("\n"));
-  return false;
-}
-
 /** Уведомление службы Android показывает не сразу: с двенадцатой версии — секунд через десять. */
 async function noticed() {
   for (let i = 0; i < 12; i++) { if (shell("dumpsys notification --noredact").includes("Слежение включено")) return true; await sleep(2500); }
   return false;
 }
-
-const sleepScreen = () => { shell("input keyevent 3"); shell("input keyevent 223"); };
-const wakeScreen = async () => { shell("input keyevent 224"); await sleep(800); shell("wm dismiss-keyguard"); await sleep(1200); };
 
 /** Приложение в списке недавних: осталось ли, и номер его задачи. */
 const recent = () => shell("dumpsys activity recents").split("\n").find(l => /Recent #\d+/.test(l) && l.includes(APP));

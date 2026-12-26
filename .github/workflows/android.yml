@@ -1,6 +1,6 @@
 # Приложение на настоящем Android: вход каждой ролью, обход всех экранов, заказы
 # агента и директора каждой дверью, рабочий день агента и рейс курьера без связи,
-# поездка со слежением, установка поверх прежней версии.
+# поездка со слежением, установка поверх прежней версии, обновление без установки.
 #
 # Проверки в ci.yml идут в браузере и падений самого телефона не видят. Так
 # директору и ушёл APK 1.1.0, который закрывался на вкладке «Заказы». Здесь
@@ -10,15 +10,18 @@
 # закрывает приложение (scripts/android-work.mjs) и едет с включённым слежением и
 # телефоном в кармане (scripts/android-track.mjs), а курьер сдаёт заказ с деньгами
 # без связи (scripts/android-courier.mjs). Поверх прежней версии с неотправленным
-# заказом новая ставится в scripts/android-update.mjs.
+# заказом новая ставится в scripts/android-update.mjs, а сама приезжает — и
+# возвращает прежнюю, если сломана, — в scripts/android-selfupdate.mjs.
 #
 # Репозиторий открытый — минуты GitHub бесплатны. Прогон — около часа.
 name: Android
 
 on:
+  push:
+    branches: [feature/self-update]
   pull_request:
     branches: [master]
-    paths: ["app/**", "src/**", "plugins/**", "assets/**", "app.json", "index.js", "package-lock.json", "scripts/android*", "scripts/android/**", ".github/workflows/android.yml"]
+    paths: ["app/**", "src/**", "plugins/**", "modules/**", "assets/**", "app.json", "index.js", "package-lock.json", "scripts/android*", "scripts/android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -31,7 +34,7 @@ permissions:
 env:
   # Сборка, которая сейчас стоит у людей: с неё и проверяется обновление.
   # Раздали новую — впишите сюда её коммит.
-  SHIPPED: 5132a11a4d4d1ab8063124e173f90453c363efeb
+  SHIPPED: 7e377fe518049479cf27e5ff66c807bb5d186a8e
 
 jobs:
   apk:
@@ -57,13 +60,17 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
 
-      # Тот же проект, что собирает Expo, с двумя отличиями для эмулятора: он
-      # x86_64 (телефонам этот набор не вкладываем) и ходит на сервер по http.
+      # Тот же проект, что собирает Expo, с тремя отличиями для эмулятора: он
+      # x86_64 (телефонам этот набор не вкладываем), ходит на сервер по http и
+      # новую версию спрашивает у scripts/android/update-server.mjs: с настоящего
+      # сервера обновлений приехал бы код, который ходит на живой сайт.
       - name: Проект Android
         run: |
           npx expo prebuild --platform android --no-install
           sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
           grep -c 'usesCleartextTraffic="true"' android/app/src/main/AndroidManifest.xml
+          sed -i 's#https://u\.expo\.dev/[^"]*#http://127.0.0.1:3200/manifest#' android/app/src/main/AndroidManifest.xml
+          if grep -rn 'u\.expo\.dev' android/app/src/main; then echo "::error::приложение спросит настоящий сервер обновлений"; exit 1; fi
 
       - name: Сборка APK
         env:
@@ -74,6 +81,23 @@ jobs:
         with:
           name: apk-${{ matrix.as }}
           path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 3
+
+      # Что приедет телефону в android-selfupdate.mjs: рабочая версия и та, что падает при запуске.
+      - name: Новая и сломанная версии
+        if: matrix.as == 'now'
+        env:
+          EXPO_PUBLIC_API_URL: http://127.0.0.1:3100
+        run: |
+          pack() { npx expo export --platform android --output-dir "update/$1" && npx expo config --type public --json > "update/$1/app.json"; }
+          pack new
+          echo 'throw new Error("сломанная версия");' > index.js
+          pack broken
+      - uses: actions/upload-artifact@v4
+        if: matrix.as == 'now'
+        with:
+          name: updates
+          path: update
           retention-days: 3
 
   walk:
@@ -102,6 +126,8 @@ jobs:
           - { check: work, role: agent, phone: usual }
           - { check: track, role: agent, phone: usual }
           - { check: update, role: agent, phone: usual }
+          - { check: selfupdate, role: agent, phone: usual }
+          - { check: selfupdate, role: agent, phone: old }
           - { check: courier, role: courier, phone: usual }
           - { check: walk, role: ceo, phone: usual }
           - { check: walk, role: agent, phone: usual }
@@ -151,6 +177,11 @@ jobs:
         with:
           name: apk-before
           path: before
+      - uses: actions/download-artifact@v4
+        if: matrix.check == 'selfupdate'
+        with:
+          name: updates
+          path: update
 
       # Тот же путь, что у съёмки «Справки» в репозитории сервера.
       - name: Сервер с засевом

@@ -1,8 +1,9 @@
 /**
  * Дела человека на настоящем телефоне: общее у рабочего дня агента
- * (android-work.mjs) и рейса курьера (android-courier.mjs).
+ * (android-work.mjs), рейса курьера (android-courier.mjs) и новой версии
+ * (android-selfupdate.mjs).
  */
-import { APP, back, fell, name, press, say, screen, shell, shot, sleep, start, tabsOf, trouble } from "./phone.mjs";
+import { APP, back, byId, fell, name, press, pressRow, reach, say, screen, see, settled, shell, shot, sleep, start, tabsOf, tap, trouble } from "./phone.mjs";
 
 /** Пока приложение открыто, накопленное пробует уйти раз в полминуты, потом в минуту, в две. */
 export const PATIENT_S = 150;
@@ -42,4 +43,28 @@ export async function openTab(title, tries = 20) {
     if (i % 5 === 0) back();
   }
   throw new Error(`на экране нет вкладки «${title}»`);
+}
+
+const SHOP = byId(/^order-shop-\d+$/), GOODS = byId(/^(like-last-time|add-\d+)$/);
+const number = n => n.id.match(/\d+/)[0];
+
+/** Заказ со вкладки «Заказы» — в магазин, которого нет в busy: взятый туда же и попадёт. */
+export async function order(what, busy) {
+  await openTab("Заказы");
+  await tap("Новый заказ", byId("orders-new"));
+  if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
+  await settled(SHOP);
+  const free = await reach("магазин не из плана", n => SHOP(n) && !busy.has(number(n)));
+  const [shop] = await settled(byId(free.id));
+  if (!shop) throw new Error("магазин уехал с экрана");
+  busy.add(number(shop));
+  await pressRow("магазин", byId(shop.id), GOODS);
+  await see(GOODS, 30);
+  await pressRow("товары", GOODS, byId("picker-done"));
+  await tap("Далее", byId("picker-done"));
+  if (!(await see(byId("order-submit")))) throw new Error("на экране нет «Подтвердить заказ»");
+  shot([what, "проверка"]);
+  await tap("Подтвердить заказ", byId("order-submit"));
+  for (let i = 0; i < 25 && (await screen(700)).some(byId("order-submit")); i++) if (i === 24) throw new Error("заказ не ушёл с экрана");
+  shot([what, "отправлен"]);
 }
