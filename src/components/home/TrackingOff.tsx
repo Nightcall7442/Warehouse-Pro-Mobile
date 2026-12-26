@@ -21,7 +21,7 @@ export function TrackingOff() {
       <Group>
         <Row testID="tracking-off" lead={<IconTile icon="navigation" tone="amber" />} chevron
           title={t("Слежение выключено", "Kuzatuv o'chirilgan")}
-          subtitle={t("Руководитель не видит вас на карте", "Rahbar sizni xaritada ko'rmayapti")}
+          subtitle={t("Руководитель не видит вас на карте", "Rahbar sizni xaritada ko'rmayapti")} subtitleLines={2}
           onPress={() => router.push("/(tabs)/gps")} />
       </Group>
     </FadeInItem>

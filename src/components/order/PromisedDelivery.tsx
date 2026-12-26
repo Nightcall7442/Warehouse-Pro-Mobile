@@ -89,7 +89,7 @@ export function PromisedDelivery({
 
   return (
     <View style={{ gap: Spacing.sm }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm, minHeight: 32, paddingHorizontal: Spacing.xs }}>
+      <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: Spacing.sm, minHeight: 32, paddingHorizontal: Spacing.xs }}>
         <Text accessibilityRole="header" style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.lg, color: colors.text.primary }}>{t("Обещанный срок", "Va'da qilingan muddat")}</Text>
         {onOpen ? (
           <PressableScale testID="promise-open" onPress={onOpen} haptic="light" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={value ? t("Перенести обещанный срок", "Va'da muddatini ko'chirish") : t("Назвать срок доставки", "Yetkazish muddatini aytish")} style={{ marginLeft: "auto", minHeight: 32, justifyContent: "center" }}>
