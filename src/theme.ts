@@ -321,13 +321,13 @@ export function updateColors(isDark: boolean) {
 
 // ── Typography ────────────────────────────────────────────────────────────────
 export const Typography = {
-  fontDisplay: "Manrope_800ExtraBold",
-  fontBody: "Manrope_400Regular",
-  fontRegular: "Manrope_400Regular",
-  fontMedium: "Manrope_500Medium",
-  fontSemibold: "Manrope_600SemiBold",
-  fontBold: "Manrope_700Bold",
-  fontExtraBold: "Manrope_800ExtraBold",
+  fontDisplay: "ManropeUz_800ExtraBold",
+  fontBody: "ManropeUz_400Regular",
+  fontRegular: "ManropeUz_400Regular",
+  fontMedium: "ManropeUz_500Medium",
+  fontSemibold: "ManropeUz_600SemiBold",
+  fontBold: "ManropeUz_700Bold",
+  fontExtraBold: "ManropeUz_800ExtraBold",
   /*
     Ставится там, где цифры выравниваются по колонкам: артикулы, счётчики
     визитов, суммы, координаты. Взят только обычный: полужирного начертания

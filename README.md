@@ -134,7 +134,7 @@ flowchart TB
 | Хранилище | Secure Store (сессия), AsyncStorage (очереди, копии каталога, черновики) |
 | Устройство | expo-location + task-manager, expo-camera, expo-local-authentication, expo-notifications, expo-battery |
 | Карты | Яндекс.Карты в WebView (ключ — `EXPO_PUBLIC_YANDEX_MAPS_API_KEY`) |
-| Шрифты | Manrope, JetBrains Mono — с кириллицей |
+| Шрифты | Manrope с дорисованными Ғ, Қ, Ҳ (`assets/fonts`), JetBrains Mono |
 | Проверки | Jest (jest-expo, jsdom), Testing Library |
 | Сборка | EAS Build, TypeScript 6 |
 
@@ -237,6 +237,7 @@ npm run publish:update  # собрать обновление и провери�
 │   └── __tests__/           проверки
 ├── modules/close-on-crash/  своё на Kotlin: грубая ошибка закрывает приложение, а не оставляет пустой экран
 ├── assets/brand/            логотип, значки, заставка
+├── assets/fonts/            Manrope с узбекскими буквами, их рисует scripts/fonts/uzbek-letters.mjs
 ├── docs/store-release.md    публикация в Google Play и App Store
 ├── app.json · eas.json      конфигурация Expo и профили сборки
 └── .github/workflows/ci.yml

@@ -14,17 +14,20 @@ import { AppState, Keyboard, Platform, View, type AppStateStatus } from "react-n
   каждое слово подменялось системным шрифтом — молча, без единой ошибки, и
   оттого незаметно. У обоих новых кириллица родная.
 
-  Каждое начертание — своим путём: из общего файла в установочный пакет ехали
-  все шестнадцать. На Android они вшиты в само приложение (app.json, expo-font),
-  и ждать их при запуске не приходится.
+  Узбекских Ғ, Қ, Ҳ в Manrope нет — та же подмена, только в одной букве слова:
+  «Хонқа». Они дорисованы в assets/fonts (scripts/fonts/uzbek-letters.mjs).
+
+  В APK вшит прежний Manrope, без этих букв; новый приезжает с обновлением и
+  читается при запуске. Собираете следующий APK — впишите assets/fonts в app.json
+  (expo-font) вместо него: вшитый ждать не приходится.
 */
 import { useFonts } from "expo-font";
-import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
-import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
-import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
-import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
-import { Manrope_800ExtraBold } from "@expo-google-fonts/manrope/800ExtraBold";
 import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
+import ManropeUz_400Regular from "../assets/fonts/ManropeUz_400Regular.ttf";
+import ManropeUz_500Medium from "../assets/fonts/ManropeUz_500Medium.ttf";
+import ManropeUz_600SemiBold from "../assets/fonts/ManropeUz_600SemiBold.ttf";
+import ManropeUz_700Bold from "../assets/fonts/ManropeUz_700Bold.ttf";
+import ManropeUz_800ExtraBold from "../assets/fonts/ManropeUz_800ExtraBold.ttf";
 import { useAuthStore } from "../src/store/auth";
 import { useOfflineStore } from "../src/store/offline";
 import { useVisitQueue } from "../src/store/visit-queue";
@@ -166,7 +169,7 @@ export default function RootLayout() {
   const [dressed, setDressed] = useState(false);
 
   const [fontsLoaded, fontsFailed] = useFonts({
-    Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold,
+    ManropeUz_400Regular, ManropeUz_500Medium, ManropeUz_600SemiBold, ManropeUz_700Bold, ManropeUz_800ExtraBold,
     JetBrainsMono_400Regular,
   });
 

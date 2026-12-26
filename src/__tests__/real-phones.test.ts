@@ -17,7 +17,7 @@ const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8").re
 const walk = (dir: string): string[] => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(f =>
   f.isDirectory() ? (/^__/.test(f.name) ? [] : walk(`${dir}/${f.name}`)) : /\.tsx?$/.test(f.name) ? [`${dir}/${f.name}`] : []);
 const code = [...walk("app"), ...walk("src"), "index.js"].map(file => ({ file, text: read(file) }));
-const app = JSON.parse(read("app.json")).expo as { plugins: (string | [string, Record<string, unknown>])[] };
+const app = JSON.parse(read("app.json")).expo as { version: string; runtimeVersion: string; plugins: (string | [string, Record<string, unknown>])[] };
 const plugin = (name: string) => (app.plugins.find(p => Array.isArray(p) && p[0] === name) as [string, never] | undefined)?.[1];
 
 describe("в установочный файл едет только нужное", () => {
@@ -32,16 +32,20 @@ describe("в установочный файл едет только нужно�
   it("каждый модуль из зависимостей кому-то нужен", () => {
     /** Нужны не нам, а expo-router и стенду в браузере. */
     const forOthers = ["expo-linking", "react-native-screens", "react-dom", "react-native-web", "react-refresh"];
-    const all = [...code.map(f => f.text), read("app.json"), read("babel.config.js"), read("metro.config.js")].join("\n");
+    const all = [...code.map(f => f.text), read("app.json").replace(/node_modules\//g, ""), read("babel.config.js"), read("metro.config.js")].join("\n");
     const names = Object.keys(JSON.parse(read("package.json")).dependencies as object);
     expect(names.filter(n => !forOthers.includes(n) && !new RegExp(`["']${n.replace(/[/.]/g, "\\$&")}(/[^"']*)?["']`).test(all))).toEqual([]);
   });
 
-  it("на Android вшиты ровно те шрифты, которых ждёт запуск", () => {
+  // Новый шрифт может приехать с обновлением: тогда он лежит в assets/fonts и
+  // читается при запуске. В новый же APK (версия равна runtimeVersion) вшит каждый.
+  it("на Android вшиты ровно те шрифты, которых ждёт запуск, — кроме приехавших с обновлением", () => {
     const fonts = (plugin("expo-font") as unknown as { android: { fonts: string[] } }).android.fonts;
     for (const font of fonts) expect(fs.existsSync(path.join(root, font))).toBe(true);
-    const wanted = [.../useFonts\(\{([^}]*)\}/.exec(read("app/_layout.tsx"))![1].matchAll(/\w+/g)].map(m => m[0]);
-    expect(fonts.map(f => path.basename(f, ".ttf")).sort()).toEqual(wanted.sort());
+    const inApk = fonts.map(f => path.basename(f, ".ttf")).sort();
+    const wanted = [.../useFonts\(\{([^}]*)\}/.exec(read("app/_layout.tsx"))![1].matchAll(/\w+/g)].map(m => m[0]).sort();
+    if (app.version === app.runtimeVersion) expect(inApk).toEqual(wanted);
+    else expect(wanted.filter(name => !inApk.includes(name) && !fs.existsSync(path.join(root, "assets/fonts", `${name}.ttf`)))).toEqual([]);
   });
 });
 
