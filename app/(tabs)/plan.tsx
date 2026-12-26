@@ -17,6 +17,7 @@ import { useScreenFocused } from "../../src/hooks/useScreenFocused";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
 import { useShopFacts } from "../../src/hooks/useShopFacts";
+import { useSteady } from "../../src/hooks/useSteady";
 import { useTodayPlans } from "../../src/hooks/useTodayPlans";
 import { useVisitMark } from "../../src/hooks/useVisitMark";
 import { useT } from "../../src/i18n";
@@ -81,25 +82,28 @@ export default function PlanScreen() {
     setPicked(null);
   };
 
+  // Отметили визит — на его место встал следующий: второе касание того же «Готово» его не закрывает.
+  const still = useSteady(rows.map(r => r.key).join(), `${picked} ${order?.join()}`);
   const on = useMemo<VisitHandlers>(() => {
+    const meant = (act: (plan: Plan) => void) => (plan: Plan) => { if (still()) act(plan); };
     const shop = (plan: Plan) => { if (plan.shopId) router.push({ pathname: "/shop/[id]", params: { id: String(plan.shopId) } }); };
-    const common = { expand: setPicked, shop, way: openMap, call: callPhone, postpone: (p: Plan) => { void mark(p, "skipped"); }, restore: (p: Plan) => { setPicked(p.id); void mark(p, "planned"); } };
+    const common = { expand: setPicked, shop, way: openMap, call: callPhone, postpone: meant(p => { void mark(p, "skipped"); }), restore: meant(p => { setPicked(p.id); void mark(p, "planned"); }) };
     if (isMerchandiser) {
       /*
         «Готово» у мерчандайзера — это отчёт: фото полки, чек-лист, заметки.
         Кнопка ставила «посещён» без ничего: роль не производила ни одного
         отчёта, а KPI считал визиты сделанными.
       */
-      return { ...common, done: p => router.push({ pathname: "/merchandiser/visit", params: { planId: String(p.id), shopId: String(p.shopId ?? ""), shopName: p.shopName ?? t("Магазин", "Do'kon") } }) };
+      return { ...common, done: meant(p => router.push({ pathname: "/merchandiser/visit", params: { planId: String(p.id), shopId: String(p.shopId ?? ""), shopName: p.shopName ?? t("Магазин", "Do'kon") } })) };
     }
     return {
       ...common,
-      order: p => router.push({ pathname: "/order/new", params: { shopId: String(p.shopId ?? ""), shopName: p.shopName ?? "" } }),
+      order: meant(p => router.push({ pathname: "/order/new", params: { shopId: String(p.shopId ?? ""), shopName: p.shopName ?? "" } })),
       // Без заказа — сначала причина: отметка (и снимок) уходит вместе с ней.
-      done: p => ask(p, choice => { void mark(p, "visited", choice); }),
-      photo: p => ask(p, choice => { void markWithPhoto(p, choice); }),
+      done: meant(p => ask(p, choice => { void mark(p, "visited", choice); })),
+      photo: meant(p => ask(p, choice => { void markWithPhoto(p, choice); })),
     };
-  }, [ask, isMerchandiser, mark, markWithPhoto, router, t]);
+  }, [ask, isMerchandiser, mark, markWithPhoto, router, still, t]);
 
   const renderItem = useCallback(({ item }: { item: PlanItem }) => {
     if (item.type === "head") return <PartHead part={item.part} count={item.count} onRoute={item.part === "ahead" && points.length > 1 ? () => openMap(routeLink(points)) : undefined} />;
