@@ -55,13 +55,15 @@ function showHome(role: string) {
   return render(<QueryClientProvider client={client}><Home /></QueryClientProvider>);
 }
 
-const now = new Date();
+/** «Сейчас» — своё у каждой проверки: взятое при загрузке файла, оно после полуночи оставалось вчерашним. */
+let now = new Date();
 const order = (over: object) => ({ id: 1, orderNumber: "ORD-1", shopName: "Навруз", total: "100000", status: "new", createdAt: now.toISOString(), ...over });
 const debt = (shopId: number, remaining: string) => ({ orderId: shopId * 10 + remaining.length, orderNumber: "x", shopId, shopName: "м", remaining, total: remaining, paid: "0" });
 const plan = (id: number, status: string) => ({ id, planDate: "2026-12-23", status, shopId: id, shopName: `Точка ${id}`, shopAddress: "улица", visitedAt: status === "visited" ? now.toISOString() : null });
 
 beforeAll(() => { require("../../app/(tabs)/index"); }, 60_000);
 beforeEach(async () => {
+  now = new Date();
   // Маршрут откладывается на телефон — между проверками память должна быть чистой.
   await AsyncStorage.clear();
   mockRouter.push.mockClear();

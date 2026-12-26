@@ -39,7 +39,9 @@ const SUGAR = { id: 7, name: "Сахар 1 кг", unitPrice: "9000.00", availabl
 const LINE = { productId: 7, name: "Сахар 1 кг", unitPrice: 9000, quantity: "12", discount: "0", available: 100, unit: "kg" };
 const WHY = "Недостаточно «Сахар 1 кг»: осталось 8";
 /** Завтра в полдень: «через 26 часов» поздним вечером — уже послезавтра. */
-const TOMORROW = (() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(12, 0, 0, 0); return d.toISOString(); })();
+const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(12, 0, 0, 0); return d.toISOString(); };
+/** Своё у каждой проверки: взятое при загрузке файла, после полуночи оно указывало на сегодня. */
+let TOMORROW = tomorrow();
 
 /** Запись очереди: набрана без связи, сервер её потом не принял. */
 const refused = (over: object = {}, input: object = {}) => ({
@@ -65,6 +67,7 @@ async function confirm() {
 
 let alert: jest.SpyInstance;
 beforeEach(async () => {
+  TOMORROW = tomorrow();
   jest.clearAllMocks();
   await AsyncStorage.clear();
   for (const k of Object.keys(mockRouteParams)) delete mockRouteParams[k];
