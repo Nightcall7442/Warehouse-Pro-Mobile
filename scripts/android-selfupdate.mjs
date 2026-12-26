@@ -12,11 +12,16 @@
  * Включает и возвращает версии родной код (expo-updates и modules/close-on-crash),
  * а проверки в браузере его не видят.
  *
- * Два известных недостатка родной части APK 1.1.4 здесь жёлтые, а не красные: по
- * воздуху их не исправить, только новым APK. Android 10 после сломанной версии
- * может закрыть приложение ещё раз: прежняя начинает раньше, чем убрана сломанная,
- * — и открывается со второго раза. А вернувшись сама, без перезапуска, прежняя не
- * следит до следующего запуска: убирая сломанную, библиотека забывает и её.
+ * Три известных недостатка родной части APK 1.1.4 здесь жёлтые, а не красные: по
+ * воздуху их не исправить, только новым APK. Видны они лишь после сломанной версии.
+ * — Приложение может закрыться ещё раз и открыться со второго. Место приходит в
+ *   первую же секунду и запускает код само, пока библиотека меняет сломанную версию
+ *   на прежнюю, — и чужую ошибку она записывает на прежнюю.
+ * — Тогда вместо прежней откроется версия из APK, если прежнюю включили нажатием и
+ *   с тех пор приложение не запускали заново: удачный запуск библиотека считает
+ *   только с начала процесса, а версию с одной неудачей и без удач больше не берёт.
+ * — Вернувшись сама, без перезапуска, прежняя не следит до следующего запуска:
+ *   убирая сломанную, библиотека забывает и её.
  *
  *   UPDATES=<папка с версиями> node scripts/android-selfupdate.mjs agent <папка для снимков>
  *
@@ -63,10 +68,15 @@ async function offered(number) {
   shot(["профиль", `вышла ${number}`]);
   return row;
 }
-async function works(number) {
+/** `inApk` — версия из APK: где её вместо прежней прощают, сказано вверху файла. */
+async function works(number, inApk) {
   const now = await version();
   shot(["профиль", `работает ${now.number}`]);
-  if (now.number !== number) throw new Error(`работает ${now.number}, а должна ${number}`);
+  if (now.number === number) return number;
+  if (now.number !== inApk) throw new Error(`работает ${now.number}, а должна ${number}`);
+  say(`  ? вместо ${number} открылась ${inApk} из APK`);
+  console.log(`::warning title=${ROLE}: после сломанной версии::Открылась не прежняя (${number}), а версия из APK (${inApk}).`);
+  return inApk;
 }
 const reopen = async () => { shell(`am force-stop ${APP}`); await start(); };
 
@@ -77,13 +87,13 @@ const closed = async () => { for (let i = 0; i < 2; i++) { if (front() === APP) 
  * показаться сама. Закрылось — человек откроет ещё раз; стоит на заставке — беда:
  * со слежением процесс живёт сутками, и стояла бы она до перезагрузки телефона.
  */
-async function comesBack(number, tries) {
+async function comesBack(number, tries, inApk) {
   for (let i = 1; i <= tries; i++) {
     const from = Date.now();
     await start();
     while (Date.now() - from < 90_000 && !(await closed())) if (tabsOf(await screen()).length >= 3) {
       say(`  прежняя открылась: раз ${i}, за ${Math.round((Date.now() - from) / 1000)} с`);
-      return works(number);
+      return works(number, inApk);
     }
     const how = front() === APP ? "стоит" : "закрылась";
     shot([how, number, String(i)]);
@@ -169,11 +179,12 @@ if (first) {
     const row = await offered("9.9.10");
     const was = pid();
     press(row);
-    await until("сломанная версия не закрыла приложение", () => pid() !== was, 40);
+    // Пока Android записывает падение, процесса два: открытое в эту минуту закрылось бы вместе с ним.
+    await until("сломанная версия не закрыла приложение", () => !pid().split(" ").includes(was), 40);
     shot(["сломанная закрылась"]);
   });
   // Слежение заводит приложение и без окна — могло успеть разобраться раньше нас, а могло и помешать.
-  await job("открыли снова — работает прежняя", () => comesBack("9.9.9", 2));
+  const back = await job("открыли снова — работает прежняя", () => comesBack("9.9.9", 2, own)) ?? "9.9.9";
   await job("сломанную больше не предлагают", async () => {
     const was = await questions();
     await reopen();
@@ -184,7 +195,7 @@ if (first) {
     await openTab("Главная");
     if (await see(byId("update-ready"), 6)) throw new Error("на главной снова зовут включить сломанную версию");
     const { number, note } = await version();
-    if (number !== "9.9.9" || note.includes("Вышла")) throw new Error(`в профиле: ${note}`);
+    if (number !== back || note.includes("Вышла")) throw new Error(`в профиле: ${note}`);
   });
 
   await job("исправленная включилась сама при следующем запуске", async () => {
