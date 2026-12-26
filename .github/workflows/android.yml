@@ -133,9 +133,7 @@ jobs:
           - { check: track, role: agent, phone: usual }
           - { check: revive, role: agent, phone: usual }
           - { check: revive, role: agent, phone: old }
-          # Временно: та же проверка на 1.1.4 — без поправки слежения она обязана покраснеть.
-          - { check: revive, role: agent, phone: usual, from: before }
-          - { check: revive, role: agent, phone: old, from: before }
+          - { check: revive, role: agent, phone: latest }
           - { check: update, role: agent, phone: usual }
           - { check: selfupdate, role: agent, phone: usual }
           - { check: selfupdate, role: agent, phone: old }

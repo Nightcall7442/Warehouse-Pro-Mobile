@@ -3,7 +3,7 @@
  * (android-work.mjs), рейса курьера (android-courier.mjs), новой версии
  * (android-selfupdate.mjs) и приложения, закрытого телефоном (android-revive.mjs).
  */
-import { APP, back, byId, fell, name, press, pressRow, reach, say, screen, see, settled, shell, shot, sleep, start, tabsOf, tap, trouble } from "./phone.mjs";
+import { APP, back, byId, fell, front, name, press, pressRow, reach, say, says, screen, see, settled, shell, shot, sleep, start, tabsOf, tap, trouble } from "./phone.mjs";
 
 /** Пока приложение открыто, накопленное пробует уйти раз в полминуты, потом в минуту, в две. */
 export const PATIENT_S = 150;
@@ -73,4 +73,20 @@ export async function order(what, busy) {
   await tap("Подтвердить заказ", byId("order-submit"));
   for (let i = 0; i < 25 && (await screen(700)).some(byId("order-submit")); i++) if (i === 24) throw new Error("заказ не ушёл с экрана");
   shot([what, "отправлен"]);
+}
+
+/** Открыть камеру из анкеты магазина. На Android 7–9 она просит ещё и доступ к памяти. Камера эмулятора бывает, что падает сама, — тогда false. */
+export async function openCamera() {
+  // Своё камера эмулятора спросила бы сама, а на Android 10 после ответа падает.
+  for (const p of ["CAMERA", "RECORD_AUDIO", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]) shell(`pm grant com.android.camera2 android.permission.${p}`);
+  press(await reach("Фото", byId("shop-photo"), "up"));
+  await tap("Сделать фото", says("Сделать фото"));
+  for (let i = 0; i < 20 && !/camera/i.test(front()); i++) {
+    const allow = (await screen(500)).find(n => n.press && /permission_allow/.test(n.id));
+    if (allow) { say(`  телефон спросил: ${name(allow)}`); press(allow); }
+  }
+  if (/camera/i.test(front())) return true;
+  if (!/launcher/i.test(front())) throw new Error("камера не открылась");
+  say("  ? камера упала сама, снимка не будет");
+  return false;
 }

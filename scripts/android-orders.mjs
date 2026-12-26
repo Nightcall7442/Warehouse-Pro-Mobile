@@ -19,14 +19,13 @@
  *
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
-import { came, job, openTab } from "./android/day.mjs";
-import { again, alive, APP, back, byId, finish, front, height, hideKeyboard, keyboard, name, orphan, phoneKeyboard, press, pressOver, pressRow, reach, ROLE, roll, say, screen, see, settled, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
+import { came, job, openCamera, openTab } from "./android/day.mjs";
+import { again, alive, APP, back, byId, finish, front, height, hideKeyboard, keyboard, name, orphan, phoneKeyboard, press, pressOver, pressRow, reach, ROLE, roll, say, says, screen, see, settled, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
 import { me, newOrders, sql } from "./android/server.mjs";
 
 const SHOP = byId(/^order-shop-\d+$/);
 /** Что за магазином: товары, а набрали в каталоге — сразу проверка. */
 const NEXT = byId(/^(picker-search|order-submit)$/);
-const says = words => n => [n.desc, n.text, ...n.words].some(w => w.includes(words));
 const number = n => n.id.match(/\d+/)[0];
 /** Кому директор отдаёт продажу. */
 const [[agent, agentName]] = sql("SELECT id, name FROM users WHERE email = 'agent-urgench@demo-uz.uz'");
@@ -162,22 +161,6 @@ async function createShop(what, title) {
 }
 
 // ── Камера ─────────────────────────────────────────────────────────────
-
-/** Открыть камеру. На Android 7–9 она просит ещё и доступ к памяти. Камера эмулятора бывает, что падает сама, — тогда false. */
-async function openCamera() {
-  // Своё камера эмулятора спросила бы сама, а на Android 10 после ответа падает.
-  for (const p of ["CAMERA", "RECORD_AUDIO", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]) shell(`pm grant com.android.camera2 android.permission.${p}`);
-  press(await reach("Фото", byId("shop-photo"), "up"));
-  await tap("Сделать фото", says("Сделать фото"));
-  for (let i = 0; i < 20 && !/camera/i.test(front()); i++) {
-    const allow = (await screen(500)).find(n => n.press && /permission_allow/.test(n.id));
-    if (allow) { say(`  телефон спросил: ${name(allow)}`); press(allow); }
-  }
-  if (/camera/i.test(front())) return true;
-  if (!/launcher/i.test(front())) throw new Error("камера не открылась");
-  say("  ? камера упала сама, снимка не будет");
-  return false;
-}
 
 /** Мало памяти: система закрывает то, что не на виду. Черновик пишется, когда нас свернули. */
 async function die(camera) {
