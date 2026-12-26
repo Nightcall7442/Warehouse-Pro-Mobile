@@ -49,8 +49,9 @@ export function useTodayPlans({ enabled = true, live = false }: { enabled?: bool
   const { data: fresh, isLoading, isError, dataUpdatedAt } = useQuery({
     queryKey: ["plans", day],
     queryFn: async () => { const r = await getPlans(); return Array.isArray(r) ? r : []; },
-    // Полночь прошла без связи — маршрут, спрошенный с вечера, уже здесь.
-    initialData: () => qc.getQueryData<Plan[]>([AHEAD, day]),
+    // Полночь прошла без связи — маршрут, спрошенный с вечера, уже здесь. Пустой не
+    // в счёт: визиты ставят и ночью, и «На сегодня визитов нет» было бы неправдой.
+    initialData: () => { const asked = qc.getQueryData<Plan[]>([AHEAD, day]); return asked?.length ? asked : undefined; },
     initialDataUpdatedAt: () => qc.getQueryState([AHEAD, day])?.dataUpdatedAt,
     retry: false,
     enabled,

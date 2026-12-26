@@ -135,6 +135,21 @@ describe("напоминание о визитах", () => {
     expect(result.current.plans?.filter(p => p.status === "planned")).toHaveLength(3);
   });
 
+  // Визиты на завтра ставят и поздно вечером: «визитов нет» утром было бы неправдой.
+  it("с вечера на завтра было пусто, а наутро связи нет — «не загрузилось», а не «визитов нет»", async () => {
+    at("2026-12-24T20:00:00");
+    getPlans.mockResolvedValue([]);
+    const { unmount, client, wrapper } = await run();
+    expect(client.getQueryData(["plansAhead", "2026-12-25"])).toEqual([]);
+    unmount();
+    await AsyncStorage.clear();
+    at("2026-12-25T07:40:00");
+    days({ "2026-12-25": "нет связи" });
+    const { result } = renderHook(() => useTodayPlans(), { wrapper });
+    await settle();
+    expect(result.current).toMatchObject({ plans: undefined, failed: true });
+  });
+
   it("супервайзеру чужие визиты не считаются", async () => {
     at("2026-12-24T08:10:00");
     useAuthStore.setState({ user: { id: 1, name: "С", role: "supervisor" } as never });
