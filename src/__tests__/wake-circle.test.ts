@@ -7,10 +7,14 @@
  *
  * Нарочные поломки: не проводить круг — падает первый же; проводить его после
  * отправки — «без связи»; не ставить новый на место сработавшего — «место не нашлось»;
- * не удваивать — «расходятся»; не сверять, чей это круг, — «пока весть шла»; не
- * смотреть, включено ли слежение, — «выключили»; не услышать, что круги сняты, —
- * «геолокацию выключали»; спросить спутники, когда место известно, — «и так знает»;
- * закончить первую задачу — последний.
+ * не удваивать — «расходятся»; оставить его там, где человек был, — «вышел раньше»;
+ * начать при этом две минуты заново — они же; не сверять, чей это круг, — «пока весть
+ * шла»; не уменьшить выросший — «десять тихих минут»; не смотреть, включено ли
+ * слежение, — «выключили», а не посмотреть ещё раз после поиска — «пока место
+ * искалось»; поверить месту, найденному до сна, — «усыпил»; снять точку при живой
+ * службе — «служба жива»; не услышать, что круги сняты, — «геолокацию выключали»;
+ * спросить спутники, когда место известно, — «и так знает»; закончить первую задачу —
+ * последний.
  */
 jest.mock("../lib/visit-ping", () => ({ sendVisitPing: jest.fn(async () => {}) }));
 jest.mock("../api", () => ({ saveLocation: jest.fn(async () => {}), saveLocations: jest.fn(async () => {}) }));
@@ -29,7 +33,7 @@ const clockAt = (seconds: number) => jest.setSystemTime(T0 + seconds * 1000);
 async function run(os = "android") {
   let api!: Record<"saveLocations", jest.Mock>;
   let phone!: Record<"setItem" | "clear", (...args: string[]) => Promise<void>>;
-  let place!: Record<"startGeofencingAsync" | "getCurrentPositionAsync" | "getLastKnownPositionAsync", jest.Mock>;
+  let place!: Record<"startGeofencingAsync" | "stopLocationUpdatesAsync" | "getCurrentPositionAsync" | "getLastKnownPositionAsync", jest.Mock>;
   let tasks!: Record<"defineTask" | "isTaskRegisteredAsync" | "unregisterTaskAsync", jest.Mock>;
   let track!: typeof import("../backgroundLocation");
   jest.isolateModules(() => {
@@ -45,30 +49,44 @@ async function run(os = "android") {
   tasks.isTaskRegisteredAsync.mockImplementation(async (name: string) => on.has(name));
   tasks.unregisterTaskAsync.mockImplementation(async (name: string) => { on.delete(name); });
   place.startGeofencingAsync.mockImplementation(async (name: string) => { on.add(name); });
+  place.stopLocationUpdatesAsync.mockImplementation(async (name: string) => { on.delete(name); });
   /** Место, которое телефон знает и так: снято столько секунд назад. */
-  let known: { coords: object; timestamp: number } | null = null;
-  place.getLastKnownPositionAsync.mockImplementation(async ({ maxAge }: { maxAge: number }) => (known && Date.now() - known.timestamp <= maxAge ? known : null));
+  let known: { coords: { accuracy: number }; timestamp: number } | null = null;
+  place.getLastKnownPositionAsync.mockImplementation(async ({ maxAge, requiredAccuracy }: { maxAge: number; requiredAccuracy: number }) =>
+    (known && Date.now() - known.timestamp <= maxAge && known.coords.accuracy <= requiredAccuracy ? known : null));
+  const fix = (metres: number, secondsAgo = 0, accuracy = 10) => ({ coords: { ...north(metres), accuracy }, timestamp: Date.now() - secondsAgo * 1000 });
   const task = (name: string) => tasks.defineTask.mock.calls.find(([n]: [string]) => n === name)![1] as Task;
   // Первую задачу код не заканчивает (lib/keep-listening): ждать её нельзя, ждём, пока утихнет.
+  const quiet = async () => { for (let i = 0; i < 60; i++) await new Promise<void>(done => { process.nextTick(done); }); };
   const settle = async (name: string, data: unknown, error: unknown = null) => {
     let ended = false;
     void task(name)({ data, error }).then(() => { ended = true; });
-    for (let i = 0; i < 60; i++) await new Promise<void>(done => { process.nextTick(done); });
+    await quiet();
     return ended;
   };
+  const left = (from: Region, eventType = 2) => settle("wake-circle-task", { eventType, region: { ...from, state: 2 } });
   const drawn = () => place.startGeofencingAsync.mock.calls.map(([, [region]]: [string, Region[]]) => region);
   return {
     api, phone, place, on, track, drawn,
     circle: () => drawn().at(-1)!,
     sent: () => api.saveLocations.mock.calls.flatMap(([points]: [{ lat: number }[]]) => points),
-    point: (metres: number, accuracy = 10) => settle("background-location-task", { locations: [{ coords: { ...north(metres), accuracy }, timestamp: Date.now() }] }),
+    point: (metres: number, accuracy = 10) => settle("background-location-task", { locations: [fix(metres, 0, accuracy)] }),
+    /** Точки за последние минуты разом: телефон придержал их. */
+    batch: (...way: number[]) => settle("background-location-task", { locations: way.map((metres, i) => fix(metres, 120 * (way.length - 1 - i))) }),
     /** Телефон вышел из круга и стоит вот здесь; null — места не нашлось. */
     exit: (from: Region, metres: number | null, eventType = 2) => {
       if (metres === null) place.getCurrentPositionAsync.mockRejectedValue(new Error("Current location is unavailable"));
-      else place.getCurrentPositionAsync.mockResolvedValue({ coords: { ...north(metres), accuracy: 10 }, timestamp: Date.now() });
-      return settle("wake-circle-task", { eventType, region: { ...from, state: 2 } });
+      else place.getCurrentPositionAsync.mockResolvedValue(fix(metres));
+      return left(from, eventType);
     },
-    knows: (metres: number, secondsAgo: number) => { known = { coords: { ...north(metres), accuracy: 40 }, timestamp: Date.now() - secondsAgo * 1000 }; },
+    /** Вышел из круга, а место ещё ищется: найдётся, когда скажем. */
+    exitSearching: async (from: Region) => {
+      let answer!: (found: unknown) => void;
+      place.getCurrentPositionAsync.mockImplementation(() => new Promise(done => { answer = done; }));
+      await left(from);
+      return async (metres: number, secondsAgo = 0) => { answer(fix(metres, secondsAgo)); await quiet(); };
+    },
+    knows: (metres: number, secondsAgo: number, accuracy = 40) => { known = fix(metres, secondsAgo, accuracy); },
     fail: () => settle("wake-circle-task", {}, { message: "Geofencing not available." }),
   };
 }
@@ -102,6 +120,13 @@ describe("круг едет за человеком", () => {
     const app = await run();
     await app.point(0, 1500);
     expect(app.drawn()).toHaveLength(0);
+  });
+
+  it("точки пришли пачкой — круг вокруг последней из них", async () => {
+    const app = await run();
+    await app.batch(0, 900, 2000);
+    expect(app.sent()).toHaveLength(3);
+    expect(app.drawn()).toEqual([expect.objectContaining({ ...north(2000), radius: 200 })]);
   });
 
   it("«Всегда» не разрешено — точки идут как раньше; разрешили — круг проведёт следующая", async () => {
@@ -188,6 +213,7 @@ describe("вышел из круга, а приложение закрыто", (
     // Для вышек телефон всё ещё снаружи, и каждый новый круг срабатывает сразу.
     for (const radius of [400, 800, 1600]) {
       jest.advanceTimersByTime(3000);
+      app.knows(900, 1);
       await app.exit(app.circle(), 900);
       expect(app.circle()).toMatchObject({ ...north(900), radius });
     }
@@ -197,6 +223,80 @@ describe("вышел из круга, а приложение закрыто", (
     await app.exit(app.circle(), 3000);
     expect(app.sent()).toHaveLength(2);
     expect(app.circle()).toMatchObject({ ...north(3000), radius: 200 });
+  });
+
+  it("вышел раньше, чем нужна точка, — круг уже там, где человек: остановись он здесь, телефон скажет и об этом магазине", async () => {
+    const circle = await before();
+    clockAt(300);
+    const app = await run();
+    await app.exit(circle, 900);
+    app.place.getCurrentPositionAsync.mockClear();
+    clockAt(340);
+    app.knows(1300, 2);
+    await app.exit(app.circle(), 1300);
+    expect(app.circle()).toMatchObject({ ...north(1300), radius: 200 });
+    // Место приблизительное — это район: за человеком ему не угнаться, хватит и большего круга.
+    clockAt(380);
+    app.knows(4000, 2, 900);
+    await app.exit(app.circle(), 1700);
+    expect(app.circle()).toMatchObject({ ...north(1300), radius: 400 });
+    expect(app.place.getCurrentPositionAsync).not.toHaveBeenCalled();
+    expect(app.sent()).toHaveLength(1);
+    // Две минуты идут от точки, а не от круга: прошли — следующий выход её и даёт.
+    clockAt(300 + 112);
+    await app.exit(app.circle(), 1900);
+    expect(app.sent()).toHaveLength(2);
+    expect(app.circle()).toMatchObject({ ...north(1900), radius: 200 });
+  });
+
+  it("телефон усыпил приложение посреди поиска — найденное тогда уже позади, и круг встаёт там, где человек сейчас", async () => {
+    const circle = await before();
+    clockAt(300);
+    const app = await run();
+    const found = await app.exitSearching(circle);
+    clockAt(900);
+    app.knows(2600, 5);
+    await found(700, 575);
+    expect(app.sent().map(p => p.lat)).toEqual([north(700).latitude, north(2600).latitude]);
+    expect(app.circle()).toMatchObject({ ...north(2600), radius: 200 });
+  });
+
+  it("место искалось секунды — второй раз телефон не спрашивает", async () => {
+    const circle = await before();
+    clockAt(300);
+    const app = await run();
+    const found = await app.exitSearching(circle);
+    clockAt(318);
+    await found(700);
+    expect(app.sent()).toHaveLength(1);
+    expect(app.place.getCurrentPositionAsync).toHaveBeenCalledTimes(1);
+    expect(app.circle()).toMatchObject({ ...north(700), radius: 200 });
+  });
+
+  it.each([
+    ["переключателем", (track: typeof import("../backgroundLocation")) => track.setTracking(7, false)],
+    ["выходом из программы", (track: typeof import("../backgroundLocation")) => track.stopBackgroundTracking()],
+  ])("пока место искалось, слежение выключили %s — точка не уходит, и круг не возвращается", async (_, off) => {
+    const circle = await before();
+    clockAt(300);
+    const app = await run();
+    const found = await app.exitSearching(circle);
+    clockAt(312);
+    await off(app.track);
+    await found(900);
+    expect(app.sent()).toHaveLength(0);
+    expect([...app.on]).toEqual([]);
+  });
+
+  it("никто не вошёл — точка была бы ничья: место не ищется, но круг стоит и дождётся вошедшего", async () => {
+    const circle = await before();
+    clockAt(300);
+    const app = await run();
+    await app.phone.clear();
+    await app.exit(circle, 900);
+    expect(app.place.getCurrentPositionAsync).not.toHaveBeenCalled();
+    expect(app.sent()).toHaveLength(0);
+    expect(app.circle()).toMatchObject({ ...HOME, radius: 400 });
   });
 
   it("часы телефона перевели назад — следующий выход всё равно даёт точку", async () => {
@@ -211,6 +311,55 @@ describe("вышел из круга, а приложение закрыто", (
 });
 
 describe("лишнего не делает", () => {
+  it("круг сработал зря: человек где стоял, там и стоит — второй точки на карте нет", async () => {
+    const app = await run();
+    await app.point(0);
+    clockAt(300);
+    await app.exit(app.circle(), 30);
+    expect(app.sent()).toHaveLength(1);
+  });
+
+  it("служба жива и говорит сама — выход своей точки не снимает: грубая, она заслонила бы точную", async () => {
+    const app = await run();
+    await app.track.setTracking(7, true);
+    await app.point(0);
+    clockAt(112);
+    app.knows(920, 1, 180);
+    await app.exit(app.circle(), 920);
+    expect(app.sent()).toHaveLength(1);
+    // Прежний второй раз не сработает — большему стоять всё равно.
+    expect(app.circle()).toMatchObject({ ...HOME, radius: 400 });
+    clockAt(120);
+    await app.point(1000);
+    expect(app.sent().map(p => p.lat)).toEqual([north(0).latitude, north(1000).latitude]);
+    // Замолчала: службу закрыли, а приложение ещё нет.
+    clockAt(120 + 160);
+    await app.exit(app.circle(), 2000);
+    expect(app.sent()).toHaveLength(3);
+  });
+
+  it("выросший круг через десять тихих минут снова мал, а раньше — нет: он затем и вырос", async () => {
+    const app = await run();
+    await app.point(0);
+    clockAt(300);
+    await app.exit(app.circle(), 30);
+    clockAt(300 + 540);
+    await app.point(20);
+    expect(app.circle()).toMatchObject({ ...HOME, radius: 400 });
+    clockAt(300 + 660);
+    await app.point(20);
+    expect(app.circle()).toMatchObject({ ...north(20), radius: 200 });
+  });
+
+  it("имён у кругов немного: сто неснятых — и Google молча перестал бы ставить новые", async () => {
+    const app = await run();
+    for (let i = 0; i < 60; i++) { clockAt(i * 120); await app.point(i * 900); }
+    const names = app.drawn().map(region => region.identifier);
+    expect(names).toHaveLength(60);
+    expect(names.filter((name, i) => name === names[i - 1])).toEqual([]);
+    expect(new Set(names).size).toBeLessThan(50);
+  });
+
   it("пока весть шла, точка провела новый круг — прежний уже никому не нужен", async () => {
     const app = await run();
     await app.point(0);

@@ -30,6 +30,7 @@ async function take({ data, error }: TaskManager.TaskManagerTaskBody): Promise<v
     return;
   }
   const locations = (data as { locations?: Location.LocationObject[] } | null)?.locations ?? [];
+  if (locations.length > 0) heardAt = Date.now();
   // Никто не вошёл — точка ничья: отдать её потом можно только под чужим именем.
   const ownerId = await sessionOwner();
   if (locations.length === 0 || ownerId == null) return;
@@ -62,18 +63,30 @@ async function arrive(ownerId: number, points: PendingPoint[]): Promise<void> {
   if (reached) { await wakeSession(); await sendAll(); }
 }
 
-/*
-  Телефон вышел из круга (lib/wake-circle). Приложение к этому времени чаще всего
-  закрыто, и другой точки не будет; у открытого лишнюю отсеет keepWorthy.
-*/
+/** Когда служба в последний раз отдала место. Дольше двух с половиной минут она молчит, только если её закрыли. */
+let heardAt = 0;
+const SILENT_MS = 150_000;
+/** Дольше столько место не ищут: телефон усыпил приложение посреди поиска. */
+const ASLEEP_MS = 60_000;
+
+/** Телефон вышел из круга (lib/wake-circle). */
 async function leave({ data, error }: TaskManager.TaskManagerTaskBody): Promise<void> {
   if (error) return circleLost();
   // Слежение выключили, а круг остался: за тем, кто не просит, следить нельзя.
   if (!(await TaskManager.isTaskRegisteredAsync(TASK))) return dropCircle();
   const ownerId = await sessionOwner();
   if (!(await leftCircle(data)) || ownerId == null) return;
-  const point = await pointNow({ ask: false, waitMs: 20_000, known: true });
-  if (typeof point !== "string") await arrive(ownerId, [{ ...point, ownerId }]);
+  // Служба жива и говорит сама: её точка вот-вот придёт, и она точнее.
+  if (startedAt && Math.abs(Date.now() - heardAt) < SILENT_MS) return;
+
+  const look = () => pointNow({ ask: false, waitMs: 20_000, known: true });
+  const asked = Date.now();
+  const points = [await look()];
+  // Проснулись только со следующим выходом: ответ — о том, где человек был, а не где он сейчас.
+  if (Math.abs(Date.now() - asked) > ASLEEP_MS) points.push(await look());
+  // Пока искали, слежение могли и выключить.
+  if (!(await TaskManager.isTaskRegisteredAsync(TASK))) return dropCircle();
+  await arrive(ownerId, points.flatMap(p => (typeof p === "string" ? [] : [{ ...p, ownerId }])));
 }
 
 const listening = (work: (body: TaskManager.TaskManagerTaskBody) => Promise<void>) => async (body: TaskManager.TaskManagerTaskBody): Promise<void> => {
