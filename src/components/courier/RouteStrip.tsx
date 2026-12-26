@@ -13,7 +13,7 @@ export function RouteStrip({ route, loading }: { route: Route; loading: boolean 
   const t = useT();
   const colors = useThemeColors();
   const today = useToday();
-  const { data } = useQuery({ queryKey: ["courierKpi", "today"], queryFn: () => getCourierKpi("today"), retry: false });
+  const { data } = useQuery({ queryKey: ["courierKpi", "today", today], queryFn: () => getCourierKpi("today"), retry: false });
   const { delivered, total, left } = courierDay(route, data?.delivered ?? 0, at => localDay(at) === today);
   const take = route.toTake.length, way = route.onWay.length;
   return (

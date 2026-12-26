@@ -12,7 +12,7 @@ import {
   formatPromise,
   promiseState,
 } from "../../lib/promised-delivery";
-import { useNow } from "../../hooks/useNow";
+import { useMinute } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { PressableScale } from "../Animated";
 
@@ -58,13 +58,13 @@ export function PromisedDelivery({
   const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const lang = useLang();
-  const now = useNow(60_000, editable);
+  const now = useMinute();
   // Вечером «Сегодня» предлагать уже нечем — дня в ряду нет.
   const days = useMemo(() => dayChoices(new Date(now), 7, lang).map(d => ({ ...d, left: timesLeft(d.date, now) })).filter(d => d.left.length > 0), [now, lang]);
   const picked = splitLocal(value);
   // Прошедшего дня в ряду нет: новый час относится к ближайшему, где он впереди.
   const day = days.find(d => d.date === picked?.date);
-  const state = promiseState(value, status, deliveredAt);
+  const state = promiseState(value, status, deliveredAt, new Date(now));
 
   const choose = (date: string, time: string) => {
     const made = combineLocal(date, time);
@@ -101,7 +101,7 @@ export function PromisedDelivery({
       {value || !editable ? (
         <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: Spacing.sm, paddingHorizontal: Spacing.xs }}>
           <Feather name="clock" size={16} color={state.kind === "late" ? colors.status.dangerInk : colors.accent.primary} />
-          <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, lineHeight: 22, color: colors.text.primary }}>{formatPromise(value, new Date(), lang)}</Text>
+          <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, lineHeight: 22, color: colors.text.primary }}>{formatPromise(value, new Date(now), lang)}</Text>
           {late ? <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: state.kind === "late" ? colors.status.dangerInk : colors.text.secondary }}>{late}</Text> : null}
         </View>
       ) : null}

@@ -3,12 +3,14 @@ import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import type { Product } from "../../api";
+import { useToday } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { whenAt } from "../../lib/dates";
 import { linePrice, lineTotal, offlineOrderTotal } from "../../lib/order-money";
 import { paymentMethodLabel } from "../../lib/order-status";
 import { formatPromise } from "../../lib/promised-delivery";
 import { queuedLines } from "../../lib/queued-lines";
+import { dayDate } from "../../lib/team-plans";
 import { formatQty, unitShort } from "../../lib/units";
 import { formatMoney } from "../../store/branding";
 import type { OfflineOrder } from "../../store/offline";
@@ -32,6 +34,7 @@ export function QueuedOrderWindow({ order, why, bad, onFix, onClose }: {
   const t = useT();
   const lang = useLang();
   const colors = useThemeColors();
+  const today = useToday();
   // Окно ещё уезжает, а заказ уже ушёл на сервер: содержимое держит последний.
   const [shown, setShown] = useState({ order, why, bad });
   if (order && (order !== shown.order || why !== shown.why || bad !== shown.bad)) setShown({ order, why, bad });
@@ -40,7 +43,7 @@ export function QueuedOrderWindow({ order, why, bad, onFix, onClose }: {
   const { notes, paymentMethod, promisedDeliveryAt } = it?.input ?? {};
   return (
     <Sheet
-      visible={order !== null} onClose={onClose} testID="queued-order" title={it?.shopName} subtitle={it ? whenAt(it.createdAt, lang) : undefined}
+      visible={order !== null} onClose={onClose} testID="queued-order" title={it?.shopName} subtitle={it ? whenAt(it.createdAt, lang, today) : undefined}
       footer={it && shown.bad ? (
         <View style={{ flexDirection: "row" }}>
           <MiniButton testID="queued-fix" tone="solid" grow height={50} icon="edit-2" label={t("Исправить", "Tuzatish")} onPress={() => onFix(it)} />
@@ -66,7 +69,7 @@ export function QueuedOrderWindow({ order, why, bad, onFix, onClose }: {
           <Group>
             {paymentMethod ? <FactRow icon="credit-card" label={t("Оплата", "To'lov")} value={paymentMethodLabel(paymentMethod)} /> : null}
             {it.sellerName ? <FactRow icon="user" label={t("Продажа засчитывается", "Sotuv hisobga olinadi")} value={it.sellerName} /> : null}
-            {promisedDeliveryAt ? <FactRow icon="clock" label={t("Обещали привезти", "Yetkazish va'dasi")} value={formatPromise(promisedDeliveryAt, new Date(), lang)} /> : null}
+            {promisedDeliveryAt ? <FactRow icon="clock" label={t("Обещали привезти", "Yetkazish va'dasi")} value={formatPromise(promisedDeliveryAt, dayDate(today), lang)} /> : null}
             {notes ? <FactRow icon="message-square" label={t("Примечание", "Izoh")} value={notes} /> : null}
           </Group>
         </View>

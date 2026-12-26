@@ -12,7 +12,7 @@ const ONLINE_MS = 15 * 60_000;
 export interface Seen { at: string; online: boolean; battery: number | null }
 
 /** Когда телефон человека отзывался в последний раз. */
-export function seenOf(point: AgentLocation | undefined, now = Date.now()): Seen | null {
+export function seenOf(point: AgentLocation | undefined, now: number): Seen | null {
   if (!point) return null;
   const at = moment(point.at ?? point.createdAt);
   if (!at) return null;
@@ -42,7 +42,8 @@ export function teamToday(input: {
   days: readonly AgentDay[] | undefined;
   plans: readonly Plan[] | undefined;
   points: readonly AgentLocation[] | undefined;
-  now?: number;
+  /** Идущие часы, а не миг ответа: замолчавший перестаёт быть «на связи», хотя новых ответов о нём нет. */
+  now: number;
 }): AgentToday[] {
   const days = new Map(input.days?.map(d => [d.agentId, d]));
   const points = new Map(input.points?.map(p => [p.agentId, p]));

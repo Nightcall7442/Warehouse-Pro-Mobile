@@ -4,10 +4,12 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { getMyOrders, getRevenueTrend, type Order } from "../../api";
+import { useToday } from "../../hooks/useToday";
 import { useTodayPlans } from "../../hooks/useTodayPlans";
 import { useAuthStore } from "../../store/auth";
 import { useT } from "../../i18n";
 import { dayKey, daysAgo, localDay } from "../../lib/dates";
+import { dayDate } from "../../lib/team-plans";
 import { FadeInItem } from "../Animated";
 import { EmptyNote } from "../kit/EmptyNote";
 import { Group, RowsSkeleton, SectionHead } from "../kit/Group";
@@ -39,13 +41,15 @@ export function AgentHome() {
   */
   const sells = role !== "merchandiser";
 
-  const { data: week } = useQuery({ queryKey: ["revenueTrend"], queryFn: () => getRevenueTrend(7), retry: false, enabled: sells });
+  // Сервер шлёт голые суммы, без чисел, — день, которым они кончаются, едет вместе с ними:
+  // иначе наутро без связи вчерашняя выручка встала бы под сегодняшнее число.
+  const { data: week } = useQuery({ queryKey: ["revenueTrend"], queryFn: async () => ({ last: dayKey(new Date()), sums: await getRevenueTrend(7) }), retry: false, enabled: sells });
   const today = useTodayPlans();
   const { data: myOrders, isLoading: ordersLoading, isError } = useQuery({ queryKey: ["myOrders"], queryFn: getMyOrders, retry: false, enabled: sells });
   // Обновление сорвалось, но заказы уже на экране — показываем их, а не ошибку.
   const ordersFailed = isError && !myOrders;
 
-  const date = dayKey(new Date());
+  const date = useToday();
   const todayOrders = useMemo(() => (myOrders ?? []).filter(o => localDay(o.createdAt) === date), [myOrders, date]);
   /**
    * Выручка за сегодня — по ВСЕМ сегодняшним заказам, а не по пяти показанным
@@ -59,7 +63,7 @@ export function AgentHome() {
     const counted = todayOrders.filter(o => !NOT_REVENUE.has(o.status));
     return { count: counted.length, sum: counted.reduce((acc, o) => acc + (Number(o.total) || 0), 0) };
   }, [todayOrders]);
-  const days = useMemo(() => (week ?? []).map((sum, i, all) => ({ at: daysAgo(all.length - 1 - i), sum: Number(sum) || 0 })), [week]);
+  const days = useMemo(() => (week ? week.sums.map((sum, i, all) => ({ at: daysAgo(all.length - 1 - i, dayDate(week.last)), sum: Number(sum) || 0 })) : []), [week]);
 
   const gps: QuickTile = { key: "gps", icon: "navigation", tone: "green", label: "GPS", onPress: () => router.push("/(tabs)/gps") };
   const route: QuickTile = { key: "route", icon: "map-pin", tone: "brand", label: t("Маршрут", "Marshrut"), onPress: () => router.push("/(tabs)/plan") };

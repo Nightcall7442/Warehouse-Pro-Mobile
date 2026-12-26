@@ -4,10 +4,11 @@ import * as Notifications from "expo-notifications";
 import { useQuery } from "@tanstack/react-query";
 import { getPlans, type Plan } from "../api";
 import { useT } from "../i18n";
-import { dayKey, daysAgo } from "../lib/dates";
 import { walksVisits } from "../lib/tabs";
+import { shiftDay } from "../lib/team-plans";
 import { useAuthStore } from "../store/auth";
 import { CHANNEL } from "./usePushNotifications";
+import { useHour, useToday } from "./useToday";
 import { AHEAD, useTodayPlans } from "./useTodayPlans";
 
 /**
@@ -50,11 +51,13 @@ export function useVisitReminders() {
 
   const { plans } = useTodayPlans({ enabled: mine });
   const today = waiting(plans);
-  const morning = new Date().getHours() < REMINDER_HOUR;
+  // Часы идут: программа со слежением живёт сутками, и дни, взятые при запуске, кончались вместе с напоминаниями.
+  const date = useToday();
+  const morning = useHour() < REMINDER_HOUR;
   const onToday = morning && today !== undefined && today > 0;
   const further = mine && today !== undefined && !onToday;
 
-  const days = [0, 1, 2, 3].map(ahead => dayKey(daysAgo(-ahead)));
+  const days = [0, 1, 2, 3].map(ahead => shiftDay(date, ahead));
   const first = useWaitingOn(days[1], further);
   const second = useWaitingOn(days[2], further && first === 0);
   const third = useWaitingOn(days[3], further && first === 0 && second === 0);

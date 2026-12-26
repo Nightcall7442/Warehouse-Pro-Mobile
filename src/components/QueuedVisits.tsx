@@ -1,6 +1,7 @@
 /** Визиты и отчёты, ещё не ушедшие с телефона. На «Плане» видны только сегодняшние, а отказ мог прийти и за вчера. */
 import React from "react";
 import { View } from "react-native";
+import { useToday } from "../hooks/useToday";
 import { useLang, useT } from "../i18n";
 import { confirmDiscard } from "../lib/confirm-discard";
 import { whenAt } from "../lib/dates";
@@ -17,6 +18,7 @@ import { MiniButton } from "./kit/MiniButton";
 export function QueuedVisits() {
   const t = useT();
   const lang = useLang();
+  const today = useToday();
   const colors = useThemeColors();
   const userId = useAuthStore(s => s.user?.id);
   const visits = useVisitQueue(s => s.actions).filter(a => isHere(a, userId));
@@ -37,7 +39,7 @@ export function QueuedVisits() {
         const name = a.shopName ?? t(`Визит №${a.planId}`, `${a.planId}-tashrif`);
         return (
           <Row
-            key={a.id} title={name} subtitle={dots(what(a), whenAt(a.createdAt, lang))}
+            key={a.id} title={name} subtitle={dots(what(a), whenAt(a.createdAt, lang, today))}
             lead={<IconTile icon={note.refused ? "alert-circle" : "map-pin"} tone={note.refused ? "red" : "amber"} />}
             note={{ text: note.text, color: note.refused ? colors.status.dangerInk : colors.status.warningInk, lines: 5, wide: note.refused }}
             below={note.refused || note.droppable ? (

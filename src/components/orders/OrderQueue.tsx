@@ -13,6 +13,7 @@ import { ActivityIndicator, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useLang, useT } from "../../i18n";
 import { sendMyQueue, useMyQueue } from "../../hooks/useMyQueue";
+import { useToday } from "../../hooks/useToday";
 import { confirmDiscard } from "../../lib/confirm-discard";
 import { whenAt } from "../../lib/dates";
 import { offlineOrderTotal } from "../../lib/order-money";
@@ -57,6 +58,7 @@ function QueuedOrders({ orders, page }: { orders: readonly OfflineOrder[]; page:
   const colors = useThemeColors();
   const syncing = useOfflineStore(s => s.syncingOrders);
   const shops = useShopQueue(s => s.shops);
+  const today = useToday();
   // Пока очередь магазинов не прочитана с диска, «магазина нет» не значит «пропал».
   const shopsLoaded = useShopQueue(s => s.loaded);
   const [retrying, setRetrying] = useState<string | null>(null);
@@ -103,7 +105,7 @@ function QueuedOrders({ orders, page }: { orders: readonly OfflineOrder[]; page:
         const discard = () => confirmDiscard(o.shopName, () => { void useOfflineStore.getState().remove(o.id); });
         return (
           <Row
-            key={o.id} testID={`queued-${o.id}`} onPress={() => setOpen(o.id)} accessibilityLabel={t(`${o.shopName}. Что в заказе`, `${o.shopName}. Buyurtmada nima bor`)} title={o.shopName} subtitle={whenAt(o.createdAt, lang)} value={formatMoney(offlineOrderTotal(o))}
+            key={o.id} testID={`queued-${o.id}`} onPress={() => setOpen(o.id)} accessibilityLabel={t(`${o.shopName}. Что в заказе`, `${o.shopName}. Buyurtmada nima bor`)} title={o.shopName} subtitle={whenAt(o.createdAt, lang, today)} value={formatMoney(offlineOrderTotal(o))}
             note={{ text: why, color: bad ? colors.status.dangerInk : colors.status.warningInk, lines: 5, wide: bad }}
             buttons={bad || canRetry || canDrop ? (
               <View style={{ flexDirection: "row", gap: Spacing.sm }}>
@@ -127,6 +129,7 @@ function QueuedActions({ actions, page }: { actions: ReturnType<typeof useMyQueu
   const t = useT();
   const lang = useLang();
   const colors = useThemeColors();
+  const today = useToday();
   const syncing = useOfflineStore(s => s.syncingActions);
   const n = actions.length;
   const rows = (
@@ -140,7 +143,7 @@ function QueuedActions({ actions, page }: { actions: ReturnType<typeof useMyQueu
         const canRetry = page ? note.refused : a.status === "failed";
         return (
           <Row
-            key={a.id} title={deliveryActionTitle(a)} titleLines={2} subtitle={whenAt(a.createdAt, lang)}
+            key={a.id} title={deliveryActionTitle(a)} titleLines={2} subtitle={whenAt(a.createdAt, lang, today)}
             note={{ text: note.text, color: note.refused ? colors.status.dangerInk : colors.status.warningInk, lines: 5, wide: note.refused }}
             below={canRetry || note.droppable ? (
               <View style={{ flexDirection: "row", gap: Spacing.sm, marginTop: Spacing.sm }}>

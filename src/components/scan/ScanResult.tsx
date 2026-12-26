@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from "react-native";
 import { useRouter } from "expo-router";
 import type { Product } from "../../api";
 import type { Scanned } from "../../hooks/useScannedProduct";
+import { useToday } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { errorText } from "../../lib/error-text";
 import { liveMarkdown, markdownUntil } from "../../lib/sell-first";
@@ -34,7 +35,8 @@ function Found({ product }: { product: Product }) {
   const line = useMyCartLines().find(l => l.productId === product.id);
   const unit = unitShort(product.unit, lang);
   const stock = Number(product.available ?? 0);
-  const mark = stock > 0 ? liveMarkdown(product) : null;
+  const today = useToday();
+  const mark = stock > 0 ? liveMarkdown(product, today) : null;
   const left = t(`Остаток ${formatQty(stock)} ${unit}`, `Qoldiq ${formatQty(stock)} ${unit}`);
   return (
     <>

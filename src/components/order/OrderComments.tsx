@@ -16,6 +16,7 @@ import Feather from "@expo/vector-icons/Feather";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addOrderComment, getOrderComments, type OrderComment } from "../../api";
 import { useLeaveGuard } from "../../hooks/useLeaveGuard";
+import { useToday } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { whenAt } from "../../lib/dates";
 import { errorText } from "../../lib/error-text";
@@ -42,6 +43,7 @@ export function OrderComments({ orderId, onWrite }: {
 }) {
   const colors = useThemeColors();
   const well = useWell();
+  const today = useToday();
   const t = useT();
   const lang = useLang();
   const qc = useQueryClient();
@@ -78,7 +80,7 @@ export function OrderComments({ orderId, onWrite }: {
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={{ flexDirection: "row", alignItems: "baseline", gap: Spacing.sm }}>
                   <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: Typography.fontSemibold, fontSize: Typography.size.base, lineHeight: 20, color: colors.text.primary }}>{name}</Text>
-                  <Text numberOfLines={1} style={{ flexShrink: 0, fontFamily: Typography.fontRegular, fontSize: 12.5, lineHeight: 17, color: colors.text.tertiary, fontVariant: ["tabular-nums"] }}>{whenAt(c.createdAt, lang)}</Text>
+                  <Text numberOfLines={1} style={{ flexShrink: 0, fontFamily: Typography.fontRegular, fontSize: 12.5, lineHeight: 17, color: colors.text.tertiary, fontVariant: ["tabular-nums"] }}>{whenAt(c.createdAt, lang, today)}</Text>
                 </View>
                 <Text selectable style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.md, lineHeight: 21, color: colors.text.primary }}>{c.content}</Text>
               </View>

@@ -16,6 +16,7 @@ jest.mock("expo-router", () => ({ router: {} }));
 jest.mock("../api", () => ({ getPlans: jest.fn(), registerPushToken: jest.fn() }));
 
 import React from "react";
+import { AppState } from "react-native";
 import { act, renderHook } from "@testing-library/react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -70,6 +71,21 @@ describe("напоминание о визитах", () => {
     days({ "2026-12-24": 5, "2026-12-25": 1 });
     await run();
     expect(last()).toMatchObject({ body: "Запланирован 1 визит", day: "2026-12-25", hour: 9 });
+  });
+
+  // Со слежением программа не закрывается сутками, а дни брались один раз, при запуске: на второе утро ставить было уже нечего.
+  it("программу не закрывали вторые сутки — напоминание встаёт и на следующее утро", async () => {
+    const heard: ((state: string) => void)[] = [];
+    const app = jest.spyOn(AppState, "addEventListener").mockImplementation(((_: string, fn: (state: string) => void) => { heard.push(fn); return { remove: () => {} }; }) as never);
+    at("2026-12-24T11:30:00");
+    days({ "2026-12-24": 5, "2026-12-25": 3, "2026-12-26": 2 });
+    await run();
+    expect(last()).toMatchObject({ body: "Запланировано визитов: 3", day: "2026-12-25" });
+    at("2026-12-25T10:00:00");
+    act(() => heard.forEach(fn => fn("active")));
+    await settle();
+    expect(last()).toMatchObject({ body: "Запланировано визитов: 2", day: "2026-12-26", hour: 9 });
+    app.mockRestore();
   });
 
   it("утром сегодня визитов нет — ближайший день, где они есть", async () => {

@@ -49,8 +49,9 @@ export function CourierHome() {
   const { small, big } = usePlateText();
   const route = useRoute();
   const { orders, toTake, onWay, loading, failed, staleAt } = route;
-  const { data: todayKpi } = useQuery({ queryKey: ["courierKpi", "today"], queryFn: () => getCourierKpi("today"), retry: false });
   const today = useToday();
+  // Число — в ключе: вчерашний счёт сервера сегодняшним не покажем.
+  const { data: todayKpi } = useQuery({ queryKey: ["courierKpi", "today", today], queryFn: () => getCourierKpi("today"), retry: false });
   // Рейс — только то, что не довезено: «Доставлено» из него было нулём весь
   // день. Довезённое считает сервер (kpi.courierKpi, период today).
   const { left, delivered, total } = courierDay(route, todayKpi?.delivered ?? 0, at => localDay(at) === today);
@@ -71,11 +72,12 @@ export function CourierHome() {
         ) : (
           <>
             <Text style={[big, { fontSize: 33, lineHeight: 41 }]}>
-              {delivered}<Text style={{ fontFamily: Typography.fontSemibold, fontSize: 17, letterSpacing: 0, color: colors.hero.inkSoft }}>{t(` из ${total}`, ` / ${total}`)}</Text>
+              {/* Счёт сервера не пришёл — «довезено 0» было бы неправдой. */}
+              {todayKpi ? <>{delivered}<Text style={{ fontFamily: Typography.fontSemibold, fontSize: 17, letterSpacing: 0, color: colors.hero.inkSoft }}>{t(` из ${total}`, ` / ${total}`)}</Text></> : "—"}
             </Text>
-            <View style={{ marginTop: 8, marginBottom: 8 }}><PlateBar height={6} share={total > 0 ? delivered / total : 0} /></View>
+            <View style={{ marginTop: 8, marginBottom: 8 }}><PlateBar height={6} share={todayKpi && total > 0 ? delivered / total : 0} /></View>
             <Text style={small}>
-              {total === 0 ? t("Нет заказов на сегодня", "Bugunga buyurtma yo'q") : delivered === total ? t("Все доставлены!", "Hammasi yetkazildi!") : t(`Осталось ${total - delivered}`, `${total - delivered} ta qoldi`)}
+              {left.length > 0 || !todayKpi ? t(`Осталось ${left.length}`, `${left.length} ta qoldi`) : total === 0 ? t("Нет заказов на сегодня", "Bugunga buyurtma yo'q") : t("Все доставлены!", "Hammasi yetkazildi!")}
             </Text>
           </>
         )}

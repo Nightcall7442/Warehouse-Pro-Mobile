@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import { AppState, Platform, Text, View } from "react-native";
+import { useToday } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { isSavingPower } from "../../lib/battery";
 import { gapHours } from "../../lib/gps-words";
@@ -34,6 +35,7 @@ function useSavingPower(): boolean {
 export function PhoneCare() {
   const t = useT();
   const lang = useLang();
+  const today = useToday();
   const colors = useThemeColors();
   const gap = useTrackStore(s => s.gap);
   const saving = useSavingPower();
@@ -49,7 +51,7 @@ export function PhoneCare() {
       <Row
         lead={<IconTile icon={gap ? "alert-triangle" : "shield"} tone={gap ? "amber" : "blue"} />}
         title={gap ? t("Слежение прерывалось", "Kuzatuv uzilgan") : t("Чтобы слежение не обрывалось", "Kuzatuv uzilmasligi uchun")} titleLines={2}
-        subtitle={gap ? gapHours(gap, lang, t) : saving ? t("включена экономия заряда", "quvvat tejash yoqilgan") : t("что включить в телефоне", "telefonda nimani yoqish kerak")}
+        subtitle={gap ? gapHours(gap, lang, t, today) : saving ? t("включена экономия заряда", "quvvat tejash yoqilgan") : t("что включить в телефоне", "telefonda nimani yoqish kerak")}
         chevron={gap ? undefined : open ? "up" : "down"} onPress={gap ? undefined : () => setOpen(v => !v)}
       />
       {shown ? (

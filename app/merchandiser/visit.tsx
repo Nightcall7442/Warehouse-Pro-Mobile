@@ -29,6 +29,7 @@ import { useCloseScreen } from "../../src/hooks/useCloseScreen";
 import { useOfflineCopy } from "../../src/hooks/useOfflineCopy";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
+import { useToday } from "../../src/hooks/useToday";
 import { PHOTOS_MAX, useVisitReport } from "../../src/hooks/useVisitReport";
 import { useT } from "../../src/i18n";
 import { ask } from "../../src/lib/ask";
@@ -60,7 +61,8 @@ export default function MerchandiserVisitScreen() {
   const [search, setSearch] = useState("");
   const listRef = useRef<Animated.FlatList<Product>>(null);
   useScrollTopOnChange(listRef, [search]);
-  const goods = useMemo(() => prepareGoods(products), [products]);
+  const today = useToday();
+  const goods = useMemo(() => prepareGoods(products, today), [products, today]);
   const searching = search.trim() !== "";
   // Порядок и у найденного прежний: по нему идут вдоль полки.
   const shown = useMemo(() => {

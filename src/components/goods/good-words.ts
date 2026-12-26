@@ -1,4 +1,5 @@
 import type { Product } from "../../api";
+import { useToday } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { parseStock } from "../../lib/cart";
 import { priceAt } from "../../lib/price-tiers";
@@ -12,11 +13,12 @@ export function useGoodWords(product: Product, value: number) {
   const t = useT();
   const lang = useLang();
   const place = usePlaceWords();
+  const today = useToday();
   const stock = parseStock(product.available);
   const has = stock === null || stock > 0;
   const price = priceAt(product.unitPrice, product.tiers, value);
-  const mark = has ? liveMarkdown(product) : null;
-  const was = mark ? priceBeforeMarkdown(product, price) : null;
+  const mark = has ? liveMarkdown(product, today) : null;
+  const was = mark ? priceBeforeMarkdown(product, price, today) : null;
   const unit = unitShort(product.unit, lang);
   return {
     stock, has, price: Number(price), unit,

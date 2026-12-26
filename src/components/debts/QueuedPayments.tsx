@@ -1,6 +1,7 @@
 /** Собранные долги, ещё не ушедшие с телефона: на «Моих долгах» и в «Не отправлено». */
 import React from "react";
 import { View } from "react-native";
+import { useToday } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { confirmDiscard } from "../../lib/confirm-discard";
 import { whenAt } from "../../lib/dates";
@@ -17,6 +18,7 @@ import { MiniButton } from "../kit/MiniButton";
 export function QueuedPayments({ title }: { title?: string }) {
   const t = useT();
   const lang = useLang();
+  const today = useToday();
   const colors = useThemeColors();
   const payments = useMyQueuedPayments();
   const { retry, remove } = useDebtQueue.getState();
@@ -31,7 +33,7 @@ export function QueuedPayments({ title }: { title?: string }) {
         return (
           <Row
             key={p.id} title={p.shop.name} value={formatMoney(p.amount)}
-            subtitle={dots(p.order.number, paymentMethodLabel(p.method), whenAt(p.createdAt, lang))}
+            subtitle={dots(p.order.number, paymentMethodLabel(p.method), whenAt(p.createdAt, lang, today))}
             lead={<IconTile icon={note.refused ? "alert-circle" : "dollar-sign"} tone={note.refused ? "red" : "amber"} />}
             note={{
               text: note.refused ? t(`${why}. Если деньги взяты — сообщите в офис.`, `${why}. Pul olingan bo'lsa — ofisga xabar bering.`) : note.text,

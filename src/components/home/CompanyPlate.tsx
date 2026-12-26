@@ -10,6 +10,7 @@ import { Text, View } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardKpis } from "../../api";
+import { useToday } from "../../hooks/useToday";
 import { useT } from "../../i18n";
 import { formatMoney } from "../../store/branding";
 import { useThemeColors, useThemeStore } from "../../store/theme";
@@ -24,7 +25,9 @@ export function CompanyPlate({ onOrders, onDelivered }: { onOrders?: () => void;
   const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const { small, big } = usePlateText();
-  const { data: day, isError } = useQuery({ queryKey: ["dashboardKpis"], queryFn: getDashboardKpis, retry: false });
+  const today = useToday();
+  // Число — в ключе: без связи наутро здесь прочерк, а не вчерашняя выручка под словом «сегодня».
+  const { data: day, isError } = useQuery({ queryKey: ["dashboardKpis", today], queryFn: getDashboardKpis, retry: false });
 
   const route = day ? day.deliveredToday + day.deliveryPending : 0;
   const before = day?.yesterdayRevenue ?? 0;

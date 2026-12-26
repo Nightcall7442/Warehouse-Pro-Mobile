@@ -5,11 +5,13 @@ import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import type { SharedValue } from "react-native-reanimated";
 import { getNotificationCounts } from "../../api";
+import { useHour, useToday } from "../../hooks/useToday";
 import { useAuthStore } from "../../store/auth";
 import { useThemeColors } from "../../store/theme";
 import { useLang, useT } from "../../i18n";
 import { Typography } from "../../theme";
 import { dayLong } from "../../lib/dates";
+import { dayDate } from "../../lib/team-plans";
 import { PressableScale } from "../Animated";
 import { BarButton, TopBar } from "../kit/TopBar";
 
@@ -60,15 +62,15 @@ export function Hello() {
   const t = useT();
   const lang = useLang();
   const user = useAuthStore(s => s.user);
-  const now = new Date();
-  const hour = now.getHours();
+  const today = useToday();
+  const hour = useHour();
   // До пяти утра — ещё вечер: «Доброе утро» в час ночи читалось ошибкой часов.
   const greeting = hour < 5 || hour >= 18 ? t("Добрый вечер", "Xayrli kech") : hour < 12 ? t("Доброе утро", "Xayrli tong") : t("Добрый день", "Xayrli kun");
   const name = (user?.name ?? "").trim().split(" ")[0];
   return (
     <View style={{ marginTop: -2 }}>
       <Text style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.base, lineHeight: 20, color: colors.text.secondary }}>
-        {name ? `${greeting}, ${name}` : greeting}<Text style={{ color: colors.text.tertiary }}>{` · ${dayLong(now, lang)}`}</Text>
+        {name ? `${greeting}, ${name}` : greeting}<Text style={{ color: colors.text.tertiary }}>{` · ${dayLong(dayDate(today), lang)}`}</Text>
       </Text>
     </View>
   );
