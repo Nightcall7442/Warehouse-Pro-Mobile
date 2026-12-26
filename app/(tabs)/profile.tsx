@@ -7,7 +7,6 @@
 import React, { useRef } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
-import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Group, IconTile, Row, SectionHead } from "../../src/components/kit/Group";
@@ -18,6 +17,7 @@ import { MonthlyPlanCard } from "../../src/components/MonthlyPlanCard";
 import { AccountGroup } from "../../src/components/profile/AccountGroup";
 import { PersonCard } from "../../src/components/profile/PersonCard";
 import { PhoneGroup } from "../../src/components/profile/PhoneGroup";
+import { VersionRow } from "../../src/components/profile/VersionRow";
 import { usePullRefresh } from "../../src/hooks/usePullRefresh";
 import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
@@ -77,10 +77,7 @@ export default function ProfileScreen() {
         )}
         <PhoneGroup />
         <AccountGroup />
-        <Group testID="profile-version">
-          <Row lead={<IconTile icon="info" tone="purple" size={36} />} title={t("Версия приложения", "Ilova versiyasi") + " " + (Constants.expoConfig?.version ?? "—")}
-            note={under(t("Назовите её, если обратитесь за помощью", "Yordam so'rasangiz, shuni ayting"))} />
-        </Group>
+        <VersionRow />
         <MiniButton testID="profile-sign-out" tone="danger" height={50} icon="log-out" label={t("Выйти из аккаунта", "Hisobdan chiqish")} onPress={() => confirmSignOut(() => { void logout(); })} />
       </Animated.ScrollView>
     </View>

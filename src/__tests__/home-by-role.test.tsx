@@ -232,6 +232,14 @@ describe("общее", () => {
     expect(screen.getByText("9+")).toBeTruthy();
     expect(mockRouter.push).toHaveBeenCalledWith("/notifications");
   });
+
+  it.each(["agent", "merchandiser", "supervisor", "ceo", "operator", "courier"])("вышла новая версия — строка у роли %s", async (role) => {
+    const { useUpdates } = require("expo-updates") as { useUpdates: jest.Mock };
+    useUpdates.mockReturnValue({ isUpdateAvailable: true, isUpdatePending: true, downloadedUpdate: { manifest: { extra: { expoClient: { version: "9.9.9" } } } } });
+    showHome(role);
+    expect((await screen.findByTestId("update-ready")).textContent).toContain("Вышла версия 9.9.9");
+    useUpdates.mockReturnValue({ isUpdateAvailable: false, isUpdatePending: false });
+  });
 });
 
 describe("дни периода", () => {

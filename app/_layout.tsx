@@ -47,6 +47,7 @@ import { CONTENT_MAX } from "../src/hooks/useContentWidth";
 import { useSessionCheck } from "../src/hooks/useSessionCheck";
 import { useSplash } from "../src/hooks/useSplash";
 import { useVisitReminders } from "../src/hooks/useVisitReminders";
+import { lookIfDue } from "../src/lib/app-update";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -103,6 +104,7 @@ forgetOnPersonSwitch(queryClient);
 */
 AppState.addEventListener("change", (status: AppStateStatus) => {
   focusManager.setFocused(status === "active");
+  if (status === "active") lookIfDue();
 });
 
 /** Связь вернулась — открытый экран перечитывает своё сам. Об этом в телефоне react-query тоже не узнаёт. */
