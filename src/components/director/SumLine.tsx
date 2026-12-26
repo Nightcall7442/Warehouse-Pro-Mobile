@@ -15,8 +15,10 @@ export function SumLine({ label, value, note, color, total, strong }: {
   const bold = total || strong;
   return (
     // Не уместились рядом — сумма уходит под строку: с крупным шрифтом она рвала слово «Себестоимост-ь».
+    // Растягивать название нельзя: единственному, кто и растёт, и сжимается, телефон (Yoga) не отводит
+    // места заранее, и строка не переносится никогда. В браузере переносится — там поломки не видно.
     <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: Spacing.md, rowGap: 2, paddingVertical: 7, ...(total ? { marginTop: 6, paddingTop: 13, borderTopWidth: 1, borderTopColor: colors.border.subtle } : null) }}>
-      <View style={{ flexGrow: 1, flexShrink: 1, maxWidth: "100%" }}>
+      <View style={{ flexShrink: 1, maxWidth: "100%" }}>
         <Text style={{ fontFamily: bold ? Typography.fontSemibold : Typography.fontRegular, fontSize: Typography.size.md, lineHeight: 21, color: bold ? colors.text.primary : colors.text.secondary }}>{label}</Text>
         {note ? <Text style={{ fontFamily: Typography.fontRegular, fontSize: 12.5, lineHeight: 17, color: colors.text.tertiary, fontVariant: ["tabular-nums"] }}>{note}</Text> : null}
       </View>

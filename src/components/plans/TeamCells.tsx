@@ -47,7 +47,7 @@ export const PersonCell = React.memo(function PersonCell({ row, day, today, pick
         testID={`plan-person-${p.id}`} title={p.name} onPress={() => on.toggle(p.id)}
         before={picked ? <CheckColumn box={44} on={open.length > 0 && chosen === open.length} some={chosen > 0} off={open.length === 0} onPress={() => on.pick(open)} label={t(`Все визиты: ${p.name}`, `Hamma tashriflar: ${p.name}`)} testID={`pick-all-${p.id}`} /> : undefined}
         lead={picked ? undefined : <PersonFace id={p.id} name={p.name} />}
-        subtitle={ahead ? amount : p.lastAt ? t(`последний визит ${clock(p.lastAt)}`, `oxirgi tashrif ${clock(p.lastAt)}`) : day === today ? t("визитов ещё не было", "hali tashrif bo'lmadi") : t("ни одного визита", "birorta tashrif yo'q")}
+        subtitle={ahead ? amount : p.lastAt ? t(`последний визит ${clock(p.lastAt)}`, `oxirgi tashrif ${clock(p.lastAt)}`) : p.done > 0 ? null : day === today ? t("визитов ещё не было", "hali tashrif bo'lmadi") : t("ни одного визита", "birorta tashrif yo'q")}
         note={p.postponed > 0 && day === today ? { text: t(`отложено ${p.postponed}`, `${p.postponed} ta keyinga qoldirildi`), color: colors.status.warningInk } : undefined}
         value={ahead ? undefined : t(`${p.done} из ${p.total}`, `${p.done} / ${p.total}`)}
         chevron={row.open ? "up" : "down"}

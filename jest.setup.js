@@ -45,6 +45,8 @@ jest.mock("expo-location", () => ({
   ActivityType: { Other: 1, AutomotiveNavigation: 2, Fitness: 3, OtherNavigation: 4, Airborne: 5 },
   startLocationUpdatesAsync: jest.fn(async () => {}),
   stopLocationUpdatesAsync: jest.fn(async () => {}),
+  GeofencingEventType: { Enter: 1, Exit: 2 },
+  startGeofencingAsync: jest.fn(async () => {}),
   hasStartedLocationUpdatesAsync: jest.fn(async () => false),
   requestForegroundPermissionsAsync: jest.fn(async () => ({ status: "granted" })),
   requestBackgroundPermissionsAsync: jest.fn(async () => ({ status: "granted" })),

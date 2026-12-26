@@ -5,10 +5,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { batteryPercent } from "./lib/battery";
 import { discoverGoogleless, isRough, knownGoogleless } from "./lib/fix";
 import { keepListening } from "./lib/keep-listening";
+import { pointNow } from "./lib/point-now";
 import { markRunning, readGap } from "./lib/track-gap";
 import { flushPendingLocations, keepWorthy, sendPoints, sessionOwner, type PendingPoint } from "./lib/track-points";
 import { sendAll } from "./lib/send-all";
 import { sendVisitPing } from "./lib/visit-ping";
+import { CIRCLE, circleAround, circleLost, dropCircle, leftCircle } from "./lib/wake-circle";
 import { wakeSession } from "./store/auth";
 import { useTrackStore, type TrackStatus, type TrackTrouble } from "./store/tracking";
 import { tt } from "./i18n";
@@ -28,12 +30,13 @@ async function take({ data, error }: TaskManager.TaskManagerTaskBody): Promise<v
     return;
   }
   const locations = (data as { locations?: Location.LocationObject[] } | null)?.locations ?? [];
+  if (locations.length > 0) heardAt = Date.now();
   // Никто не вошёл — точка ничья: отдать её потом можно только под чужим именем.
   const ownerId = await sessionOwner();
   if (locations.length === 0 || ownerId == null) return;
 
   const batteryLevel = await batteryPercent();
-  const points: PendingPoint[] = locations
+  await arrive(ownerId, locations
     // Отрицательная точность — «место неизвестно» на языке iPhone, а не «точнее некуда».
     .filter(l => (l.coords.accuracy ?? 0) >= 0)
     .map(l => ({
@@ -45,7 +48,13 @@ async function take({ data, error }: TaskManager.TaskManagerTaskBody): Promise<v
       recordedAt: new Date(l.timestamp).toISOString(),
       mocked: l.mocked === true,
       ownerId,
-    }));
+    })));
+}
+
+/** Снятое — на карту: лишнее отсеять, остальное отправить. */
+async function arrive(ownerId: number, points: PendingPoint[]): Promise<void> {
+  // Раньше отправки: без связи она ждёт, а закрыть приложение телефон может и в эти секунды.
+  await circleAround(points);
   const kept = await keepWorthy(ownerId, points);
   // И без новых точек: накопленное ждёт связи, а она могла вернуться у стоящего.
   const reached = kept.length > 0 ? (await sendPoints(...kept)).state !== "kept" : (await flushPendingLocations()) === null;
@@ -53,7 +62,38 @@ async function take({ data, error }: TaskManager.TaskManagerTaskBody): Promise<v
   // стоят, и сделанное в подвале ждало бы, пока телефон не достанут из кармана.
   if (reached) { await wakeSession(); await sendAll(); }
 }
-TaskManager.defineTask(TASK, async body => { try { await take(body); } finally { await keepListening(); } });
+
+/** Когда служба в последний раз отдала место. Дольше двух с половиной минут она молчит, только если её закрыли. */
+let heardAt = 0;
+const SILENT_MS = 150_000;
+/** Дольше столько место не ищут: телефон усыпил приложение посреди поиска. */
+const ASLEEP_MS = 60_000;
+
+/** Телефон вышел из круга (lib/wake-circle). */
+async function leave({ data, error }: TaskManager.TaskManagerTaskBody): Promise<void> {
+  if (error) return circleLost();
+  // Слежение выключили, а круг остался: за тем, кто не просит, следить нельзя.
+  if (!(await TaskManager.isTaskRegisteredAsync(TASK))) return dropCircle();
+  const ownerId = await sessionOwner();
+  if (!(await leftCircle(data)) || ownerId == null) return;
+  // Служба жива и говорит сама: её точка вот-вот придёт, и она точнее.
+  if (startedAt && Math.abs(Date.now() - heardAt) < SILENT_MS) return;
+
+  const look = () => pointNow({ ask: false, waitMs: 20_000, known: true });
+  const asked = Date.now();
+  const points = [await look()];
+  // Проснулись только со следующим выходом: ответ — о том, где человек был, а не где он сейчас.
+  if (Math.abs(Date.now() - asked) > ASLEEP_MS) points.push(await look());
+  // Пока искали, слежение могли и выключить.
+  if (!(await TaskManager.isTaskRegisteredAsync(TASK))) return dropCircle();
+  await arrive(ownerId, points.flatMap(p => (typeof p === "string" ? [] : [{ ...p, ownerId }])));
+}
+
+const listening = (work: (body: TaskManager.TaskManagerTaskBody) => Promise<void>) => async (body: TaskManager.TaskManagerTaskBody): Promise<void> => {
+  try { await work(body); } finally { await keepListening(); }
+};
+TaskManager.defineTask(TASK, listening(take));
+TaskManager.defineTask(CIRCLE, listening(leave));
 
 const options = (): Location.LocationTaskOptions => ({
   /*
@@ -149,6 +189,7 @@ async function halt(): Promise<void> {
   } catch (e) {
     if (__DEV__) console.log("Failed to stop background tracking:", e);
   }
+  await dropCircle();
 }
 
 async function run(userId: number, ask: boolean): Promise<void> {

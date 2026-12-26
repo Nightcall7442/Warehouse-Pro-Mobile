@@ -30,7 +30,7 @@ const SILENT_MIN = 5;
 const ALONE_MIN = 8;
 
 /** Что телефон записал о нашем коде: кто его запускал, кончались ли задачи, когда открыли окно. */
-const journal = () => shell("logcat -d -v time | grep -E 'TaskService|BridgelessReact|ActivityManager.*warehousepro' | tail -n 4000");
+const journal = () => shell("logcat -d -v time | grep -E 'TaskService|Geofenc|BridgelessReact|ActivityManager.*warehousepro' | tail -n 4000");
 
 /** Первая точка, снятая после этого мгновения: через сколько минут дошла. Не дошла — null. */
 async function point(since, minutes) {
@@ -113,9 +113,12 @@ if (await signIn()) {
 
     await job("телефон закрыл приложение в кармане", async () => {
       shell(`su 0 kill -9 $(pidof ${APP})`);
-      const took = await point(Date.now(), ALONE_MIN);
-      if (took !== null) return say(`  следующая точка через ${took.toFixed(1)} мин`);
-      // Службу Android поднимает, когда сочтёт нужным, а без неё место даёт несколько раз в час. По воздуху этого не изменить.
+      const closed = Date.now();
+      const ago = () => (Date.now() - closed) / MINUTE;
+      const times = [];
+      while (times.length < 3 && (await point(Date.now(), ALONE_MIN - ago())) !== null) times.push(ago().toFixed(1));
+      if (times.length > 0) return say(`  без приложения точки пришли через ${times.join(", ")} мин`);
+      // Службу Android поднимает, когда сочтёт нужным, а без неё место даёт несколько раз в час. Будит приложение круг (src/lib/wake-circle.ts).
       say(`  ? за ${ALONE_MIN} мин ни одной точки`);
       console.log(`::warning title=${ROLE}: телефон закрыл приложение::За ${ALONE_MIN} мин ни одной точки: слежение ждёт, пока приложение откроют.`);
     });

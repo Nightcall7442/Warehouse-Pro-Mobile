@@ -44,7 +44,7 @@ function QueueHead({ icon, title, busy, onSend }: { icon: "wifi-off" | "truck"; 
   return (
     <Row
       lead={<IconTile icon={icon} tone="amber" />} title={title} onPress={busy ? undefined : onSend}
-      note={{ text: busy ? t("Отправка...", "Yuborilmoqda...") : t("Нажмите для повторной отправки", "Qayta yuborish uchun bosing"), color: busy ? colors.text.secondary : colors.accent.primary }}
+      note={{ text: busy ? t("Отправка...", "Yuborilmoqda...") : t("Нажмите для повторной отправки", "Qayta yuborish uchun bosing"), color: busy ? colors.text.secondary : colors.accent.primary, lines: 2 }}
       side={busy ? <ActivityIndicator size="small" color={colors.accent.primary} /> : undefined}
     />
   );

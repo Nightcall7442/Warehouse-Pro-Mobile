@@ -11,8 +11,8 @@
  * Раскладки в jsdom нет: размеры сообщает двойник.
  *
  * Нарочные поломки: не смотреть на высоту — падает «второй раз не мельчает»;
- * уменьшать всегда — «места хватает»; вернуть adjustsFontSizeToFit куда-нибудь —
- * последний.
+ * уменьшать всегда — «места хватает»; убрать поля у подписи вкладки — «соседних
+ * вкладок»; вернуть adjustsFontSizeToFit куда-нибудь — последний.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -69,6 +69,14 @@ it("экран скрыт, и мерить нечего — до показа у
     render(<FitText testID="sum">2 845 000 сум</FitText>);
     expect(sum().maxWidth).toBe("100%");
   } finally { Platform.OS = was; }
+});
+
+it("подписи соседних вкладок не сливаются в одно слово", () => {
+  const bar = readFileSync(join(__dirname, "../../app/(tabs)/_layout.tsx"), "utf8");
+  const box = /<FitText[\s\S]*?box=\{\{([^}]*)\}\}/.exec(bar)?.[1];
+  // Место — вся вкладка, а не сама надпись: иначе ей кажется, что его хватает.
+  expect(box).toContain('alignSelf: "stretch"');
+  expect(box).toMatch(/marginHorizontal: [2-9]/);
 });
 
 it("своими силами React Native надписи не ужимает нигде", () => {

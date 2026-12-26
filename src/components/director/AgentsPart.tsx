@@ -73,7 +73,7 @@ function AgentRow({ agent: a, located }: { agent: AgentToday; located: boolean }
   return (
     <Row
       testID={`team-agent-${a.id}`} lead={<PersonFace id={a.id} name={a.name} online={located ? a.seen?.online === true : undefined} />} title={a.name}
-      subtitle={dots(a.visits ? t(`визиты ${a.visits.done} из ${a.visits.all}`, `tashrif ${a.visits.done} / ${a.visits.all}`) : null, orders)}
+      subtitleLines={2} subtitle={dots(a.visits ? t(`визиты ${a.visits.done} из ${a.visits.all}`, `tashrif ${a.visits.done} / ${a.visits.all}`) : null, orders)}
       note={located ? { text: seenWords(a.seen, t), color: a.seen?.online ? colors.status.successInk : colors.text.tertiary, lines: 2 } : undefined}
       value={a.sum > 0 ? money(a.sum) : undefined}
       onPress={() => router.push({ pathname: "/team/[id]", params: { id: String(a.id) } })}
@@ -102,7 +102,7 @@ function Period({ span }: { span: "week" | "month" }) {
     <Group>
       {[...data].sort((a, b) => b.revenue - a.revenue).map(a => (
         <Row key={a.agentId} lead={<PersonFace id={a.agentId} name={a.agentName} />} title={a.agentName}
-          subtitle={dots(t(`${a.orderCount} ${plural(a.orderCount, "заказ", "заказа", "заказов")}`, `${a.orderCount} ta buyurtma`), a.totalPlans > 0 ? t(`визиты ${Math.round((a.visitedPlans / a.totalPlans) * 100)}%`, `tashrif ${Math.round((a.visitedPlans / a.totalPlans) * 100)}%`) : null)}
+          subtitleLines={2} subtitle={dots(t(`${a.orderCount} ${plural(a.orderCount, "заказ", "заказа", "заказов")}`, `${a.orderCount} ta buyurtma`), a.totalPlans > 0 ? t(`визиты ${Math.round((a.visitedPlans / a.totalPlans) * 100)}%`, `tashrif ${Math.round((a.visitedPlans / a.totalPlans) * 100)}%`) : null)}
           value={money(a.revenue)} side={pill(a)} onPress={() => router.push({ pathname: "/team/[id]", params: { id: String(a.agentId) } })} />
       ))}
     </Group>

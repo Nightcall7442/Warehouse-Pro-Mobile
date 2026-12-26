@@ -143,11 +143,12 @@ function CustomTabBar(props: BottomTabBarProps) {
               }} />
               <Ionicons name={isFocused ? icon : `${icon}-outline`} size={22} color={isFocused ? colors.tab.active : colors.tab.inactive} />
             </View>
+            {/* Поля по бокам: «Bosh sahifa» и «Buyurtmalar» на узком телефоне занимают каждая всю свою вкладку и сливались в одно слово. */}
             <FitText
               side="center"
-              least={0.8}
+              least={0.7}
               maxFontSizeMultiplier={1.2}
-              box={{ marginTop: 3 }}
+              box={{ alignSelf: "stretch", marginTop: 3, marginHorizontal: 3 }}
               style={{
                 fontSize: 11,
                 lineHeight: 14,
