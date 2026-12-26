@@ -16,7 +16,7 @@
  */
 import { came, job, openTab, order, PATIENT_S } from "./android/day.mjs";
 import { adb, APP, byId, finish, name, press, say, screen, see, shell, shot, signIn, sleep, start, tap, trouble } from "./android/phone.mjs";
-import { connect, me, newOrders, sql } from "./android/server.mjs";
+import { connect, fullStock, me, newOrders, sql } from "./android/server.mjs";
 
 /** Сегодня — по Ташкенту, как у приложения. */
 const plans = () => sql(`SELECT id, status, COALESCE(no_order_reason, ''), shop_id FROM daily_plans WHERE agent_id = ${me} AND plan_date = DATE(CONVERT_TZ(NOW(), @@session.time_zone, '+05:00')) ORDER BY id`);
@@ -41,6 +41,7 @@ async function visit(what) {
 }
 
 console.log("::group::Рабочий день агента");
+fullStock();
 const first = await signIn();
 if (first) {
   adb("emu", "geo", "fix", "60.6318", "41.5530");

@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { came, job, openTab, order, PATIENT_S } from "./android/day.mjs";
 import { go, sleepScreen, startFrom, turnOn, wakeScreen } from "./android/gps.mjs";
 import { adb, APP, byId, finish, front, inside, keep, press, reach, say, screen, see, shell, shot, signIn, sleep, start, tabsOf, tap, trouble } from "./android/phone.mjs";
-import { connect, me, newOrders, sql } from "./android/server.mjs";
+import { connect, fullStock, me, newOrders, sql } from "./android/server.mjs";
 
 const updates = spawn(process.execPath, [fileURLToPath(new URL("android/update-server.mjs", import.meta.url)), process.env.UPDATES ?? "update"], { stdio: ["ignore", "pipe", "inherit"] });
 process.on("exit", () => updates.kill());
@@ -103,6 +103,7 @@ console.log("::group::Новая версия приезжает сама");
 adb("reverse", "tcp:3200", "tcp:3200");
 // Журнал мал, и Android первыми выбрасывает из него строки самого разговорчивого — нашего приложения.
 shell("logcat -G 16M");
+fullStock();
 const first = await signIn();
 if (first) {
   startFrom({ lat: 41.5530, lng: 60.6318 });
