@@ -1,0 +1,1078 @@
+движение заставки не закончено
+
+RequestedLayerState{WindowedMagnification:0:31#1 parentId=45}
+RequestedLayerState{HideDisplayCutout:0:14#2 parentId=1}
+RequestedLayerState{OneHanded:0:14#3 parentId=2}
+RequestedLayerState{AppZoomOut:0:0#4 parentId=3}
+RequestedLayerState{Leaf:0:0#5 parentId=4}
+RequestedLayerState{Leaf:1:1#6 parentId=3 z=1}
+RequestedLayerState{AppZoomOut:2:14#7 parentId=3 z=2}
+RequestedLayerState{DefaultTaskDisplayArea#8 parentId=7}
+RequestedLayerState{Leaf:3:12#9 parentId=7 z=1}
+RequestedLayerState{ImePlaceholder:13:14#10 parentId=7 z=2}
+RequestedLayerState{ImeContainer#11 parentId=129 relativeParentId=130 z=1}
+RequestedLayerState{OneHanded:15:15#12 parentId=1 z=1}
+RequestedLayerState{Leaf:15:15#13 parentId=12}
+RequestedLayerState{HideDisplayCutout:16:16#14 parentId=1 z=2}
+RequestedLayerState{OneHanded:16:16#15 parentId=14}
+RequestedLayerState{AppZoomOut:16:16#16 parentId=15}
+RequestedLayerState{Leaf:16:16#17 parentId=16}
+RequestedLayerState{OneHanded:17:17#18 parentId=1 z=3}
+RequestedLayerState{Leaf:17:17#19 parentId=18}
+RequestedLayerState{HideDisplayCutout:18:23#20 parentId=1 z=4}
+RequestedLayerState{OneHanded:18:23#21 parentId=20}
+RequestedLayerState{AppZoomOut:18:18#22 parentId=21}
+RequestedLayerState{Leaf:18:18#23 parentId=22}
+RequestedLayerState{Leaf:19:19#24 parentId=21 z=1}
+RequestedLayerState{AppZoomOut:20:21#25 parentId=21 z=2}
+RequestedLayerState{Leaf:20:21#26 parentId=25}
+RequestedLayerState{Leaf:22:22#27 parentId=21 z=3}
+RequestedLayerState{AppZoomOut:23:23#28 parentId=21 z=4}
+RequestedLayerState{Leaf:23:23#29 parentId=28}
+RequestedLayerState{Leaf:24:25#30 parentId=1 z=5}
+RequestedLayerState{HideDisplayCutout:26:31#31 parentId=1 z=6}
+RequestedLayerState{OneHanded:26:31#32 parentId=31}
+RequestedLayerState{AppZoomOut:26:31#33 parentId=32}
+RequestedLayerState{Leaf:26:31#34 parentId=33}
+RequestedLayerState{HideDisplayCutout:32:35#35 parentId=45 z=1}
+RequestedLayerState{OneHanded:32:32#36 parentId=35}
+RequestedLayerState{AppZoomOut:32:32#37 parentId=36}
+RequestedLayerState{Leaf:32:32#38 parentId=37}
+RequestedLayerState{AppZoomOut:33:33#39 parentId=35 z=1}
+RequestedLayerState{Leaf:33:33#40 parentId=39}
+RequestedLayerState{OneHanded:34:35#41 parentId=35 z=2}
+RequestedLayerState{AppZoomOut:34:35#42 parentId=41}
+RequestedLayerState{Leaf:34:35#43 parentId=42}
+RequestedLayerState{Leaf:36:36#44 parentId=45 z=2}
+RequestedLayerState{Display 0 name="Built-in Screen"#45}
+RequestedLayerState{Display Overlays#46 parentId=45 z=2147483647}
+RequestedLayerState{Input Overlays#47 parentId=45 z=2147483646}
+RequestedLayerState{Accessibility Overlays#48 parentId=45 z=2147483645}
+RequestedLayerState{Task=1#49 parentId=8}
+RequestedLayerState{home_task_overlay_container#50 parentId=49 z=2147483647}
+RequestedLayerState{Task=2#51 parentId=8 z=1}
+RequestedLayerState{Task=3#52 parentId=51}
+RequestedLayerState{Task=4#53 parentId=51 z=1}
+RequestedLayerState{WindowToken{8627057 type=2038 android.os.BinderProxy@5d71b49}#54 parentId=9}
+RequestedLayerState{bb7d77b ShellDropTarget#55 parentId=54}
+RequestedLayerState{Dim layer#56 parentId=52 z=2147483647}
+RequestedLayerState{Dim layer#57 parentId=53 z=2147483647}
+RequestedLayerState{51007e0 ActivityRecordInputSink com.google.android.apps.nexuslauncher/.NexusLauncherActivity#76 parentId=69 z=-2147483648}
+RequestedLayerState{TaskFragment{4a8771e mode=fullscreen}#127 parentId=68}
+RequestedLayerState{WindowToken{fe84f4f type=2024 android.os.BinderProxy@e829c2d}#60 z=1073741826}
+RequestedLayerState{42e06dc ScreenDecorOverlay#61 parentId=60}
+RequestedLayerState{WindowToken{ff194ef type=2024 android.os.BinderProxy@d35cdce}#62 z=1073741826}
+RequestedLayerState{ec7f285 ScreenDecorOverlayBottom#63 parentId=62}
+RequestedLayerState{WallpaperWindowToken{95dc892 showWhenLocked=false}#64 parentId=6}
+RequestedLayerState{a9f7f97 com.android.systemui.wallpapers.ImageWallpaper#65 parentId=64}
+RequestedLayerState{com.android.systemui.wallpapers.ImageWallpaper#66 parentId=65}
+RequestedLayerState{Wallpaper BBQ wrapper#67 parentId=66}
+RequestedLayerState{Task=6#68 parentId=49}
+RequestedLayerState{ActivityRecord{24758937 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#69 parentId=68 z=1}
+RequestedLayerState{ScreenDecorOverlayBottom#117 parentId=63}
+RequestedLayerState{[Gesture Monitor] swipe-up#85 parentId=47 z=1}
+RequestedLayerState{ScreenDecorOverlay#116 parentId=61}
+RequestedLayerState{b07bd70 ActivityRecordInputSink com.google.android.dialer/com.android.dialer.main.impl.MainActivity#693 parentId=689 z=-2147483648}
+RequestedLayerState{[Gesture Monitor] edge-swipe#77 parentId=47 z=1}
+RequestedLayerState{WindowToken{8f8e684 type=2024 android.os.BinderProxy@fa9c497}#78 parentId=30 z=1}
+RequestedLayerState{64e8e6d EdgeBackGestureHandler0#79 parentId=78}
+RequestedLayerState{WindowToken{fbcecdd type=2040 android.os.BinderProxy@26f0187}#80 parentId=19}
+RequestedLayerState{38a6052 NotificationShade#81 parentId=80}
+RequestedLayerState{WindowToken{495da95 type=2000 android.os.BinderProxy@a4c9a7f}#82 parentId=13}
+RequestedLayerState{a5a7aa StatusBar#83 parentId=714}
+RequestedLayerState{f9e78a9 com.warehousepro.agent/com.warehousepro.agent.MainActivity#130 parentId=129}
+RequestedLayerState{StatusBar#88 parentId=83}
+RequestedLayerState{WindowToken{1bd0881 type=2011 android.os.Binder@6136c68}#87 parentId=11}
+RequestedLayerState{IME Handwriting Surface#104 parentId=47 z=2}
+RequestedLayerState{Input Consumer recents_animation_input_consumer#98 relativeParentId=128 z=2}
+RequestedLayerState{bcb1b5c InputMethod#109 parentId=716}
+RequestedLayerState{Surface(name=a5a7aa StatusBar)/@0xb87216f - animation-leash of insets_animation#714 parentId=82}
+RequestedLayerState{WindowToken{26e13c type=2019 android.os.BinderProxy@e3caa2d}#112 parentId=30}
+RequestedLayerState{5e0c0d3 Taskbar#113 parentId=713}
+RequestedLayerState{Surface(name=bcb1b5c InputMethod)/@0xd7a73a - animation-leash of insets_animation#716 parentId=87}
+RequestedLayerState{Taskbar#115 parentId=113}
+RequestedLayerState{com.warehousepro.agent/com.warehousepro.agent.MainActivity#712 parentId=130}
+RequestedLayerState{ActivityRecord{120559824 u0 com.warehousepro.agent/.MainActivity#129 parentId=128}
+RequestedLayerState{1d5e093 ActivityRecordInputSink com.warehousepro.agent/.MainActivity#137 parentId=129 z=-2147483648}
+RequestedLayerState{[Gesture Monitor] minus-one#122 parentId=127 z=2147483647}
+RequestedLayerState{e9d2a9 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#123 parentId=69}
+RequestedLayerState{Task=8#128 parentId=8 z=3}
+RequestedLayerState{Surface(name=1a8956b com.google.android.dialer/com.android.dialer.main.impl.MainActivity)/@0x8b35bec - animation-leash of starting_reveal#702}
+RequestedLayerState{1a8956b com.google.android.dialer/com.android.dialer.main.impl.MainActivity#698 parentId=689}
+RequestedLayerState{Surface(name=5e0c0d3 Taskbar)/@0xa4d2140 - animation-leash of insets_animation#713 parentId=112}
+RequestedLayerState{Task=9#688 parentId=8 z=2}
+RequestedLayerState{ActivityRecord{44300521 u0 com.google.android.dialer/com.android.dialer.main.impl.MainActivity#689 parentId=688}
+
+
+WINDOW MANAGER WINDOWS (dumpsys window windows)
+  Window #0 Window{ec7f285 u0 ScreenDecorOverlayBottom}:
+    mDisplayId=0 mSession=Session{2cd5fa2 1117:u0a10183} mClient=android.os.BinderProxy@d35cdce
+    mOwnerUid=10183 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillxwrap) gr=BOTTOM CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCHABLE NOT_TOUCH_MODAL LAYOUT_IN_SCREEN FLAG_SLIPPERY
+      pfl=SHOW_FOR_ALL_USERS NO_MOVE_ANIMATION IS_ROUNDED_CORNERS_OVERLAY COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+      vsysui=LAYOUT_STABLE
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1080 h=63 mLayoutSeq=664
+    mBaseLayer=251000 mSubLayer=0    mToken=WindowToken{ff194ef type=2024 android.os.BinderProxy@d35cdce}
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion()
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[0,0][1080,2400] frame=[0,2337][1080,2400] last=[0,2337][1080,2400] insetsChanged=false
+     surface=[0,0][0,0]
+    WindowStateAnimator{cfa4043 ScreenDecorOverlayBottom}:
+      mSurface=Surface(name=ScreenDecorOverlayBottom)/@0xcf3f6c0
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #1 Window{42e06dc u0 ScreenDecorOverlay}:
+    mDisplayId=0 mSession=Session{2cd5fa2 1117:u0a10183} mClient=android.os.BinderProxy@e829c2d
+    mOwnerUid=10183 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillxwrap) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCHABLE NOT_TOUCH_MODAL LAYOUT_IN_SCREEN FLAG_SLIPPERY
+      pfl=SHOW_FOR_ALL_USERS NO_MOVE_ANIMATION IS_ROUNDED_CORNERS_OVERLAY COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+      vsysui=LAYOUT_STABLE
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1080 h=128 mLayoutSeq=664
+    mBaseLayer=251000 mSubLayer=0    mToken=WindowToken{fe84f4f type=2024 android.os.BinderProxy@e829c2d}
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion((492,0,610,128))
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[0,0][1080,2400] frame=[0,0][1080,128] last=[0,0][1080,128] insetsChanged=false
+     surface=[0,0][0,0]
+    WindowStateAnimator{18ebff9 ScreenDecorOverlay}:
+      mSurface=Surface(name=ScreenDecorOverlay)/@0xbdbcb3e
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #2 Window{64e8e6d u0 EdgeBackGestureHandler0}:
+    mDisplayId=0 mSession=Session{2cd5fa2 1117:u0a10183} mClient=android.os.BinderProxy@fa9c497
+    mOwnerUid=10183 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCHABLE LAYOUT_IN_SCREEN HARDWARE_ACCELERATED
+      pfl=SHOW_FOR_ALL_USERS EXCLUDE_FROM_SCREEN_MAGNIFICATION FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=-1 h=-1 mLayoutSeq=18
+    mBaseLayer=251000 mSubLayer=0    mToken=WindowToken{8f8e684 type=2024 android.os.BinderProxy@fa9c497}
+    mViewVisibility=0x8 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mLastReportedConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[0,0][1080,2400] frame=[402,848][678,1552] last=[402,848][678,1552] insetsChanged=false
+     surface=[0,0][0,0]
+    WindowStateAnimator{4769d9f EdgeBackGestureHandler0}:
+      mDrawState=NO_SURFACE       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #3 Window{5e0c0d3 u0 Taskbar}:
+    mDisplayId=0 mSession=Session{27a6f70 1386:u0a10181} mClient=android.os.BinderProxy@1a06ac2
+    mOwnerUid=10181 showForAllUsers=true package=com.google.android.apps.nexuslauncher appop=NONE
+    mAttrs={(0,0)(fillx63) gr=BOTTOM CENTER_VERTICAL sim={adjust=nothing} layoutInDisplayCutoutMode=always ty=NAVIGATION_BAR fmt=TRANSLUCENT receive insets ignoring z-order
+      fl=NOT_FOCUSABLE FLAG_SLIPPERY
+      pfl=NO_MOVE_ANIMATION
+      bhv=DEFAULT
+      providedInsets:
+        InsetsFrameProvider: {id=#464c0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}]}
+        InsetsFrameProvider: {id=#464c0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=0}}]}
+        InsetsFrameProvider: {id=#464c0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=84}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=84}}]}
+        InsetsFrameProvider: {id=#464c0004, index=0, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=78, top=0, right=0, bottom=0}}
+        InsetsFrameProvider: {id=#464c0024, index=1, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=78, bottom=0}}
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true
+      paramsForRotation:
+        ROTATION_0={(0,0)(fillx63) gr=BOTTOM CENTER_VERTICAL sim={adjust=nothing} layoutInDisplayCutoutMode=always ty=NAVIGATION_BAR fmt=TRANSLUCENT receive insets ignoring z-order
+          fl=NOT_FOCUSABLE FLAG_SLIPPERY
+          pfl=NO_MOVE_ANIMATION
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#18e20001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM|ANIMATE_RESIZING], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}]}
+            InsetsFrameProvider: {id=#18e20006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=0}}]}
+            InsetsFrameProvider: {id=#18e20005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=84}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=84}}]}
+            InsetsFrameProvider: {id=#18e20004, index=0, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=78, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#18e20024, index=1, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=78, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_90={(0,0)(fillx63) gr=BOTTOM CENTER_VERTICAL sim={adjust=nothing} layoutInDisplayCutoutMode=always ty=NAVIGATION_BAR fmt=TRANSLUCENT receive insets ignoring z-order
+          fl=NOT_FOCUSABLE FLAG_SLIPPERY
+          pfl=NO_MOVE_ANIMATION
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#18e20001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM|ANIMATE_RESIZING], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}]}
+            InsetsFrameProvider: {id=#18e20006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=0}}]}
+            InsetsFrameProvider: {id=#18e20005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=84}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=84}}]}
+            InsetsFrameProvider: {id=#18e20004, index=0, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=78, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#18e20024, index=1, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=78, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_180={(0,0)(fillx63) gr=BOTTOM CENTER_VERTICAL sim={adjust=nothing} layoutInDisplayCutoutMode=always ty=NAVIGATION_BAR fmt=TRANSLUCENT receive insets ignoring z-order
+          fl=NOT_FOCUSABLE FLAG_SLIPPERY
+          pfl=NO_MOVE_ANIMATION
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#18e20001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM|ANIMATE_RESIZING], insetsSize=Insets{left=0, top=0, right=0, bottom=128}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=128}}]}
+            InsetsFrameProvider: {id=#18e20006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=0}}]}
+            InsetsFrameProvider: {id=#18e20005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=128}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=128}}]}
+            InsetsFrameProvider: {id=#18e20004, index=0, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=78, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#18e20024, index=1, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=78, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_270={(0,0)(fillx63) gr=BOTTOM CENTER_VERTICAL sim={adjust=nothing} layoutInDisplayCutoutMode=always ty=NAVIGATION_BAR fmt=TRANSLUCENT receive insets ignoring z-order
+          fl=NOT_FOCUSABLE FLAG_SLIPPERY
+          pfl=NO_MOVE_ANIMATION
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#18e20001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM|ANIMATE_RESIZING], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}]}
+            InsetsFrameProvider: {id=#18e20006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=0}}]}
+            InsetsFrameProvider: {id=#18e20005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=84}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=Insets{left=0, top=0, right=0, bottom=63}}, TypedInsetsSize: {windowType=VOICE_INTERACTION, insetsSize=Insets{left=0, top=0, right=0, bottom=84}}]}
+            InsetsFrameProvider: {id=#18e20004, index=0, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=78, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#18e20024, index=1, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=78, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}}
+    Requested w=1080 h=63 mLayoutSeq=664
+    mBaseLayer=241000 mSubLayer=0    mToken=WindowToken{26e13c type=2019 android.os.BinderProxy@e3caa2d}
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion()
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[0,0][1080,2400] frame=[0,2337][1080,2400] last=[0,2337][1080,2400] insetsChanged=false
+     surface=[0,0][0,0]
+    ContainerAnimator:
+      mLeash=Surface(name=Surface(name=5e0c0d3 Taskbar)/@0xa4d2140 - animation-leash of insets_animation)/@0x281beec mAnimationType=insets_animation
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@ff262b5
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=5e0c0d3 Taskbar)/@0xa4d2140 - animation-leash of insets_animation)/@0x281beec
+    WindowStateAnimator{1455d4a Taskbar}:
+      mSurface=Surface(name=Taskbar)/@0xe3174bb
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #4 Window{38a6052 u0 NotificationShade}:
+    mDisplayId=0 mSession=Session{2cd5fa2 1117:u0a10183} mClient=android.os.BinderProxy@124f8b4
+    mOwnerUid=10183 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=NOTIFICATION_SHADE fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE TOUCHABLE_WHEN_WAKING WATCH_OUTSIDE_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=OPTIMIZE_MEASURE COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+      bhv=SHOW_TRANSIENT_BARS_BY_SWIPE
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1080 h=2400 mLayoutSeq=19
+    mBaseLayer=171000 mSubLayer=0    mToken=WindowToken{fbcecdd type=2040 android.os.BinderProxy@26f0187}
+    mViewVisibility=0x4 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mLastReportedConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[0,0][1080,2400] frame=[0,0][1080,2400] last=[0,0][1080,2400] insetsChanged=false
+     surface=[0,0][0,0]
+    WindowStateAnimator{41ddd8 NotificationShade}:
+      mDrawState=NO_SURFACE       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #5 Window{a5a7aa u0 StatusBar}:
+    mDisplayId=0 mSession=Session{2cd5fa2 1117:u0a10183} mClient=android.os.BinderProxy@6eaaa4c
+    mOwnerUid=10183 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillx128) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=STATUS_BAR fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+      bhv=DEFAULT
+      providedInsets:
+        InsetsFrameProvider: {id=#2ad0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+        InsetsFrameProvider: {id=#2ad0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+        InsetsFrameProvider: {id=#2ad0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=32, right=0, bottom=0}}
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true
+      paramsForRotation:
+        ROTATION_0={(0,0)(fillx128) gr=TOP CENTER_VERTICAL layoutInDisplayCutoutMode=always ty=STATUS_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE DRAWS_SYSTEM_BAR_BACKGROUNDS
+          pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#2ad0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=128, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#2ad0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=128, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#2ad0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=128, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=32, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_90={(0,0)(fillx63) gr=TOP CENTER_VERTICAL layoutInDisplayCutoutMode=always ty=STATUS_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE DRAWS_SYSTEM_BAR_BACKGROUNDS
+          pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#2ad0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#2ad0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#2ad0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=32, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_180={(0,0)(fillx63) gr=TOP CENTER_VERTICAL layoutInDisplayCutoutMode=always ty=STATUS_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE DRAWS_SYSTEM_BAR_BACKGROUNDS
+          pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#2ad0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#2ad0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#2ad0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=32, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_270={(0,0)(fillx63) gr=TOP CENTER_VERTICAL layoutInDisplayCutoutMode=always ty=STATUS_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE DRAWS_SYSTEM_BAR_BACKGROUNDS
+          pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#2ad0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#2ad0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#2ad0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=32, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}}
+    Requested w=1080 h=128 mLayoutSeq=664
+    mBaseLayer=151000 mSubLayer=0    mToken=WindowToken{495da95 type=2000 android.os.BinderProxy@a4c9a7f}
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[0,0][1080,2400] frame=[0,0][1080,128] last=[0,0][1080,128] insetsChanged=false
+     surface=[0,0][0,0]
+    ContainerAnimator:
+      mLeash=Surface(name=Surface(name=a5a7aa StatusBar)/@0xb87216f - animation-leash of insets_animation)/@0xab37531 mAnimationType=insets_animation
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@1040416
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=a5a7aa StatusBar)/@0xb87216f - animation-leash of insets_animation)/@0xab37531
+    WindowStateAnimator{6f8a197 StatusBar}:
+      mSurface=Surface(name=StatusBar)/@0xae2ff84
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #6 Window{bb7d77b u0 ShellDropTarget}:
+    mDisplayId=0 mSession=Session{2cd5fa2 1117:u0a10183} mClient=android.os.BinderProxy@94cd5d6
+    mOwnerUid=10183 showForAllUsers=true package=com.android.systemui appop=SYSTEM_ALERT_WINDOW
+    mAttrs={(0,0)(fillxfill) sim={adjust=pan} layoutInDisplayCutoutMode=always ty=APPLICATION_OVERLAY fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE HARDWARE_ACCELERATED
+      pfl=SHOW_FOR_ALL_USERS NO_MOVE_ANIMATION FIT_INSETS_CONTROLLED INTERCEPT_GLOBAL_DRAG_AND_DROP
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1080 h=2400 mLayoutSeq=5
+    mBaseLayer=111000 mSubLayer=0    mToken=WindowToken{8627057 type=2038 android.os.BinderProxy@5d71b49}
+    mViewVisibility=0x4 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mLastReportedConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[0,0][1080,2400] frame=[0,0][1080,2400] last=[0,0][1080,2400] insetsChanged=false
+     surface=[0,0][0,0]
+    WindowStateAnimator{99336d ShellDropTarget}:
+      mDrawState=NO_SURFACE       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #7 Window{bcb1b5c u0 InputMethod}:
+    mDisplayId=0 mSession=Session{a326ec8 1628:u0a10154} mClient=android.os.BinderProxy@332e5cf
+    mOwnerUid=10154 showForAllUsers=false package=com.google.android.inputmethod.latin appop=NONE
+    mAttrs={(0,0)(fillxfill) gr=BOTTOM CENTER_VERTICAL sim={adjust=pan} ty=INPUT_METHOD fmt=TRANSPARENT wanim=0x1030056 receive insets ignoring z-order
+      fl=NOT_FOCUSABLE LAYOUT_IN_SCREEN SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=OPTOUT_EDGE_TO_EDGE FIT_INSETS_CONTROLLED
+      vsysui=LIGHT_NAVIGATION_BAR
+      apr=LIGHT_NAVIGATION_BARS
+      bhv=DEFAULT
+      fitTypes=STATUS_BARS NAVIGATION_BARS
+      fitSides=LEFT TOP RIGHT
+      dvrrWindowFrameRateHint=true}
+    Requested w=1080 h=2272 mLayoutSeq=642
+    mIsImWindow=true mIsWallpaper=false mIsFloatingLayer=true
+    mBaseLayer=131000 mSubLayer=0    mToken=WindowToken{1bd0881 type=2011 android.os.Binder@6136c68}
+    mViewVisibility=0x8 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,2146][0,0] mGivenVisibleInsets=[0,2146][0,0]
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion((0,2274,1080,2400))
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,128][1080,2400] display=[0,128][1080,2400] frame=[0,128][1080,2400] last=[0,128][1080,2400] insetsChanged=false
+     surface=[0,0][0,0]
+    ContainerAnimator:
+      mLeash=Surface(name=Surface(name=bcb1b5c InputMethod)/@0xd7a73a - animation-leash of insets_animation)/@0x2344ba2 mAnimationType=insets_animation
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@9bc033
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=bcb1b5c InputMethod)/@0xd7a73a - animation-leash of insets_animation)/@0x2344ba2
+    WindowStateAnimator{74765b8 InputMethod}:
+      mDrawState=NO_SURFACE       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #8 Window{f9e78a9 u0 com.warehousepro.agent/com.warehousepro.agent.MainActivity}:
+    mDisplayId=0 taskId=8 mSession=Session{9bfc61d 2946:u0a10216} mClient=android.os.BinderProxy@ee16430
+    mOwnerUid=10216 showForAllUsers=false package=com.warehousepro.agent appop=NONE
+    mAttrs={(0,0)(fillxfill) sim={adjust=resize forwardNavigation} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x103030e
+      fl=LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=NO_MOVE_ANIMATION EDGE_TO_EDGE_ENFORCED FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
+      vsysui=LIGHT_NAVIGATION_BAR
+      apr=LIGHT_STATUS_BARS LIGHT_NAVIGATION_BARS
+      bhv=SHOW_TRANSIENT_BARS_BY_SWIPE
+      fitSides=
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1080 h=2400 mLayoutSeq=664
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{120559824 u0 com.warehousepro.agent/.MainActivity t8}
+    mActivityRecord=ActivityRecord{120559824 u0 com.warehousepro.agent/.MainActivity t8}
+    drawnStateEvaluated=true    mightAffectAllDrawn=true
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.2 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.2 fontWeightAdjustment=0}
+    mLastReportedActivityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 1080, 2400), taskFragmentBounds=Rect(0, 0 - 1080, 2400)}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[0,0][1080,2400] frame=[0,0][1080,2400] last=[0,0][1080,2400] insetsChanged=false
+     surface=[0,0][0,0]
+    WindowStateAnimator{1528ff0 com.warehousepro.agent/com.warehousepro.agent.MainActivity}:
+      mSurface=Surface(name=com.warehousepro.agent/com.warehousepro.agent.MainActivity)/@0xba29969
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #9 Window{1a8956b u0 com.google.android.dialer/com.android.dialer.main.impl.MainActivity}:
+    mDisplayId=0 taskId=9 mSession=Session{846f229 3073:u0a10135} mClient=android.os.BinderProxy@976d2ba
+    mOwnerUid=10135 showForAllUsers=false package=com.google.android.dialer appop=NONE
+    mAttrs={(0,0)(fillxfill) sim={state=always_hidden adjust=nothing} ty=BASE_APPLICATION wanim=0x103030e
+      fl=LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=NO_MOVE_ANIMATION FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
+      vsysui=LIGHT_STATUS_BAR LIGHT_NAVIGATION_BAR
+      apr=LIGHT_STATUS_BARS LIGHT_NAVIGATION_BARS
+      bhv=DEFAULT
+      fitSides=
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1080 h=2400 mLayoutSeq=656
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{44300521 u0 com.google.android.dialer/com.android.dialer.main.impl.MainActivity t9}
+    mActivityRecord=ActivityRecord{44300521 u0 com.google.android.dialer/com.android.dialer.main.impl.MainActivity t9}
+    drawnStateEvaluated=true    mightAffectAllDrawn=true
+    mViewVisibility=0x8 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.1 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.1 fontWeightAdjustment=0}
+    mLastReportedActivityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 1080, 2400), taskFragmentBounds=Rect(0, 0 - 1080, 2400)}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[0,0][1080,2400] frame=[0,0][1080,2400] last=[0,0][1080,2400] insetsChanged=false
+     surface=[0,0][0,0]
+    WindowStateAnimator{f2f7fee com.google.android.dialer/com.android.dialer.main.impl.MainActivity}:
+      mDrawState=NO_SURFACE       mLastHidden=true
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #10 Window{e9d2a9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
+    mDisplayId=0 taskId=6 mSession=Session{27a6f70 1386:u0a10181} mClient=android.os.BinderProxy@739e630
+    mOwnerUid=10181 showForAllUsers=false package=com.google.android.apps.nexuslauncher appop=NONE
+    mAttrs={(0,0)(fillxfill) sim={adjust=nothing forwardNavigation} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSPARENT wanim=0x1030302
+      fl=LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SHOW_WALLPAPER SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=NO_MOVE_ANIMATION OPTIMIZE_MEASURE EDGE_TO_EDGE_ENFORCED FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
+      vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN
+      bhv=DEFAULT
+      fitSides=
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1080 h=2400 mLayoutSeq=378
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{24758937 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+    mActivityRecord=ActivityRecord{24758937 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+    drawnStateEvaluated=true    mightAffectAllDrawn=true
+    mViewVisibility=0x8 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.10 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.10 fontWeightAdjustment=0}
+    mLastReportedActivityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 1080, 2400), taskFragmentBounds=Rect(0, 0 - 1080, 2400)}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[0,0][1080,2400] frame=[0,0][1080,2400] last=[0,0][1080,2400] insetsChanged=false
+     surface=[0,0][0,0]
+    WindowStateAnimator{482c8f com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
+      mDrawState=NO_SURFACE       mLastHidden=true
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    mWallpaperX=0.0 mWallpaperY=0.5
+    mWallpaperXStep=0.33333334 mWallpaperYStep=1.0
+    mWallpaperZoomOut=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #11 Window{a9f7f97 u0 com.android.systemui.wallpapers.ImageWallpaper}:
+    mDisplayId=0 mSession=Session{2cd5fa2 1117:u0a10183} mClient=android.os.BinderProxy@da39a16
+    mOwnerUid=10183 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(2161x2400) gr=TOP START CENTER layoutInDisplayCutoutMode=always ty=WALLPAPER fmt=RGBX_8888 wanim=0x103031e
+      fl=NOT_FOCUSABLE NOT_TOUCHABLE LAYOUT_IN_SCREEN LAYOUT_NO_LIMITS SCALED LAYOUT_INSET_DECOR
+      pfl=WANTS_OFFSET_NOTIFICATIONS SHOW_FOR_ALL_USERS
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=922 h=1024 mLayoutSeq=379
+    mIsImWindow=false mIsWallpaper=true mIsFloatingLayer=true
+    mBaseLayer=11000 mSubLayer=0    mToken=WallpaperWindowToken{95dc892 showWhenLocked=true}
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+    mHasSurface=true isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1080,2400] display=[-100000,-100000][100000,100000] frame=[0,0][2161,2400] last=[0,0][2161,2400] insetsChanged=false
+     surface=[0,0][0,0]
+    WindowStateAnimator{1e8bb1c com.android.systemui.wallpapers.ImageWallpaper}:
+      mSurface=Surface(name=com.android.systemui.wallpapers.ImageWallpaper)/@0xcc26325
+      Surface: shown=false      mDrawState=HAS_DRAWN       mLastHidden=true
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    mHScale=2.3438177 mVScale=2.34375
+    mWallpaperX=0.0 mWallpaperY=0.5
+    mWallpaperXStep=0.33333334 mWallpaperYStep=1.0
+    mWallpaperZoomOut=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+
+  mGlobalConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.89 fontWeightAdjustment=0}
+  mHasPermanentDpad=false
+  mTopFocusedDisplayId=0
+  imeLayeringTarget in display# 0 Window{f9e78a9 u0 com.warehousepro.agent/com.warehousepro.agent.MainActivity}
+  imeInputTarget in display# 0 Window{f9e78a9 u0 com.warehousepro.agent/com.warehousepro.agent.MainActivity}
+  imeControlTarget in display# 0 Window{f9e78a9 u0 com.warehousepro.agent/com.warehousepro.agent.MainActivity}
+  Minimum task size of display#0 220
+  mBlurEnabled=true
+  mDisableSecureWindows=false
+ mHighResSnapshotScale=0.8
+ mSnapshotEnabled=true
+ SnapshotCache Task
+   Entry token=9
+     topApp=ActivityRecord{44300521 u0 com.google.android.dialer/com.android.dialer.main.impl.MainActivity t9}
+     snapshot=TaskSnapshot{ mId=1798318354773 mCaptureTime=1191521101958 mTopActivityComponent=com.google.android.dialer/com.android.dialer.main.impl.MainActivity mSnapshot=android.hardware.HardwareBuffer@c97acfa (864x1920) mColorSpace=sRGB IEC61966-2.1 (id=0, model=RGB) mOrientation=1 mRotation=0 mTaskSize=Point(1080, 2400) mContentInsets=[0,128][0,63] mLetterboxInsets=[0,0][0,0] mIsLowResolution=false mIsRealSnapshot=true mWindowingMode=1 mAppearance=24 mIsTranslucent=false mHasImeSurface=false mInternalReferences=2 mUiMode=11
+ mHighResSnapshotScale=0.6
+ mSnapshotEnabled=true
+ SnapshotCache Activity
+   UserSavedFile userId=0
+  mInputMethodWindow=Window{bcb1b5c u0 InputMethod}
+  mTraversalScheduled=false
+  mSystemBooted=true mDisplayEnabled=true
+  mLayoutNeeded on displays=0
+  mTransactionSequence=790
+  mRotation=0
+  mLastOrientation=1
+  mWaitingForConfig=false
+  mWindowsInsetsChanged=0
+  mDisplayRotationWatchers: [ 10181->0 10183->0]
+  Animation settings: disabled=false window=1.0 transition=1.0 animator=1.0
+
+
+--------- beginning of main
+12-26 20:52:25.251 W/ServiceManagerCppClient(  680): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10135 pid=0
+12-26 20:52:25.251 W/ServiceManagerCppClient(  680): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10135 pid=0
+12-26 20:52:25.370 W/AiAiVC  ( 1693): Unexpected capture event type: 11
+12-26 20:52:25.389 W/HWUI    ( 1386): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 20:52:25.445 W/HWUI    ( 1386): Image decoding logging dropped!
+12-26 20:52:25.446 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:25.446 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:25.471 W/AiAiVC  ( 1693): Unexpected capture event type: 11
+--------- beginning of system
+12-26 20:52:25.526 W/PackageConfigPersister(  680): App-specific configuration not found for packageName: com.google.android.dialer and userId: 0
+12-26 20:52:26.146 W/adbd    (  554): timeout expired while flushing socket, closing
+12-26 20:52:26.185 W/adbd    (  554): timeout expired while flushing socket, closing
+12-26 20:52:26.362 W/AiAiVC  ( 1693): Unexpected capture event type: 11
+12-26 20:52:26.421 E/TaskPersister(  680): File error accessing recents directory (directory doesn't exist?).
+12-26 20:52:26.782 W/TimedProcessReaper( 3073): Memory state is: 100
+12-26 20:52:26.899 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:26.900 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.021 W/abht    ( 5822): (REDACTED) [%s] response code: %d
+12-26 20:52:27.185 W/adbd    (  554): timeout expired while flushing socket, closing
+12-26 20:52:27.360 W/MediaProvider( 1689): isAppCloneUserPair for user 0: false
+12-26 20:52:27.379 W/AccessibilityNodeInfoDumper(14395): Fetch time: 22ms
+12-26 20:52:27.381 W/MagnificationConnectionManager(  680): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(14395): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.382 W/IPCThreadState(14395): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-26 20:52:27.383 W/IPCThreadState(14395): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-26 20:52:27.383 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.383 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.384 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.384 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.384 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.384 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.385 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.385 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.385 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.385 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.385 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.385 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.385 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.385 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.385 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:27.387 W/PageIndicator( 1117): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:52:27.389 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.389 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.389 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.390 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.394 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.394 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.394 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.394 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.394 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.394 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:27.958 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:28.226 W/MediaProvider( 1689): Ignoring param:deletedata post U for external apps
+12-26 20:52:28.281 W/dumpsys (14480): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: input_method
+12-26 20:52:28.303 W/PlayCore( 1628): UID: [10154]  PID: [1628] SplitInstallInfoProvider : No metadata found in AndroidManifest.
+12-26 20:52:28.320 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216412
+12-26 20:52:28.352 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216413
+12-26 20:52:28.437 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216416
+12-26 20:52:28.438 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216418
+12-26 20:52:28.440 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216389
+12-26 20:52:28.440 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216399
+12-26 20:52:28.440 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216395
+12-26 20:52:28.441 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216391
+12-26 20:52:28.441 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216397
+12-26 20:52:28.442 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216394
+12-26 20:52:28.442 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216414
+12-26 20:52:28.443 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216400
+12-26 20:52:28.443 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216417
+12-26 20:52:28.443 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216390
+12-26 20:52:28.444 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216392
+12-26 20:52:28.473 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216393
+12-26 20:52:28.475 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216402
+12-26 20:52:28.475 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216415
+12-26 20:52:28.477 E/MDD     ( 1628): LogUtil.e():130 FileValidator: Failed to open file, uri = android://com.google.android.inputmethod.latin/files/datadownload/shared/public/datadownloadfile_1798317216401
+12-26 20:52:28.630 W/screencap(14487): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-26 20:52:28.630 W/BpBinder(14487): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:52:28.630 W/ProcessState(14487): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:52:28.632 E/HwcComposer(  544): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-26 20:52:28.632 E/HWComposer(  544): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-26 20:52:28.831 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.625 W/app_process(14491): Unexpected CPU variant for x86: x86_64.
+12-26 20:52:29.625 W/app_process(14491): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-26 20:52:29.626 W/app_process(14491): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2789897741]#PCL[/system/framework/android.test.mock.jar*3361312393]} | PCL[])
+12-26 20:52:29.627 W/app_process(14491): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*895143020]#PCL[/system/framework/android.test.base.jar*2789897741]} | PCL[/system/framework/android.test.runner.jar*895143020])
+12-26 20:52:29.667 E/FeatureFlagsImplExport(14491): android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-26 20:52:29.669 W/UiAutomation(14491): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-26 20:52:29.671 W/MagnificationConnectionManager(  680): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:52:29.673 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.673 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.673 W/PageIndicator( 1117): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:52:29.673 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.673 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.673 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.673 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.674 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.674 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.674 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.674 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.674 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.674 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.674 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.674 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.674 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.675 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.675 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.675 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.675 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.675 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.675 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.675 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.675 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.675 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.676 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.676 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.676 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.691 W/MagnificationConnectionManager(  680): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:52:29.698 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.698 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.698 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.699 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:29.728 W/PageIndicator( 1117): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:52:30.172 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.172 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.701 W/MediaProvider( 1689): isAppCloneUserPair for user 0: false
+12-26 20:52:30.722 W/AccessibilityNodeInfoDumper(14491): Fetch time: 25ms
+12-26 20:52:30.723 W/MagnificationConnectionManager(  680): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:52:30.723 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.723 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.724 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.724 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.724 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.724 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.724 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.724 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.724 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.724 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.725 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.725 W/IPCThreadState(14491): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-26 20:52:30.725 W/IPCThreadState(14491): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-26 20:52:30.725 W/IPCThreadState(14491): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-26 20:52:30.725 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.725 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.725 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.725 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.727 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.727 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.727 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.728 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.728 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.728 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.728 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.728 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.728 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.728 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.728 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.728 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:30.730 W/PageIndicator( 1117): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:52:30.734 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.734 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.734 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.734 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.734 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.734 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.735 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.736 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.736 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.736 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.736 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.736 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:30.736 W/zdf     ( 1726): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:52:31.224 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:31.569 W/MediaProvider( 1689): Ignoring param:deletedata post U for external apps
+12-26 20:52:31.654 W/AiAiVC  ( 1693): Unexpected capture event type: 11
+12-26 20:52:32.100 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.182 W/AiAiVC  ( 1693): Unexpected capture event type: 11
+12-26 20:52:32.792 W/app_process(14515): Unexpected CPU variant for x86: x86_64.
+12-26 20:52:32.792 W/app_process(14515): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-26 20:52:32.793 W/app_process(14515): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2789897741]#PCL[/system/framework/android.test.mock.jar*3361312393]} | PCL[])
+12-26 20:52:32.794 W/app_process(14515): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*895143020]#PCL[/system/framework/android.test.base.jar*2789897741]} | PCL[/system/framework/android.test.runner.jar*895143020])
+12-26 20:52:32.821 E/FeatureFlagsImplExport(14515): android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-26 20:52:32.822 W/UiAutomation(14515): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-26 20:52:32.825 W/MagnificationConnectionManager(  680): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:52:32.826 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.826 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.826 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.826 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.826 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.827 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.827 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.827 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.827 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.827 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.827 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.828 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.828 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.828 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.829 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.831 W/MagnificationConnectionManager(  680): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:52:32.832 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.832 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.832 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.834 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.837 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.837 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.837 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.838 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.842 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.844 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.844 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.844 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.845 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.845 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.845 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.845 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.846 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.850 W/PageIndicator( 1117): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:52:32.851 W/PageIndicator( 1117): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:52:32.851 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.851 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:32.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.844 W/MediaProvider( 1689): isAppCloneUserPair for user 0: false
+12-26 20:52:33.848 W/AccessibilityNodeInfoDumper(14515): Fetch time: 6ms
+12-26 20:52:33.849 W/MagnificationConnectionManager(  680): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.850 W/IPCThreadState(14515): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-26 20:52:33.851 W/IPCThreadState(14515): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-26 20:52:33.851 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.851 W/PageIndicator( 1117): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:52:33.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.852 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.853 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.853 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.853 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.855 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.855 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.855 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.855 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.855 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.855 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:33.855 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.110 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.207 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): com.google.apps.tiktok.tracing.TraceManagerImpl.handleTraceTimeout:344 Trace Application creation timed out after 1112262 ms. Complete trace: # zcu@cec279d2
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): zcz: 
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): 	at tk_trace.Write tiktok.device#com.google.android.dialer(Started After:44)
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): 	at tk_trace.Update tiktok.device#com.google.android.dialer(Started After:43)
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): 	at tk_trace.ConsistencyTierState.setNewValues(Started After:43)
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): 	at tk_trace.Fetching experiments for device(Started After:7)
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): 	at tk_trace.StartupAfterPackageReplaced(Started After:2)
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): 	at tk_trace.AfterPackageReplaced(Started After:2)
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): 	at tk_trace.Startup Listeners(Started After:2)
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): 	at tk_trace.DialerBaseApplication_onCreate(Started After:2)
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): 	at tk_trace.Application.onCreate(Started After:2)
+12-26 20:52:34.657 E/DialerTraceManagerImpl( 3073): 	at tk_trace.Application creation(Started After:0)
+12-26 20:52:34.693 W/MediaProvider( 1689): Ignoring param:deletedata post U for external apps
+12-26 20:52:34.728 W/ActivityTaskManager(  680): callingPackage for (uid=2000, pid=14531) has no WPC
+12-26 20:52:34.730 W/OptProp (  680): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE
+12-26 20:52:34.731 W/OptProp (  680): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE
+12-26 20:52:34.731 W/OptProp (  680): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-26 20:52:34.731 W/OptProp (  680): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-26 20:52:34.749 W/WindowOnBackDispatcher( 3073): sendCancelIfRunning: isInProgress=false callback=nw@dc6d34b
+12-26 20:52:34.762 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.762 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.762 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.762 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.762 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.762 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.762 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.762 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.762 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.763 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:34.764 W/ProcessStats(  680): Tracking association SourceState{ca1130b com.google.android.dialer/10135 BTop #6381} whose proc state 2 is better than process ProcessState{9e4a5e8 android.process.acore/10095 pkg=com.android.providers.contacts (sub)} proc state 15 (22 skipped)
+12-26 20:52:34.768 W/WindowOnBackDispatcher( 2946): OnBackInvokedCallback is not enabled for the application.
+12-26 20:52:34.768 W/WindowOnBackDispatcher( 2946): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 20:52:34.774 W/unknown:BridgelessReact( 2946): ReactHost{0}.onHostResume(activity)
+12-26 20:52:34.774 W/unknown:BridgelessReact( 2946): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:52:34.808 W/HWUI    ( 3073): Incorrectly called buildLayer on View: ib, destroying layer...
+12-26 20:52:34.813 W/AiAiVC  ( 1693): Unexpected capture event type: 11
+12-26 20:52:34.824 W/Looper  ( 1117): Slow dispatch took 40ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@8018107 m=0
+12-26 20:52:34.953 E/chromium( 2946): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/order.myCash for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:52:34.955 E/chromium( 2946): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.myWorkZones for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:52:34.987 E/chromium( 2946): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/announcement.active for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:52:34.987 E/chromium( 2946): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/dashboard.revenueTrend?input=%7B%22json%22%3A%7B%22days%22%3A7%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:52:35.051 E/chromium( 2946): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/shop.lights?input=%7B%22json%22%3A%7B%22shopIds%22%3A%5B1%2C2%2C3%2C4%2C5%2C6%2C7%2C8%2C9%2C10%2C11%2C12%2C13%2C14%2C15%2C16%2C17%2C18%2C19%2C20%2C21%2C22%2C23%2C24%2C26%2C27%2C28%2C29%2C30%2C31%5D%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:52:35.081 E/chromium( 2946): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/notification.counts for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:52:35.118 E/chromium( 2946): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/kpi.salary?input=%7B%22json%22%3A%7B%22period%22%3A%22month%22%2C%22offset%22%3A0%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:52:35.118 E/chromium( 2946): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/product.listAll for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:52:35.131 E/chromium( 2946): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/kpi.agentKpi?input=%7B%22json%22%3A%7B%22period%22%3A%22month%22%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:52:35.575 W/PackageConfigPersister(  680): App-specific configuration not found for packageName: com.warehousepro.agent and userId: 0
+12-26 20:52:35.792 W/ForegroundServiceTypeLoggerModule(  680): API event end called before start!
+12-26 20:52:35.928 W/AiAiVC  ( 1693): Unexpected capture event type: 11
+12-26 20:52:37.386 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:37.735 E/TaskPersister(  680): File error accessing recents directory (directory doesn't exist?).
+12-26 20:52:38.235 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:38.767 W/dumpsys (14542): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlinger
+12-26 20:52:38.854 W/screencap(14547): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-26 20:52:38.854 W/BpBinder(14547): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:52:38.854 W/ProcessState(14547): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:52:38.856 E/HwcComposer(  544): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-26 20:52:38.857 E/HWComposer(  544): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-26 20:52:38.996 W/screencap(14552): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-26 20:52:38.997 W/BpBinder(14552): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:52:38.997 W/ProcessState(14552): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:52:38.999 E/HwcComposer(  544): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-26 20:52:38.999 E/HWComposer(  544): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-26 20:52:39.678 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:39.708 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:40.725 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:41.080 W/dumpsys (14555): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlinger
+12-26 20:52:41.167 W/screencap(14560): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-26 20:52:41.167 W/BpBinder(14560): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:52:41.167 W/ProcessState(14560): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:52:41.168 E/HwcComposer(  544): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-26 20:52:41.168 E/HWComposer(  544): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-26 20:52:41.308 W/screencap(14565): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-26 20:52:41.309 W/BpBinder(14565): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:52:41.309 W/ProcessState(14565): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:52:41.310 E/HwcComposer(  544): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-26 20:52:41.310 E/HWComposer(  544): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-26 20:52:41.575 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:41.979 W/adbd    (  554): timeout expired while flushing socket, closing
+12-26 20:52:42.078 W/adbd    (  554): timeout expired while flushing socket, closing
+12-26 20:52:42.115 W/adbd    (  554): timeout expired while flushing socket, closing
+12-26 20:52:42.129 W/adbd    (  554): timeout expired while flushing socket, closing
+12-26 20:52:42.836 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:42.836 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:43.078 W/adbd    (  554): timeout expired while flushing socket, closing
+12-26 20:52:43.386 W/dumpsys (14568): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlinger
+12-26 20:52:43.475 W/screencap(14573): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-26 20:52:43.475 W/BpBinder(14573): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:52:43.476 W/ProcessState(14573): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:52:43.477 E/HwcComposer(  544): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-26 20:52:43.477 E/HWComposer(  544): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-26 20:52:43.615 W/screencap(14578): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-26 20:52:43.615 W/BpBinder(14578): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:52:43.615 W/ProcessState(14578): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:52:43.617 E/HwcComposer(  544): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-26 20:52:43.617 E/HWComposer(  544): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-26 20:52:43.854 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:44.704 W/IPCThreadState(  680): Sending oneway calls to frozen process.
+12-26 20:52:44.744 W/JobScheduler(  680): Job didn't exist in JobStore: 4db513c #u0a157/1034 com.google.android.apps.photos/com.google.android.libraries.social.mediamonitor.MediaMonitorJobSchedulerService
+12-26 20:52:44.752 W/UriGrantsManagerService(  680): No permission grants found for com.google.android.apps.photos
+12-26 20:52:44.752 W/UriGrantsManagerService(  680): No permission grants found for com.google.android.apps.photos
+12-26 20:52:44.764 W/UriGrantsManagerService(  680): No permission grants found for com.google.android.apps.photos
+12-26 20:52:44.764 W/UriGrantsManagerService(  680): No permission grants found for com.google.android.apps.photos
+12-26 20:52:44.777 W/UriGrantsManagerService(  680): No permission grants found for com.google.android.apps.photos
+12-26 20:52:44.777 W/UriGrantsManagerService(  680): No permission grants found for com.google.android.apps.photos
+12-26 20:52:45.697 W/dumpsys (14582): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlinger
+12-26 20:52:45.782 W/screencap(14587): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-26 20:52:45.782 W/BpBinder(14587): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:52:45.782 W/ProcessState(14587): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:52:45.784 E/HwcComposer(  544): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-26 20:52:45.784 E/HWComposer(  544): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-26 20:52:45.934 W/screencap(14592): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-26 20:52:45.934 W/BpBinder(14592): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:52:45.934 W/ProcessState(14592): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:52:45.936 E/HwcComposer(  544): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-26 20:52:45.936 E/HWComposer(  544): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-26 20:52:46.391 W/screencap(14600): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-26 20:52:46.391 W/BpBinder(14600): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:52:46.391 W/ProcessState(14600): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:52:46.393 E/HwcComposer(  544): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-26 20:52:46.393 E/HWComposer(  544): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-26 20:52:46.645 W/dumpsys (14602): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlinger
+12-26 20:52:46.666 W/dumpsys (14605): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: window

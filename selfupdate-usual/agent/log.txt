@@ -1,0 +1,810 @@
+--------- beginning of main
+12-26 20:31:01.447 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:01.447 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:01.447 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:01.447 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:01.447 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:01.447 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:01.460 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+--------- beginning of system
+12-26 20:31:01.463 W/ActivityManager(  547): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-26 20:31:01.496 W/A       ( 1983): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-26 20:31:01.497 W/SearchServiceCore( 1983): Abort, client detached.
+12-26 20:31:03.183 W/app_process(10529): Unexpected CPU variant for x86: x86_64.
+12-26 20:31:03.183 W/app_process(10529): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 20:31:03.184 W/app_process(10529): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-26 20:31:03.185 W/app_process(10529): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-26 20:31:03.195 W/libc    (10529): Access denied finding property "ro.product.name_for_attestation"
+12-26 20:31:03.195 W/libc    (10529): Access denied finding property "ro.product.brand_for_attestation"
+12-26 20:31:03.195 W/libc    (10529): Access denied finding property "ro.product.model_for_attestation"
+12-26 20:31:03.199 W/UiAutomation(10529): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-26 20:31:03.192 W/main    (10529): type=1400 audit(0.0:409): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:03.202 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:03.204 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:03.204 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:03.206 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:03.192 W/main    (10529): type=1400 audit(0.0:410): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:03.192 W/main    (10529): type=1400 audit(0.0:411): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:04.212 W/MediaProvider( 1741): isAppCloneUserPair for user 0: false
+12-26 20:31:04.304 W/AccessibilityNodeInfoDumper(10529): Fetch time: 94ms
+12-26 20:31:04.305 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:04.307 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:04.311 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.311 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.311 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.311 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.311 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.311 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.312 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.312 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.312 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.312 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.312 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.312 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.312 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.312 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.313 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.313 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.313 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.313 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.313 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.313 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.314 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.314 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.314 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.314 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.314 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.314 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.314 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.314 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.314 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.314 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:04.326 W/ActivityManager(  547): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-26 20:31:04.343 W/A       ( 1983): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-26 20:31:04.346 W/SearchServiceCore( 1983): Abort, client detached.
+12-26 20:31:05.247 E/chromium(10334): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/salesTarget.myQuota for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:05.281 W/System  (10334): A resource failed to call release. 
+12-26 20:31:05.815 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:05.817 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:05.845 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:05.846 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:06.022 W/app_process(10558): Unexpected CPU variant for x86: x86_64.
+12-26 20:31:06.022 W/app_process(10558): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 20:31:06.023 W/app_process(10558): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-26 20:31:06.024 W/app_process(10558): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-26 20:31:06.035 W/libc    (10558): Access denied finding property "ro.product.name_for_attestation"
+12-26 20:31:06.035 W/libc    (10558): Access denied finding property "ro.product.brand_for_attestation"
+12-26 20:31:06.035 W/libc    (10558): Access denied finding property "ro.product.model_for_attestation"
+12-26 20:31:06.038 W/UiAutomation(10558): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-26 20:31:06.032 W/main    (10558): type=1400 audit(0.0:412): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:06.040 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:06.032 W/main    (10558): type=1400 audit(0.0:413): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:06.046 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:06.048 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:06.048 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:06.032 W/main    (10558): type=1400 audit(0.0:414): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:07.053 W/MediaProvider( 1741): isAppCloneUserPair for user 0: false
+12-26 20:31:07.152 W/AccessibilityNodeInfoDumper(10558): Fetch time: 101ms
+12-26 20:31:07.154 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:07.155 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:07.158 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.158 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.158 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.158 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.158 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.158 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.158 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.158 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.158 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.159 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.159 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.159 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.159 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.159 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.160 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.160 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.160 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.160 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.160 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.160 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.160 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.160 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.160 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.160 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.161 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.161 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.161 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.161 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.161 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.161 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:07.172 W/ActivityManager(  547): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-26 20:31:07.191 W/A       ( 1983): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-26 20:31:07.192 W/SearchServiceCore( 1983): Abort, client detached.
+--------- beginning of kernel
+12-26 20:31:08.451 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-26 20:31:09.428 W/app_process(10586): Unexpected CPU variant for x86: x86_64.
+12-26 20:31:09.428 W/app_process(10586): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 20:31:09.430 W/app_process(10586): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-26 20:31:09.430 W/app_process(10586): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-26 20:31:09.441 W/libc    (10586): Access denied finding property "ro.product.name_for_attestation"
+12-26 20:31:09.441 W/libc    (10586): Access denied finding property "ro.product.brand_for_attestation"
+12-26 20:31:09.441 W/libc    (10586): Access denied finding property "ro.product.model_for_attestation"
+12-26 20:31:09.444 W/UiAutomation(10586): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-26 20:31:09.440 W/main    (10586): type=1400 audit(0.0:415): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:09.447 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:09.453 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:09.440 W/main    (10586): type=1400 audit(0.0:416): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:09.457 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:09.440 W/main    (10586): type=1400 audit(0.0:417): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:09.459 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:10.453 W/MediaProvider( 1741): isAppCloneUserPair for user 0: false
+12-26 20:31:10.552 W/AccessibilityNodeInfoDumper(10586): Fetch time: 100ms
+12-26 20:31:10.553 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:10.558 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.558 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.559 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.560 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:10.561 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:10.564 W/ProcessStats(  547): Tracking association SourceState{c6af678 com.google.android.googlequicksearchbox:interactor/10132 BFgs #15868} whose proc state 4 is better than process ProcessState{24a196a com.google.android.googlequicksearchbox:search/10132 pkg=com.google.android.googlequicksearchbox} proc state 14 (43 skipped)
+12-26 20:31:10.573 W/ActivityManager(  547): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-26 20:31:10.591 W/A       ( 1983): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-26 20:31:10.596 W/SearchServiceCore( 1983): Abort, client detached.
+12-26 20:31:12.244 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:12.778 W/app_process(10612): Unexpected CPU variant for x86: x86_64.
+12-26 20:31:12.778 W/app_process(10612): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 20:31:12.779 W/app_process(10612): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-26 20:31:12.779 W/app_process(10612): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-26 20:31:12.790 W/libc    (10612): Access denied finding property "ro.product.name_for_attestation"
+12-26 20:31:12.790 W/libc    (10612): Access denied finding property "ro.product.brand_for_attestation"
+12-26 20:31:12.790 W/libc    (10612): Access denied finding property "ro.product.model_for_attestation"
+12-26 20:31:12.793 W/UiAutomation(10612): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-26 20:31:12.788 W/main    (10612): type=1400 audit(0.0:418): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:12.795 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:12.799 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:12.788 W/main    (10612): type=1400 audit(0.0:419): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:12.788 W/main    (10612): type=1400 audit(0.0:420): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:31:12.824 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:12.824 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:13.802 W/MediaProvider( 1741): isAppCloneUserPair for user 0: false
+12-26 20:31:13.892 W/AccessibilityNodeInfoDumper(10612): Fetch time: 92ms
+12-26 20:31:13.893 W/WindowMagnificationMgr(  547): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:31:13.898 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.898 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.898 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.898 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.898 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.899 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.902 W/A       ( 1756): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:31:13.904 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:31:13.928 W/ActivityManager(  547): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-26 20:31:13.938 W/A       ( 1983): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-26 20:31:13.939 W/SearchServiceCore( 1983): Abort, client detached.
+12-26 20:31:14.804 W/BpBinder(10633): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:31:14.804 W/ProcessState(10633): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:31:15.036 W/ForegroundServiceTypeLoggerModule(  547): Logger should be tracking FGS types correctly for UID 10192 in package com.warehousepro.agent
+12-26 20:31:15.036 W/ActivityTaskManager(  547): Force removing ActivityRecord{5728e85 u0 com.warehousepro.agent/.MainActivity t13 f}}: app died, no saved state
+12-26 20:31:15.043 W/AppSearchIcing(  547): icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 20:31:15.047 W/AlarmManager(  547): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda13@f649c35
+12-26 20:31:15.047 W/AlarmManager(  547): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda12@b6cd8ca
+12-26 20:31:15.073 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:15.074 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:15.075 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:15.126 W/ActivityTaskManager(  547): callingPackage for (uid=2000, pid=10644) has no WPC
+12-26 20:31:15.149 W/WindowManager(  547): Failed to deliver inset control state change to w=Window{764a2f4 u0 com.warehousepro.agent/com.warehousepro.agent.MainActivity}
+12-26 20:31:15.149 W/WindowManager(  547): android.os.DeadObjectException
+12-26 20:31:15.149 W/WindowManager(  547): 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 20:31:15.149 W/WindowManager(  547): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-26 20:31:15.149 W/WindowManager(  547): 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.WindowSurfacePlacer.continueLayout(WindowSurfacePlacer.java:97)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.ActivityTaskManagerService.continueWindowLayout(ActivityTaskManagerService.java:4660)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.ActivityStarter.startActivityUnchecked(ActivityStarter.java:1488)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1309)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:742)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.ActivityTaskManagerService.startActivityAsUser(ActivityTaskManagerService.java:1288)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.wm.ActivityTaskManagerService.startActivityAsUser(ActivityTaskManagerService.java:1239)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.am.ActivityManagerService.startActivityAsUserWithFeature(ActivityManagerService.java:3248)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.am.ActivityManagerShellCommand.runStartActivity(ActivityManagerShellCommand.java:724)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:233)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+12-26 20:31:15.149 W/WindowManager(  547): 	at android.os.ShellCommand.exec(ShellCommand.java:38)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:9697)
+12-26 20:31:15.149 W/WindowManager(  547): 	at android.os.Binder.shellCommand(Binder.java:1068)
+12-26 20:31:15.149 W/WindowManager(  547): 	at android.os.Binder.onTransact(Binder.java:888)
+12-26 20:31:15.149 W/WindowManager(  547): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:5267)
+12-26 20:31:15.149 W/WindowManager(  547): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-26 20:31:15.149 W/WindowManager(  547): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-26 20:31:15.149 W/WindowManager(  547): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 20:31:15.155 W/InputManager-JNI(  547): Input channel object '764a2f4 com.warehousepro.agent/com.warehousepro.agent.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 20:31:15.180 W/ehousepro.agent(10648): Unexpected CPU variant for x86: x86_64.
+12-26 20:31:15.180 W/ehousepro.agent(10648): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 20:31:15.187 E/ehousepro.agent(10648): Not starting debugger since process cannot load the jdwp agent.
+12-26 20:31:15.330 W/WindowManager(  547): Failed to deliver inset control state change to w=Window{764a2f4 u0 com.warehousepro.agent/com.warehousepro.agent.MainActivity EXITING}
+12-26 20:31:15.330 W/WindowManager(  547): android.os.DeadObjectException
+12-26 20:31:15.330 W/WindowManager(  547): 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 20:31:15.330 W/WindowManager(  547): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-26 20:31:15.330 W/WindowManager(  547): 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.WindowSurfacePlacer.continueLayout(WindowSurfacePlacer.java:97)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.ActivityTaskManagerService.continueWindowLayout(ActivityTaskManagerService.java:4660)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.ActivityRecord.activityPaused(ActivityRecord.java:6353)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.ActivityClientController.activityPaused(ActivityClientController.java:216)
+12-26 20:31:15.330 W/WindowManager(  547): 	at android.app.IActivityClientController$Stub.onTransact(IActivityClientController.java:663)
+12-26 20:31:15.330 W/WindowManager(  547): 	at com.android.server.wm.ActivityClientController.onTransact(ActivityClientController.java:153)
+12-26 20:31:15.330 W/WindowManager(  547): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-26 20:31:15.330 W/WindowManager(  547): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 20:31:15.339 W/FirebaseApp(10648): Default FirebaseApp failed to initialize because no default options were found. This usually means that com.google.gms:google-services was not applied to your gradle project.
+12-26 20:31:15.343 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:15.343 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:15.348 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:15.374 W/SystemServiceRegistry( 5464): No service published for: wifirtt
+12-26 20:31:15.385 W/AlarmManager(  547): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:31:15.398 E/HwDetectorWithState( 1756): a: 3
+12-26 20:31:15.412 W/SoLoader(10648): Initializing SoLoader: 0
+12-26 20:31:15.412 W/SoLoader(10648): Recording new base apk path: /data/app/~~-MbDjcZy2DhG0IDUlQHNBw==/com.warehousepro.agent-Mm0NAWUPrFMXu28a5n1jIQ==/base.apk
+12-26 20:31:15.412 W/SoLoader(10648): Previously recorded 0 base apk paths.
+12-26 20:31:15.421 W/SoLoader(10648): SoLoader initialized: 8
+12-26 20:31:15.549 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:15.552 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:15.554 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:15.690 W/OpenGLRenderer(10648): Unknown dataspace 0
+12-26 20:31:15.727 W/WindowManager(  547): Failed to deliver inset control state change to w=Window{764a2f4 u0 com.warehousepro.agent/com.warehousepro.agent.MainActivity EXITING}
+12-26 20:31:15.727 W/WindowManager(  547): android.os.DeadObjectException
+12-26 20:31:15.727 W/WindowManager(  547): 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 20:31:15.727 W/WindowManager(  547): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-26 20:31:15.727 W/WindowManager(  547): 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.WindowManagerService.relayoutWindow(WindowManagerService.java:2410)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.Session.relayout(Session.java:249)
+12-26 20:31:15.727 W/WindowManager(  547): 	at android.view.IWindowSession$Stub.onTransact(IWindowSession.java:701)
+12-26 20:31:15.727 W/WindowManager(  547): 	at com.android.server.wm.Session.onTransact(Session.java:178)
+12-26 20:31:15.727 W/WindowManager(  547): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-26 20:31:15.727 W/WindowManager(  547): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 20:31:15.870 W/OpenGLRenderer(10648): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 20:31:16.007 W/unknown:BridgelessReact(10648): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-26 20:31:16.007 W/unknown:BridgelessReact(10648): ReactHost{0}.attachSurface(surfaceId = 0)
+12-26 20:31:16.007 W/unknown:BridgelessReact(10648): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:31:16.015 W/unknown:BridgelessReact(10648): ReactHost{0}.onHostResume(activity)
+12-26 20:31:16.016 W/unknown:BridgelessReact(10648): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-26 20:31:16.016 W/unknown:BridgelessReact(10648): ReactHost{0}.getJSBundleLoader()
+12-26 20:31:16.017 W/unknown:BridgelessReact(10648): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-26 20:31:16.017 W/unknown:BridgelessReact(10648): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-26 20:31:16.050 W/LocationTaskConsumer(10648): Foreground location task cannot be started while the app is in the background!
+12-26 20:31:16.089 W/WindowManager(  547): Exception thrown during dispatchAppVisibility Window{764a2f4 u0 com.warehousepro.agent/com.warehousepro.agent.MainActivity EXITING}
+12-26 20:31:16.089 W/WindowManager(  547): android.os.DeadObjectException
+12-26 20:31:16.089 W/WindowManager(  547): 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 20:31:16.089 W/WindowManager(  547): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-26 20:31:16.089 W/WindowManager(  547): 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:546)
+12-26 20:31:16.089 W/WindowManager(  547): 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+12-26 20:31:16.089 W/WindowManager(  547): 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+12-26 20:31:16.089 W/WindowManager(  547): 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+12-26 20:31:16.089 W/WindowManager(  547): 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+12-26 20:31:16.089 W/WindowManager(  547): 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+12-26 20:31:16.089 W/WindowManager(  547): 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+12-26 20:31:16.089 W/WindowManager(  547): 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+12-26 20:31:16.089 W/WindowManager(  547): 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+12-26 20:31:16.089 W/WindowManager(  547): 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+12-26 20:31:16.089 W/WindowManager(  547): 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+12-26 20:31:16.089 W/WindowManager(  547): 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+12-26 20:31:16.089 W/WindowManager(  547): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-26 20:31:16.089 W/WindowManager(  547): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 20:31:16.116 W/ActivityManager(  547): setHasOverlayUi called on unknown pid: 10334
+12-26 20:31:16.116 W/Looper  (  911): Slow dispatch took 30ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@9848546 m=0
+12-26 20:31:16.133 E/BpTransactionCompletedListener(  424): Failed to transact (-32)
+12-26 20:31:16.203 W/unknown:BridgelessReact(10648): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-26 20:31:16.236 W/AppOps  (  547): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317076199
+12-26 20:31:16.246 W/unknown:BridgelessReact(10648): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-26 20:31:16.250 W/unknown:BridgelessReact(10648): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-26 20:31:16.254 W/unknown:BridgelessReact(10648): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:31:16.274 W/GLSUser ( 5464): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-26 20:31:16.274 W/GLSUser ( 5464): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-26 20:31:16.290 W/BridgelessReactContext(10648): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-26 20:31:16.299 W/unknown:BridgelessReact(10648): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-26 20:31:16.348 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:16.348 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:16.357 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): enms: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at enmr.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at abxw.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:31:16.378 W/GlsClientGrpc( 5464): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:31:16.383 W/AlarmManager(  547): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:31:16.453 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class expo.modules.kotlin.views.GroupViewManagerWrapper
+12-26 20:31:16.455 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.uimanager.LayoutShadowNode
+12-26 20:31:16.456 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.ScreenContainerViewManager
+12-26 20:31:16.457 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.reanimated.view.REASharedTransitionBoundaryManager
+12-26 20:31:16.458 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class expo.modules.kotlin.views.SimpleViewManagerWrapper
+12-26 20:31:16.458 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.gamma.tabs.host.TabsHostViewManager
+12-26 20:31:16.459 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.ScreenStackHeaderConfigViewManager
+12-26 20:31:16.459 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.ScreenStackHeaderSubviewManager
+12-26 20:31:16.460 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.gamma.modals.formsheet.FormSheetHostViewManager
+12-26 20:31:16.463 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.gamma.scrollviewmarker.ScrollViewMarkerViewManager
+12-26 20:31:16.463 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.gamma.modals.formsheet.FormSheetContentWrapperViewManager
+12-26 20:31:16.464 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.ScreenContentWrapperManager
+12-26 20:31:16.464 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.gamma.stack.screen.StackScreenViewManager
+12-26 20:31:16.467 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewManager
+12-26 20:31:16.467 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewShadowNode
+12-26 20:31:16.468 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.ScreenViewManager
+12-26 20:31:16.468 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.gamma.stack.header.config.StackHeaderConfigViewManager
+12-26 20:31:16.468 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaProviderManager
+12-26 20:31:16.469 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.SearchBarManager
+12-26 20:31:16.469 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.gamma.stack.host.StackHostViewManager
+12-26 20:31:16.470 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.ScreenFooterManager
+12-26 20:31:16.470 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.ModalScreenViewManager
+12-26 20:31:16.471 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.safearea.SafeAreaViewManager
+12-26 20:31:16.472 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.ScreenStackViewManager
+12-26 20:31:16.473 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.gamma.stack.header.subview.StackHeaderSubviewViewManager
+12-26 20:31:16.473 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.reactnativecommunity.webview.RNCWebViewManager
+12-26 20:31:16.474 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class org.reactnative.maskedview.RNCMaskedViewManager
+12-26 20:31:16.475 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.rnscreens.gamma.tabs.screen.TabsScreenViewManager
+12-26 20:31:16.615 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$DefsViewManager
+12-26 20:31:16.616 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.VirtualViewManager$RenderableShadowNode
+12-26 20:31:16.619 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeMergeManager
+12-26 20:31:16.620 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewManager
+12-26 20:31:16.620 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$LinearGradientManager
+12-26 20:31:16.627 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeGaussianBlurManager
+12-26 20:31:16.627 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.progressbar.ReactProgressBarViewManager
+12-26 20:31:16.629 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollViewManager
+12-26 20:31:16.630 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.text.ReactTextViewManager
+12-26 20:31:16.632 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeColorMatrixManager
+12-26 20:31:16.633 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollContainerViewManager
+12-26 20:31:16.634 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ClipPathViewManager
+12-26 20:31:16.637 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$SymbolManager
+12-26 20:31:16.638 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$PatternManager
+12-26 20:31:16.639 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeBlendManager
+12-26 20:31:16.641 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.view.ReactViewManager
+12-26 20:31:16.641 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.SvgViewManager
+12-26 20:31:16.643 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchManager
+12-26 20:31:16.644 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$UseViewManager
+12-26 20:31:16.645 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$CircleViewManager
+12-26 20:31:16.646 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TSpanViewManager
+12-26 20:31:16.648 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FilterManager
+12-26 20:31:16.649 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$MarkerManager
+12-26 20:31:16.650 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.gesturehandler.react.RNGestureHandlerButtonViewManager
+12-26 20:31:16.652 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.modal.ReactModalHostManager
+12-26 20:31:16.653 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ForeignObjectManager
+12-26 20:31:16.654 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$EllipseViewManager
+12-26 20:31:16.655 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$LineViewManager
+12-26 20:31:16.659 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeFloodManager
+12-26 20:31:16.660 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$GroupViewManager
+12-26 20:31:16.661 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TextViewManager
+12-26 20:31:16.665 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ImageViewManager
+12-26 20:31:16.667 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeCompositeManager
+12-26 20:31:16.668 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-26 20:31:16.669 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$RadialGradientManager
+12-26 20:31:16.670 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$MaskManager
+12-26 20:31:16.671 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.unimplementedview.ReactUnimplementedViewManager
+12-26 20:31:16.672 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$RectViewManager
+12-26 20:31:16.673 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TextPathViewManager
+12-26 20:31:16.674 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.scroll.ReactScrollViewManager
+12-26 20:31:16.676 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeOffsetManager
+12-26 20:31:16.676 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$PathViewManager
+12-26 20:31:16.677 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.drawer.ReactDrawerLayoutManager
+12-26 20:31:16.678 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.swiperefresh.SwipeRefreshLayoutManager
+12-26 20:31:16.679 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputManager
+12-26 20:31:16.681 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.text.SelectableTextViewManager
+12-26 20:31:16.682 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.swmansion.gesturehandler.react.RNGestureHandlerRootViewManager
+12-26 20:31:16.683 W/unknown:ViewManagerPropertyUpdater(10648): Could not find generated setter for class com.facebook.react.views.virtual.view.ReactVirtualViewManager
+12-26 20:31:16.835 W/AppOps  (  547): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317076199
+12-26 20:31:17.122 W/unknown:ReactNative(10648): StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-26 20:31:17.123 W/unknown:ReactNative(10648): StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-26 20:31:17.137 W/ziparchive(10648): Unable to open '/data/app/~~ovukMioetiQXBeadzrmwfg==/com.google.android.trichromelibrary_567263637-t6TnlVjtIq9rOYMBA7MlCw==/TrichromeLibrary.dm': No such file or directory
+12-26 20:31:17.137 W/ziparchive(10648): Unable to open '/data/app/~~ovukMioetiQXBeadzrmwfg==/com.google.android.trichromelibrary_567263637-t6TnlVjtIq9rOYMBA7MlCw==/TrichromeLibrary.dm': No such file or directory
+12-26 20:31:17.140 W/ehousepro.agent(10648): Entry not found
+12-26 20:31:17.165 W/ExpoModulesCore(10648): Introspectable data is missing for class expo.modules.location.records.LocationTaskOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-26 20:31:17.414 W/ehousepro.agent(10648): Long monitor contention with owner OkHttp http://127.0.0.1:3100/... (10709) at android.content.pm.PackageInfo android.webkit.WebViewFactory.getLoadedPackageInfo()(WebViewFactory.java:262) waiters=3 in android.webkit.WebViewFactoryProvider android.webkit.WebViewFactory.getProvider() for 236ms
+12-26 20:31:17.502 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/announcement.active for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.511 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/van.status for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.511 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.myDebts?input=%7B%22json%22%3A%7B%22withCash%22%3Atrue%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.511 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/notification.counts for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.518 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/order.myCash for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.568 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/branding.get for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.568 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/settings.brandingAuth for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.602 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/order.myOrders for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.602 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.getPlans?input=%7B%22json%22%3A%7B%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.623 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/dashboard.revenueTrend?input=%7B%22json%22%3A%7B%22days%22%3A7%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.626 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/auth.me for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.637 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.getPlans?input=%7B%22json%22%3A%7B%22date%22%3A%222026-12-27%22%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:17.670 W/ExpoModulesCore(10648): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-26 20:31:17.690 W/AlarmManager(  547): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda13@f649c35
+12-26 20:31:17.690 W/AlarmManager(  547): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda12@b6cd8ca
+12-26 20:31:17.692 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.692 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.694 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.695 W/AppOps  (  547): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317076199
+12-26 20:31:17.702 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.702 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.703 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.708 W/AlarmManager(  547): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:31:17.709 W/AppOps  (  547): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317076199
+12-26 20:31:17.716 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.722 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.724 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.727 W/GLSUser ( 5464): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-26 20:31:17.727 W/GLSUser ( 5464): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-26 20:31:17.730 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.730 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.731 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798316902842
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): enms: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at enmr.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at abxw.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:31:17.861 W/GlsClientGrpc( 5464): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:31:17.864 W/AlarmManager(  547): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:31:18.395 E/SurfaceSyncGroup(10648): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready
+12-26 20:31:18.395 E/SurfaceSyncGroup(10648): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#1) as ready
+12-26 20:31:18.504 W/System  (10648): A resource failed to call close. 
+12-26 20:31:19.149 E/TaskPersister(  547): File error accessing recents directory (directory doesn't exist?).
+12-26 20:31:19.284 W/WindowOnBackDispatcher(  911): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@1552160
+12-26 20:31:19.300 W/InputManager-JNI(  547): Input channel object '28319a Splash Screen com.warehousepro.agent (client)' was disposed without first being removed with the input manager!
+12-26 20:31:19.348 W/ExpoModulesCore(10648): Introspectable data is missing for class expo.modules.location.records.Region. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-26 20:31:19.389 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.getPlans?input=%7B%22json%22%3A%7B%22date%22%3A%222026-12-28%22%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:19.432 W/NotificationHistory(  547): Attempted to add notif for locked/gone/disabled user 0
+12-26 20:31:19.439 W/AiAiEcho( 1743): LyftNotificationParser Ridesharing ETA not enabled
+12-26 20:31:19.440 W/AiAiEcho( 1743): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-26 20:31:19.511 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.getPlans?input=%7B%22json%22%3A%7B%22date%22%3A%222026-12-29%22%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:31:19.548 W/BpBinder(10738): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:31:19.548 W/ProcessState(10738): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:31:20.103 W/BpBinder(10746): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:31:20.104 W/ProcessState(10746): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:31:22.384 W/BpBinder(10755): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:31:22.384 W/ProcessState(10755): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:31:22.489 W/BpBinder(10760): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:31:22.489 W/ProcessState(10760): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:31:22.696 W/ProcessStats(  547): Tracking association SourceState{d07685c com.google.android.googlequicksearchbox:search/10132 BTop #16001} whose proc state 2 is better than process ProcessState{87bcea8 com.google.android.googlequicksearchbox:interactor/10132 pkg=com.google.android.googlequicksearchbox} proc state 4 (214 skipped)
+12-26 20:31:22.696 W/unknown:BridgelessReact(10648): ReactHost{0}.onUserLeaveHint(activity)
+12-26 20:31:22.698 W/unknown:BridgelessReact(10648): ReactHost{0}.onHostPause(activity)
+12-26 20:31:22.698 W/unknown:BridgelessReact(10648): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:31:22.714 W/AppSearchIcing(  547): icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 20:31:22.824 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:22.888 W/AlarmManager(  547): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:31:22.913 E/EGL_emulation(  547): eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-26 20:31:22.913 E/EGL_emulation(  547): tid 593: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-26 20:31:22.983 W/GLSUser ( 5464): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-26 20:31:22.992 W/GLSUser ( 5464): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-26 20:31:23.055 W/Looper  (  911): Slow dispatch took 35ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@424a44a m=0
+12-26 20:31:23.055 W/Looper  (  911): Slow delivery took 31ms wmshell.main h=android.os.Handler c=com.android.wm.shell.bubbles.BubbleController$BubblesImpl$$ExternalSyntheticLambda5@8e4afbb m=0
+12-26 20:31:23.058 W/Looper  (  911): Drained
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): enms: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at enmr.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at abxw.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:31:23.064 W/GlsClientGrpc( 5464): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:31:23.112 W/AlarmManager(  547): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:31:23.944 W/A       ( 1983): Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 20:31:23.964 W/Transition(  547): Transition already started id=21 state=2
+12-26 20:31:23.969 W/VsyncModulator(  424): setTransactionSchedule: Unexpected EarlyEnd
+12-26 20:31:24.039 E/Surface (  547): freeAllBuffers: 1 buffers were freed while being dequeued!
+12-26 20:31:24.043 E/Surface (  547): getSlotFromBufferLocked: unknown buffer: 0x0
+12-26 20:31:24.096 W/SurfaceControl(  547): Invalid layer stack -1
+12-26 20:31:24.111 E/HwDetectorWithState( 1756): a: 3
+12-26 20:31:24.144 W/FrameTracker( 3996): Missed SF frame:UNKNOWN: 68, 221291, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 20:31:24.144 W/FrameTracker( 3996): Missing HWUI jank callback for vsyncId: 221291, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 20:31:24.144 W/FrameTracker( 3996): Missed App frame:UNKNOWN: 74, 221312, 398055240, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 20:31:24.144 W/FrameTracker( 3996): Missed SF frame:UNKNOWN: 74, 221312, 398055240, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 20:31:24.144 W/FrameTracker( 3996): Missed App frame:UNKNOWN: 74, 221399, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 20:31:24.144 W/FrameTracker( 3996): Missed SF frame:UNKNOWN: 74, 221399, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 20:31:24.144 W/FrameTracker( 3996): Missing HWUI jank callback for vsyncId: 221399, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 20:31:24.144 W/FrameTracker( 3996): Missed App frame:UNKNOWN: 74, 221456, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 20:31:24.144 W/FrameTracker( 3996): Missed SF frame:UNKNOWN: 74, 221456, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 20:31:24.144 W/FrameTracker( 3996): Missing HWUI jank callback for vsyncId: 221456, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 20:31:24.167 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:24.209 W/bt_shim_scanner( 8394): packages/modules/Bluetooth/system/main/shim/le_scanning_manager.cc:190 Scan: Invalid state: start:0, current scan state: 0
+12-26 20:31:24.209 W/BtGatt.ScanManager( 8394): There is no scan radio to stop
+12-26 20:31:24.216 W/TimedProcessReaper( 1689): Memory state is: 300
+12-26 20:31:24.247 W/System  ( 3996): A resource failed to call release. 
+12-26 20:31:24.247 W/System  ( 3996): A resource failed to call release. 
+12-26 20:31:24.247 W/System  ( 3996): A resource failed to call release. 
+12-26 20:31:24.263 W/SP      ( 1659): File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[2]
+12-26 20:31:24.264 W/SP      ( 1659): File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[10]
+12-26 20:31:24.276 W/DynamicLanguageModelPruner( 1659): DynamicLanguageModelPruner.getPruneRequest():102 getPruneRequest() : Unexpected LM type: 4
+12-26 20:31:24.508 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:24.661 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:24.661 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:24.661 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:26.503 W/adbd    (  434): timeout expired while flushing socket, closing
+12-26 20:31:27.608 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798317084009
+12-26 20:31:27.610 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798317084009
+12-26 20:31:27.611 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798317084009
+12-26 20:31:43.930 E/A       ( 1983): disposing SearchServiceClient after timeout []
+12-26 20:32:08.448 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-26 20:32:39.809 W/ActivityManager(  547): setHasOverlayUi called on unknown pid: 1145
+12-26 20:32:39.817 W/ActivityManager(  547): Scheduling restart of crashed service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 1000ms for connection
+12-26 20:32:40.842 W/.android.chrome(10802): Unexpected CPU variant for x86: x86_64.
+12-26 20:32:40.842 W/.android.chrome(10802): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 20:32:40.844 E/.android.chrome(10802): Not starting debugger since process cannot load the jdwp agent.
+12-26 20:32:40.870 W/ziparchive(10802): Unable to open '/data/app/~~ovukMioetiQXBeadzrmwfg==/com.google.android.trichromelibrary_567263637-t6TnlVjtIq9rOYMBA7MlCw==/TrichromeLibrary.dm': No such file or directory
+12-26 20:32:40.870 W/ziparchive(10802): Unable to open '/data/app/~~ovukMioetiQXBeadzrmwfg==/com.google.android.trichromelibrary_567263637-t6TnlVjtIq9rOYMBA7MlCw==/TrichromeLibrary.dm': No such file or directory
+12-26 20:32:40.870 W/.android.chrome(10802): Entry not found
+12-26 20:32:40.895 W/DynamiteModule(10802): Local module descriptor class for com.google.android.gms.googlecertificates not found.
+12-26 20:32:40.901 W/ziparchive(10802): Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-26 20:32:40.901 W/ziparchive(10802): Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-26 20:32:40.915 W/ziparchive(10802): Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000005/GoogleCertificates.dm': No such file or directory
+12-26 20:32:40.915 W/ziparchive(10802): Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000005/GoogleCertificates.dm': No such file or directory
+12-26 20:33:08.448 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-26 20:33:21.887 W/AppOps  (  547): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317083553
+12-26 20:33:21.891 W/AppOps  (  547): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317083553
+12-26 20:33:21.893 W/AppOps  (  547): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317083553
+12-26 20:33:21.893 W/AppOps  (  547): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317083553
+12-26 20:33:21.918 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798317201918
+12-26 20:33:21.932 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.saveLocations for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:33:22.237 E/ActivityManager(  547): Cancel pending or running compactions as system is awake
+12-26 20:33:22.238 E/ActivityTaskManager(  547): setVisibility=true while transition is not collecting or finishing ActivityRecord{94b6ad5 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} caller=com.android.server.wm.ActivityRecord.setVisibility:5287 com.android.server.wm.TaskFragment.resumeTopActivity:1393 com.android.server.wm.Task.resumeTopActivityInnerLocked:5044 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:4974 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:4993 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:5025 com.android.server.wm.RootWindowContainer.lambda$applySleepTokens$20:2428 com.android.server.wm.RootWindowContainer.$r8$lambda$9xL80GDJRExKql35hTmQVg_ieD8:0 
+12-26 20:33:22.242 W/ProcessStats(  547): Tracking association SourceState{d07685c com.google.android.googlequicksearchbox:search/10132 BTop #16155} whose proc state 2 is better than process ProcessState{87bcea8 com.google.android.googlequicksearchbox:interactor/10132 pkg=com.google.android.googlequicksearchbox} proc state 4 (51 skipped)
+12-26 20:33:22.245 W/AppSearchIcing(  547): icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 20:33:22.261 W/bt_shim_scanner( 8394): packages/modules/Bluetooth/system/main/shim/le_scanning_manager.cc:190 Scan: Invalid state: start:0, current scan state: 0
+12-26 20:33:22.261 W/BtGatt.ScanManager( 8394): There is no scan radio to stop
+12-26 20:33:22.352 W/TimedProcessReaper( 3068): Memory state is: 230
+12-26 20:33:22.357 E/NearbyManager(  547): Cannot stop scan with this callback because it is never registered.
+12-26 20:33:22.394 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:33:22.524 W/JobService( 3068): onNetworkChanged() not implemented in androidx.work.impl.background.systemjob.SystemJobService. Must override in a subclass.
+12-26 20:33:22.530 W/JobService( 1983): onNetworkChanged() not implemented in com.google.android.apps.gsa.tasks.BackgroundTasksJobService. Must override in a subclass.
+12-26 20:33:22.548 W/.gms.persistent( 5464): Large reply transaction of 1056768 bytes, interface descriptor , code 1
+12-26 20:33:22.607 W/SearchServiceCore( 1983): Abort, client detached.
+12-26 20:33:22.613 E/A       ( 1983): onError
+12-26 20:33:22.613 E/A       ( 1983): com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.cd.g.a.f.e(PG:2)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-26 20:33:22.613 E/A       ( 1983): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 20:33:22.613 E/A       ( 1983): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-26 20:33:22.613 E/A       ( 1983): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:33:22.613 E/A       ( 1983): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:33:22.613 E/A       ( 1983): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-26 20:33:22.613 E/A       ( 1983): Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-26 20:33:22.613 E/A       ( 1983): 	... 15 more
+12-26 20:33:22.613 E/A       ( 1983): Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-26 20:33:22.613 E/A       ( 1983): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-26 20:33:22.613 E/A       ( 1983): 	... 12 more
+12-26 20:33:22.632 W/TapAndPay( 5464): NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-26 20:33:22.632 W/TapAndPay( 5464): java.lang.NullPointerException: NfcAdapter is null
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:22.632 W/TapAndPay( 5464): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:33:22.666 W/A       ( 1983): Failed to sync device settings.
+12-26 20:33:22.756 W/JobScheduler(  547): Job didn't exist in JobStore: 9c9f5e3 #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-26 20:33:22.775 W/PageIndicator(  911): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:33:22.894 W/ZappDownloader( 5564): No successful module downloads for requested features [vision.ocr, mlkit.barcode.ui].
+12-26 20:33:22.902 W/ChimeraConfigService( 5564): Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 20:33:22.906 W/Vision  ( 5564): Request for optional module download of barcode_ui failed. Request again.
+12-26 20:33:22.906 W/Vision  ( 5564): Would have logged:
+12-26 20:33:22.906 W/Vision  ( 5564): # dsae@1f51b146
+12-26 20:33:22.907 W/Vision  ( 5564): Request for optional module download of ocr failed. Request again.
+12-26 20:33:22.907 W/Vision  ( 5564): Would have logged:
+12-26 20:33:22.907 W/Vision  ( 5564): # dsae@37884fe7
+12-26 20:33:22.926 W/SystemServiceRegistry( 5464): No service published for: wifirtt
+12-26 20:33:22.931 E/constellation( 5564): [api_verify_phone_operation] Failed to generate Client Signature
+12-26 20:33:22.931 E/constellation( 5564): acwp: Stored private key deleted
+12-26 20:33:22.931 E/constellation( 5564): 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 20:33:22.931 E/constellation( 5564): 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 20:33:22.931 E/constellation( 5564): 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-26 20:33:22.931 E/constellation( 5564): 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-26 20:33:22.931 E/constellation( 5564): 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 20:33:22.931 E/constellation( 5564): 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-26 20:33:22.931 E/constellation( 5564): 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:33:22.931 E/constellation( 5564): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:33:22.931 E/constellation( 5564): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:33:22.931 E/constellation( 5564): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:33:22.931 E/constellation( 5564): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:33:22.931 E/constellation( 5564): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:22.931 E/constellation( 5564): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:33:22.932 W/DialerVerifiedNumberProvider( 3068): com.android.dialer.businessvoice.verifiedcall.impl.constellation.VerifiedNumberProvider.lambda$getConstellationResponse$1:155 Failed to get constellation token.
+12-26 20:33:22.932 W/DialerVerifiedNumberProvider( 3068): nkq: 5004: 
+12-26 20:33:22.932 W/DialerVerifiedNumberProvider( 3068): 	at nov.au(PG:1)
+12-26 20:33:22.932 W/DialerVerifiedNumberProvider( 3068): 	at nnf.g(PG:2)
+12-26 20:33:22.932 W/DialerVerifiedNumberProvider( 3068): 	at npo.a(Unknown Source:2)
+12-26 20:33:22.932 W/DialerVerifiedNumberProvider( 3068): 	at npy.dm(PG:9)
+12-26 20:33:22.932 W/DialerVerifiedNumberProvider( 3068): 	at ncz.onTransact(PG:4)
+12-26 20:33:22.932 W/DialerVerifiedNumberProvider( 3068): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-26 20:33:22.932 W/DialerVerifiedNumberProvider( 3068): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 20:33:22.937 W/DialerConstellationSyncWorker( 3068): com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.lambda$syncConstellation$2:110 Constellation api request failed, status code: 5004
+12-26 20:33:22.959 W/AlarmManager(  547): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:33:22.990 W/JobScheduler(  547): Job didn't exist in JobStore: ba86537 #u0a130/18 com.google.android.dialer/androidx.work.impl.background.systemjob.SystemJobService
+12-26 20:33:23.055 W/libc    ( 3136): Access denied finding property "persist.adb.tls_server.enable"
+12-26 20:33:23.056 W/libc    ( 3136): Access denied finding property "service.adb.tls.port"
+12-26 20:33:23.028 W/binder:3136_B( 3136): type=1400 audit(0.0:421): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 20:33:23.052 W/binder:3136_B( 3136): type=1400 audit(0.0:422): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 20:33:23.137 W/GmsUrlRequestImpl( 5464): Content-Type header is overwritten.
+12-26 20:33:23.414 W/GLSUser ( 5464): [AppCertManager] Exception while requesting key: 
+12-26 20:33:23.414 W/GLSUser ( 5464): java.util.concurrent.ExecutionException: avvw: Parse Proto Exception.
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at oub.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at otz.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at otu.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at otx.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at lzq.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:33:23.414 W/GLSUser ( 5464): Caused by: avvw: Parse Proto Exception.
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at avxk.onSucceeded(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at jf.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):0)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at ie.run(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):4)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	... 6 more
+12-26 20:33:23.414 W/GLSUser ( 5464): Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at dzdb.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at dzha.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):47)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at dzha.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):45)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at dzfd.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at dzex.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at dzcx.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at dzcx.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at dzcx.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at avwn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 20:33:23.414 W/GLSUser ( 5464): 	... 9 more
+12-26 20:33:23.762 W/GLSUser ( 5464): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-26 20:33:23.762 W/GLSUser ( 5464): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): enms: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at enmr.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at abxw.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:33:23.794 W/GlsClientGrpc( 5464): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:33:23.796 W/AlarmManager(  547): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:33:24.374 W/ActivityTaskManager(  547): callingPackage for (uid=2000, pid=10890) has no WPC
+12-26 20:33:24.385 E/Transition(  547): Trying to add a ready-group twice: Display{#0 state=ON size=1080x2400 ROTATION_0}
+12-26 20:33:24.389 W/unknown:BridgelessReact(10648): ReactHost{0}.onHostResume(activity)
+12-26 20:33:24.389 W/unknown:BridgelessReact(10648): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:33:24.521 W/Looper  (  911): Slow delivery took 32ms wmshell.main h=android.os.Handler c=null m=1
+12-26 20:33:24.542 E/HwDetectorWithState( 1756): a: 3
+12-26 20:33:24.586 W/Looper  (  911): Drained
+12-26 20:33:24.586 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/announcement.active for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:33:24.680 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.getPlans?input=%7B%22json%22%3A%7B%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:33:24.684 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/dashboard.revenueTrend?input=%7B%22json%22%3A%7B%22days%22%3A7%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:33:24.716 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/order.myOrders for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:33:24.716 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/order.myCash for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:33:24.746 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/notification.counts for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:33:24.765 W/Looper  (  911): Slow dispatch took 64ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@d961ae m=0
+12-26 20:33:24.802 E/chromium(10648): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.myDebts?input=%7B%22json%22%3A%7B%22withCash%22%3Atrue%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:33:24.892 W/InputMethodManagerService(  547): Ignoring hideSoftInput of uid 10169 : com.android.internal.inputmethod.IInputMethodClient$Stub$Proxy@2f362db
+12-26 20:33:26.318 W/A       ( 1983): [Download] response code: 400
+12-26 20:33:26.414 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798317203085
+12-26 20:33:26.430 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798317203085
+12-26 20:33:26.436 W/AppOps  (  547): Noting op not finished: uid 10123 pkg com.google.android.gms code 113 startTime of in progress event=1798317203085
+12-26 20:33:27.379 E/TaskPersister(  547): File error accessing recents directory (directory doesn't exist?).
+12-26 20:33:27.817 W/DeviceIdleController(  547): motion timeout went off and device isn't stationary
+12-26 20:33:28.392 E/WifiStaIfaceAidlImpl(  547): installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-26 20:33:28.474 W/BpBinder(10919): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:33:28.474 W/ProcessState(10919): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:33:28.589 W/BpBinder(10924): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:33:28.590 W/ProcessState(10924): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.

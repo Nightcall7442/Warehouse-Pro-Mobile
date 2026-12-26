@@ -1,0 +1,89 @@
+--------- beginning of main
+12-26 20:24:34.544 I/TaskService( 4599): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:39.076 I/TaskService( 4599): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:39.151 I/TaskService( 4599): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:39.182 I/TaskService( 4599): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:24:39.840 I/TaskService( 4599): Finished task 'background-location-task' with eventId 'b962f6ae-f1e6-427f-95a6-41f7d49488c8'.
+12-26 20:24:39.841 I/TaskService( 4599): Finished headless task 1 for 'com.warehousepro.agent'
+12-26 20:27:16.835 I/TaskService( 4599): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:27:16.848 I/TaskService( 4599): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:27:16.849 I/TaskService( 4599): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:27:17.129 I/TaskService( 4599): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:20.794 I/TaskService( 4599): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:20.797 I/TaskService( 4599): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:20.799 I/TaskService( 4599): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:20.803 I/TaskService( 4599): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:20.808 I/TaskService( 4599): Finished task 'wake-circle-task' with eventId '27adaf89-24cf-4c6d-8cce-52b6a9781e07'.
+12-26 20:28:20.838 I/TaskService( 4599): Finished task 'background-location-task' with eventId 'a9d851ca-479f-4da3-a998-f554428f4435'.
+12-26 20:28:48.374 I/TaskService( 8988): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:48.379 I/TaskService( 8988): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:48.770 I/TaskService( 8988): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:48.822 I/TaskService( 8988): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:48.842 I/TaskService( 8988): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:28:52.817 I/TaskService( 8988): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:52.833 I/TaskService( 8988): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:52.837 I/TaskService( 8988): Finished task 'background-location-task' with eventId '830c7d49-6b72-4929-a4f5-d0f3ba07ca4a'.
+12-26 20:28:55.816 I/TaskService( 8988): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:55.833 I/TaskService( 8988): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:55.836 I/TaskService( 8988): Finished task 'background-location-task' with eventId 'd56c261b-bf46-41a2-999e-9c089b65cfe6'.
+12-26 20:28:58.816 I/TaskService( 8988): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:58.833 I/TaskService( 8988): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:58.836 I/TaskService( 8988): Finished task 'background-location-task' with eventId '6095cd6a-c92d-471b-9b36-2a9faaa1b853'.
+12-26 20:28:59.207 I/TaskService( 8988): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:00.674 I/TaskService( 8988): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:00.680 I/TaskService( 8988): Finished task 'background-location-task' with eventId 'd1e620d0-dabd-4221-ae66-d85a229d22e3'.
+12-26 20:29:16.173 I/TaskService( 9311): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:16.179 I/TaskService( 9311): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:16.353 I/TaskService( 9311): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:16.432 I/TaskService( 9311): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:16.447 I/TaskService( 9311): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:29:19.255 I/TaskService( 9311): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:19.319 I/TaskService( 9311): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:19.756 I/TaskService( 9311): Finished task 'background-location-task' with eventId '1b714304-30e0-4a3d-83a0-7f133a08145b'.
+12-26 20:29:51.129 I/TaskService( 9680): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:51.142 I/TaskService( 9680): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:51.253 I/TaskService( 9680): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:51.299 I/TaskService( 9680): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:51.325 I/TaskService( 9680): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:29:54.398 I/TaskService( 9680): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:54.495 I/TaskService( 9680): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:29:54.871 I/TaskService( 9680): Finished task 'background-location-task' with eventId '39373e5c-cfa7-4cc5-bd48-d3c5f0edbaca'.
+12-26 20:30:14.153 I/TaskService( 9954): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:14.160 I/TaskService( 9954): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:14.338 I/TaskService( 9954): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:14.453 I/TaskService( 9954): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:14.473 I/TaskService( 9954): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:30:17.050 I/TaskService( 9954): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:17.144 I/TaskService( 9954): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:17.399 I/TaskService( 9954): Finished task 'background-location-task' with eventId '157f2e80-d0e4-4de0-aa55-f6d7ae879867'.
+12-26 20:30:48.221 I/TaskService(10334): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:48.226 I/TaskService(10334): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:48.312 I/TaskService(10334): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:48.376 I/TaskService(10334): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:48.391 I/TaskService(10334): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:30:51.866 I/TaskService(10334): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:51.883 I/TaskService(10334): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:51.887 I/TaskService(10334): Finished task 'background-location-task' with eventId 'e2cb38be-f8ee-49ba-ba6b-1ac6d97ae95e'.
+12-26 20:30:54.866 I/TaskService(10334): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:54.883 I/TaskService(10334): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:54.886 I/TaskService(10334): Finished task 'background-location-task' with eventId '5f29135d-b090-4c98-b4c0-57b7e14e30b2'.
+12-26 20:30:56.866 I/TaskService(10334): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:56.883 I/TaskService(10334): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:56.886 I/TaskService(10334): Finished task 'background-location-task' with eventId 'd25876f2-620e-4c07-9380-de53c1c995d0'.
+12-26 20:31:00.285 I/TaskService(10334): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:31:00.450 I/TaskService(10334): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:31:00.716 I/TaskService(10334): Finished task 'background-location-task' with eventId '90e3ac15-6c15-4fe6-8277-9d5cfea886d7'.
+12-26 20:31:16.044 I/TaskService(10648): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:31:16.049 I/TaskService(10648): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:31:16.350 I/TaskService(10648): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:31:16.386 I/TaskService(10648): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:31:16.400 I/TaskService(10648): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:31:19.126 I/TaskService(10648): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:31:19.345 I/TaskService(10648): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:31:19.449 I/TaskService(10648): Finished task 'background-location-task' with eventId '7266578a-407a-44f4-8986-7477f7908cff'.
+12-26 20:33:21.890 I/TaskService(10648): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:21.894 I/TaskService(10648): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:21.895 I/TaskService(10648): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:21.896 I/TaskService(10648): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:21.899 I/TaskService(10648): Finished task 'wake-circle-task' with eventId 'c8fc68bb-7264-4cea-b8df-97d2dac29743'.
+12-26 20:33:21.938 I/TaskService(10648): Finished task 'background-location-task' with eventId '2845da8b-6748-4a6e-bda1-83a766e3d3c8'.

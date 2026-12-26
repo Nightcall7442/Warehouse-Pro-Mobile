@@ -1,0 +1,620 @@
+--------- beginning of kernel
+12-26 20:37:58.520 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+--------- beginning of main
+12-26 20:38:15.834 W/SystemServiceRegistry( 6347): No service published for: wifirtt
+--------- beginning of system
+12-26 20:38:15.835 W/AlarmManager(  550): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:38:15.850 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:38:16.357 W/ProcessStats(  550): Tracking association SourceState{91d5a8c com.google.android.gms.persistent/10128 Fgs #15571} whose proc state 3 is better than process ProcessState{2f1aba com.google.android.gms/10128 pkg=com.google.android.gms} proc state 5 (3 skipped)
+12-26 20:38:16.357 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317376839
+12-26 20:38:16.359 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317211497
+12-26 20:38:16.360 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317211497
+12-26 20:38:16.622 W/AlarmManager(  550): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:38:16.834 W/AppOps  (  550): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317376833
+12-26 20:38:16.866 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.saveLocations for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:38:23.865 W/adbd    (  437): timeout expired while flushing socket, closing
+12-26 20:38:31.597 W/ProcessStats(  550): Tracking association SourceState{d4eb8a6 com.google.android.dialer/10130 ImpBg #15616} whose proc state 6 is better than process ProcessState{2f1aba com.google.android.gms/10128 pkg=com.google.android.gms} proc state 8 (77 skipped)
+12-26 20:38:31.598 W/TimedProcessReaper( 2582): Memory state is: 230
+12-26 20:38:31.622 W/ZappDownloader( 6404): No successful module downloads for requested features [vision.ocr, mlkit.barcode.ui].
+12-26 20:38:31.624 W/ChimeraConfigService( 6404): Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 20:38:31.625 W/Vision  ( 6404): Request for optional module download of barcode_ui failed. Request again.
+12-26 20:38:31.625 W/Vision  ( 6404): Would have logged:
+12-26 20:38:31.625 W/Vision  ( 6404): # dsae@1f51b146
+12-26 20:38:31.625 W/Vision  ( 6404): Request for optional module download of ocr failed. Request again.
+12-26 20:38:31.625 W/Vision  ( 6404): Would have logged:
+12-26 20:38:31.625 W/Vision  ( 6404): # dsae@37884fe7
+12-26 20:38:58.520 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-26 20:39:58.520 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-26 20:40:15.840 W/SystemServiceRegistry( 6347): No service published for: wifirtt
+12-26 20:40:15.841 W/AlarmManager(  550): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:40:15.854 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:40:16.363 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317376839
+12-26 20:40:16.365 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317211497
+12-26 20:40:16.367 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317211497
+12-26 20:40:16.630 W/AlarmManager(  550): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:40:16.847 W/AppOps  (  550): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317496846
+12-26 20:40:16.877 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.saveLocations for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:40:23.877 W/adbd    (  437): timeout expired while flushing socket, closing
+12-26 20:40:58.520 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-26 20:41:14.854 E/IPCThreadState(  550): Process seems to be sending too many oneway calls.
+12-26 20:41:14.854 W/IPCThreadState(  550): CallStack::getCurrentInternal not linked, returning null
+12-26 20:41:14.854 W/oneway spamming(  550): CallStack::logStackInternal not linked
+12-26 20:41:20.268 W/debug_low_async_space_locked(    0): 3 callbacks suppressed
+12-26 20:41:26.059 W/debug_low_async_space_locked(    0): 4 callbacks suppressed
+12-26 20:41:30.734 E/ActivityManager(  550): Cancel pending or running compactions as system is awake
+12-26 20:41:30.736 E/ActivityTaskManager(  550): setVisibility=true while transition is not collecting or finishing ActivityRecord{1b6352d u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} caller=com.android.server.wm.ActivityRecord.setVisibility:5287 com.android.server.wm.TaskFragment.resumeTopActivity:1393 com.android.server.wm.Task.resumeTopActivityInnerLocked:5044 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:4974 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:4993 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:5025 com.android.server.wm.RootWindowContainer.lambda$applySleepTokens$20:2428 com.android.server.wm.RootWindowContainer.$r8$lambda$9xL80GDJRExKql35hTmQVg_ieD8:0 
+12-26 20:41:30.740 E/NearbyManager(  550): Cannot stop scan with this callback because it is never registered.
+12-26 20:41:30.950 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-26 20:41:30.749 W/AppSearchIcing(  550): icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 20:41:30.751 E/RanchuHwc(  395): getLayer Unknown layer:44
+12-26 20:41:30.751 E/HWComposer(  425): getDeviceCompositionChanges: presentOrValidate failed for display 4619827259835644672: BadLayer (3)
+12-26 20:41:30.751 E/CompositionEngine(  425): chooseCompositionStrategy failed for EMU_display_0: -2147483648 (Unknown error -2147483648)
+12-26 20:41:30.752 W/ProcessStats(  550): Tracking association SourceState{8b05de0 com.google.android.googlequicksearchbox:search/10132 BTop #15677} whose proc state 2 is better than process ProcessState{84bb9f1 com.google.android.googlequicksearchbox:interactor/10132 pkg=com.google.android.googlequicksearchbox} proc state 4 (5 skipped)
+12-26 20:41:30.760 W/libgoldfish-rild(  496): Multi-element reporting criteria are not supported with HIDL HAL
+12-26 20:41:30.848 W/JobServiceContext(  550): Sending onNetworkChanged for a job that isn't started. JobStatus{9fca215 #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService u=0 s=10132 TIME=-12s679ms:-12s679ms NET READY}
+12-26 20:41:30.859 W/s.messaging:rcs( 5427): Reducing the number of considered missed Gc histogram windows from 139 to 100
+12-26 20:41:31.063 W/debug_low_async_space_locked(    0): 9 callbacks suppressed
+12-26 20:41:30.888 W/bt_shim_scanner( 7532): packages/modules/Bluetooth/system/main/shim/le_scanning_manager.cc:190 Scan: Invalid state: start:0, current scan state: 0
+12-26 20:41:30.891 W/BtGatt.ScanManager( 7532): There is no scan radio to stop
+12-26 20:41:30.893 W/.gms.persistent( 6347): Large reply transaction of 1056768 bytes, interface descriptor , code 1
+12-26 20:41:30.961 W/PowerManagerService(  550): Screen on took 227 ms
+12-26 20:41:31.083 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:41:31.116 W/SearchServiceCore( 3744): Abort, client detached.
+12-26 20:41:31.132 W/TimedProcessReaper( 4949): Memory state is: 125
+12-26 20:41:31.187 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:41:31.198 W/ActivityManager(  550): Slow operation: 101ms so far, now at startProcess: done updating battery stats
+12-26 20:41:31.198 W/ActivityManager(  550): Slow operation: 101ms so far, now at startProcess: building log message
+12-26 20:41:31.198 W/ActivityManager(  550): Slow operation: 101ms so far, now at startProcess: starting to update pids map
+12-26 20:41:31.198 W/ActivityManager(  550): Slow operation: 101ms so far, now at startProcess: done updating pids map
+12-26 20:41:31.218 W/gle.android.gms( 8304): Unexpected CPU variant for x86: x86_64.
+12-26 20:41:31.218 W/gle.android.gms( 8304): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 20:41:31.220 E/gle.android.gms( 8304): Not starting debugger since process cannot load the jdwp agent.
+12-26 20:41:31.259 W/CronetNetworkRqstWrppr( 3744): Upload request without a content type.
+12-26 20:41:31.273 E/A       ( 3744): onError
+12-26 20:41:31.273 E/A       ( 3744): com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.cd.g.a.f.e(PG:2)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-26 20:41:31.273 E/A       ( 3744): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 20:41:31.273 E/A       ( 3744): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-26 20:41:31.273 E/A       ( 3744): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:41:31.273 E/A       ( 3744): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:41:31.273 E/A       ( 3744): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-26 20:41:31.273 E/A       ( 3744): Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-26 20:41:31.273 E/A       ( 3744): 	... 15 more
+12-26 20:41:31.273 E/A       ( 3744): Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-26 20:41:31.273 E/A       ( 3744): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-26 20:41:31.273 E/A       ( 3744): 	... 12 more
+12-26 20:41:31.383 W/A       ( 3744): Failed to sync device settings.
+12-26 20:41:31.408 W/JobScheduler(  550): Job didn't exist in JobStore: 9fca215 #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-26 20:41:31.421 W/TapAndPay( 6347): NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-26 20:41:31.421 W/TapAndPay( 6347): java.lang.NullPointerException: NfcAdapter is null
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:31.421 W/TapAndPay( 6347): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:41:31.541 W/ProviderHelper( 8304): Unknown dynamite feature providerinstaller.dynamite
+12-26 20:41:31.674 W/earchbox:search( 3744): Long monitor contention with owner Blocking Thread #58 (8300) at void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c)(PG:16) waiters=0 in void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c) for 272ms
+12-26 20:41:31.951 W/libc    ( 2570): Access denied finding property "persist.adb.tls_server.enable"
+12-26 20:41:31.951 W/libc    ( 2570): Access denied finding property "service.adb.tls.port"
+12-26 20:41:31.947 W/binder:2570_3( 2570): type=1400 audit(0.0:100): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 20:41:31.947 W/binder:2570_3( 2570): type=1400 audit(0.0:101): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 20:41:32.001 W/GmsUrlRequestImpl( 6347): Content-Type header is overwritten.
+12-26 20:41:32.129 W/GLSUser ( 6347): [AppCertManager] Exception while requesting key: 
+12-26 20:41:32.129 W/GLSUser ( 6347): java.util.concurrent.ExecutionException: avvw: Parse Proto Exception.
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at oub.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at otz.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at otu.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at otx.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at lzq.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:41:32.129 W/GLSUser ( 6347): Caused by: avvw: Parse Proto Exception.
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at avxk.onSucceeded(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at jf.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):0)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at ie.run(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):4)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	... 6 more
+12-26 20:41:32.129 W/GLSUser ( 6347): Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at dzdb.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at dzha.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):47)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at dzha.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):45)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at dzfd.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at dzex.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at dzcx.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at dzcx.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at dzcx.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at avwn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 20:41:32.129 W/GLSUser ( 6347): 	... 9 more
+12-26 20:41:32.959 W/ActivityTaskManager(  550): callingPackage for (uid=2000, pid=8374) has no WPC
+12-26 20:41:33.088 E/HwDetectorWithState( 1857): a: 3
+12-26 20:41:33.272 W/unknown:BridgelessReact( 5963): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-26 20:41:33.273 W/unknown:BridgelessReact( 5963): ReactHost{0}.attachSurface(surfaceId = 0)
+12-26 20:41:33.279 W/unknown:BridgelessReact( 5963): ReactHost{0}.onHostResume(activity)
+12-26 20:41:33.279 W/unknown:BridgelessReact( 5963): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:41:33.282 W/unknown:BridgelessReact( 5963): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:41:33.282 W/unknown:BridgelessReact( 5963): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-26 20:41:33.296 E/unknown:IntBufferBatchMountItem( 5963): Skipping batch of MountItems; was stopped [1].
+12-26 20:41:33.298 E/dev.expo.updates( 5963): {"timestamp":1798317693296,"message":"Failed to download remote update","code":"UpdateFailedToLoad","level":"error","stacktrace":["okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:297)","okhttp3.internal.connection.RealConnection.connect(RealConnection.kt:207)","okhttp3.internal.connection.ExchangeFinder.findConnection(ExchangeFinder.kt:226)","okhttp3.internal.connection.ExchangeFinder.findHealthyConnection(ExchangeFinder.kt:106)","okhttp3.internal.connection.ExchangeFinder.find(ExchangeFinder.kt:74)","okhttp3.internal.connection.RealCall.initExchange$okhttp(RealCall.kt:255)","okhttp3.internal.connection.ConnectInterceptor.intercept(ConnectInterceptor.kt:32)","okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)","okhttp3.internal.cache.CacheInterceptor.intercept(CacheInterceptor.kt:95)","okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)","okhttp3.internal.http.BridgeInterceptor.intercept(BridgeInterceptor.kt:83)","okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)","okhttp3.internal.http.RetryAndFollowUpInterceptor.intercept(RetryAndFollowUpInterceptor.kt:76)","okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)","expo.modules.updates.loader.CompressionInterceptor.intercept(CompressionInterceptor.kt:48)","okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)","okhttp3.internal.connection.RealCall.getResponseWithInterceptorChain$okhttp(RealCall.kt:201)","okhttp3.internal.connection.RealCall.execute(RealCall.kt:154)","expo.modules.updates.loader.FileDownloader.downloadData(FileDownloader.kt:838)","expo.modules.updates.loader.FileDownloader.downloadData$default(FileDownloader.kt:829)"]}
+12-26 20:41:33.302 E/ReactNativeJNI( 5963): FabricUIManagerBinding::reportMount: Surface with id 1 is not found
+12-26 20:41:33.305 W/unknown:ViewManagerPropertyUpdater( 5963): Could not find generated setter for class com.facebook.react.uimanager.RootViewManager
+12-26 20:41:33.409 W/WindowOnBackDispatcher(  916): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@2f36a0c
+12-26 20:41:33.410 W/InputManager-JNI(  550): Input channel object '9cfebfc Splash Screen com.warehousepro.agent (client)' was disposed without first being removed with the input manager!
+12-26 20:41:33.646 W/unknown:ReactNative( 5963): StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-26 20:41:33.735 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/announcement.active for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.751 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/van.status for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.766 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.myDebts?input=%7B%22json%22%3A%7B%22withCash%22%3Atrue%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.787 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/notification.counts for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.787 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/order.myCash for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.816 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/order.myOrders for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.838 W/AlarmManager(  550): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda13@5c4eadb
+12-26 20:41:33.838 W/AlarmManager(  550): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda12@4c8e978
+12-26 20:41:33.842 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.getPlans?input=%7B%22json%22%3A%7B%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.843 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/branding.get for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.848 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/dashboard.revenueTrend?input=%7B%22json%22%3A%7B%22days%22%3A7%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.849 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/settings.brandingAuth for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.850 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317690947
+12-26 20:41:33.853 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317690947
+12-26 20:41:33.854 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317690947
+12-26 20:41:33.868 W/AppOps  (  550): Noting op not finished: uid 10192 pkg com.warehousepro.agent code 1 startTime of in progress event=1798317692977
+12-26 20:41:33.877 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/auth.me for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.889 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317690947
+12-26 20:41:33.891 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317690947
+12-26 20:41:33.907 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.getPlans?input=%7B%22json%22%3A%7B%22date%22%3A%222026-12-27%22%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:33.915 W/AppOps  (  550): Noting op not finished: uid 10128 pkg com.google.android.gms code 113 startTime of in progress event=1798317690947
+12-26 20:41:33.927 W/SystemServiceRegistry( 6347): No service published for: wifirtt
+12-26 20:41:33.944 W/AlarmManager(  550): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:41:34.047 W/AiAiEcho( 1874): LyftNotificationParser Ridesharing ETA not enabled
+12-26 20:41:34.051 W/BatteryExternalStatsWorker(  550): error reading Bluetooth stats: 11
+12-26 20:41:34.054 W/AiAiEcho( 1874): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-26 20:41:34.111 W/CpuPowerCalculator(  550): UID 10192 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.119 W/CpuPowerCalculator(  550): UID 10192 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.119 W/CpuPowerCalculator(  550): UID 10192 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.120 W/CpuPowerCalculator(  550): UID 10192 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.120 W/CpuPowerCalculator(  550): UID 10191 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.120 W/CpuPowerCalculator(  550): UID 10191 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.120 W/CpuPowerCalculator(  550): UID 10191 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.120 W/CpuPowerCalculator(  550): UID 10190 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.120 W/CpuPowerCalculator(  550): UID 10190 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.120 W/CpuPowerCalculator(  550): UID 10190 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.120 W/CpuPowerCalculator(  550): UID 10190 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.121 W/CpuPowerCalculator(  550): UID 10186 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.121 W/CpuPowerCalculator(  550): UID 10186 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.121 W/CpuPowerCalculator(  550): UID 10186 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.122 W/CpuPowerCalculator(  550): UID 10184 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.122 W/CpuPowerCalculator(  550): UID 10184 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.122 W/CpuPowerCalculator(  550): UID 10184 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.122 W/CpuPowerCalculator(  550): UID 10179 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.123 W/CpuPowerCalculator(  550): UID 10179 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.123 W/CpuPowerCalculator(  550): UID 10179 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.123 W/CpuPowerCalculator(  550): UID 10179 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.124 W/CpuPowerCalculator(  550): UID 10172 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.131 W/CpuPowerCalculator(  550): UID 10172 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.131 W/CpuPowerCalculator(  550): UID 10172 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.131 W/CpuPowerCalculator(  550): UID 10172 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.131 W/CpuPowerCalculator(  550): UID 10170 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.131 W/CpuPowerCalculator(  550): UID 10170 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.131 W/CpuPowerCalculator(  550): UID 10170 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.131 W/CpuPowerCalculator(  550): UID 10169 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.131 W/CpuPowerCalculator(  550): UID 10169 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.131 W/CpuPowerCalculator(  550): UID 10169 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.131 W/CpuPowerCalculator(  550): UID 10169 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10168 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10168 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10168 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10166 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10166 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10166 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10163 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10163 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10163 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10161 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10161 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10161 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10158 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10158 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10158 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10156 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10156 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10156 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10156 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10156 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10155 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10155 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10155 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10155 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.132 W/CpuPowerCalculator(  550): UID 10155 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10149 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10149 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10149 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10149 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10148 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10148 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10148 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10147 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10147 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10147 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10144 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10144 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10144 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10142 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10142 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10142 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10139 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10139 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10139 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10138 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10138 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10138 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10138 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10138 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10134 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.133 W/CpuPowerCalculator(  550): UID 10134 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10134 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10132 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10132 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10132 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10132 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10131 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10131 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10131 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10130 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10130 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10130 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10130 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10129 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10129 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10129 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10129 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10128 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10128 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10128 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10128 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10126 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10126 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10126 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10125 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10125 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10125 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.136 W/CpuPowerCalculator(  550): UID 10124 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10124 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10124 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10123 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10123 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10123 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10123 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10121 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10121 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10121 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10121 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10120 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10120 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10120 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10120 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10120 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10119 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10119 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10119 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10119 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10117 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10117 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10117 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10117 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.137 W/CpuPowerCalculator(  550): UID 10116 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.138 W/CpuPowerCalculator(  550): UID 10116 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10116 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10108 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10108 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10108 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10108 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10103 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10103 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10103 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10099 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10099 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10099 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10098 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10098 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10098 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10094 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10094 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10094 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10091 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10091 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10091 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10089 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10089 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10089 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10086 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10086 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10086 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10085 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10085 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10085 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10085 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10085 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10084 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10084 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.140 W/CpuPowerCalculator(  550): UID 10084 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.141 W/CpuPowerCalculator(  550): UID 9999 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 9999 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 2000 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 2000 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 2000 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1092 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1092 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1073 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1073 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1073 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1069 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1069 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1068 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1068 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1068 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1066 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1066 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1047 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1047 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.142 W/CpuPowerCalculator(  550): UID 1041 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1041 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1036 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1036 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1021 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1021 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1020 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1020 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1017 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1017 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1013 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1013 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.146 W/CpuPowerCalculator(  550): UID 1010 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1010 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1002 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1002 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1002 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1002 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1002 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1001 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1001 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1001 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1000 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 1000 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 0 CPU cluster # mismatch: Power Profile # 2 actual # 4
+12-26 20:41:34.147 W/CpuPowerCalculator(  550): UID 0 CPU freq # mismatch: Power Profile # 2 actual # 8
+12-26 20:41:34.227 W/System  ( 5963): A resource failed to call release. 
+12-26 20:41:34.227 W/System  ( 5963): A resource failed to call close. 
+12-26 20:41:34.400 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.getPlans?input=%7B%22json%22%3A%7B%22date%22%3A%222026-12-28%22%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:34.482 W/OpenGLRenderer(  916): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 20:41:34.554 E/chromium( 5963): [ERROR:cookie_manager.cc(133)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.getPlans?input=%7B%22json%22%3A%7B%22date%22%3A%222026-12-29%22%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-26 20:41:34.800 W/GLSUser ( 6347): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-26 20:41:34.800 W/GLSUser ( 6347): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-26 20:41:34.838 W/Conscrypt( 6347): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 20:41:34.838 W/Conscrypt( 6347): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:41:34.839 W/Conscrypt( 6347): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:34.928 W/Conscrypt( 6347): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 20:41:34.929 W/Conscrypt( 6347): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:41:34.929 W/Conscrypt( 6347): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): enms: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at enmr.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at abxw.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:35.000 W/GlsClientGrpc( 6347): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:41:35.011 W/AlarmManager(  550): Alarms must either supply a PendingIntent or an AlarmReceiver
+12-26 20:41:35.015 W/A       ( 3744): [Download] response code: 400
+12-26 20:41:36.005 E/TaskPersister(  550): File error accessing recents directory (directory doesn't exist?).
+12-26 20:41:37.064 W/BpBinder( 8411): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:41:37.064 W/ProcessState( 8411): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:41:37.175 W/BpBinder( 8416): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:41:37.175 W/ProcessState( 8416): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:41:38.968 W/app_process( 8426): Unexpected CPU variant for x86: x86_64.
+12-26 20:41:38.968 W/app_process( 8426): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 20:41:38.969 W/app_process( 8426): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-26 20:41:38.970 W/app_process( 8426): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-26 20:41:38.981 W/libc    ( 8426): Access denied finding property "ro.product.name_for_attestation"
+12-26 20:41:38.981 W/libc    ( 8426): Access denied finding property "ro.product.brand_for_attestation"
+12-26 20:41:38.981 W/libc    ( 8426): Access denied finding property "ro.product.model_for_attestation"
+12-26 20:41:38.985 W/UiAutomation( 8426): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-26 20:41:38.979 W/main    ( 8426): type=1400 audit(0.0:102): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:41:38.979 W/main    ( 8426): type=1400 audit(0.0:103): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:41:38.991 W/WindowMagnificationMgr(  550): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:41:38.995 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:41:38.996 W/WindowMagnificationMgr(  550): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:41:38.979 W/main    ( 8426): type=1400 audit(0.0:104): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:41:39.011 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:41:40.002 W/MediaProvider( 1831): isAppCloneUserPair for user 0: false
+12-26 20:41:40.056 W/AccessibilityNodeInfoDumper( 8426): Fetch time: 54ms
+12-26 20:41:40.056 W/WindowMagnificationMgr(  550): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:41:40.062 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.062 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.062 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.062 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.062 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.063 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.064 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.064 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.064 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.064 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.064 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.064 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.065 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.065 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:40.076 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): Invalid input from icing corpus JSON flag.
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at dagger.a.e.b(PG:1)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 20:41:40.094 W/CorpusConfigHelper( 3744): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:41:40.100 W/ActivityManager(  550): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-26 20:41:40.105 W/SearchServiceCore( 3744): Abort, client detached.
+12-26 20:41:40.161 W/native  ( 8304): W0000 00:00:1798317700.161262    8443 model-utils.cc:16] No CRC32, most likely an old model; skip CRC32 check
+12-26 20:41:40.161 W/native  ( 8304): W0000 00:00:1798317700.161672    8443 words-map.cc:36] INVALID_ARGUMENT: Empty URI
+12-26 20:41:40.161 W/native  ( 8304): W0000 00:00:1798317700.161699    8443 words-map.cc:40] WordsMap was not properly initialized
+12-26 20:41:40.180 W/Icing   ( 8304): Package com.google.android.googlequicksearchbox targets Android P and isn't allowed to use AppDataSearch indexing API
+12-26 20:41:40.182 W/Icing   ( 8304): Package com.google.android.gm targets Android P and isn't allowed to use AppDataSearch indexing API
+12-26 20:41:40.830 W/adbd    (  437): timeout expired while flushing socket, closing
+12-26 20:41:40.834 W/adbd    (  437): timeout expired while flushing socket, closing
+12-26 20:41:40.836 W/adbd    (  437): timeout expired while flushing socket, closing
+12-26 20:41:40.864 W/adbd    (  437): timeout expired while flushing socket, closing
+12-26 20:41:40.909 W/ProcessStats(  550): Tracking association SourceState{b598bfd com.google.android.gms.persistent/10128 ImpBg #15853} whose proc state 6 is better than process ProcessState{2f1aba com.google.android.gms/10128 pkg=com.google.android.gms} proc state 8 (323 skipped)
+12-26 20:41:41.521 W/adbd    (  437): timeout expired while flushing socket, closing
+12-26 20:41:42.549 W/app_process( 8467): Unexpected CPU variant for x86: x86_64.
+12-26 20:41:42.549 W/app_process( 8467): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 20:41:42.550 W/app_process( 8467): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-26 20:41:42.551 W/app_process( 8467): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-26 20:41:42.561 W/libc    ( 8467): Access denied finding property "ro.product.name_for_attestation"
+12-26 20:41:42.561 W/libc    ( 8467): Access denied finding property "ro.product.brand_for_attestation"
+12-26 20:41:42.562 W/libc    ( 8467): Access denied finding property "ro.product.model_for_attestation"
+12-26 20:41:42.565 W/UiAutomation( 8467): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-26 20:41:42.559 W/main    ( 8467): type=1400 audit(0.0:105): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:41:42.567 W/WindowMagnificationMgr(  550): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:41:42.559 W/main    ( 8467): type=1400 audit(0.0:106): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:41:42.572 W/WindowMagnificationMgr(  550): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:41:42.559 W/main    ( 8467): type=1400 audit(0.0:107): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-26 20:41:42.580 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:41:42.580 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:41:43.578 W/MediaProvider( 1831): isAppCloneUserPair for user 0: false
+12-26 20:41:43.607 W/AccessibilityNodeInfoDumper( 8467): Fetch time: 31ms
+12-26 20:41:43.609 W/WindowMagnificationMgr(  550): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 20:41:43.615 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.617 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.618 W/A       ( 1857): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 20:41:43.649 W/ActivityManager(  550): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-26 20:41:43.657 W/A       ( 3744): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-26 20:41:43.666 W/SearchServiceCore( 3744): Abort, client detached.
+12-26 20:41:44.509 W/BpBinder( 8490): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 20:41:44.509 W/ProcessState( 8490): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 20:41:53.883 W/ProcessStats(  550): Tracking association SourceState{f0f514f com.google.android.gms.persistent/10128 BTop #15884} whose proc state 2 is better than process ProcessState{2f1aba com.google.android.gms/10128 pkg=com.google.android.gms} proc state 8 (134 skipped)
+12-26 20:41:58.061 E/constellation( 8304): [api_verify_phone_operation] Failed to generate Client Signature
+12-26 20:41:58.061 E/constellation( 8304): acwp: Stored private key deleted
+12-26 20:41:58.061 E/constellation( 8304): 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 20:41:58.061 E/constellation( 8304): 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 20:41:58.061 E/constellation( 8304): 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-26 20:41:58.061 E/constellation( 8304): 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-26 20:41:58.061 E/constellation( 8304): 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 20:41:58.061 E/constellation( 8304): 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-26 20:41:58.061 E/constellation( 8304): 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 20:41:58.061 E/constellation( 8304): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 20:41:58.061 E/constellation( 8304): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 20:41:58.061 E/constellation( 8304): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 20:41:58.061 E/constellation( 8304): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 20:41:58.061 E/constellation( 8304): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 20:41:58.061 E/constellation( 8304): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 20:41:58.062 W/DialerVerifiedNumberProvider( 2582): com.android.dialer.businessvoice.verifiedcall.impl.constellation.VerifiedNumberProvider.lambda$getConstellationResponse$1:155 Failed to get constellation token.
+12-26 20:41:58.062 W/DialerVerifiedNumberProvider( 2582): nkq: 5004: 
+12-26 20:41:58.062 W/DialerVerifiedNumberProvider( 2582): 	at nov.au(PG:1)
+12-26 20:41:58.062 W/DialerVerifiedNumberProvider( 2582): 	at nnf.g(PG:2)
+12-26 20:41:58.062 W/DialerVerifiedNumberProvider( 2582): 	at npo.a(Unknown Source:2)
+12-26 20:41:58.062 W/DialerVerifiedNumberProvider( 2582): 	at npy.dm(PG:9)
+12-26 20:41:58.062 W/DialerVerifiedNumberProvider( 2582): 	at ncz.onTransact(PG:4)
+12-26 20:41:58.062 W/DialerVerifiedNumberProvider( 2582): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-26 20:41:58.062 W/DialerVerifiedNumberProvider( 2582): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 20:41:58.064 W/DialerConstellationSyncWorker( 2582): com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.lambda$syncConstellation$2:110 Constellation api request failed, status code: 5004
+12-26 20:41:58.067 W/JobScheduler(  550): Job didn't exist in JobStore: 40feb86 #u0a130/21 com.google.android.dialer/androidx.work.impl.background.systemjob.SystemJobService
+12-26 20:41:58.520 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-26 20:42:00.020 W/PageIndicator(  916): Total number of pages invalid: 0. Assuming 1 page.
+12-26 20:42:01.003 E/WifiStaIfaceAidlImpl(  550): installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-26 20:42:04.077 W/ProcessStats(  550): Tracking association SourceState{4850e89 com.google.android.gms.persistent/10128 BTop #15916} whose proc state 2 is better than process ProcessState{2f1aba com.google.android.gms/10128 pkg=com.google.android.gms} proc state 8 (96 skipped)
+12-26 20:42:13.649 E/A       ( 3744): disposing SearchServiceClient after timeout []

@@ -1,0 +1,603 @@
+12-26 20:12:08.023 E/GnssHAL_GnssInterface( 1720): getExtensionGnssGeofencing: GnssGeofencing interface not implemented by HAL
+12-26 20:12:08.043 I/GnssLocationProvider( 1963): Unable to initialize IGnssGeofencing interface.
+12-26 20:12:08.050 I/GnssLocationProvider( 1963): Unable to initialize IGnssGeofencing interface.
+12-26 20:12:08.080 W/GeofenceProxy( 1963): Odd, no component found for service com.android.location.service.GeofenceProvider
+12-26 20:12:08.796 W/GeofenceProxy( 1963): Odd, no component found for service com.android.location.service.GeofenceProvider
+12-26 20:12:24.413 W/GeofencerStateMachine( 2106): Received SM_HARDWARE_GEOFENCE_CHANGED_CMD in NotInitializedState
+12-26 20:12:25.832 E/GeofenceStateCache( 2106): Unable to load state, all registered geofences are lost.
+12-26 20:12:25.991 I/GeofencerStateMachine( 2106): sendWifiConnectivityChanged: connectivity=true
+12-26 20:12:27.191 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:28.827 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:12:29.287 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:29.291 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:30.112 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:30.235 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:30.312 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:30.314 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:30.409 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:30.410 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:31.632 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:12:34.532 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:12:34.536 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:12:45.603 I/NewModuleOp( 2374): Enable component: com.google.android.gms.languageprofile.GcmTaskService [CONTEXT service_id=167 ]
+12-26 20:12:47.035 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:47.066 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:47.118 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:47.191 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:47.207 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:47.240 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:48.479 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:48.491 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:48.536 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:48.557 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:48.615 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:52.472 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_IDS Ids=[atn_geofence_request_id], packageName=com.google.android.apps.maps]
+12-26 20:12:55.456 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:55.486 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:55.497 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:55.519 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:57.006 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:57.029 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:57.197 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:57.200 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:57.301 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:12:57.302 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:13:01.909 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_IDS Ids=[atn_geofence_request_id], packageName=com.google.android.apps.maps]
+12-26 20:13:12.257 I/ActivityManager( 1963): Force stopping com.warehousepro.agent appid=10146 user=0: clear data
+12-26 20:13:12.588 I/ActivityManager( 1963): Force stopping com.warehousepro.agent appid=10146 user=-1: clearApplicationUserData
+12-26 20:13:13.197 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_ALL packageName=com.warehousepro.agent]
+12-26 20:13:13.554 I/ActivityManager( 1963): Start proc 6540:com.warehousepro.agent/u0a146 for activity {com.warehousepro.agent/com.warehousepro.agent.MainActivity}
+12-26 20:13:15.340 W/unknown:BridgelessReact( 6540): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-26 20:13:15.340 W/unknown:BridgelessReact( 6540): ReactHost{0}.attachSurface(surfaceId = 0)
+12-26 20:13:15.342 W/unknown:BridgelessReact( 6540): ReactHost{0}.onHostResume(activity)
+12-26 20:13:15.342 W/unknown:BridgelessReact( 6540): ReactHost{0}.raiseSoftException(onWindowFocusChange(hasFocus = "true")): Tried to access onWindowFocusChange while context is not ready
+12-26 20:13:15.346 W/unknown:BridgelessReact( 6540): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:13:15.346 W/unknown:BridgelessReact( 6540): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-26 20:13:15.347 W/unknown:BridgelessReact( 6540): ReactHost{0}.getJSBundleLoader()
+12-26 20:13:15.348 W/unknown:BridgelessReact( 6540): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-26 20:13:15.349 W/unknown:BridgelessReact( 6540): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-26 20:13:15.668 W/unknown:BridgelessReact( 6540): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-26 20:13:15.668 W/unknown:BridgelessReact( 6540): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-26 20:13:15.668 W/unknown:BridgelessReact( 6540): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-26 20:13:15.682 W/unknown:BridgelessReact( 6540): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:13:15.693 W/unknown:BridgelessReact( 6540): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-26 20:13:15.702 W/BridgelessReactContext( 6540): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-26 20:13:25.330 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:13:34.526 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:13:34.567 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:13:34.612 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:13:34.685 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:13:34.759 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:13:34.812 I/GeofencerStateMachine( 2106): sendQueryLocationOptIn
+12-26 20:14:01.012 W/ExpoModulesCore( 6540): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-26 20:14:01.053 I/TaskService( 6540): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:14:03.085 I/TaskService( 6540): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:14:03.094 I/TaskService( 6540): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:14:03.113 I/TaskService( 6540): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:14:03.116 I/TaskService( 6540): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:14:03.488 I/TaskService( 6540): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:14:03.616 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:14:03.746 I/TaskService( 6540): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:14:03.790 I/TaskService( 6540): Finished task 'background-location-task' with eventId '862dced4-4a29-4021-ae6e-46f2d8bda22c'.
+12-26 20:14:03.900 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:03.904 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:14:03.919 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:03.924 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:14:03.950 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:03.955 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:14:05.473 W/unknown:BridgelessReact( 6540): ReactHost{0}.onUserLeaveHint(activity)
+12-26 20:14:05.474 W/unknown:BridgelessReact( 6540): ReactHost{0}.onHostPause(activity)
+12-26 20:14:05.474 W/unknown:BridgelessReact( 6540): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:14:08.594 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:08.819 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:14:08.821 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:14:13.818 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:14:14.506 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:19.481 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:25.478 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:31.480 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:31.491 I/TaskService( 6540): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:14:31.498 I/TaskService( 6540): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:14:31.505 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:14:31.508 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:14:31.519 I/TaskService( 6540): Finished task 'wake-circle-task' with eventId '817348d4-afea-4009-8042-11b62cb9920a'.
+12-26 20:14:31.520 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:14:31.521 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:14:31.555 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:31.560 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:14:31.584 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:31.591 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:14:37.486 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:43.488 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:49.483 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:55.485 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:55.502 I/TaskService( 6540): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:14:55.509 I/TaskService( 6540): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:14:55.515 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:14:55.517 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:14:55.528 I/TaskService( 6540): Finished task 'wake-circle-task' with eventId '4456e310-96a5-4946-bb44-1d790260c16b'.
+12-26 20:14:55.530 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:14:55.532 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:14:55.552 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:55.556 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:14:55.577 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:14:55.587 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:15:01.490 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:07.488 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:13.489 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:19.493 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:19.509 I/TaskService( 6540): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:15:19.516 I/TaskService( 6540): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:15:19.521 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:15:19.523 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:15:19.537 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:15:19.537 I/TaskService( 6540): Finished task 'wake-circle-task' with eventId '016aa387-fce7-4506-980e-19c7ba20b4e7'.
+12-26 20:15:19.543 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:15:19.559 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:19.567 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:15:19.584 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:19.592 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:15:19.613 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:19.619 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:15:25.505 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:31.502 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:37.504 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:43.501 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:43.517 I/TaskService( 6540): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:15:43.523 I/TaskService( 6540): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:15:43.528 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:15:43.531 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:15:43.543 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:15:43.543 I/TaskService( 6540): Finished task 'wake-circle-task' with eventId '46f8f587-882d-489b-9a42-7be625b5eac9'.
+12-26 20:15:43.546 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:15:43.566 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:43.572 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:15:43.588 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:43.594 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:15:49.498 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:15:55.499 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:16:01.501 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:16:02.502 I/TaskService( 6540): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:16:02.510 I/TaskService( 6540): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:16:02.515 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:16:02.518 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:16:02.549 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:16:02.554 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:16:02.584 I/TaskService( 6540): Finished task 'background-location-task' with eventId '232f074c-2c01-436d-8a23-3e46673f1f72'.
+12-26 20:16:04.590 I/ActivityManager( 1963): Process com.warehousepro.agent (pid 6540) has died: prcp FGSL
+12-26 20:16:04.595 W/ActivityManager( 1963): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 247074ms
+12-26 20:16:04.658 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:16:04.666 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:20:11.684 I/ActivityManager( 1963): Start proc 7909:com.warehousepro.agent/u0a146 for service {com.warehousepro.agent/expo.modules.location.services.LocationTaskService}
+12-26 20:24:05.645 I/ActivityManager( 1963): Process com.warehousepro.agent (pid 7909) has died: prcp FGSL
+12-26 20:24:05.645 W/ActivityManager( 1963): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 988296ms
+12-26 20:24:06.162 I/ActivityManager( 1963): Start proc 7969:com.warehousepro.agent/u0a146 for broadcast {com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver}
+12-26 20:24:06.181 W/ActivityManager( 1963): Stopping service due to app idle: u0a146 -10m5s125ms com.warehousepro.agent/expo.modules.location.services.LocationTaskService
+12-26 20:24:06.246 I/TaskService( 7969): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:06.253 I/TaskService( 7969): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:06.256 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:06.275 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:24:06.382 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:06.385 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:06.400 I/TaskService( 7969): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:06.413 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:06.416 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:06.432 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:06.437 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:06.462 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:06.468 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:08.564 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:10.565 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:11.564 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:12.568 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:16.565 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:16.567 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:18.564 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:20.564 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:24.460 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:24.565 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:24.566 I/TaskService( 7969): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:24.568 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:24.569 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:24.572 W/unknown:BridgelessReact( 7969): ReactHost{0}.getOrCreateStartTask(): Schedule
+12-26 20:24:24.573 W/unknown:BridgelessReact( 7969): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:24:24.573 W/unknown:BridgelessReact( 7969): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-26 20:24:24.573 W/unknown:BridgelessReact( 7969): ReactHost{0}.getJSBundleLoader()
+12-26 20:24:24.592 W/unknown:BridgelessReact( 7969): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-26 20:24:24.592 W/unknown:BridgelessReact( 7969): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-26 20:24:24.678 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:24.789 W/unknown:BridgelessReact( 7969): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-26 20:24:24.790 W/unknown:BridgelessReact( 7969): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-26 20:24:24.794 W/unknown:BridgelessReact( 7969): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-26 20:24:24.796 I/TaskService( 7969): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:24:24.842 W/BridgelessReactContext( 7969): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-26 20:24:26.997 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:24:27.003 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:24:27.006 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:24:27.009 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:24:27.054 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:27.060 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:27.069 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:27.076 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:27.088 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:27.093 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:27.101 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:27.106 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:27.154 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:27.157 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:27.218 I/TaskService( 7969): Finished task 'background-location-task' with eventId 'e1c5031c-d521-4f36-b8ee-a4c8f160eea1'.
+12-26 20:24:27.226 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:27.239 I/TaskService( 7969): Finished task 'background-location-task' with eventId '6092062c-030b-4906-9db2-9ef4a9cd88c9'.
+12-26 20:24:27.239 I/TaskService( 7969): Finished task 'background-location-task' with eventId '3c19d532-0fc7-4f90-8273-0dfb0c23f30d'.
+12-26 20:24:27.239 I/TaskService( 7969): Finished task 'background-location-task' with eventId '642fd551-8f27-4b98-876e-e34c06fe2290'.
+12-26 20:24:27.239 I/TaskService( 7969): Finished task 'background-location-task' with eventId '04d3374b-8b8f-415f-8785-95413002d6b6'.
+12-26 20:24:27.239 I/TaskService( 7969): Finished task 'background-location-task' with eventId '67610293-8166-489d-9bba-ed014a9fdb0e'.
+12-26 20:24:27.256 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:27.260 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:27.279 I/TaskService( 7969): Finished task 'background-location-task' with eventId 'd28032e9-0704-4662-bef4-bd64cdf2a839'.
+12-26 20:24:27.279 I/TaskService( 7969): Finished task 'background-location-task' with eventId '8faeea31-f8bb-4412-bdde-5e66c23bfbb8'.
+12-26 20:24:27.279 I/TaskService( 7969): Finished task 'background-location-task' with eventId '3bd59b32-b858-424c-9b1f-022de1c23d08'.
+12-26 20:24:46.252 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:24:46.254 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:24:47.478 W/unknown:BridgelessReact( 7969): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-26 20:24:47.478 W/unknown:BridgelessReact( 7969): ReactHost{0}.attachSurface(surfaceId = 0)
+12-26 20:24:47.479 W/unknown:BridgelessReact( 7969): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:24:47.482 W/unknown:BridgelessReact( 7969): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-26 20:24:47.488 W/unknown:BridgelessReact( 7969): ReactHost{0}.onHostResume(activity)
+12-26 20:24:47.488 W/unknown:BridgelessReact( 7969): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:24:48.334 W/ExpoModulesCore( 7969): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-26 20:24:50.748 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:50.946 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:50.950 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:51.200 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:24:51.310 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:24:51.316 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:24:51.607 I/TaskService( 7969): Finished task 'background-location-task' with eventId '67d28b64-4c13-4df0-a6d0-9c3725639473'.
+12-26 20:24:51.608 I/TaskService( 7969): Finished task 'background-location-task' with eventId '8088e784-2ff6-4543-aac7-09918a04706e'.
+12-26 20:24:51.631 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:51.702 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:51.721 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:51.730 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:51.761 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:24:51.771 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:24:56.225 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:25:01.203 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:25:01.342 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:12.154 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:25:12.155 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: false]
+12-26 20:25:12.168 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:25:12.178 I/TaskService( 7969): Finished task 'background-location-task' with eventId '5b3e6ec2-8c97-4bdd-af9b-eba590392fdc'.
+12-26 20:25:41.823 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:25:41.877 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:41.922 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:42.052 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:25:42.074 I/TaskService( 7969): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:25:42.087 I/TaskService( 7969): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:25:42.117 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:25:42.197 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:25:42.200 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:25:42.212 I/TaskService( 7969): Finished task 'background-location-task' with eventId 'd9c37053-ffe9-4779-8a98-3cee9d38c5c1'.
+12-26 20:25:42.220 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:25:42.221 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:25:42.260 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:25:42.261 I/TaskService( 7969): Finished task 'wake-circle-task' with eventId '471925cd-824d-4f0e-8c67-88f421536d26'.
+12-26 20:25:42.262 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:25:42.299 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:25:42.301 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:42.314 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:25:42.319 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:42.331 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:25:42.335 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:42.343 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:25:42.349 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:42.363 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:25:42.368 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:45.524 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:45.806 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:45.825 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:45.840 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:50.019 W/unknown:BridgelessReact( 7969): ReactHost{0}.onUserLeaveHint(activity)
+12-26 20:25:50.020 W/unknown:BridgelessReact( 7969): ReactHost{0}.onHostPause(activity)
+12-26 20:25:50.021 W/unknown:BridgelessReact( 7969): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:25:50.139 W/unknown:BridgelessReact( 7969): ReactHost{0}.onHostResume(activity)
+12-26 20:25:50.139 W/unknown:BridgelessReact( 7969): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:25:50.236 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:25:50.335 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:50.349 W/unknown:BridgelessReact( 7969): ReactHost{0}.onUserLeaveHint(activity)
+12-26 20:25:50.350 W/unknown:BridgelessReact( 7969): ReactHost{0}.onHostPause(activity)
+12-26 20:25:50.353 W/unknown:BridgelessReact( 7969): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:25:50.472 W/unknown:BridgelessReact( 7969): ReactHost{0}.onHostResume(activity)
+12-26 20:25:50.472 W/unknown:BridgelessReact( 7969): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:25:50.531 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:25:50.604 W/unknown:BridgelessReact( 7969): ReactHost{0}.onUserLeaveHint(activity)
+12-26 20:25:50.608 W/unknown:BridgelessReact( 7969): ReactHost{0}.onHostPause(activity)
+12-26 20:25:50.608 W/unknown:BridgelessReact( 7969): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:25:51.319 W/unknown:BridgelessReact( 7969): ReactHost{0}.stopSurface(surfaceId = 1): Schedule
+12-26 20:25:51.319 W/unknown:BridgelessReact( 7969): ReactHost{0}.detachSurface(surfaceId = 1)
+12-26 20:25:51.326 W/unknown:BridgelessReact( 7969): ReactHost{0}.stopSurface(surfaceId = 1): Execute
+12-26 20:25:51.333 W/unknown:BridgelessReact( 7969): ReactHost{0}.onHostDestroy(activity)
+12-26 20:25:51.334 W/unknown:BridgelessReact( 7969): ReactHost{0}.ReactContext.onHostDestroy()
+12-26 20:25:52.832 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:25:52.837 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:26:04.748 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: false]
+12-26 20:26:04.749 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:26:04.761 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:26:04.772 I/TaskService( 7969): Finished task 'background-location-task' with eventId '02f0be8b-6050-4b36-a513-4ec1008c3024'.
+12-26 20:26:31.692 W/unknown:BridgelessReact( 7969): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-26 20:26:31.693 W/unknown:BridgelessReact( 7969): ReactHost{0}.attachSurface(surfaceId = 0)
+12-26 20:26:31.693 W/unknown:BridgelessReact( 7969): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:26:31.693 W/unknown:BridgelessReact( 7969): ReactHost{0}.onHostResume(activity)
+12-26 20:26:31.693 W/unknown:BridgelessReact( 7969): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-26 20:26:31.693 W/unknown:BridgelessReact( 7969): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:26:36.688 W/unknown:BridgelessReact( 7969): ReactHost{0}.onUserLeaveHint(activity)
+12-26 20:26:36.689 W/unknown:BridgelessReact( 7969): ReactHost{0}.onHostPause(activity)
+12-26 20:26:36.689 W/unknown:BridgelessReact( 7969): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:26:43.733 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:27:56.250 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:27:56.255 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:27:56.301 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:27:56.309 I/TaskService( 7969): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:27:56.311 I/TaskService( 7969): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:27:56.316 I/TaskService( 7969): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:27:56.321 I/TaskService( 7969): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:27:56.325 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:27:56.328 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:27:56.330 I/TaskService( 7969): Finished task 'wake-circle-task' with eventId 'e15e34c5-1ef3-47b9-9470-7e77ab86f66f'.
+12-26 20:27:56.363 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:27:56.373 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:27:56.419 I/TaskService( 7969): Finished task 'background-location-task' with eventId 'c452a35c-9bdc-4603-80c2-b143f0d281f6'.
+12-26 20:27:58.292 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:27:58.294 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:27:59.690 I/ActivityManager( 1963): Process com.warehousepro.agent (pid 7969) has died: prcp FGSL
+12-26 20:27:59.700 W/ActivityManager( 1963): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 382684ms
+12-26 20:27:59.952 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:28:00.164 I/ActivityManager( 1963): Start proc 10238:com.warehousepro.agent/u0a146 for broadcast {com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver}
+12-26 20:28:00.179 W/ActivityManager( 1963): Stopping service due to app idle: u0a146 -3m11s827ms com.warehousepro.agent/expo.modules.location.services.LocationTaskService
+12-26 20:28:00.250 I/TaskService(10238): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:00.258 I/TaskService(10238): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:00.260 I/TaskService(10238): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:00.289 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:28:00.503 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:28:00.533 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:28:00.934 I/TaskService(10238): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:00.948 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:28:00.990 W/unknown:BridgelessReact(10238): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-26 20:28:00.990 W/unknown:BridgelessReact(10238): ReactHost{0}.attachSurface(surfaceId = 0)
+12-26 20:28:00.994 W/unknown:BridgelessReact(10238): ReactHost{0}.onHostResume(activity)
+12-26 20:28:00.995 W/unknown:BridgelessReact(10238): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:28:00.995 W/unknown:BridgelessReact(10238): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-26 20:28:00.995 W/unknown:BridgelessReact(10238): ReactHost{0}.getJSBundleLoader()
+12-26 20:28:00.996 W/unknown:BridgelessReact(10238): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-26 20:28:00.997 W/unknown:BridgelessReact(10238): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-26 20:28:00.997 I/TaskService(10238): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:01.005 I/TaskService(10238): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:01.008 I/TaskService(10238): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:01.035 E/unknown:HeadlessJsTaskContext(10238): 	at expo.modules.taskManager.TaskService.lambda$invokeStartHeadlessTask$4(TaskService.java:661)
+12-26 20:28:01.035 E/unknown:HeadlessJsTaskContext(10238): 	at expo.modules.taskManager.TaskService$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-26 20:28:01.035 I/TaskService(10238): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:28:01.089 I/TaskService(10238): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:01.210 W/unknown:BridgelessReact(10238): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-26 20:28:01.211 W/unknown:BridgelessReact(10238): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-26 20:28:01.211 W/unknown:BridgelessReact(10238): ReactHost{0}.getOrCreateStartTask(): Schedule
+12-26 20:28:01.211 W/unknown:BridgelessReact(10238): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:28:01.211 W/unknown:BridgelessReact(10238): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-26 20:28:01.226 W/BridgelessReactContext(10238): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-26 20:28:01.244 W/unknown:BridgelessReact(10238): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:28:01.255 W/unknown:BridgelessReact(10238): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-26 20:28:01.638 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:28:03.450 W/ExpoModulesCore(10238): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-26 20:28:03.868 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:28:04.579 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:28:05.676 I/TaskService(10238): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:05.893 W/unknown:BridgelessReact(10238): ReactHost{0}.onHostPause(activity)
+12-26 20:28:05.893 W/unknown:BridgelessReact(10238): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:28:05.902 W/unknown:BridgelessReact(10238): ReactHost{0}.onHostResume(activity)
+12-26 20:28:05.905 W/unknown:BridgelessReact(10238): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:28:05.928 I/TaskService(10238): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:06.092 I/TaskService(10238): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:06.254 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:28:06.255 I/TaskService(10238): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:06.272 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:28:06.610 I/TaskService(10238): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:28:06.643 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:28:06.650 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:28:06.663 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:28:06.668 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:28:06.689 I/TaskService(10238): Finished task 'background-location-task' with eventId 'bc2ea4ca-36a9-4797-9cda-9d4f261474f0'.
+12-26 20:28:06.689 I/TaskService(10238): Finished task 'background-location-task' with eventId '3c60a677-dbb0-4441-8c31-fdf0eabe8c8a'.
+12-26 20:28:06.689 I/TaskService(10238): Finished task 'background-location-task' with eventId '812c3e43-0037-429e-b956-8f9866a075f9'.
+12-26 20:28:06.689 I/TaskService(10238): Finished task 'background-location-task' with eventId '8905e755-62dc-4321-a596-79c85b74d6c6'.
+12-26 20:28:11.161 W/unknown:BridgelessReact(10238): ReactHost{0}.onUserLeaveHint(activity)
+12-26 20:28:11.162 W/unknown:BridgelessReact(10238): ReactHost{0}.onHostPause(activity)
+12-26 20:28:11.162 W/unknown:BridgelessReact(10238): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:28:18.420 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:28:30.364 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: false]
+12-26 20:28:30.372 I/TaskService(10238): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:19.070 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:30:19.074 I/TaskService(10238): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:19.076 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:19.082 I/TaskService(10238): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:19.088 I/TaskService(10238): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:19.089 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:19.090 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:30:19.104 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:30:19.156 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:30:19.158 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:19.171 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:30:19.176 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:19.195 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:30:19.195 I/TaskService(10238): Finished task 'background-location-task' with eventId 'b5a5dbbf-f6b3-44a6-a847-7daebea5af4e'.
+12-26 20:30:19.201 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:19.565 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:21.483 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:30:21.492 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:30:22.702 I/ActivityManager( 1963): Process com.warehousepro.agent (pid 10238) has died: prcp FGSL
+12-26 20:30:22.710 W/ActivityManager( 1963): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 278440ms
+12-26 20:30:22.820 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:23.186 I/ActivityManager( 1963): Start proc 10552:com.warehousepro.agent/u0a146 for broadcast {com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver}
+12-26 20:30:23.204 W/ActivityManager( 1963): Stopping service due to app idle: u0a146 -2m19s718ms com.warehousepro.agent/expo.modules.location.services.LocationTaskService
+12-26 20:30:23.274 I/TaskService(10552): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:23.283 I/TaskService(10552): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:23.285 I/TaskService(10552): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:23.309 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:30:23.340 I/TaskService(10552): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:23.369 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:30:23.376 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:23.412 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:23.441 I/TaskService(10552): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:23.447 I/TaskService(10552): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:23.447 W/unknown:BridgelessReact(10552): ReactHost{0}.getOrCreateStartTask(): Schedule
+12-26 20:30:23.447 W/unknown:BridgelessReact(10552): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:30:23.447 W/unknown:BridgelessReact(10552): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-26 20:30:23.447 W/unknown:BridgelessReact(10552): ReactHost{0}.getJSBundleLoader()
+12-26 20:30:23.448 I/TaskService(10552): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:23.460 W/unknown:BridgelessReact(10552): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-26 20:30:23.462 W/unknown:BridgelessReact(10552): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-26 20:30:23.618 W/unknown:BridgelessReact(10552): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-26 20:30:23.619 W/unknown:BridgelessReact(10552): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-26 20:30:23.619 W/unknown:BridgelessReact(10552): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-26 20:30:23.622 I/TaskService(10552): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:30:23.636 W/BridgelessReactContext(10552): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-26 20:30:24.935 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:30:25.523 W/unknown:BridgelessReact(10552): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-26 20:30:25.537 W/unknown:BridgelessReact(10552): ReactHost{0}.attachSurface(surfaceId = 0)
+12-26 20:30:25.546 W/unknown:BridgelessReact(10552): ReactHost{0}.onHostResume(activity)
+12-26 20:30:25.546 W/unknown:BridgelessReact(10552): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:30:25.551 W/unknown:BridgelessReact(10552): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:30:25.551 W/unknown:BridgelessReact(10552): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-26 20:30:25.692 I/TaskService(10552): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:25.701 I/TaskService(10552): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:27.571 W/ExpoModulesCore(10552): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-26 20:30:27.971 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:28.323 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:29.632 I/TaskService(10552): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:29.644 W/unknown:BridgelessReact(10552): ReactHost{0}.onHostPause(activity)
+12-26 20:30:29.644 W/unknown:BridgelessReact(10552): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:30:29.649 W/unknown:BridgelessReact(10552): ReactHost{0}.onHostResume(activity)
+12-26 20:30:29.649 W/unknown:BridgelessReact(10552): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:30:29.796 I/TaskService(10552): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:29.805 I/TaskService(10552): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:30.038 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:30:30.042 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:30:30.092 I/TaskService(10552): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:30:30.316 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:30:30.326 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:30.339 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:30:30.345 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:30.356 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:30:30.360 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:30.361 I/TaskService(10552): Finished task 'background-location-task' with eventId '4d9fd065-8e13-45ae-b2fc-a3f065aee3d9'.
+12-26 20:30:30.361 I/TaskService(10552): Finished task 'background-location-task' with eventId '59aed562-dd79-4952-a2aa-2fec5793ef40'.
+12-26 20:30:30.361 I/TaskService(10552): Finished task 'background-location-task' with eventId 'd6734849-1001-47c0-8151-70343c8048f7'.
+12-26 20:30:30.361 I/TaskService(10552): Finished task 'background-location-task' with eventId 'dde667fa-c6ff-442c-bf2e-6db77188316d'.
+12-26 20:30:35.381 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:30:35.425 W/unknown:BridgelessReact(10552): ReactHost{0}.onUserLeaveHint(activity)
+12-26 20:30:35.427 W/unknown:BridgelessReact(10552): ReactHost{0}.onHostPause(activity)
+12-26 20:30:35.427 W/unknown:BridgelessReact(10552): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:30:36.782 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:30:36.784 I/GeofencerStateMachine( 2106): sendMovementChange: previousMovement=UNAVAILABLE,currentMovement=STILL
+12-26 20:30:36.822 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:30:37.188 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:30:37.236 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:30:42.777 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:30:54.196 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: false]
+12-26 20:30:54.199 I/TaskService(10552): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:35.370 I/TaskService(10552): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:35.370 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:33:35.379 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:35.385 I/TaskService(10552): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:35.396 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:33:35.398 I/TaskService(10552): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:35.399 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:33:35.470 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:33:35.471 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:35.486 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:33:35.492 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:35.498 I/TaskService(10552): Finished task 'background-location-task' with eventId '4ceb2309-2e01-4877-b76e-d92fd1fe6cd2'.
+12-26 20:33:35.507 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:33:35.514 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:38.575 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:33:38.578 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:33:39.741 I/ActivityManager( 1963): Process com.warehousepro.agent (pid 10552) has died: prcp FGSL
+12-26 20:33:39.743 W/ActivityManager( 1963): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 384214ms
+12-26 20:33:39.863 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:40.230 I/ActivityManager( 1963): Start proc 10860:com.warehousepro.agent/u0a146 for broadcast {com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver}
+12-26 20:33:40.246 W/ActivityManager( 1963): Stopping service due to app idle: u0a146 -3m12s612ms com.warehousepro.agent/expo.modules.location.services.LocationTaskService
+12-26 20:33:40.321 I/TaskService(10860): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:40.329 I/TaskService(10860): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:40.332 I/TaskService(10860): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:40.351 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:33:40.382 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:33:40.386 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:40.386 I/TaskService(10860): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:40.447 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:33:40.461 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:40.493 I/TaskService(10860): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:40.497 W/unknown:BridgelessReact(10860): ReactHost{0}.getOrCreateStartTask(): Schedule
+12-26 20:33:40.497 W/unknown:BridgelessReact(10860): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:33:40.497 W/unknown:BridgelessReact(10860): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-26 20:33:40.497 W/unknown:BridgelessReact(10860): ReactHost{0}.getJSBundleLoader()
+12-26 20:33:40.498 I/TaskService(10860): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:40.500 I/TaskService(10860): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:40.516 W/unknown:BridgelessReact(10860): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-26 20:33:40.518 W/unknown:BridgelessReact(10860): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-26 20:33:40.681 W/unknown:BridgelessReact(10860): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-26 20:33:40.681 W/unknown:BridgelessReact(10860): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-26 20:33:40.682 W/unknown:BridgelessReact(10860): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-26 20:33:40.685 I/TaskService(10860): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-26 20:33:40.705 W/BridgelessReactContext(10860): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-26 20:33:42.710 I/TaskService(10860): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:42.715 I/TaskService(10860): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:43.963 W/unknown:BridgelessReact(10860): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-26 20:33:43.963 W/unknown:BridgelessReact(10860): ReactHost{0}.attachSurface(surfaceId = 0)
+12-26 20:33:43.965 W/unknown:BridgelessReact(10860): ReactHost{0}.onHostResume(activity)
+12-26 20:33:43.965 W/unknown:BridgelessReact(10860): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:33:43.970 W/unknown:BridgelessReact(10860): ReactHost{0}.getOrCreateReactInstanceTask()
+12-26 20:33:43.971 W/unknown:BridgelessReact(10860): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-26 20:33:44.408 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:33:44.427 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:33:44.541 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:33:44.558 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:44.578 I/TaskService(10860): Finished task 'background-location-task' with eventId 'd5e3e194-f730-455d-a9f8-fd22fe046c8d'.
+12-26 20:33:44.579 I/TaskService(10860): Finished task 'background-location-task' with eventId '45871311-0285-4d2f-81aa-a87c64a4bc42'.
+12-26 20:33:45.428 W/ExpoModulesCore(10860): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-26 20:33:45.626 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:45.719 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:45.910 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:33:47.676 I/TaskService(10860): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:47.720 W/unknown:BridgelessReact(10860): ReactHost{0}.onHostPause(activity)
+12-26 20:33:47.720 W/unknown:BridgelessReact(10860): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:33:47.722 W/unknown:BridgelessReact(10860): ReactHost{0}.onHostResume(activity)
+12-26 20:33:47.722 W/unknown:BridgelessReact(10860): ReactHost{0}.ReactContext.onHostResume()
+12-26 20:33:47.793 I/TaskService(10860): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:47.828 I/TaskService(10860): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:47.969 I/TaskService(10860): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:33:48.276 I/TaskService(10860): Finished task 'background-location-task' with eventId '200cb2f9-91af-44c6-a25d-c09bf7b8e2dc'.
+12-26 20:33:48.276 I/TaskService(10860): Finished task 'background-location-task' with eventId 'f309aaee-6ae8-49cb-a04f-dfc606df9352'.
+12-26 20:33:49.989 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:33:53.877 W/unknown:BridgelessReact(10860): ReactHost{0}.onUserLeaveHint(activity)
+12-26 20:33:53.879 W/unknown:BridgelessReact(10860): ReactHost{0}.onHostPause(activity)
+12-26 20:33:53.879 W/unknown:BridgelessReact(10860): ReactHost{0}.ReactContext.onHostPause()
+12-26 20:33:55.128 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:33:55.131 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:34:01.349 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-26 20:34:16.761 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: false]
+12-26 20:34:16.767 I/TaskService(10860): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:35:56.276 I/TaskService(10860): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:35:56.277 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:35:56.283 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:35:56.289 I/TaskService(10860): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:35:56.292 I/TaskService(10860): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-26 20:35:56.299 I/TaskService(10860): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-26 20:35:56.314 I/GeofencerStateMachine( 2106): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.warehousepro.agent], packageName=com.warehousepro.agent]
+12-26 20:35:56.317 I/GeofencerStateMachine( 2106): addGeofences called by com.warehousepro.agent
+12-26 20:35:56.334 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:35:56.337 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:35:56.348 I/GeofencerStateMachine( 2106): sendMovementChange: previousMovement=STILL,currentMovement=UNAVAILABLE
+12-26 20:35:56.364 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:35:56.370 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:35:56.380 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:35:56.387 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
+12-26 20:35:56.395 I/GeofencerStateMachine( 2106): sendNewTransitions called.
+12-26 20:35:56.395 I/TaskService(10860): Finished task 'background-location-task' with eventId 'fc68b033-dffd-484d-822a-3eb05721745b'.
+12-26 20:35:56.402 I/GeofencerStateMachine( 2106): sendNewLocationAvailability: availability=LocationAvailability[isLocationAvailable: true]
