@@ -228,12 +228,12 @@ const LAST_KEY = "gps_last_point";
 interface LastPoint { ownerId: number; lat: number; lng: number; accuracy: number; at: string }
 
 /** Человеку обещано «не чаще раза в две минуты»; десять секунд — на неточность таймеров системы. */
-const EVERY_MS = 110_000;
+export const EVERY_MS = 110_000;
 /** Стоящий отмечается раз в десять минут: иначе он на карте «пропал», хотя сидит у клиента. */
 const STILL_MS = 590_000;
 const MOVED_M = 50;
 /** Хуже этого сервер точку к визиту не прикладывает (web api/services/visit-geo). */
-const ROUGH_M = 200;
+export const ROUGH_M = 200;
 
 async function readLast(ownerId: number): Promise<LastPoint | null> {
   try {
