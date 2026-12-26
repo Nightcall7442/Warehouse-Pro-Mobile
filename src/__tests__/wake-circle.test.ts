@@ -137,6 +137,8 @@ describe("вышел из круга, а приложение закрыто", (
       expect(app.sent()[0].lat).toBeCloseTo(north(metres).latitude, 6);
       circle = app.circle();
       expect(circle).toMatchObject({ ...north(metres), radius: 200 });
+      // С одним именем на всех весть о сработавшем библиотека выдала бы за выход из нового.
+      expect(new Set(app.drawn().map(region => region.identifier)).size).toBe(app.drawn().length);
     }
   });
 

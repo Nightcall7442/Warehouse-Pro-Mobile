@@ -30,7 +30,7 @@ const SILENT_MIN = 5;
 const ALONE_MIN = 8;
 
 /** Что телефон записал о нашем коде: кто его запускал, кончались ли задачи, когда открыли окно. */
-const journal = () => shell("logcat -d -v time | grep -E 'TaskService|BridgelessReact|ActivityManager.*warehousepro' | tail -n 4000");
+const journal = () => shell("logcat -d -v time | grep -E 'TaskService|Geofenc|BridgelessReact|ActivityManager.*warehousepro' | tail -n 4000");
 
 /** Первая точка, снятая после этого мгновения: через сколько минут дошла. Не дошла — null. */
 async function point(since, minutes) {

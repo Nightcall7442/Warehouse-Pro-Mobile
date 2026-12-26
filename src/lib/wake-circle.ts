@@ -25,14 +25,19 @@ export const CIRCLE = "wake-circle-task";
 const RADIUS_M = 200;
 
 interface Circle extends Spot { radius: number }
+/**
+ * У каждого круга своё имя. С одним на всех весть о прежнем, дошедшую после нового,
+ * библиотека выдала бы за выход из нового: данные она берёт по имени.
+ */
+const nameOf = (c: Circle) => `${c.latitude} ${c.longitude} ${c.radius}`;
 
-/** Где круг сейчас и когда снята последняя точка. null — код запущен заново: круг, если он есть, провёл прежний. */
+/** Где круг сейчас и когда проведён вокруг точки. null — код запущен заново: круг, если он есть, провёл прежний. */
 let circle: (Circle & { since: number }) | null = null;
 
 async function draw({ latitude, longitude, radius }: Circle, since = Date.now()): Promise<void> {
   circle = { latitude, longitude, radius, since };
   try {
-    await Location.startGeofencingAsync(CIRCLE, [{ identifier: "here", latitude, longitude, radius, notifyOnEnter: false, notifyOnExit: true }]);
+    await Location.startGeofencingAsync(CIRCLE, [{ identifier: nameOf(circle), latitude, longitude, radius, notifyOnEnter: false, notifyOnExit: true }]);
   } catch {
     // «Всегда» не разрешено. Разрешат — круг проведёт следующая же точка.
     circle = null;
@@ -59,10 +64,10 @@ export async function circleAround(points: readonly { lat: number; lng: number; 
  * сел бы телефон. А сработал раньше, чем нужна следующая точка, — хватит и нового круга.
  */
 export async function leftCircle(data: unknown): Promise<boolean> {
-  const { eventType, region } = (data ?? {}) as { eventType?: Location.GeofencingEventType; region?: Circle };
+  const { eventType, region } = (data ?? {}) as { eventType?: Location.GeofencingEventType; region?: Circle & { identifier: string } };
   if (eventType !== Location.GeofencingEventType.Exit || !region) return false;
   // Весть о прежнем круге: пока она шла, точка уже провела новый.
-  if (circle && (circle.latitude !== region.latitude || circle.longitude !== region.longitude || circle.radius !== region.radius)) return false;
+  if (circle && nameOf(circle) !== region.identifier) return false;
   // Модуль: часы телефона переводят и назад.
   const early = circle && Math.abs(Date.now() - circle.since) < EVERY_MS ? circle.since : undefined;
   await draw({ ...region, radius: 2 * region.radius }, early);
