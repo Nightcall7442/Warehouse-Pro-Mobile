@@ -25,3 +25,7 @@ export function useSteady(sign: string, own: string): () => boolean {
   }, [sign, own]);
   return useCallback(() => Date.now() - movedAt.current >= IN_FLIGHT_MS, []);
 }
+
+/** То же действие, но не от касания, начатого до перестановки. */
+export const unlessMoved = (still: () => boolean) =>
+  <A extends unknown[]>(act: (...args: A) => void) => (...args: A): void => { if (still()) act(...args); };

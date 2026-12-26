@@ -18,7 +18,7 @@ import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
 import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
-import { useSteady } from "../../src/hooks/useSteady";
+import { unlessMoved, useSteady } from "../../src/hooks/useSteady";
 import { useStickyHeads } from "../../src/hooks/useStickyHeads";
 import { useShopLights } from "../../src/hooks/useShopLights";
 import { useT } from "../../src/i18n";
@@ -95,9 +95,9 @@ export default function ShopsScreen() {
   const order = useCallback((s: Shop) => router.push({ pathname: "/order/new", params: { shopId: String(s.id), shopName: s.name ?? "" } }), [router]);
   // Нашлось место — строки встают по близости; ушёл заведённый без связи — всё ниже поднялось.
   const unsent = useMyPendingShops().length;
-  const still = useSteady(rows.length ? `${unsent} ${rows.map(r => r.key).join()}` : "", `${view} ${search}`);
-  const openStill = useCallback((s: Shop) => { if (still()) open(s); }, [still, open]);
-  const orderStill = useCallback((s: Shop) => { if (still()) order(s); }, [still, order]);
+  const still = useSteady(rows.length ? [unsent, ...rows.map(r => r.key)].join() : "", `${view} ${search}`);
+  const openStill = useMemo(() => unlessMoved(still)(open), [still, open]);
+  const orderStill = useMemo(() => unlessMoved(still)(order), [still, order]);
   // Мерчандайзер смотрит полки и заказов не оформляет.
   const onOrder = role === "merchandiser" ? undefined : orderStill;
   const renderItem = useCallback(({ item }: { item: ShopRowItem }) => (
