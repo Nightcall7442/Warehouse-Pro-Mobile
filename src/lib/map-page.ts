@@ -34,11 +34,18 @@ export function esc(text: string): string {
   return text.replace(/[&<>"]/g, c => (c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : "&quot;"));
 }
 
+/**
+ * Человек на связи пульсирует трижды и замирает. Без конца — это перерисовка всего
+ * экрана шестьдесят раз в секунду, пока карта открыта: телефон грелся бы, а список
+ * под картой дёргался. Кто на связи, видно и так: пропавшие серые.
+ */
+const PULSE = `dur="1.8s" repeatCount="3"`;
+
 function pin(m: MapMarker): string {
   const pulse = m.online
     ? `<circle cx="20" cy="20" r="16" fill="none" stroke="${m.color}" stroke-width="1.5" opacity="0.5">` +
-      `<animate attributeName="r" from="16" to="23" dur="1.8s" repeatCount="indefinite"/>` +
-      `<animate attributeName="opacity" from="0.5" to="0" dur="1.8s" repeatCount="indefinite"/></circle>`
+      `<animate attributeName="r" from="16" to="23" ${PULSE}/>` +
+      `<animate attributeName="opacity" from="0.5" to="0" ${PULSE}/></circle>`
     : "";
   // Две буквы, как в списке: по одной «Мадину» от «Музаффара» не отличить.
   return (

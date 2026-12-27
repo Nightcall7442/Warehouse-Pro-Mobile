@@ -11,7 +11,8 @@
  *
  * Нарочные поломки: не отмечать «открылась» — падает «не жалуется на связь»;
  * снимать и ставить метки заново — «двигаются, а не рисуются»; вклеить имя как
- * есть — «имя с кавычкой»; открывать ссылки внутри — «ссылка с карты».
+ * есть — «имя с кавычкой»; открывать ссылки внутри — «ссылка с карты»; пульсировать
+ * без конца — «замирает».
  */
 jest.mock("../api", () => ({ API_BASE: "https://www.warehouse-pro.uz" }));
 jest.mock("../lib/outside", () => ({ openMap: jest.fn() }));
@@ -140,6 +141,13 @@ describe("метки", () => {
     page.put(mark(2, { online: false, color: "#999" }));
     expect(page.marks()).toHaveLength(1);
     expect(page.seen).toEqual(["look", "remove"]);
+  });
+
+  it("кто на связи, пульсирует и замирает: вечная пульсация греет телефон, пока карта открыта", () => {
+    const icon = (over: Partial<MapMarker>) => decodeURIComponent(JSON.parse(markersJson([mark(1, over)]))[0].icon);
+    expect(icon({}).match(/repeatCount="[^"]+"/g)).toEqual(['repeatCount="3"', 'repeatCount="3"']);
+    expect(icon({ online: false })).not.toContain("<animate");
+    expect(mapPage("key", HERE, 11)).not.toMatch(/setInterval|requestAnimationFrame|infinite/);
   });
 
   it("общий вид — один раз: дальше приближение принадлежит человеку", () => {
