@@ -33,7 +33,7 @@ import { Figures } from "../../src/components/director/Figures";
 import { MonthSwitch } from "../../src/components/director/MonthSwitch";
 import { PersonFace } from "../../src/components/director/PersonFace";
 import { EmptyNote } from "../../src/components/kit/EmptyNote";
-import { Group, GroupedCell, Row, RowsSkeleton, SectionHead, StatePill } from "../../src/components/kit/Group";
+import { Group, GroupedCell, IconTile, Row, RowsSkeleton, SectionHead, StatePill } from "../../src/components/kit/Group";
 import { MiniButton } from "../../src/components/kit/MiniButton";
 import { ProgressLine } from "../../src/components/kit/ProgressLine";
 import { SCREEN_END } from "../../src/components/kit/sizes";
@@ -45,6 +45,7 @@ const KEYS = [["salesTargetSummary"], ["planForecast"], ["visitors"]];
 type Item =
   | { type: "norm"; key: string; norm: NormRow; first: boolean; last: boolean }
   | { type: "head"; key: string; count: number }
+  | { type: "lost"; key: string }
   | { type: "free"; key: string; person: Visitor; first: boolean; last: boolean };
 
 export default function NormsScreen() {
@@ -66,7 +67,9 @@ export default function NormsScreen() {
   const { control } = usePullQueries(KEYS);
 
   const { data: norms, isError, error, dataUpdatedAt, refetch } = useQuery({ queryKey: ["salesTargetSummary", month.key], queryFn: () => getSalesTargetSummary(month.key) });
-  const { data: visitors } = useVisitors();
+  const { data: visitors, errorUpdateCount: peopleFailed, isFetching: askingPeople, refetch: askPeople } = useVisitors();
+  // Кому нормы ещё не ставили, не узнать: молчание читалось бы как «норма есть у всех».
+  const peopleLost = !visitors && peopleFailed > 0;
   // Прогноз сервер считает только на идущий месяц — те же слова, что в «Команде».
   const { data: forecast } = useQuery({ queryKey: ["planForecast"], queryFn: getPlanForecast, retry: false, staleTime: 5 * 60_000, enabled: back === 0 });
   const tones = useMemo(() => new Map(back === 0 ? forecast?.agents.map(a => [a.userId, a.tone]) : []), [back, forecast]);
@@ -78,14 +81,26 @@ export default function NormsScreen() {
     const free = back > 0 ? [] : (visitors ?? []).filter(v => !has.has(v.id));
     return [
       ...norms.map((norm, i): Item => ({ type: "norm", key: `n-${norm.userId}`, norm, first: i === 0, last: i === norms.length - 1 })),
+      ...(peopleLost && back <= 0 ? [{ type: "lost", key: "lost" } as const] : []),
       ...(free.length > 0 ? [{ type: "head", key: "free", count: free.length } as const] : []),
       ...free.map((person, i): Item => ({ type: "free", key: `f-${person.id}`, person, first: i === 0, last: i === free.length - 1 })),
     ];
-  }, [norms, visitors, back]);
+  }, [norms, visitors, peopleLost, back]);
 
   const open = useCallback((person: Visitor, norm?: NormRow) => { setEdit({ key: ++opening.current, person, norm }); setEditing(true); }, []);
   const renderItem = useCallback(({ item }: { item: Item }) => {
     if (item.type === "head") return <SectionHead title={t("Без нормы", "Normasiz")} count={String(item.count)} style={{ marginTop: Spacing.lg }} />;
+    if (item.type === "lost") {
+      return (
+        <Group style={{ marginTop: Spacing.lg }}>
+          <Row
+            testID="norms-people-lost" lead={<IconTile icon="wifi-off" tone="amber" />} titleLines={2} subtitleLines={2}
+            title={t("Сотрудники не загрузились", "Xodimlar yuklanmadi")} subtitle={t("Кому норма ещё не поставлена, пока не видно", "Kimga norma qo'yilmagani hozircha ko'rinmaydi")}
+            action={<MiniButton icon="refresh-cw" accessibilityLabel={t("Повторить", "Qayta urinish")} busy={askingPeople} onPress={() => { void askPeople(); }} />}
+          />
+        </Group>
+      );
+    }
     if (item.type === "free") {
       return (
         <GroupedCell first={item.first} last={item.last}>
@@ -97,7 +112,7 @@ export default function NormsScreen() {
     const { norm } = item;
     const person = visitors?.find(v => v.id === norm.userId) ?? { id: norm.userId, name: norm.userName ?? "—" };
     return <GroupedCell first={item.first} last={item.last}><NormLine norm={norm} name={person.name} future={back < 0} tone={tones.get(norm.userId)} onPress={back > 0 ? undefined : () => open(person, norm)} /></GroupedCell>;
-  }, [back, open, t, tones, visitors]);
+  }, [askPeople, askingPeople, back, open, t, tones, visitors]);
 
   // Факт — только тех, у кого есть норма по деньгам: чужая выручка завысила бы выполнение.
   const paid = (norms ?? []).filter(n => Number(n.targetAmount) > 0);

@@ -133,6 +133,8 @@ it("без связи — список с прошлого раза; не был
   api.getAgentsList.mockRejectedValue(noNet());
   const bare = await check();
   expect(field()).toBeUndefined();
+  // …но не молча: на кого запишется, сказано, и список можно спросить ещё раз.
+  expect(screen.getByTestId("order-seller-lost").textContent).toContain("Продажа засчитается вам");
   await confirm();
   expect(api.createOrder).toHaveBeenCalledTimes(1);
   bare.unmount();
@@ -142,6 +144,24 @@ it("без связи — список с прошлого раза; не был
   await credit("Рустам");
   await confirm();
   expect(sent().agentId).toBe(12);
+});
+
+it("список не пришёл — «Повторить» спрашивает снова, и поле появляется", async () => {
+  api.getAgentsList.mockRejectedValue(noNet());
+  await check();
+  const lost = screen.getByTestId("order-seller-lost").parentElement!;
+  api.getAgentsList.mockResolvedValue([RUSTAM]);
+  fireEvent.click(within(lost).getByLabelText("Повторить"));
+  await settle();
+  expect(screen.queryByTestId("order-seller-lost")).toBeNull();
+  expect(field()).toBe("Продажа засчитывается: Бекзод Хасанов (вы)");
+});
+
+it("в фирме он один — ни поля, ни жалобы на список", async () => {
+  api.getAgentsList.mockResolvedValue([]);
+  await check();
+  expect(field()).toBeUndefined();
+  expect(screen.queryByTestId("order-seller-lost")).toBeNull();
 });
 
 it("не ушёл сразу — в очереди видно, за кем продажа, и «Исправить» её не теряет", async () => {
