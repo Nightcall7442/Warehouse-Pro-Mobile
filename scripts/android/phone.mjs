@@ -195,6 +195,25 @@ export async function again() {
 export function inside(file) {
   keep(`${file}-views.txt`, shell("dumpsys activity top"));
   keep(`${file}-threads.txt`, shell(`su 0 debuggerd -b ${shell(`pidof ${APP}`).trim()}`));
+  keep(`${file}-log.txt`, shell("logcat -d -v time *:W | tail -n 3000"));
+}
+
+/**
+ * Почему приложения больше нет. О падении есть журнал падений; закрыла его сама
+ * система — он пуст, а причина только в её событиях. Чаще всего это зависание: окна
+ * «не отвечает» на время проверки выключены (android.yml), а без окна Android такое
+ * приложение закрывает сам и молча.
+ */
+function fate() {
+  const events = shell("logcat -d -b events -v time -s am_anr am_kill am_proc_died am_crash").split("\n").filter(line => line.includes(`,${pid},`));
+  const hung = events.some(line => line.includes("am_anr"));
+  // С Android 11 система помнит причину и сама; рядом с приложением там и движок карт.
+  const exits = shell(`dumpsys activity exit-info ${APP}`).split("ApplicationExitInfo #").slice(1, 4).map(record => record.replace(/\s+/g, " "));
+  // Чем было занято окно в эту минуту: его поток — в беду, весь отчёт — рядом.
+  const report = hung ? shell("su 0 sh -c 'cat /data/anr/$(ls -t /data/anr | head -n 1)'").split(`----- pid ${pid} at `)[1]?.split(`----- end ${pid} -----`)[0] ?? "" : "";
+  if (report) keep(`trouble-${troubles.length + 1}-hung.txt`, report);
+  const why = [shell("logcat -d -b crash -v brief -t 120"), events.join("\n"), exits.join("\n"), report.match(/^"main" [\s\S]*?\n\n/m)?.[0] ?? ""];
+  return { hung, why: why.map(part => part.trim()).filter(Boolean).join("\n\n") || shell("logcat -d -v brief *:E | tail -n 200") };
 }
 
 export const alive = () => shell("echo жив").includes("жив");
@@ -222,8 +241,8 @@ export async function fell(path, ui) {
     return false;
   }
   await sleep(1500);
-  const log = shell("logcat -d -b crash -v brief -t 120");
-  trouble("приложение закрылось", path, log.trim() || shell("logcat -d -v brief -t 200 *:E"));
+  const { hung, why } = fate();
+  trouble(hung ? "приложение зависло, и телефон его закрыл" : "приложение закрылось", path, why);
   shell("logcat -b crash -c");
   await start();
   return true;

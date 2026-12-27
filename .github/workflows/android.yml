@@ -10,7 +10,8 @@
 # закрывает приложение (scripts/android-work.mjs), едет с включённым слежением и
 # телефоном в кармане (scripts/android-track.mjs), едет с навигатором, когда телефон
 # закрыл приложение сам, и открывает его (scripts/android-revive.mjs), а курьер
-# сдаёт заказ с деньгами без связи (scripts/android-courier.mjs). Поверх прежней
+# сдаёт заказ с деньгами без связи (scripts/android-courier.mjs). Карту «Слежения»
+# открывают раз за разом «с холода» (scripts/android-map.mjs). Поверх прежней
 # версии с неотправленным заказом новая ставится в scripts/android-update.mjs, а
 # сама приезжает — и возвращает прежнюю, если сломана, — в
 # scripts/android-selfupdate.mjs.
@@ -145,6 +146,8 @@ jobs:
           - { check: walk, role: supervisor, phone: usual }
           - { check: walk, role: merchandiser, phone: usual }
           - { check: walk, role: courier, phone: old }
+          - { check: map, role: supervisor, phone: usual }
+          - { check: map, role: supervisor, phone: old }
           - { check: walk, role: ceo, phone: latest }
           - { check: walk, role: agent, phone: latest }
     services:
@@ -236,7 +239,8 @@ jobs:
             adb shell settings put system font_scale 1.3
           fi
           if [ "$PHONE" = twelve ]; then adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton || true; fi
-          # «Pixel Launcher не отвечает» на занятой машине ложилось поверх входа.
+          # «Pixel Launcher не отвечает» на занятой машине ложилось поверх входа. Наше
+          # приложение, если зависнет, Android без этого окна закроет сам: причину назовёт fate().
           # Настройку система перечитывает только со сменой оформления.
           adb shell settings put global hide_error_dialogs 1
           adb shell cmd uimode night yes || true; sleep 2; adb shell cmd uimode night no || true
