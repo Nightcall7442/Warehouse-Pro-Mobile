@@ -17,16 +17,36 @@ const plain = Component => {
   return Fake;
 };
 
+/** Кто смотрит на общие значения: записали новое — проверены все, как на настоящем потоке отрисовки. */
+const watchers = new Set();
+const put = (box, next) => {
+  if (Object.is(box.v, next)) return;
+  box.v = next;
+  for (const look of [...watchers]) look();
+};
+
+function useAnimatedReaction(prepare, react) {
+  const latest = React.useRef(null);
+  latest.current = { prepare, react };
+  React.useEffect(() => {
+    let was = null;
+    const look = () => { const before = was; was = latest.current.prepare(); latest.current.react(was, before); };
+    look();
+    watchers.add(look);
+    return () => { watchers.delete(look); };
+  }, []);
+}
+
 function useSharedValue(initial) {
   const ref = React.useRef(null);
   if (!ref.current) {
     const box = { v: initial };
     ref.current = {
       get: () => box.v,
-      set: next => { box.v = typeof next === "function" ? next(box.v) : next; },
+      set: next => { put(box, typeof next === "function" ? next(box.v) : next); },
       get value() { return box.v; },
-      set value(next) { box.v = next; },
-      addListener: () => {}, removeListener: () => {}, modify: fn => { box.v = fn(box.v); },
+      set value(next) { put(box, next); },
+      addListener: () => {}, removeListener: () => {}, modify: fn => { put(box, fn(box.v)); },
     };
   }
   return ref.current;
@@ -71,7 +91,7 @@ module.exports = {
   useAnimatedStyle: fn => fn() || {},
   useAnimatedProps: fn => fn() || {},
   useDerivedValue: fn => ({ get: fn, get value() { return fn(); } }),
-  useAnimatedReaction: () => {},
+  useAnimatedReaction,
   useAnimatedRef: () => React.useRef(null),
   useAnimatedScrollHandler: h => e => {
     const on = typeof h === "function" ? h : h.onScroll;

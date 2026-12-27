@@ -5,10 +5,11 @@
  * кто целился в «В заказ», попадал в карточку. Среди магазинов это опаснее: место
  * находится через секунды, строки встают по близости, и заказ уходит соседу.
  * Поэтому место под подсказкой занято с самого начала, а касание, начатое до
- * перестановки, не считается.
+ * перестановки, не считается. А пролистанный список не переставляется вовсе: с той же
+ * середины продолжался бы уже другой. По близости он встаёт, когда вернулись наверх.
  *
  * Нарочные поломки: убрать useSteady из ShopStep, VanShopStep и вкладки «Магазины»; рисовать строку
- * подсказки, только когда она пришла.
+ * подсказки, только когда она пришла; отдать из useHeldWhileScrolled сразу новое; забыть в нём own.
  */
 const mockRouteParams: Record<string, string> = {};
 const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn() };
@@ -155,6 +156,60 @@ describe("вкладка «Магазины»", () => {
     now += IN_FLIGHT_MS;
     fireEvent.click(cart("Ҳилол"));
     expect(mockRouter.push).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("список пролистан, а место нашлось", () => {
+  const scroll = (list: string, to: number) => {
+    now += 100;
+    const box = screen.getByTestId(list);
+    box.scrollTop = to;
+    fireEvent.scroll(box);
+  };
+  const found = () => act(() => { mockPlace.setState({ location: HERE }); });
+  const names = () => screen.getAllByText(/^(Анор|Ҳилол)$/).map(n => n.textContent);
+  const openShops = async () => { showScreen(<ShopsScreen />); await waitFor(() => expect(names()).toEqual(["Анор", "Ҳилол"])); };
+  beforeEach(() => { useShopQueue.setState({ shops: [], loaded: true }); mine.mockReset().mockResolvedValue([FAR, NEAR]); });
+
+  it("вкладка «Магазины»: порядок прежний и нажимается сразу; вернулись наверх — ближние первыми", async () => {
+    await openShops();
+    scroll("shops-list", 600);
+    found();
+    expect(names()).toEqual(["Анор", "Ҳилол"]);
+    expect(screen.queryByText("Рядом с вами")).toBeNull();
+    // Ничего не сдвинулось — и касание не пропало.
+    fireEvent.click(screen.getByText("Анор"));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/shop/[id]", params: { id: "5" } });
+
+    scroll("shops-list", 0);
+    expect(names()).toEqual(["Ҳилол", "Анор"]);
+    expect(screen.getByText("Рядом с вами")).toBeTruthy();
+  });
+
+  it("палец лишь дрогнул — список ещё сверху и встаёт по близости сразу", async () => {
+    await openShops();
+    scroll("shops-list", 12);
+    found();
+    expect(names()).toEqual(["Ҳилол", "Анор"]);
+  });
+
+  it("набрали букву, не возвращаясь наверх, — найденное уже по близости: список и так другой", async () => {
+    await openShops();
+    scroll("shops-list", 600);
+    found();
+    fireEvent.change(screen.getByTestId("shops-search"), { target: { value: "о" } });
+    expect(names()).toEqual(["Ҳилол", "Анор"]);
+  });
+
+  it("новый заказ: то же правило, и уточнённое место порядок уже не меняет", async () => {
+    await order();
+    scroll("shop-picker-list", 600);
+    found();
+    expect(ids("order-shop")).toEqual([5, 6]);
+    scroll("shop-picker-list", 0);
+    expect(ids("order-shop")).toEqual([6, 5]);
+    act(() => { mockPlace.setState({ location: { latitude: 41.9001, longitude: 60.9001, accuracy: 8 } }); });
+    expect(ids("order-shop")).toEqual([6, 5]);
   });
 });
 

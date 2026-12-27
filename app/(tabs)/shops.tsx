@@ -12,6 +12,7 @@ import Animated from "react-native-reanimated";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { getAvailableShops, getMyShops, getMyWorkZones, type Shop } from "../../src/api";
+import { useHeldWhileScrolled } from "../../src/hooks/useHeldWhileScrolled";
 import { useLocation } from "../../src/hooks/useLocation";
 import { usePullQueries } from "../../src/hooks/usePullRefresh";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
@@ -86,7 +87,9 @@ export default function ShopsScreen() {
   useScrollTopOnFocus(listRef);
   useScrollTopOnChange(listRef, [search, view]);
 
-  const rows = useMemo(() => shopRows(all, view, search, location), [all, view, search, location]);
+  // Место нашлось, а список уже листают — по близости он встанет, когда вернутся наверх.
+  const here = useHeldWhileScrolled(y, location, `${view} ${search}`);
+  const rows = useMemo(() => shopRows(all, view, search, here), [all, view, search, here]);
   const sticky = useStickyHeads(rows, "head");
   const { control } = usePullQueries(KEYS);
   useRefreshOnFocus(KEYS, FRESH_MS);
@@ -123,7 +126,7 @@ export default function ShopsScreen() {
         {all.length > 0 && !search.trim() ? <FilterChips testID="shops-view" items={chips} value={view} onChange={pickView} /> : null}
       </TopBar>
       <Animated.FlatList
-        ref={listRef} data={rows} keyExtractor={row => row.key} renderItem={renderItem}
+        ref={listRef} data={rows} testID="shops-list" keyExtractor={row => row.key} renderItem={renderItem}
         onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         {...sticky} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={9}
@@ -132,7 +135,7 @@ export default function ShopsScreen() {
           <>
             {/* Заведённые без связи — наверху, пока не ушли: с них и заказ, и «Повторить». */}
             <PendingShops />
-            {view === "near" && !location && (looking || whyNoPlace) && all.length > 0 && !search.trim() ? <NoPlace why={looking ? null : whyNoPlace} action={denied ? t("Разрешить", "Ruxsat berish") : off ? t("Включить", "Yoqish") : t("Ещё раз", "Qayta")} onAgain={() => { void findMe(); }} /> : null}
+            {view === "near" && !here && (location || looking || whyNoPlace) && all.length > 0 && !search.trim() ? <NoPlace why={location || looking ? null : whyNoPlace} action={denied ? t("Разрешить", "Ruxsat berish") : off ? t("Включить", "Yoqish") : t("Ещё раз", "Qayta")} onAgain={() => { void findMe(); }} /> : null}
           </>
         }
         ListEmptyComponent={

@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAvailableShops, type Shop } from "../../../api";
 import { useFirstTry } from "../../../hooks/useFirstTry";
+import { useHeldWhileScrolled } from "../../../hooks/useHeldWhileScrolled";
 import { useLocation } from "../../../hooks/useLocation";
 import { useOfflineCopy } from "../../../hooks/useOfflineCopy";
 import { useScrollBar } from "../../../hooks/useScrollBar";
@@ -58,15 +59,15 @@ export function ShopStep({ picked, onPick, onBack }: { picked?: number; onPick: 
   const waiting = usePendingShops();
 
   /*
-    Место берётся один раз и только пока список не трогали. Уточнённая точка
+    Место берётся один раз и только пока список не пролистан. Уточнённая точка
     приходит через пару секунд, и магазины менялись местами под пальцем — а
     здесь это заказ не тому магазину. Разрешение не спрашиваем: место лишь
     подсказывает порядок.
   */
   const { location } = useLocation({ ask: false });
-  const [me, setMe] = useState(location);
-  const [touched, setTouched] = useState(false);
-  if (!me && location && !touched) setMe(location);
+  const found = useHeldWhileScrolled(y, location, `${area} ${search}`);
+  const [me, setMe] = useState(found);
+  if (!me && found) setMe(found);
 
   const shops = known ?? NONE;
   const chips = useMemo<FilterChip<ShopView>[]>(() => {
@@ -106,7 +107,7 @@ export function ShopStep({ picked, onPick, onBack }: { picked?: number; onPick: 
       </TopBar>
       <Animated.FlatList
         ref={listRef} testID="shop-picker-list" data={rows} keyExtractor={row => row.key} renderItem={renderItem}
-        onScroll={onScroll} scrollEventThrottle={16} onScrollBeginDrag={() => setTouched(true)} showsVerticalScrollIndicator={false}
+        onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         initialNumToRender={12} maxToRenderPerBatch={12} windowSize={9}
         style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: safeBottomPadding(insets.bottom, Spacing.xl) }}
