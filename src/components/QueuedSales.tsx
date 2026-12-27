@@ -1,6 +1,7 @@
 /** Продажи с машины, ещё не ушедшие с телефона: на странице машины и в «Не отправлено». */
 import React from "react";
 import { View } from "react-native";
+import { useToday } from "../hooks/useToday";
 import { useLang, useT } from "../i18n";
 import { confirmDiscard } from "../lib/confirm-discard";
 import { whenAt } from "../lib/dates";
@@ -17,6 +18,7 @@ import { MiniButton } from "./kit/MiniButton";
 export function QueuedSales({ vanId }: { vanId?: number }) {
   const t = useT();
   const lang = useLang();
+  const today = useToday();
   const colors = useThemeColors();
   const sales = useMyQueuedSales(vanId);
   const { retry, remove } = useVanQueue.getState();
@@ -32,7 +34,7 @@ export function QueuedSales({ vanId }: { vanId?: number }) {
         return (
           <Row
             key={s.id} title={s.shop.name} value={formatMoney(s.total)}
-            subtitle={dots(whenAt(s.createdAt, lang), t(`${n} ${plural(n, "товар", "товара", "товаров")}`, `${n} xil tovar`))}
+            subtitle={dots(whenAt(s.createdAt, lang, today), t(`${n} ${plural(n, "товар", "товара", "товаров")}`, `${n} xil tovar`))}
             lead={<IconTile icon={note.refused ? "alert-circle" : "truck"} tone={note.refused ? "red" : "amber"} />}
             note={{
               text: note.refused ? t(`${why}. Если товар отдан — сообщите в офис.`, `${why}. Tovar berilgan bo'lsa — ofisga xabar bering.`) : note.text,

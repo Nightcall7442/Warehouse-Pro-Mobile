@@ -4,6 +4,7 @@ import type { FilterChip } from "../components/kit/Segmented";
 import { useT } from "../i18n";
 import { ALL_GOODS, SELL_FIRST, goodsCategories, pickGoods, prepareGoods } from "../lib/goods";
 import { useThemeColors } from "../store/theme";
+import { useToday } from "./useToday";
 
 const NOTHING: Product[] = [];
 
@@ -11,12 +12,13 @@ const NOTHING: Product[] = [];
 export function useGoodsFilter(products: readonly Product[] | undefined) {
   const t = useT();
   const warning = useThemeColors().status.warning;
+  const today = useToday();
   const [search, setSearch] = useState("");
   const [chip, setChip] = useState<string>(ALL_GOODS);
   // Набор букв не ждёт, пока пересчитается сетка: телефон послабее на этом заикался.
   const wanted = useDeferredValue(search);
 
-  const goods = useMemo(() => prepareGoods(products ?? NOTHING), [products]);
+  const goods = useMemo(() => prepareGoods(products ?? NOTHING, today), [products, today]);
   const chips = useMemo(() => {
     const urgent = goods.reduce((n, g) => n + (g.sellFirst ? 1 : 0), 0);
     const list: FilterChip<string>[] = [{ key: ALL_GOODS, label: t("Все", "Hammasi") }];

@@ -1,5 +1,6 @@
 /** Слежение: включатель, как оно идёт на самом деле, последняя точка и сколько их ждёт отправки. */
 import { Platform, Switch, Text, View } from "react-native";
+import { useToday } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { pointTime, trackWords } from "../../lib/gps-words";
 import { haptic } from "../../lib/haptics";
@@ -15,6 +16,7 @@ export function TrackCard({ wants, status, waiting, lastAt, onAsk, onStop }: {
 }) {
   const t = useT();
   const lang = useLang();
+  const today = useToday();
   const colors = useThemeColors();
   const track = trackWords(status, t);
   const ink = track.tone === "default" ? colors.text.secondary : colors.status[`${track.tone as "success"}Ink`];
@@ -57,7 +59,7 @@ export function TrackCard({ wants, status, waiting, lastAt, onAsk, onStop }: {
         </View>
       ) : null}
       {lastAt !== null ? (
-        <View testID="gps-last"><Row title={t("Последняя точка", "Oxirgi nuqta")} value={pointTime(lastAt, lang)} /></View>
+        <View testID="gps-last"><Row title={t("Последняя точка", "Oxirgi nuqta")} value={pointTime(lastAt, lang, today)} /></View>
       ) : null}
       {waiting > 0 ? (
         <Text testID="gps-waiting" style={{ paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, fontFamily: Typography.fontRegular, fontSize: Typography.size.base, lineHeight: 20, color: colors.status.warningInk }}>

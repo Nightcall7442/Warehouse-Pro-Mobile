@@ -18,9 +18,11 @@ import { usePullQueries } from "../../src/hooks/usePullRefresh";
 import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
+import { useToday } from "../../src/hooks/useToday";
 import { useLang, useT } from "../../src/i18n";
 import { monthSpan, monthTitle } from "../../src/lib/months";
 import { isTabVisible } from "../../src/lib/tabs";
+import { dayDate } from "../../src/lib/team-plans";
 import { useAuthStore } from "../../src/store/auth";
 import { useThemeColors } from "../../src/store/theme";
 import { Radii, Spacing } from "../../src/theme";
@@ -62,7 +64,8 @@ function Money() {
 function Profit({ back }: { back: number }) {
   const t = useT();
   const lang = useLang();
-  const span = monthSpan(back);
+  const today = dayDate(useToday());
+  const span = monthSpan(back, today);
   const { data, isError, isPlaceholderData } = useQuery({
     queryKey: ["pnl", span.from, span.to], queryFn: () => getPnl(span.from, span.to), retry: false, staleTime: 5 * 60_000,
     placeholderData: keepPreviousData,
@@ -73,7 +76,7 @@ function Profit({ back }: { back: number }) {
     <View collapsable={false} style={{ gap: Spacing.lg, opacity: isPlaceholderData ? 0.45 : 1 }}>
       <FadeInItem><ProfitPlate pnl={data} /></FadeInItem>
       <ProfitParts now={data.current} />
-      <ProfitDays pnl={data} title={t(`за ${monthTitle(back, lang)}`, `${monthTitle(back, lang)} oyida`)} />
+      <ProfitDays pnl={data} title={t(`за ${monthTitle(back, lang, today)}`, `${monthTitle(back, lang, today)} oyida`)} />
     </View>
   );
 }

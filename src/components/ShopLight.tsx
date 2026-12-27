@@ -6,10 +6,12 @@ import { Typography, Spacing, type ThemeColors } from "../theme";
 import { useT, useLang } from "../i18n";
 import { formatMoney } from "../store/branding";
 import type { ShopLight, ShopLightColor } from "../api";
+import { useToday } from "../hooks/useToday";
 import { lightColorLabel, lightReasonText, SHOP_LIGHT_RULES } from "../lib/shop-light";
 import { isNoOrderReason, noOrderReasonText } from "../lib/no-order-reason";
 import { plural } from "../lib/plural";
 import { lightStamp } from "../lib/shop-light-cache";
+import { dayDate } from "../lib/team-plans";
 import { FactRow } from "./kit/FactRow";
 import { Group, IconTile } from "./kit/Group";
 import type { Tone } from "./kit/tone";
@@ -76,6 +78,7 @@ export function ShopLightDot({ light }: { light: ShopLight | undefined }) {
 
 /** Сводка светофора — карточка «можно ли грузить». savedAt — ответ не свежий, «на {время}». */
 export function ShopLightCard({ light, savedAt }: { light: ShopLight; savedAt: string | null }) {
+  const today = useToday();
   const colors = useThemeColors();
   const t = useT();
   const lang = useLang();
@@ -107,7 +110,7 @@ export function ShopLightCard({ light, savedAt }: { light: ShopLight; savedAt: s
           {savedAt ? (
             <View testID="shop-light-stamp" style={{ flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 }}>
               <Feather name="clock" size={12} color={colors.text.tertiary} />
-              <Text style={[small, { color: colors.text.tertiary }]}>{t(`на ${lightStamp(savedAt)}`, `${lightStamp(savedAt)} holatiga`)}</Text>
+              <Text style={[small, { color: colors.text.tertiary }]}>{t(`на ${lightStamp(savedAt, dayDate(today))}`, `${lightStamp(savedAt, dayDate(today))} holatiga`)}</Text>
             </View>
           ) : null}
         </View>

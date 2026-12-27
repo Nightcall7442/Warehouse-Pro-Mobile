@@ -12,7 +12,7 @@ import {
   formatPromise,
   promiseState,
 } from "../../lib/promised-delivery";
-import { useNow } from "../../hooks/useNow";
+import { useMinute } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { PressableScale } from "../Animated";
 
@@ -58,13 +58,13 @@ export function PromisedDelivery({
   const isDark = useThemeStore(s => s.isDark);
   const t = useT();
   const lang = useLang();
-  const now = useNow(60_000, editable);
+  const now = useMinute();
   // Вечером «Сегодня» предлагать уже нечем — дня в ряду нет.
   const days = useMemo(() => dayChoices(new Date(now), 7, lang).map(d => ({ ...d, left: timesLeft(d.date, now) })).filter(d => d.left.length > 0), [now, lang]);
   const picked = splitLocal(value);
   // Прошедшего дня в ряду нет: новый час относится к ближайшему, где он впереди.
   const day = days.find(d => d.date === picked?.date);
-  const state = promiseState(value, status, deliveredAt);
+  const state = promiseState(value, status, deliveredAt, new Date(now));
 
   const choose = (date: string, time: string) => {
     const made = combineLocal(date, time);
@@ -89,7 +89,7 @@ export function PromisedDelivery({
 
   return (
     <View style={{ gap: Spacing.sm }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm, minHeight: 32, paddingHorizontal: Spacing.xs }}>
+      <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: Spacing.sm, minHeight: 32, paddingHorizontal: Spacing.xs }}>
         <Text accessibilityRole="header" style={{ fontFamily: Typography.fontBold, fontSize: Typography.size.lg, color: colors.text.primary }}>{t("Обещанный срок", "Va'da qilingan muddat")}</Text>
         {onOpen ? (
           <PressableScale testID="promise-open" onPress={onOpen} haptic="light" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={value ? t("Перенести обещанный срок", "Va'da muddatini ko'chirish") : t("Назвать срок доставки", "Yetkazish muddatini aytish")} style={{ marginLeft: "auto", minHeight: 32, justifyContent: "center" }}>
@@ -101,7 +101,7 @@ export function PromisedDelivery({
       {value || !editable ? (
         <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: Spacing.sm, paddingHorizontal: Spacing.xs }}>
           <Feather name="clock" size={16} color={state.kind === "late" ? colors.status.dangerInk : colors.accent.primary} />
-          <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, lineHeight: 22, color: colors.text.primary }}>{formatPromise(value, new Date(), lang)}</Text>
+          <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, lineHeight: 22, color: colors.text.primary }}>{formatPromise(value, new Date(now), lang)}</Text>
           {late ? <Text style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, color: state.kind === "late" ? colors.status.dangerInk : colors.text.secondary }}>{late}</Text> : null}
         </View>
       ) : null}

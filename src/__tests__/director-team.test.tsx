@@ -76,6 +76,8 @@ describe("вкладка «Команда»", () => {
     const row = await screen.findByTestId("team-agent-5");
     await waitFor(() => expect(flat(row)).toContain("визиты1из2·2заказа"));
     expect(flat(row)).toContain("насвязи·заряд12%");
+    // На узком телефоне с крупным шрифтом «2 заказа» уходило в многоточие.
+    expect(getComputedStyle(screen.getByText(/^визиты 1 из 2/)).whiteSpace).not.toBe("nowrap");
     expect(flat(row)).toContain("3,4млн");
     expect(flat(screen.getByTestId("team-agent-6"))).toContain("заказовнет");
     expect(flat(screen.getByTestId("team-day"))).toBe("Насвязи1из2Визиты1из2Заказы2");

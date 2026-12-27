@@ -9,8 +9,9 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import type { CompanyOrder } from "../../api";
 import { useOrderDecision } from "../../hooks/useOrderDecision";
+import { useToday } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
-import { clock, dayKey, dayNumber, localDay, moment } from "../../lib/dates";
+import { clock, dayNumber, localDay, moment } from "../../lib/dates";
 import { holdReasonShort } from "../../lib/hold-reason";
 import { dots } from "../../lib/text";
 import { formatMoney } from "../../store/branding";
@@ -25,9 +26,10 @@ export function HoldCard({ order, inDay }: { order: CompanyOrder; /** Стоит
   const t = useT();
   const lang = useLang();
   const { approve, decline, sending, decided } = useOrderDecision(order);
+  const today = useToday();
   const at = moment(order.createdAt);
   // Сегодняшнему хватает часов; вчерашний без числа выглядел бы свежим.
-  const when = at && !inDay && localDay(order.createdAt) !== dayKey(new Date()) ? `${dayNumber(at)}, ${clock(order.createdAt)}` : clock(order.createdAt);
+  const when = at && !inDay && localDay(order.createdAt) !== today ? `${dayNumber(at)}, ${clock(order.createdAt)}` : clock(order.createdAt);
 
   return (
     <View testID={`hold-${order.id}`}>

@@ -84,6 +84,15 @@ describe("день команды", () => {
     expect(screen.queryByTestId("plan-free-5")).toBeNull();
   });
 
+  it("визит сделан, а время не записано — «визитов ещё не было» рядом с «1 из 3» не пишем", async () => {
+    api.getPlans.mockResolvedValue(TODAY().map(p => ({ ...p, visitedAt: null })));
+    await open();
+    const row = screen.getByTestId("plan-person-5").textContent;
+    expect(row).toContain("1 из 3");
+    expect(row).not.toContain("не было");
+    expect(screen.getByTestId("plan-person-6").textContent).toContain("визитов ещё не было");
+  });
+
   it("не загрузилось — сказано так, а не «визиты не назначены»", async () => {
     api.getPlans.mockRejectedValue(offline());
     await open();

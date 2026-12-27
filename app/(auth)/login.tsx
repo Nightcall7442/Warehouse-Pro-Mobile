@@ -24,6 +24,7 @@ import { LoginHead } from "../../src/components/login/LoginHead";
 import { useBiometricAuth } from "../../src/hooks/useBiometricAuth";
 import { useHardwareBack } from "../../src/hooks/useHardwareBack";
 import { useStepMotion } from "../../src/hooks/useStepMotion";
+import { useToday } from "../../src/hooks/useToday";
 import { useT } from "../../src/i18n";
 import { luminance } from "../../src/lib/contrast";
 import { errorText } from "../../src/lib/error-text";
@@ -43,6 +44,7 @@ export default function LoginScreen() {
   const colors = useThemeColors();
   const isDark = useThemeStore(s => s.isDark);
   const insets = useSafeAreaInsets();
+  const today = useToday();
   const company = useBrandingStore(s => s.branding.companyName);
   const { login, loginWithBiometric, ended } = useAuthStore();
   const [{ at: step, dir }, setStep] = useState<{ at: Step; dir: -1 | 0 | 1 }>({ at: "start", dir: 0 });
@@ -191,7 +193,7 @@ export default function LoginScreen() {
             )}
           </Animated.View>
           <Text style={{ paddingTop: Spacing.xl, paddingBottom: insets.bottom + Spacing.lg, paddingHorizontal: Spacing.xl, textAlign: "center", fontFamily: Typography.fontRegular, fontSize: 12, lineHeight: 17, color: colors.text.tertiary }}>
-            {"© " + new Date().getFullYear() + " " + company + " · " + t("версия", "versiya") + " " + (Constants.expoConfig?.version ?? "—")}
+            {"© " + today.slice(0, 4) + " " + company + " · " + t("версия", "versiya") + " " + (Constants.expoConfig?.version ?? "—")}
           </Text>
         </ScrollView>
       </KeyboardSpace>

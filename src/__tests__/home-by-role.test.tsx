@@ -95,7 +95,9 @@ describe("слежение выключено", () => {
   it.each(["agent", "merchandiser"])("%s: строка ведёт туда, где его включают", async role => {
     useTrackStore.setState({ wants: false });
     showHome(role);
-    fireEvent.click(await screen.findByTestId("tracking-off"));
+    // Крупный шрифт на узком телефоне: ради этих слов строка и стоит, обрезать их нельзя.
+    expect(getComputedStyle(await screen.findByText("Руководитель не видит вас на карте")).whiteSpace).not.toBe("nowrap");
+    fireEvent.click(screen.getByTestId("tracking-off"));
     expect(mockRouter.push).toHaveBeenCalledWith("/(tabs)/gps");
   });
 

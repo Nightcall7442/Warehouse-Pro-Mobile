@@ -4,6 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardActivity, getDashboardStatusBreakdown, getDashboardTrends, type SmartAlert, type StatusBreakdown } from "../../api";
 import { useContentWidth } from "../../hooks/useContentWidth";
+import { useToday } from "../../hooks/useToday";
 import { useThemeColors, useThemeStore } from "../../store/theme";
 import { useLang, useT } from "../../i18n";
 import { KpiColors, KpiColorsDark, Radii, Spacing, Typography, soft } from "../../theme";
@@ -12,6 +13,7 @@ import { orderStatusLabel } from "../../lib/order-status";
 import { orderSlice } from "../../lib/order-tone";
 import { plural } from "../../lib/plural";
 import { daysOfRange, type SalesRange } from "../../lib/sales-days";
+import { dayDate } from "../../lib/team-plans";
 import { FadeInItem, ShimmerSkeleton } from "../Animated";
 import { DonutChart } from "../Charts";
 import { EmptyNote } from "../kit/EmptyNote";
@@ -63,6 +65,7 @@ export function Failed({ title, whole }: { title: string; /** На экране 
 export function Sales() {
   const t = useT();
   const lang = useLang();
+  const today = dayDate(useToday());
   const [range, setRange] = useState<SalesRange>("7d");
   const { data, isError } = useQuery({
     // Период едет вместе с ответом: пока новый грузится, на графике прежний — целиком, а не вперемешку.
@@ -70,10 +73,10 @@ export function Sales() {
     retry: false, placeholderData: previous => previous,
   });
   if (!data) return isError ? <Failed title={t("Не удалось загрузить продажи", "Sotuvlar yuklanmadi")} /> : <ShimmerSkeleton height={300} radius={Radii.xl} />;
-  const period = data.range === "7d" ? t("за 7 дней", "7 kunda") : data.range === "30d" ? t("за 30 дней", "30 kunda") : t(`за ${monthName(new Date(), lang)}`, `${monthName(new Date(), lang)} oyida`);
+  const period = data.range === "7d" ? t("за 7 дней", "7 kunda") : data.range === "30d" ? t("за 30 дней", "30 kunda") : t(`за ${monthName(today, lang)}`, `${monthName(today, lang)} oyida`);
   return (
     <FadeInItem>
-      <SalesCard days={daysOfRange(data.points, data.range)} period={period}>
+      <SalesCard days={daysOfRange(data.points, data.range, today)} period={period}>
         <Segmented label={t("Период", "Davr")} value={range} onChange={setRange}
           items={[{ key: "7d", label: t("7 дней", "7 kun") }, { key: "30d", label: t("30 дней", "30 kun") }, { key: "month", label: t("Месяц", "Oy") }]} />
       </SalesCard>

@@ -27,9 +27,11 @@ import { ShimmerSkeleton } from "../src/components/Animated";
 import { usePullQueries } from "../src/hooks/usePullRefresh";
 import { useRefreshOnFocus } from "../src/hooks/useRefreshOnFocus";
 import { useScrollBar } from "../src/hooks/useScrollBar";
+import { useToday } from "../src/hooks/useToday";
 import { useT } from "../src/i18n";
 import { errorText } from "../src/lib/error-text";
 import { monthsSince } from "../src/lib/months";
+import { dayDate } from "../src/lib/team-plans";
 import { useAuthStore } from "../src/store/auth";
 import { formatMoney } from "../src/store/branding";
 import { useThemeColors } from "../src/store/theme";
@@ -46,6 +48,7 @@ export default function SalaryScreen() {
   const { y, onScroll } = useScrollBar();
   const { control } = usePullQueries(KEYS);
   useRefreshOnFocus(KEYS);
+  const today = dayDate(useToday());
   const [back, setBack] = useState(0);
 
   // Этот месяц лежит под тем же ключом, что и у «Показателей»: открытый экран достаётся посчитанным.
@@ -63,7 +66,7 @@ export default function SalaryScreen() {
         onScroll={onScroll} scrollEventThrottle={16} refreshControl={control} showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: insets.bottom + SCREEN_END, gap: Spacing.md }}
       >
-        <MonthSwitch back={back} onChange={setBack} far={monthsSince(now.data?.firstMonth)} />
+        <MonthSwitch back={back} onChange={setBack} far={monthsSince(now.data?.firstMonth, today)} />
         {salary && (isError || given.isError) ? <StaleNote at={isError ? dataUpdatedAt : given.dataUpdatedAt || dataUpdatedAt} /> : null}
         {isLoading || given.isLoading ? (
           <>

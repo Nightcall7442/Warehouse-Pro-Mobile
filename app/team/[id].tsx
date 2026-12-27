@@ -18,8 +18,11 @@ import { Segmented } from "../../src/components/kit/Segmented";
 import { SCREEN_END } from "../../src/components/kit/sizes";
 import { TileRow, type Tile } from "../../src/components/kit/Tiles";
 import { BarButton, TopBar } from "../../src/components/kit/TopBar";
+import { useNow } from "../../src/hooks/useNow";
 import { usePullQueries } from "../../src/hooks/usePullRefresh";
+import { useScreenFocused } from "../../src/hooks/useScreenFocused";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
+import { useToday } from "../../src/hooks/useToday";
 import { useT } from "../../src/i18n";
 import { openPlace } from "../../src/lib/open-place";
 import { callPhone } from "../../src/lib/outside";
@@ -77,8 +80,12 @@ function Person({ person: p }: { person: Employee }) {
   const [period, setPeriod] = useState<KpiPeriod>("month");
   const agent = p.role === "agent";
   const courier = p.role === "courier";
-  const points = useQuery({ queryKey: ["agentLocations"], queryFn: getAgentLocations, retry: false, enabled: agent && canSeeAgentMap(mine) });
-  const seen = points.data ? seenOf(points.data.find(l => l.agentId === p.id)) : undefined;
+  const watching = useScreenFocused();
+  const now = useNow(30_000, watching);
+  const today = useToday();
+  // Часы идут — значит, и точки спрашиваем, пока смотрят: иначе тот, кто на связи, через четверть часа «пропал» бы.
+  const points = useQuery({ queryKey: ["agentLocations"], queryFn: getAgentLocations, retry: false, enabled: agent && canSeeAgentMap(mine), refetchInterval: watching ? 30_000 : false });
+  const seen = points.data ? seenOf(points.data.find(l => l.agentId === p.id), now) : undefined;
 
   const tiles: Tile[] = [
     ...(p.phone ? [{ key: "call", icon: "phone", tone: "green", label: t("Позвонить", "Qo'ng'iroq"), onPress: () => callPhone(p.phone!) } satisfies Tile] : []),
@@ -94,7 +101,7 @@ function Person({ person: p }: { person: Employee }) {
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={2} style={{ fontFamily: Typography.fontExtraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: colors.text.primary }}>{p.name}</Text>
           <Text numberOfLines={1} style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.base, lineHeight: 20, color: colors.text.secondary }}>{dots(p.phone, p.status === "active" ? null : t("отключён", "o'chirilgan")) || t("телефон не указан", "telefon ko'rsatilmagan")}</Text>
-          {seen !== undefined ? <Text numberOfLines={1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: seen?.online ? colors.status.successInk : colors.text.tertiary }}>{seenWords(seen, t)}</Text> : null}
+          {seen !== undefined ? <Text numberOfLines={1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: seen?.online ? colors.status.successInk : colors.text.tertiary }}>{seenWords(seen, t, today)}</Text> : null}
         </View>
       </View>
       {agent ? <TileRow items={tiles} /> : null}

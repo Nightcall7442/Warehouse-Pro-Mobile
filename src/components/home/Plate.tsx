@@ -64,7 +64,7 @@ export function PlateWell({ label, value, of, share, onPress, testID }: { label:
   };
   const body = (
     <>
-      <Text numberOfLines={1} style={small}>{label}</Text>
+      <FitText least={0.7} style={small}>{label}</FitText>
       <FitText maxFontSizeMultiplier={1.2} style={big}>
         {value}{of ? <Text style={{ fontFamily: Typography.fontSemibold, fontSize: Typography.size.md, letterSpacing: 0, color: colors.hero.inkSoft }}>{of}</Text> : null}
       </FitText>

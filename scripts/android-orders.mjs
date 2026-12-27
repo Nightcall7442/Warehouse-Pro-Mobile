@@ -20,7 +20,7 @@
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
 import { came, job, openCamera, openTab } from "./android/day.mjs";
-import { again, alive, APP, back, byId, finish, front, height, hideKeyboard, keyboard, name, orphan, phoneKeyboard, press, pressOver, pressRow, reach, ROLE, roll, say, says, screen, see, settled, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
+import { again, alive, APP, back, byId, finish, front, height, hideKeyboard, keyboard, name, orphan, phoneKeyboard, press, pressOver, pressRow, reach, ROLE, roll, say, says, screen, see, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
 import { me, newOrders, sql } from "./android/server.mjs";
 
 const SHOP = byId(/^order-shop-\d+$/);
@@ -218,9 +218,8 @@ if (first) {
     await openTab("Магазины");
     if (!(await see(byId(/^shop-row-\d+$/), 30))) throw new Error("на экране нет магазинов");
     roll();
-    const [row] = inView(await settled(byId(/^shop-row-\d+$/)));
-    if (!row) throw new Error("список пролистали, и магазинов на экране нет");
-    press(row);
+    // Место ищется до полуминуты, и найденное переставляет магазины прямо под пальцем.
+    const row = await pressRow("магазин", byId(/^shop-row-\d+$/), byId("shop-new-order"), rows => inView(rows)[0]);
     await tap("Заказ", byId("shop-new-order"), 30);
     await pickGoods();
     await confirm("заказ с карточки магазина", number(row));

@@ -3,7 +3,8 @@
  *
  * Нарочные поломки: сбой выдач показать пустым списком — падает «выдачи не
  * загрузились»; остаток считать по всем выдачам — «за прошлый месяц»; листать
- * без первого месяца — «старый сервер»; переплату прятать нулём — «больше».
+ * без первого месяца — «старый сервер»; переплату прятать нулём — «больше»;
+ * растягивать название строки (flexGrow) — «уходит под строку».
  */
 const mockRouter = { back: jest.fn(), push: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useFocusEffect: jest.fn() }));
@@ -11,7 +12,7 @@ jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 jest.mock("../api", () => ({ getMySalary: jest.fn(), getMyPayouts: jest.fn(), confirmPayout: jest.fn() }));
 
 import React from "react";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import Salary from "../../app/salary";
 import type { MyPayout, MySalary } from "../api";
 import { useLangStore } from "../i18n";
@@ -45,6 +46,14 @@ it("начислено, выдано и сколько ещё отдадут —
   await show();
   expect(rest()).toBe("Выдано1500000сумОсталосьполучить3500000сум");
   expect(lines()).toBe("Оклад3000000сумКомиссия100000000сум×2%2000000сумНачислено5000000сум");
+});
+
+it("рядом не уместились — сумма уходит под строку, а не рвёт слово «Hisoblan-gan»", async () => {
+  await show();
+  const label = within(screen.getByTestId("salary-lines")).getByText("Начислено").parentElement!;
+  expect(getComputedStyle(label.parentElement!).flexWrap).toBe("wrap");
+  // Тому, кто один и растёт, и сжимается, телефон не отводит места заранее — и строка не переносится никогда.
+  expect(getComputedStyle(label).flexGrow || "0").toBe("0");
 });
 
 it("дробный процент — с запятой, как суммы рядом", async () => {

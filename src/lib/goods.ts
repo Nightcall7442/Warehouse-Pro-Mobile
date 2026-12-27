@@ -26,12 +26,12 @@ const plain = (v: string | null | undefined): string => (v ?? "").trim().toLower
 const chipOf = (category: string): string => `cat:${category}`;
 
 /** Сначала «продать первым», потом то, что есть, в конце — чего нет на складе. Внутри порядок сервера — по алфавиту. */
-export function prepareGoods(products: readonly Product[]): Good[] {
+export function prepareGoods(products: readonly Product[], today?: string): Good[] {
   const first: Good[] = [], here: Good[] = [], gone: Good[] = [];
   for (const product of products) {
     const stock = parseStock(product.available);
     const has = stock === null || stock > 0;
-    const sellFirst = has && liveMarkdown(product) !== null;
+    const sellFirst = has && liveMarkdown(product, today) !== null;
     const text = [product.name, product.code, product.category, product.barcode].map(plain).join("\n");
     const good = { product, sellFirst, category: plain(product.category), text };
     (sellFirst ? first : has ? here : gone).push(good);

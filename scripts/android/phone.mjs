@@ -195,6 +195,25 @@ export async function again() {
 export function inside(file) {
   keep(`${file}-views.txt`, shell("dumpsys activity top"));
   keep(`${file}-threads.txt`, shell(`su 0 debuggerd -b ${shell(`pidof ${APP}`).trim()}`));
+  keep(`${file}-log.txt`, shell("logcat -d -v time *:W | tail -n 3000"));
+}
+
+/**
+ * Почему приложения больше нет. О падении есть журнал падений; закрыла его сама
+ * система — он пуст, а причина только в её событиях. Чаще всего это зависание: окна
+ * «не отвечает» на время проверки выключены (android.yml), а без окна Android такое
+ * приложение закрывает сам и молча.
+ */
+function fate() {
+  const events = shell("logcat -d -b events -v time -s am_anr am_kill am_proc_died am_crash").split("\n").filter(line => line.includes(`,${pid},`));
+  const hung = events.some(line => line.includes("am_anr"));
+  // С Android 11 система помнит причину и сама; рядом с приложением там и движок карт.
+  const exits = shell(`dumpsys activity exit-info ${APP}`).split("ApplicationExitInfo #").slice(1, 4).map(record => record.replace(/\s+/g, " "));
+  // Чем было занято окно в эту минуту: его поток — в беду, весь отчёт — рядом.
+  const report = hung ? shell("su 0 sh -c 'cat /data/anr/$(ls -t /data/anr | head -n 1)'").split(`----- pid ${pid} at `)[1]?.split(`----- end ${pid} -----`)[0] ?? "" : "";
+  if (report) keep(`trouble-${troubles.length + 1}-hung.txt`, report);
+  const why = [shell("logcat -d -b crash -v brief -t 120"), events.join("\n"), exits.join("\n"), report.match(/^"main" [\s\S]*?\n\n/m)?.[0] ?? ""];
+  return { hung, why: why.map(part => part.trim()).filter(Boolean).join("\n\n") || shell("logcat -d -v brief *:E | tail -n 200") };
 }
 
 export const alive = () => shell("echo жив").includes("жив");
@@ -222,8 +241,8 @@ export async function fell(path, ui) {
     return false;
   }
   await sleep(1500);
-  const log = shell("logcat -d -b crash -v brief -t 120");
-  trouble("приложение закрылось", path, log.trim() || shell("logcat -d -v brief -t 200 *:E"));
+  const { hung, why } = fate();
+  trouble(hung ? "приложение зависло, и телефон его закрыл" : "приложение закрылось", path, why);
   shell("logcat -b crash -c");
   await start();
   return true;
@@ -344,20 +363,26 @@ export async function settled(find) {
 /**
  * Нажать одну из строк списка (all), когда они встали, и дождаться того, что за ней
  * (next). Строки переставились в тот же миг — приложение такое касание не засчитывает,
- * и человек нажимает ещё раз. А стояли на месте, и ничего не открылось — беда: люди
- * так и говорили, «не нажимается».
+ * и человек нажимает ещё раз; своя уехала с экрана — на другую. А стояли на месте, и
+ * ничего не открылось — беда: люди так и говорили, «не нажимается».
  */
 export async function pressRow(what, all, next, choose = rows => rows[0]) {
-  const where = rows => rows.map(n => `${n.id} ${n.y}`).join();
-  let row = null;
+  const spots = rows => rows.map(n => `${n.id} ${n.y}`), where = rows => spots(rows).join();
+  let row = null, before = [];
   for (let i = 0; i < 3; i++) {
     const rows = await settled(all);
-    const now = row ? rows.find(n => n.id === row.id) : choose(rows);
+    // Соседи на прежних местах, а своей нет — её убрало само касание: брать другую нельзя.
+    const stood = spots(rows).some(s => before.includes(s));
+    const now = (row && rows.find(n => n.id === row.id)) ?? (stood ? null : choose(rows));
     if (!now) break;
     row = now;
+    before = spots(rows);
     press(row);
     if (await see(next, 15)) return row;
-    const moved = where((await screen()).filter(all)) !== where(rows);
+    const left = (await screen()).filter(all);
+    // Списка на экране уже нет — касание засчитано, а то, что за ним, ещё открывается.
+    if (left.length === 0 && await see(next, 15)) return row;
+    const moved = where(left) !== where(rows);
     say(`  ? «${what}»: ${moved ? "строки переставились" : "касание не сработало"}, нажимаем ещё раз`);
     if (!moved) trouble("касание по строке не сработало", [what], where(rows));
   }

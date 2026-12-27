@@ -46,13 +46,13 @@ export function trackWords(status: TrackStatus | null, t: Translate): Said {
 }
 
 /** «10:42», а не сегодня — «23 дек, 18:05». */
-export function pointTime(at: number, lang: "ru" | "uz"): string {
+export function pointTime(at: number, lang: "ru" | "uz", today: string): string {
   const d = new Date(at);
-  return dayKey(d) === dayKey(new Date()) ? clock(d.toISOString()) : `${dayMonth(d, lang)}, ${clock(d.toISOString())}`;
+  return dayKey(d) === today ? clock(d.toISOString()) : `${dayMonth(d, lang)}, ${clock(d.toISOString())}`;
 }
 
 /** Когда молчало: «с 14:10 до 15:40». */
-export function gapHours(gap: TrackGap, lang: "ru" | "uz", t: Translate): string {
-  const [from, to] = [pointTime(gap.from, lang), pointTime(gap.to, lang)];
+export function gapHours(gap: TrackGap, lang: "ru" | "uz", t: Translate, today: string): string {
+  const [from, to] = [pointTime(gap.from, lang, today), pointTime(gap.to, lang, today)];
   return t(`с ${from} до ${to}`, `${from} dan ${to} gacha`);
 }

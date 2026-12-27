@@ -31,7 +31,7 @@ async function run(os = "android") {
     api = require("../api");
     phone = require("@react-native-async-storage/async-storage");
     require("../backgroundLocation");
-    task = require("expo-task-manager").defineTask.mock.calls.at(-1)[1];
+    task = require("expo-task-manager").defineTask.mock.calls.find(([name]: [string]) => name === "background-location-task")[1];
   });
   await phone!.setItem("gps_owner", "7");
   return {

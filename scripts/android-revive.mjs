@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Телефон закрыл приложение сам — на настоящем Android: точка поднимает его код без
- * окна, приложение после этого открывается, и слежение идёт дальше.
+ * Телефон закрыл приложение сам — на настоящем Android: пока человек едет, точки идут
+ * и без окна, приложение после этого открывается, и слежение идёт дальше.
  *
  * ── Зачем ─────────────────────────────────────────────────────────────
  *
@@ -10,6 +10,11 @@
  * забывала, кому отдавать остальные: переключатель горит, карта у руководителя пустая
  * (src/lib/keep-listening.ts). В поездке (android-track.mjs) этого не видно: там
  * приложение никто не закрывает.
+ *
+ * Едет человек с навигатором (scripts/android/navigator): закрытое приложение будит
+ * круг (src/lib/wake-circle.ts), а сторожат его службы Google — по местам, которые
+ * телефон узнаёт и без нас: от вышек, Wi-Fi и других программ. У эмулятора ни вышек, ни
+ * Wi-Fi, и без навигатора он стоял бы для них на месте, сколько бы ни проехал.
  *
  * И работать такое приложение обязано, как любое другое: окно в нём приходит к коду,
  * который уже давно живёт без окна, — поэтому тут же берём заказ и открываем камеру.
@@ -26,11 +31,12 @@ import { fullStock, newOrders, pointsSince } from "./android/server.mjs";
 const MINUTE = 60_000;
 /** Обещано «в пути — раз в две минуты»; столько молчать уже нельзя. */
 const SILENT_MIN = 5;
-/** Столько ждём, пока закрытое приложение телефон поднимет сам. */
-const ALONE_MIN = 8;
+/** Столько раз в минуту место спрашивать незачем: раз в две минуты да несколько раз, пока код запускается. */
+const OFTEN = 6;
+const NAVIGATOR = "uz.walk.navigator";
 
 /** Что телефон записал о нашем коде: кто его запускал, кончались ли задачи, когда открыли окно. */
-const journal = () => shell("logcat -d -v time | grep -E 'TaskService|BridgelessReact|ActivityManager.*warehousepro' | tail -n 4000");
+const journal = () => shell("logcat -d -v time | grep -E 'TaskService|Geofenc|BridgelessReact|ActivityManager.*warehousepro' | tail -n 4000");
 
 /** Первая точка, снятая после этого мгновения: через сколько минут дошла. Не дошла — null. */
 async function point(since, minutes) {
@@ -111,13 +117,29 @@ if (await signIn()) {
     shell("dumpsys battery unplug");
     await job("точки идут", () => follows("слежение включено"));
 
-    await job("телефон закрыл приложение в кармане", async () => {
+    await job("телефон закрыл приложение, человек едет с навигатором", async () => {
+      await wakeScreen();
+      shell(`am start -n ${NAVIGATOR}/.Main > /dev/null`);
+      await sleep(10_000);
+      if (front() !== NAVIGATOR) throw new Error("навигатор не открылся");
+      const since = shell("date +'%m-%d %H:%M:%S.000'").trim();
       shell(`su 0 kill -9 $(pidof ${APP})`);
-      const took = await point(Date.now(), ALONE_MIN);
-      if (took !== null) return say(`  следующая точка через ${took.toFixed(1)} мин`);
-      // Службу Android поднимает, когда сочтёт нужным, а без неё место даёт несколько раз в час. По воздуху этого не изменить.
-      say(`  ? за ${ALONE_MIN} мин ни одной точки`);
-      console.log(`::warning title=${ROLE}: телефон закрыл приложение::За ${ALONE_MIN} мин ни одной точки: слежение ждёт, пока приложение откроют.`);
+      const closed = Date.now();
+      for (const which of ["первой", "второй"]) {
+        if ((await point(Date.now(), SILENT_MIN)) === null) {
+          trouble(`закрытое приложение молчит: ${which} точки нет ${SILENT_MIN} мин`, ["навигатор"], journal().split("\n").slice(-80).join("\n"));
+          break;
+        }
+        say(`  приложение закрыто, точка через ${((Date.now() - closed) / MINUTE).toFixed(1)} мин`);
+      }
+      // Поднятое телефоном приложение снимало место каждые две секунды и сажало батарею (keepPace в src/backgroundLocation.ts).
+      const asked = Number(shell(`logcat -d -T '${since}' | grep -c "Handling intent with task name 'background-location-task'"`));
+      const minutes = (Date.now() - closed) / MINUTE;
+      say(`  место приходило ${asked} раз за ${minutes.toFixed(1)} мин`);
+      if (asked > OFTEN * minutes) trouble(`место снимается без перерыва: ${asked} раз за ${minutes.toFixed(1)} мин`, ["навигатор"], journal().split("\n").slice(-80).join("\n"));
+      // Кто кого будил и где Google держит круг: второй раз этот телефон не поднять.
+      keep("circle.txt", shell("dumpsys activity service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService"));
+      shell(`am force-stop ${NAVIGATOR}`);
     });
     await job("точка подняла код, а открыли позже", async () => {
       revive("открыли позже");

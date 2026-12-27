@@ -10,6 +10,7 @@ import React from "react";
 import { Text, View, type TextStyle } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import type { Delivery } from "../../api";
+import { useMinute } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { mapUrl } from "../../lib/courier-route";
 import { paymentMethodLabel } from "../../lib/order-status";
@@ -64,8 +65,10 @@ export const StopCell = React.memo(function StopCell(props: StopCellProps) {
 function useStopText(order: Delivery, km: number | null) {
   const t = useT();
   const lang = useLang();
-  const late = promiseState(order.promisedDeliveryAt, order.status, order.deliveredAt);
-  const when = order.promisedDeliveryAt ? formatPromise(order.promisedDeliveryAt, new Date(), lang) : null;
+  // Срок выходит сам, без ответа сервера: опоздание краснеет, пока курьер смотрит на рейс.
+  const now = new Date(useMinute());
+  const late = promiseState(order.promisedDeliveryAt, order.status, order.deliveredAt, now);
+  const when = order.promisedDeliveryAt ? formatPromise(order.promisedDeliveryAt, now, lang) : null;
   return {
     name: order.shopName ?? t("Магазин", "Do'kon"),
     where: dots(km !== null && distanceText(km), [order.shopAddress, order.shopCity].filter(Boolean).join(", ") || t("Адрес не указан", "Manzil ko'rsatilmagan")),

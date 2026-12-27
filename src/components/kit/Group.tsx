@@ -127,6 +127,8 @@ export interface RowProps {
   /** Подпись над именем: «Долги · 4 магазина» над суммой. Длинное слово и длинная сумма в одну строку на 360 точках не встают. */
   kicker?: string;
   subtitle?: string | null;
+  /** Сколько строк может занять пояснение; обычно одна. */
+  subtitleLines?: number;
   /** Третья строка цветом: то, ради чего строку открывают. */
   note?: { text: string; color: string; lines?: number; /** Во всю ширину под строкой: длинная причина не теснится рядом с суммой. */ wide?: boolean };
   /** Слева: значок плиткой, время, фото. */
@@ -167,7 +169,7 @@ export interface RowProps {
 }
 
 /** Строка: слева знак, посередине имя и пояснение, справа число или состояние. */
-export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value, valueColor, side, action, actionWidth = 40, before, below, buttons, chevron, dim, checked, radio, onPress, onLongPress, testID, accessibilityLabel }: RowProps) {
+export function Row({ title, titleLines = 1, kicker, subtitle, subtitleLines = 1, note, lead, value, valueColor, side, action, actionWidth = 40, before, below, buttons, chevron, dim, checked, radio, onPress, onLongPress, testID, accessibilityLabel }: RowProps) {
   const colors = useThemeColors();
   const said = note ? <Text numberOfLines={note.lines ?? 1} style={{ fontFamily: Typography.fontMedium, fontSize: Typography.size.sm, lineHeight: 18, color: note.color, marginTop: note.wide ? Spacing.xs : 0 }}>{note.text}</Text> : null;
   const body = (
@@ -177,7 +179,7 @@ export function Row({ title, titleLines = 1, kicker, subtitle, note, lead, value
         <View style={{ flex: 1, minWidth: 0 }}>
           {kicker ? <Text numberOfLines={1} style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: colors.text.secondary }}>{kicker}</Text> : null}
           <Text numberOfLines={titleLines} style={{ fontFamily: kicker ? Typography.fontBold : dim ? Typography.fontMedium : Typography.fontSemibold, fontSize: kicker ? 16 : Typography.size.md, lineHeight: kicker ? 23 : 21, color: dim ? colors.text.secondary : colors.text.primary, fontVariant: kicker ? ["tabular-nums"] : undefined }}>{title}</Text>
-          {subtitle ? <Text numberOfLines={1} style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: dim ? colors.text.tertiary : colors.text.secondary, marginTop: 1 }}>{subtitle}</Text> : null}
+          {subtitle ? <Text numberOfLines={subtitleLines} style={{ fontFamily: Typography.fontRegular, fontSize: Typography.size.sm, lineHeight: 18, color: dim ? colors.text.tertiary : colors.text.secondary, marginTop: 1 }}>{subtitle}</Text> : null}
           {note?.wide ? null : said}
         </View>
         {value || side ? (

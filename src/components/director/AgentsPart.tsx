@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { getAgentDays, getAgentLocations, getEmployees, getPlanForecast, getPlans, getTeamAgents, type TeamAgent } from "../../api";
+import { useNow } from "../../hooks/useNow";
 import { useScreenFocused } from "../../hooks/useScreenFocused";
 import { useToday } from "../../hooks/useToday";
 import { useT } from "../../i18n";
@@ -44,13 +45,14 @@ function Today() {
   const t = useT();
   const day = useToday();
   const watching = useScreenFocused();
+  const now = useNow(30_000, watching);
   const people = useQuery({ queryKey: ["employees"], queryFn: getEmployees, retry: false, staleTime: 5 * 60_000 });
   const days = useQuery({ queryKey: ["teamDay", day], queryFn: () => getAgentDays(day), retry: false });
   const plans = useQuery({ queryKey: ["supervisorPlans", day, null], queryFn: () => getPlans(undefined, day), retry: false });
   const points = useQuery({ queryKey: ["agentLocations"], queryFn: getAgentLocations, retry: false, refetchInterval: watching ? 30_000 : false });
 
   if (!people.data) return people.isError ? <Failed whole title={t("Не удалось загрузить команду", "Jamoa yuklanmadi")} /> : <RowsSkeleton count={7} lead={44} />;
-  const team = teamToday({ people: people.data.data, days: days.data, plans: plans.data, points: points.data });
+  const team = teamToday({ people: people.data.data, days: days.data, plans: plans.data, points: points.data, now });
   if (team.length === 0) return <Group><EmptyNote compact icon="users" title={t("Агентов пока нет", "Hali agent yo'q")} text={t("Добавьте сотрудника на сайте, в разделе «Сотрудники».", "Xodimni saytda, «Xodimlar» bo'limida qo'shing.")} /></Group>;
   const sum = dayTotals(team);
   return (
@@ -60,12 +62,12 @@ function Today() {
         { key: "visits", label: t("Визиты", "Tashriflar"), value: sum.all > 0 ? String(sum.done) : "—", of: sum.all > 0 ? t(` из ${sum.all}`, ` / ${sum.all}`) : undefined },
         { key: "orders", label: t("Заказы", "Buyurtmalar"), value: days.data ? String(sum.orders) : "—" },
       ]} />
-      <Group>{team.map(a => <AgentRow key={a.id} agent={a} located={points.data !== undefined} />)}</Group>
+      <Group>{team.map(a => <AgentRow key={a.id} agent={a} located={points.data !== undefined} today={day} />)}</Group>
     </View>
   );
 }
 
-function AgentRow({ agent: a, located }: { agent: AgentToday; located: boolean }) {
+function AgentRow({ agent: a, located, today }: { agent: AgentToday; located: boolean; today: string }) {
   const router = useRouter();
   const t = useT();
   const colors = useThemeColors();
@@ -73,8 +75,8 @@ function AgentRow({ agent: a, located }: { agent: AgentToday; located: boolean }
   return (
     <Row
       testID={`team-agent-${a.id}`} lead={<PersonFace id={a.id} name={a.name} online={located ? a.seen?.online === true : undefined} />} title={a.name}
-      subtitle={dots(a.visits ? t(`визиты ${a.visits.done} из ${a.visits.all}`, `tashrif ${a.visits.done} / ${a.visits.all}`) : null, orders)}
-      note={located ? { text: seenWords(a.seen, t), color: a.seen?.online ? colors.status.successInk : colors.text.tertiary, lines: 2 } : undefined}
+      subtitleLines={2} subtitle={dots(a.visits ? t(`визиты ${a.visits.done} из ${a.visits.all}`, `tashrif ${a.visits.done} / ${a.visits.all}`) : null, orders)}
+      note={located ? { text: seenWords(a.seen, t, today), color: a.seen?.online ? colors.status.successInk : colors.text.tertiary, lines: 2 } : undefined}
       value={a.sum > 0 ? money(a.sum) : undefined}
       onPress={() => router.push({ pathname: "/team/[id]", params: { id: String(a.id) } })}
     />
@@ -102,7 +104,7 @@ function Period({ span }: { span: "week" | "month" }) {
     <Group>
       {[...data].sort((a, b) => b.revenue - a.revenue).map(a => (
         <Row key={a.agentId} lead={<PersonFace id={a.agentId} name={a.agentName} />} title={a.agentName}
-          subtitle={dots(t(`${a.orderCount} ${plural(a.orderCount, "заказ", "заказа", "заказов")}`, `${a.orderCount} ta buyurtma`), a.totalPlans > 0 ? t(`визиты ${Math.round((a.visitedPlans / a.totalPlans) * 100)}%`, `tashrif ${Math.round((a.visitedPlans / a.totalPlans) * 100)}%`) : null)}
+          subtitleLines={2} subtitle={dots(t(`${a.orderCount} ${plural(a.orderCount, "заказ", "заказа", "заказов")}`, `${a.orderCount} ta buyurtma`), a.totalPlans > 0 ? t(`визиты ${Math.round((a.visitedPlans / a.totalPlans) * 100)}%`, `tashrif ${Math.round((a.visitedPlans / a.totalPlans) * 100)}%`) : null)}
           value={money(a.revenue)} side={pill(a)} onPress={() => router.push({ pathname: "/team/[id]", params: { id: String(a.agentId) } })} />
       ))}
     </Group>

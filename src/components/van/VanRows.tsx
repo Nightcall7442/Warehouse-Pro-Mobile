@@ -1,6 +1,7 @@
 /** Строки машины: что лежит в кузове и кому уже продали. */
 import React from "react";
 import type { VanDayLine, VanDaySale } from "../../api";
+import { useToday } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
 import { whenAt } from "../../lib/dates";
 import { paymentMethodLabel } from "../../lib/order-status";
@@ -38,12 +39,13 @@ export const VanSaleRow = React.memo(function VanSaleRow({ sale, first, last, on
   const t = useT();
   const lang = useLang();
   const colors = useThemeColors();
+  const today = useToday();
   const way = sale.paymentMethod ?? "";
   const look = LOOK[way] ?? { icon: "shopping-bag", tone: "teal" };
   return (
     <GroupedCell first={first} last={last}>
       <Row testID={`van-sale-${sale.id}`} lead={<IconTile icon={look.icon} tone={look.tone} />} title={sale.shopName} titleLines={2}
-        subtitle={dots(sale.orderNumber, sale.deliveredAt && whenAt(sale.deliveredAt, lang), way && paymentMethodLabel(way))}
+        subtitle={dots(sale.orderNumber, sale.deliveredAt && whenAt(sale.deliveredAt, lang, today), way && paymentMethodLabel(way))}
         // Закрытая продажа в «сдать» не входит — иначе водитель искал бы, куда делась её сумма.
         note={sale.closed ? { text: t("Деньги приняты", "Pul qabul qilindi"), color: colors.status.successInk }
           : sale.credit > 0 && way !== "debt" ? { text: t(`В долг ${formatMoney(sale.credit)}`, `Qarzga ${formatMoney(sale.credit)}`), color: colors.status.warningInk } : undefined}

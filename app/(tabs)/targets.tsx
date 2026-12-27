@@ -17,12 +17,14 @@ import { useRefreshOnFocus } from "../../src/hooks/useRefreshOnFocus";
 import { useScrollBar } from "../../src/hooks/useScrollBar";
 import { useScrollTopOnChange } from "../../src/hooks/useScrollTopOnChange";
 import { useScrollTopOnFocus } from "../../src/hooks/useScrollTopOnFocus";
+import { useToday } from "../../src/hooks/useToday";
 import { useVisitors } from "../../src/hooks/useVisitors";
 import { useT } from "../../src/i18n";
 import { errorText } from "../../src/lib/error-text";
 import { FORECAST_TONE, forecastWord } from "../../src/lib/forecast";
 import { wholeMonth } from "../../src/lib/months";
 import { money, moneyPair } from "../../src/lib/monthly-plan";
+import { dayDate } from "../../src/lib/team-plans";
 import { dots } from "../../src/lib/text";
 import { useThemeColors } from "../../src/store/theme";
 import { Spacing } from "../../src/theme";
@@ -51,7 +53,7 @@ export default function NormsScreen() {
   const t = useT();
   // Сколько месяцев назад; минус один — следующий.
   const [back, setBack] = useState(0);
-  const month = wholeMonth(back);
+  const month = wholeMonth(back, dayDate(useToday()));
   const [edit, setEdit] = useState<{ key: number; person: Visitor; norm?: NormRow } | null>(null);
   const [editing, setEditing] = useState(false);
   const opening = useRef(0);

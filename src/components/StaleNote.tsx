@@ -8,19 +8,22 @@
 import React from "react";
 import { View, Text } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
+import { useToday } from "../hooks/useToday";
 import { Typography } from "../theme";
 import { useThemeColors } from "../store/theme";
 import { useLang, useT } from "../i18n";
+import { dayKey } from "../lib/dates";
 
 export function StaleNote({ at }: { at: number }) {
   const colors = useThemeColors();
   const t = useT();
   const lang = useLang();
+  const today = useToday();
   const loaded = new Date(at);
   const locale = lang === "uz" ? "uz-Latn-UZ" : "ru-RU";
   const time = loaded.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   // Вчерашний список с одним временем читался бы как сегодняшний.
-  const when = loaded.toDateString() === new Date().toDateString() ? time : `${loaded.toLocaleDateString(locale)} ${time}`;
+  const when = dayKey(loaded) === today ? time : `${loaded.toLocaleDateString(locale)} ${time}`;
   return (
     <View testID="stale-note" style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 8 }}>
       <Feather name="wifi-off" size={13} color={colors.status.warning} />

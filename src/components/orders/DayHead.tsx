@@ -1,11 +1,11 @@
 /** Заголовок дня в ленте заказов: какой день, сколько заказов и на сколько. */
 import React from "react";
 import { Text, View } from "react-native";
-import { isToday } from "date-fns/isToday";
-import { isYesterday } from "date-fns/isYesterday";
+import { useToday } from "../../hooks/useToday";
 import { useLang, useT } from "../../i18n";
-import { dayMonth, dayShort } from "../../lib/dates";
+import { dayKey, dayMonth, dayShort } from "../../lib/dates";
 import { plural } from "../../lib/plural";
+import { shiftDay } from "../../lib/team-plans";
 import { dots } from "../../lib/text";
 import { formatMoney } from "../../store/branding";
 import { useThemeColors } from "../../store/theme";
@@ -20,7 +20,9 @@ export function DayHead({ at, count, sum }: {
   const t = useT();
   const lang = useLang();
   const colors = useThemeColors();
-  const title = !at ? t("Без даты", "Sanasiz") : isToday(at) ? t("Сегодня", "Bugun") : isYesterday(at) ? t("Вчера", "Kecha") : `${dayMonth(at, lang)}, ${dayShort(at, lang)}`;
+  const today = useToday();
+  const day = at && dayKey(at);
+  const title = !at ? t("Без даты", "Sanasiz") : day === today ? t("Сегодня", "Bugun") : day === shiftDay(today, -1) ? t("Вчера", "Kecha") : `${dayMonth(at, lang)}, ${dayShort(at, lang)}`;
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm, minHeight: 40, paddingHorizontal: Spacing.xs, paddingTop: Spacing.xs, backgroundColor: colors.bg.primary }}>
       <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontFamily: Typography.fontBold, fontSize: Typography.size.md, color: colors.text.primary }}>{title}</Text>

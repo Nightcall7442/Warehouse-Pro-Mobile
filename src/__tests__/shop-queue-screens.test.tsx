@@ -327,7 +327,9 @@ describe("вкладка «Заказы»: заказ на новый магаз
     apiMock.createOrder.mockResolvedValue({ id: 1, total: 12000 });
 
     mount(<OrdersScreen />);
-    fireEvent.click(await screen.findByText("Нажмите для повторной отправки"));
+    const send = await screen.findByText("Нажмите для повторной отправки");
+    expect(getComputedStyle(send).whiteSpace).not.toBe("nowrap");
+    fireEvent.click(send);
     await waitFor(() => expect(apiMock.createOrder).toHaveBeenCalledWith(expect.objectContaining({ shopId: 808 })));
     expect(apiMock.createShop).toHaveBeenCalledWith(expect.objectContaining({ idempotencyKey: KEY }));
   });

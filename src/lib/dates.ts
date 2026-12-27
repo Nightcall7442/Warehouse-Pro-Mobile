@@ -34,11 +34,11 @@ export function clock(iso: string | null | undefined): string {
   const at = moment(iso);
   return at ? format(at, "HH:mm") : "";
 }
-/** Когда записано: «09:40», а если не сегодня — «23 декабря, 09:40». */
-export function whenAt(iso: string | null | undefined, lang: string): string {
+/** Когда записано: «09:40», а если не сегодня — «23 декабря, 09:40». today — из useToday: свой new Date() здесь застыл бы вместе с экраном. */
+export function whenAt(iso: string | null | undefined, lang: string, today: string): string {
   const at = moment(iso);
   if (!at) return "";
-  return dayKey(at) === dayKey(new Date()) ? clock(iso) : `${dayMonth(at, lang)}, ${clock(iso)}`;
+  return dayKey(at) === today ? clock(iso) : `${dayMonth(at, lang)}, ${clock(iso)}`;
 }
 /** «23 декабря 2026, 09:40» — там, где год важен: карточка заказа живёт дольше года. */
 export function dateTime(iso: string | null | undefined, lang: string): string {
