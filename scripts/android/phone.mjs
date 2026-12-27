@@ -56,8 +56,8 @@ function parse(xml) {
 const othersWindow = ui => ui.some(n => /Warehouse Pro/.test(n.text)) ? null : ui.find(n => n.id === "android:id/aerr_close") ?? ui.find(n => n.id === "android:id/aerr_wait");
 
 /** Снимок дерева. Пока крутится загрузка, система отвечает «не могу дождаться покоя» — спрашиваем ещё. */
-export async function screen(pause = 900) {
-  for (let i = 0; i < 5; i++) {
+export async function screen(pause = 900, tries = 5) {
+  for (let i = 0; i < tries; i++) {
     await sleep(pause);
     const xml = shell("uiautomator dump /sdcard/walk.xml >/dev/null 2>&1; cat /sdcard/walk.xml; rm -f /sdcard/walk.xml");
     if (!xml.includes("<hierarchy")) continue;
@@ -339,13 +339,18 @@ export async function pressOver(what, find, over = () => false) {
 }
 
 /**
- * Длинный список — до конца и обратно, рывками, как листает палец. По самому краю,
- * мимо строк: занятый эмулятор теряет середину рывка, остаётся касание — и на
- * Android 9 оно открыло «Маршрут», а с ним чужие карты.
+ * Рывок пальцем, доли высоты. По самому краю, мимо строк: занятый телефон теряет
+ * середину рывка, остаётся касание — и на Android 9 оно открыло «Маршрут», а с ним
+ * чужие карты.
  */
+export function flick(from, to, ms) {
+  const x = Math.round(width * 0.02);
+  shell(`input swipe ${x} ${Math.round(height * from)} ${x} ${Math.round(height * to)} ${ms}`);
+}
+
+/** Длинный список — до конца и обратно, рывками, как листает палец. */
 export function roll() {
-  const x = Math.round(width * 0.02), low = Math.round(height * 0.72), high = Math.round(height * 0.32);
-  for (const [from, to] of [[low, high], [high, low]]) for (let i = 0; i < 14; i++) shell(`input swipe ${x} ${from} ${x} ${to} 120`);
+  for (const [from, to] of [[0.72, 0.32], [0.32, 0.72]]) for (let i = 0; i < 14; i++) flick(from, to, 120);
 }
 
 /** Дождаться, пока строки встанут: касание по едущему списку его только останавливает. */

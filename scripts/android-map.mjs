@@ -14,7 +14,7 @@
  * Нужны эмулятор и сервер, как у обхода.
  */
 import { job, openTab } from "./android/day.mjs";
-import { APP, fell, finish, height, say, shell, shot, signIn, sleep, start, troubles, width } from "./android/phone.mjs";
+import { APP, fell, finish, flick, name, say, screen, shell, shot, signIn, sleep, start, tabsOf, troubles } from "./android/phone.mjs";
 
 const ROUNDS = 12;
 
@@ -37,12 +37,14 @@ for (let round = 1; first && round <= ROUNDS; round++) {
     await start();
     const since = shell("date '+%m-%d %H:%M:%S.000'").trim();
     await openTab("Слежение");
-    for (const [from, to] of [[0.72, 0.28], [0.72, 0.28], [0.28, 0.72], [0.28, 0.72]]) { shell(`input swipe ${width / 2} ${Math.round(height * from)} ${width / 2} ${Math.round(height * to)} 220`); await sleep(350); }
+    for (const [from, to] of [[0.72, 0.28], [0.72, 0.28], [0.28, 0.72], [0.28, 0.72]]) { flick(from, to, 220); await sleep(350); }
     // Обход в эту минуту читает экран: на живой карте чтение ждёт покоя и нагружает её ещё.
-    shell("uiautomator dump /sdcard/map.xml >/dev/null 2>&1; rm -f /sdcard/map.xml");
+    const ui = await screen(0, 1);
     await sleep(5000);
-    if (await fell([what])) return;
+    if (await fell([what], ui)) return;
     shot([what]);
+    // Живая карта прочитать себя не даёт. Прочиталось — смотрим, она ли это: касание мимо однажды увело в «Долги», а счёт шёл дальше.
+    if (ui.length && !tabsOf(ui).some(n => n.picked && name(n).startsWith("Слежение"))) throw new Error(`вместо карты открылось «${ui.find(n => n.text)?.text ?? ""}»`);
     pauses.push(stood(since));
     say(`  дольше всего окно стояло ${pauses.at(-1).toFixed(1)} с`);
   });
