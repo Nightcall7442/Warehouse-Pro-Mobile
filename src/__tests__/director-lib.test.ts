@@ -8,6 +8,7 @@
 import type { AgentLocation, Employee, OrderCounts, Plan, PlanForecast, SalaryRow, TeamPayout } from "../api";
 import { askFor, countOf, wholeDays } from "../lib/company-orders";
 import { lagging, noPlans, planShare } from "../lib/forecast";
+import { dayMonth } from "../lib/dates";
 import { holdReasonShort } from "../lib/hold-reason";
 import { minus } from "../lib/minus";
 import { monthSpan, monthTitle, spanWords } from "../lib/months";
@@ -88,6 +89,9 @@ describe("месяцы", () => {
   it("с каким сроком сравнили — словами", () => {
     expect(spanWords({ from: "2026-11-07", to: "2026-11-30" }, "ru")).toBe("7–30 ноября");
     expect(spanWords({ from: "2026-11-24", to: "2026-12-03" }, "ru")).toBe("24 ноября — 3 декабря");
+    // Первого числа сравнивают один день с одним: «31–31 декабря было 413 тыс» — опечатка на глаз.
+    expect(spanWords({ from: "2026-12-31", to: "2026-12-31" }, "ru")).toBe("31 декабря");
+    expect(spanWords({ from: "2026-12-31", to: "2026-12-31" }, "uz")).toBe(dayMonth(new Date(2026, 11, 31), "uz"));
   });
 });
 

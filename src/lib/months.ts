@@ -24,10 +24,11 @@ export function monthTitle(back: number, lang: string, now = new Date()): string
   return monthName(at, lang) + (at.getFullYear() === now.getFullYear() ? "" : ` ${at.getFullYear()}`);
 }
 
-/** «7–30 ноября», «24 ноября — 3 декабря»: с каким сроком сравнили. */
+/** «7–30 ноября», «24 ноября — 3 декабря», один день — «31 декабря»: с каким сроком сравнили. */
 export function spanWords(span: { from: string; to: string }, lang: string): string {
   const a = moment(span.from), b = moment(span.to);
   if (!a || !b) return "";
+  if (span.from === span.to) return dayMonth(b, lang);
   const same = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
   return same ? `${a.getDate()}–${dayMonth(b, lang)}` : `${dayMonth(a, lang)} — ${dayMonth(b, lang)}`;
 }
