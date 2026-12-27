@@ -128,8 +128,13 @@ describe("YandexMapView: обновление меток без перезагр
   // веб-путь (iframe) проверяется отдельным блоком ниже.
   const { Platform } = require("react-native");
   let realOS: string;
-  beforeAll(() => { realOS = Platform.OS; Platform.OS = "ios"; });
-  afterAll(() => { Platform.OS = realOS; });
+  let frames: jest.SpyInstance;
+  beforeAll(() => {
+    realOS = Platform.OS; Platform.OS = "ios";
+    // Движок карты ждёт двух кадров (hooks/useDrawn) — здесь они идут сразу.
+    frames = jest.spyOn(window, "requestAnimationFrame").mockImplementation(run => { run(0); return 0; });
+  });
+  afterAll(() => { Platform.OS = realOS; frames.mockRestore(); });
 
   beforeEach(() => {
     mockWebViewProps.length = 0;

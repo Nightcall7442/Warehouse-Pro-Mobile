@@ -12,7 +12,7 @@
  * Нарочные поломки: не отмечать «открылась» — падает «не жалуется на связь»;
  * снимать и ставить метки заново — «двигаются, а не рисуются»; вклеить имя как
  * есть — «имя с кавычкой»; открывать ссылки внутри — «ссылка с карты»; пульсировать
- * без конца — «замирает».
+ * без конца — «замирает»; поднимать движок вместе с экраном — «сначала вкладка».
  */
 jest.mock("../api", () => ({ API_BASE: "https://www.warehouse-pro.uz" }));
 jest.mock("../lib/outside", () => ({ openMap: jest.fn() }));
@@ -78,9 +78,18 @@ function runPage(html: string, opens = true) {
 }
 const say = (m: object) => act(() => { mockWeb.props.onMessage({ nativeEvent: { data: JSON.stringify(m) } }); });
 
+/** Кадры экрана: движок карты ждёт двух. */
+let waiting: FrameRequestCallback[] = [];
+const frame = () => act(() => { const now = waiting; waiting = []; now.forEach(run => run(0)); });
+const open = (map: React.ReactElement) => { const view = render(map); frame(); frame(); return view; };
+
 const os = Platform.OS;
-beforeEach(() => { (Platform as any).OS = "android"; useLangStore.setState({ lang: "ru" }); Object.assign(mockWeb, { props: null, mounted: 0, inject: jest.fn() }); jest.clearAllMocks(); });
-afterAll(() => { (Platform as any).OS = os; });
+beforeAll(() => {
+  jest.spyOn(window, "requestAnimationFrame").mockImplementation(run => waiting.push(run));
+  jest.spyOn(window, "cancelAnimationFrame").mockImplementation(n => { if (n) waiting[n - 1] = () => {}; });
+});
+beforeEach(() => { waiting = []; (Platform as any).OS = "android"; useLangStore.setState({ lang: "ru" }); Object.assign(mockWeb, { props: null, mounted: 0, inject: jest.fn() }); jest.clearAllMocks(); });
+afterAll(() => { (Platform as any).OS = os; jest.restoreAllMocks(); });
 
 describe("открылась или нет", () => {
   it("открывшаяся карта не жалуется на связь через двенадцать секунд", () => {
@@ -89,8 +98,25 @@ describe("открылась или нет", () => {
     expect(page.posted).toEqual([{ type: "mapReady" }]);
   });
 
+  it("сначала вкладка, потом движок карты: он занимает телефон, и нажатие казалось пустым", () => {
+    const { unmount } = render(<YandexMapView markers={[mark(1)]} />);
+    expect(mockWeb.mounted).toBe(0);
+    // Колёсико на месте карты — с первой же картинки.
+    expect(screen.getByRole("progressbar")).toBeTruthy();
+    frame();
+    expect(mockWeb.mounted).toBe(0);
+    frame();
+    expect(mockWeb.mounted).toBe(1);
+    unmount();
+
+    // Ушли со вкладки раньше — движок не поднимается вовсе.
+    render(<YandexMapView markers={[mark(1)]} />).unmount();
+    frame(); frame();
+    expect(mockWeb.mounted).toBe(1);
+  });
+
   it("не открылась — причина словами и «Повторить»: новая попытка — новая страница", () => {
-    render(<YandexMapView markers={[mark(1)]} />);
+    open(<YandexMapView markers={[mark(1)]} />);
     const page = runPage(mockWeb.props.source.html, false);
     page.after(12_000);
     page.posted.forEach(say);
@@ -104,7 +130,7 @@ describe("открылась или нет", () => {
   });
 
   it("открылась позже, чем ждали, — сообщение о сбое уходит, и назад её не прячут", () => {
-    render(<YandexMapView markers={[]} />);
+    open(<YandexMapView markers={[]} />);
     say({ type: "mapError", reason: "timeout" });
     say({ type: "mapReady" });
     expect(screen.queryByText(/Карта не открылась/)).toBeNull();
@@ -113,7 +139,7 @@ describe("открылась или нет", () => {
   });
 
   it("телефон выгрузил страницу — карта открывается заново, а не белеет", () => {
-    render(<YandexMapView markers={[mark(1)]} />);
+    open(<YandexMapView markers={[mark(1)]} />);
     act(() => { mockWeb.props.onRenderProcessGone({}); });
     expect(mockWeb.mounted).toBe(2);
     act(() => { mockWeb.props.onContentProcessDidTerminate({}); });
@@ -192,7 +218,7 @@ describe("метки", () => {
 
   it("нажатие на метку называет человека", () => {
     const pressed = jest.fn();
-    render(<YandexMapView markers={[mark(4)]} onMarkerPress={pressed} />);
+    open(<YandexMapView markers={[mark(4)]} onMarkerPress={pressed} />);
     const page = runPage(mockWeb.props.source.html);
     page.put(mark(4));
     page.marks()[0].click();
@@ -205,7 +231,7 @@ describe("страница внутри приложения", () => {
   const goes = (url: string, isTopFrame?: boolean) => mockWeb.props.onShouldStartLoadWithRequest({ url, isTopFrame });
 
   it("открыта от имени сайта: ключ карты выписан на него", () => {
-    render(<YandexMapView markers={[]} />);
+    open(<YandexMapView markers={[]} />);
     expect(mockWeb.props.source.baseUrl).toBe("https://www.warehouse-pro.uz");
     expect(goes("https://www.warehouse-pro.uz/")).toBe(true);
     expect(goes("about:blank")).toBe(true);
@@ -213,7 +239,7 @@ describe("страница внутри приложения", () => {
   });
 
   it("ссылка с карты открывается снаружи: здесь обратно было бы не вернуться", () => {
-    render(<YandexMapView markers={[]} />);
+    open(<YandexMapView markers={[]} />);
     expect(goes("https://yandex.uz/maps/?ll=69,41")).toBe(false);
     expect(openMap).toHaveBeenCalledWith("https://yandex.uz/maps/?ll=69,41");
     expect(goes("https://yandex.uz/frame", false)).toBe(true);

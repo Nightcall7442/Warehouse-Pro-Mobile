@@ -6,6 +6,7 @@ import Constants from "expo-constants";
 import Feather from "@expo/vector-icons/Feather";
 import { MAP_ORIGIN, mapPage, markersJson, type MapMarker } from "../lib/map-page";
 import { openMap } from "../lib/outside";
+import { useDrawn } from "../hooks/useDrawn";
 import { useThemeColors } from "../store/theme";
 import { Radii, Spacing, Typography } from "../theme";
 import { PressableScale } from "./Animated";
@@ -109,6 +110,13 @@ const YandexMapView = React.forwardRef<WebView, YandexMapViewProps>(function Yan
   const colors = useThemeColors();
   useImperativeHandle(ref, () => webRef.current as WebView);
 
+  /*
+    Движок карты — целый браузер, и первый раз телефон поднимает его в том же
+    окне: пока не поднял, на нажатия не отвечает. Вместе с экраном это стоило
+    вкладке первой картинки: нажали «Слежение» — и ничего. Поэтому сначала
+    вкладка со списком людей, а движок — за ней.
+  */
+  const drawn = useDrawn();
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   /** Новая попытка — новая страница: старая уже не загрузит карты сама. */
   const [attempt, setAttempt] = useState(0);
@@ -152,7 +160,7 @@ const YandexMapView = React.forwardRef<WebView, YandexMapViewProps>(function Yan
     <View style={[{ flex: 1 }, style]}>
       {Platform.OS === "web" ? (
         <WebFrame key={attempt} ref={webRef as unknown as React.Ref<Injectable>} html={source.html} onMessage={onMessage} onLoadEnd={onLoadEnd} />
-      ) : (
+      ) : drawn && (
         <WebView
           key={attempt}
           ref={webRef}
