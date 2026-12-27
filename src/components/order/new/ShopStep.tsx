@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAvailableShops, type Shop } from "../../../api";
@@ -31,9 +31,9 @@ import { ShopChoice } from "./ShopChoice";
 
 const NONE: Shop[] = [];
 
-export function ShopStep({ picked, onPick, onBack }: { picked?: number; onPick: (shop: Shop) => void; onBack: () => void }) {
+/** adding — отсюда открыли анкету нового магазина: заведут — заказ на него. */
+export function ShopStep({ picked, adding, onPick, onAdd, onBack }: { picked?: number; adding: boolean; onPick: (shop: Shop) => void; onAdd: () => void; onBack: () => void }) {
   const t = useT();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const listRef = useRef<Animated.FlatList<ShopRowItem>>(null);
   const { y, onScroll } = useScrollBar();
@@ -42,14 +42,11 @@ export function ShopStep({ picked, onPick, onBack }: { picked?: number; onPick: 
   const [recent, setRecent] = useState<number[]>([]);
   useEffect(() => { void getRecentShopIds().then(setRecent); }, []);
 
-  // Точку завели отсюда — заказ на неё и начат: искать её в списке не заставляем.
-  const adding = useRef(false);
-  const addShop = () => { adding.current = true; router.push("/shop/new?order=1"); };
   useFocusEffect(useCallback(() => {
     const made = takeShop();
     // Оставшийся от прежнего заказа — не этому.
-    if (made && adding.current) onPick(made);
-  }, [onPick]));
+    if (made && adding) onPick(made);
+  }, [adding, onPick]));
 
   // Живой список, а без связи — отложенный: заказ оформляют и из подвала.
   const query = useQuery({ queryKey: ["availableShops"], queryFn: getAvailableShops });
@@ -101,7 +98,7 @@ export function ShopStep({ picked, onPick, onBack }: { picked?: number; onPick: 
   return (
     <>
       <TopBar title={t("Новый заказ", "Yangi buyurtma")} subtitle={t("Выберите магазин", "Do'konni tanlang")} y={y} onBack={onBack}
-        right={<BarButton icon="plus" label={t("Новый магазин", "Yangi do'kon")} onPress={addShop} />}>
+        right={<BarButton icon="plus" label={t("Новый магазин", "Yangi do'kon")} onPress={onAdd} />}>
         <SearchField testID="order-shop-search" value={search} onChange={setSearch} placeholder={t("Имя, адрес или телефон", "Nomi, manzili yoki telefoni")} />
         {chips.length > 0 && !search.trim() ? <FilterChips testID="order-shop-area" items={chips} value={view} home="near" onChange={setArea} /> : null}
       </TopBar>
@@ -114,7 +111,7 @@ export function ShopStep({ picked, onPick, onBack }: { picked?: number; onPick: 
         ListHeaderComponent={stale ? <StaleNote at={Date.parse(stale)} /> : null}
         ListEmptyComponent={
           search.trim() && known ? <EmptyNote icon="search" title={t("Ничего не найдено", "Hech narsa topilmadi")} text={t("Проверьте имя или наберите часть телефона", "Nomini tekshiring yoki telefonning bir qismini kiriting")} />
-          : known ? <EmptyNote icon="shopping-bag" title={t("Магазинов пока нет", "Hozircha do'kon yo'q")} action={t("Добавить магазин", "Do'kon qo'shish")} onAction={addShop} />
+          : known ? <EmptyNote icon="shopping-bag" title={t("Магазинов пока нет", "Hozircha do'kon yo'q")} action={t("Добавить магазин", "Do'kon qo'shish")} onAction={onAdd} />
           : query.isError ? <EmptyNote icon="wifi-off" tone="red" title={t("Не удалось загрузить магазины", "Do'konlarni yuklab bo'lmadi")} text={errorText(query.error)} action={query.isFetching ? t("Загружаю…", "Yuklanmoqda…") : t("Повторить", "Qayta urinish")} onAction={() => { void query.refetch(); }} />
           : <View style={{ paddingTop: Spacing.xs }}><RowsSkeleton count={7} lead={44} /></View>
         }

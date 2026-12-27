@@ -16,11 +16,13 @@ import { useCloseScreen } from "../../src/hooks/useCloseScreen";
 import { useLeaveGuard } from "../../src/hooks/useLeaveGuard";
 import { useNewPhoto } from "../../src/hooks/useNewPhoto";
 import { useShopPoint } from "../../src/hooks/useShopPoint";
+import { useBroughtBack, useWorkAtHand } from "../../src/hooks/useWorkAtHand";
 import { useT } from "../../src/i18n";
 import { ask } from "../../src/lib/ask";
 import { errorText } from "../../src/lib/error-text";
 import { haptic } from "../../src/lib/haptics";
 import { photoNow } from "../../src/lib/keep-photo";
+import { sayAllIsHere } from "../../src/lib/last-place";
 import { handShop } from "../../src/lib/made-shop";
 import { ownerOrThrow } from "../../src/lib/offline-guard";
 import { askPhoto } from "../../src/lib/pick-photo";
@@ -42,6 +44,9 @@ const PATIENCE_MS = 8_000;
 // раз — сервер узнает его по ключу и второго не заведёт.
 const blank = (): ShopDraft => ({ form: EMPTY_SHOP, photo: null, point: null, key: uuidv4() });
 
+/** Записанная анкета — обратно в форму: папку со снимком iPhone после обновления программы переносит. */
+const opened = (draft: ShopDraft): ShopDraft => ({ ...draft, photo: draft.photo && { ...draft.photo, uri: photoNow(draft.photo.uri) } });
+
 function refusedShop({ input, photoUri }: PendingShop): ShopDraft {
   const { photoUrl, gpsLat, gpsLng } = input;
   const uri = photoUri ? photoNow(photoUri) : photoUrl;
@@ -49,7 +54,8 @@ function refusedShop({ input, photoUri }: PendingShop): ShopDraft {
 }
 
 /**
- * С чего начинается анкета: пустая, отвергнутая сервером или недописанная.
+ * С чего начинается анкета: пустая, отвергнутая сервером, недописанная или та,
+ * на которой телефон закрыл приложение.
  *
  * Фото магазина снимает камера телефона — поверх нас, и телефон с малой памятью
  * закрывает приложение, пока человек снимает. Он возвращался на главную: ни
@@ -67,18 +73,20 @@ export default function NewShopScreen() {
     очереди он встаёт на своё место, а заказы на него остаются при нём.
   */
   const [fixing] = useState(() => (fix ? useShopQueue.getState().shops.find(s => String(s.localId) === fix && isHere(s, userId)) : undefined));
-  const [start, setStart] = useState<ShopDraft>(() => (fixing ? refusedShop(fixing) : blank()));
+  const [refused] = useState(() => (fixing ? refusedShop(fixing) : null));
+  const was = useBroughtBack<ShopDraft>();
+  const [start, setStart] = useState<ShopDraft>(() => (was ? opened(was) : refused ?? blank()));
 
   useEffect(() => {
-    if (fixing) return;
+    if (fixing || was) return;
     let left = false;
     const slot = shopDraftSlot(ownerId);
     void loadUserDraft<ShopDraft>(slot).then(draft => {
       if (left || !draft?.form) return;
-      const proceed = () => setStart({ ...draft, photo: draft.photo && { ...draft.photo, uri: photoNow(draft.photo.uri) } });
+      const proceed = () => setStart(opened(draft));
       if (resume) {
         proceed();
-        notify.info(t("Телефон закрыл приложение, пока вы снимали. Всё набранное на месте.", "Suratga olayotganingizda telefon ilovani yopdi. Kiritilganlarning hammasi joyida."));
+        sayAllIsHere();
         return;
       }
       const name = draft.form.name.trim();
@@ -95,10 +103,11 @@ export default function NewShopScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- спрашивается один раз, при открытии
   }, []);
 
-  return <NewShopForm key={start.key} start={start} fixing={fixing} ownerId={ownerId} forOrder={order !== undefined} />;
+  return <NewShopForm key={start.key} start={start} fixing={fixing} kept={refused} ownerId={ownerId} forOrder={order !== undefined} />;
 }
 
-function NewShopForm({ start, fixing, ownerId: author, forOrder }: { start: ShopDraft; fixing?: PendingShop; ownerId?: number; forOrder: boolean }) {
+/** kept — отвергнутый уже лежит в очереди; недописанный — только здесь, и потерять можно его весь. */
+function NewShopForm({ start, fixing, kept, ownerId: author, forOrder }: { start: ShopDraft; fixing?: PendingShop; kept: ShopDraft | null; ownerId?: number; forOrder: boolean }) {
   const colors = useThemeColors();
   const t = useT();
   const close = useCloseScreen();
@@ -117,8 +126,6 @@ function NewShopForm({ start, fixing, ownerId: author, forOrder }: { start: Shop
   const [state, setState] = useState<"filling" | "sending" | "saved">("filling");
 
   const filled = changedIn(EMPTY_SHOP, form);
-  // Отвергнутый уже лежит в очереди; недописанный — только здесь, и потерять можно его весь.
-  const kept = fixing ? start : null;
   // Точка GPS тоже считается: её получают, стоя у витрины, и потерять её обиднее прочего.
   const dirty = Object.keys(changedIn(kept?.form ?? EMPTY_SHOP, form)).length > 0 || photo?.uri !== kept?.photo?.uri || place.point !== (kept?.point ?? null);
   const slot = useMemo(() => (fixing ? null : shopDraftSlot(author)), [fixing, author]);
@@ -127,6 +134,7 @@ function NewShopForm({ start, fixing, ownerId: author, forOrder }: { start: Shop
     [dirty, form, photo, place.point, start.key],
   );
   const autoDraft = useAutoDraft(slot, draft, dirty);
+  useWorkAtHand(state !== "filling" ? null : draft ?? undefined);
   const leaving = useLeaveGuard(state !== "saved" && dirty, undefined, autoDraft.sent);
 
   const create = async () => {

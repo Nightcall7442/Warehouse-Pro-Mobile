@@ -5,6 +5,7 @@ import { ask } from "../lib/ask";
 import { errorText } from "../lib/error-text";
 import { haptic } from "../lib/haptics";
 import { dropPhoto, keepPhoto } from "../lib/keep-photo";
+import { sayAllIsHere } from "../lib/last-place";
 import { forgetShot, rememberShot } from "../lib/lost-shot";
 import { ownerOrThrow } from "../lib/offline-guard";
 import { choosePhotos, takePhoto } from "../lib/pick-photo";
@@ -20,6 +21,7 @@ import { useAuthStore } from "../store/auth";
 import { notify } from "../store/toast";
 import { photoLostText, useVisitQueue, type ReportPhoto } from "../store/visit-queue";
 import { useAutoDraft } from "./useAutoDraft";
+import { useBroughtBack, useWorkAtHand } from "./useWorkAtHand";
 
 /** Больше снимков сервер в одном отчёте не примет. */
 export const PHOTOS_MAX = 20;
@@ -33,22 +35,26 @@ const PATIENCE_MS = 10_000;
  * в подвале торгового центра снимок пропадал, отчёт не уходил, и визит весь день
  * стоял несделанным. Теперь и снимок, и отчёт сперва ложатся на телефон, а
  * уходят сами (store/visit-queue); снимки едут, пока заполняют чек-лист.
+ *
+ * @param resume Телефон закрыл приложение из-под камеры: начатое продолжается без вопроса.
  */
-export function useVisitReport({ planId, shopId, shopName }: { planId: number; shopId: number; shopName?: string }) {
+export function useVisitReport({ planId, shopId, shopName, resume }: { planId: number; shopId: number; shopName?: string; resume?: boolean }) {
   const t = useT();
   const qc = useQueryClient();
   // Чей отчёт — решено при открытии: смена входа при открытом экране записала бы
   // чек-лист мерчандайзера А под ключ Б.
   const [userId] = useState(() => useAuthStore.getState().user?.id);
   const [slot] = useState(() => visitDraftSlot(userId, String(planId)));
-  const [checked, setChecked] = useState(false);
-  const [draft, setDraft] = useState<ReportDraft>(EMPTY_REPORT);
+  const was = useBroughtBack<ReportDraft>();
+  const [checked, setChecked] = useState(was !== null);
+  const [draft, setDraft] = useState<ReportDraft>(was ?? EMPTY_REPORT);
   /** saved — лежит на телефоне и уходит: терять при уходе с экрана уже нечего. */
   const [state, setState] = useState<"filling" | "sending" | "saved">("filling");
 
   const filled = isFilled(draft);
   const autoDraft = useAutoDraft(checked ? slot : null, filled ? draft : null, filled,
     () => notify.info(t("Отчёт не отправлен — сохранён черновиком. Откройте визит, чтобы продолжить.", "Hisobot yuborilmadi — qoralama sifatida saqlandi. Davom etish uchun tashrifni oching.")));
+  useWorkAtHand(state !== "filling" ? null : filled ? draft : undefined);
 
   // ── Снимки ────────────────────────────────────────────────────────────────
   const [loading, setLoading] = useState<ReadonlySet<string>>(() => new Set());
@@ -118,12 +124,20 @@ export function useVisitReport({ planId, shopId, shopName }: { planId: number; s
     const fill = (from: ReportDraft) => { setDraft(from); upload(from.photos); };
     void Promise.all([loadUserDraft<SavedReport>(slot), useVisitQueue.getState().load()]).then(([saved]) => {
       if (left) return;
+      // Телефон закрывал приложение: набранное уже на экране, снимкам — ехать дальше.
+      if (was) { if (slot) autoDraft.continued(slot); upload(was.photos); return; }
       setChecked(true);
       // Отчёт ещё ждёт отправки: дополнить его, а не заменить пустым.
       const queued = useVisitQueue.getState().actions.find(a => a.planId === planId && a.report && isHere(a, userId))?.report;
       const kept = reportFrom(saved ?? {});
       if (!isFilled(kept)) { if (queued) fill(reportFrom(queued)); return; }
 
+      const proceed = () => { if (slot) autoDraft.continued(slot); fill(kept); };
+      if (resume) {
+        proceed();
+        sayAllIsHere();
+        return;
+      }
       const marked = Object.keys(kept.present).length;
       const shots = kept.photos.length;
       ask(
@@ -137,7 +151,7 @@ export function useVisitReport({ planId, shopId, shopName }: { planId: number; s
             kept.photos.forEach(p => { if (!waiting.has(p.uri)) dropPhoto(p.uri); });
             if (queued) fill(reportFrom(queued));
           } },
-          { text: t("Продолжить", "Davom etish"), onPress: () => { if (slot) autoDraft.continued(slot); fill(kept); } },
+          { text: t("Продолжить", "Davom etish"), onPress: proceed },
         ],
       );
     });

@@ -61,8 +61,15 @@ async function writtenByCamera(since: number): Promise<string | undefined> {
   } catch { return undefined; }
 }
 
+/** Снимок один, а спрашивают двое — запуск (hooks/useLastPlace) и AutoSync: пока ищем, ответ у них общий. */
+let looking: Promise<Recovered | null> | null = null;
+
 /** Вернуть потерянный снимок туда, откуда его делали. Чужой не трогает: телефон мог сменить хозяина. */
-export async function recoverShot(userId: number): Promise<Recovered | null> {
+export function recoverShot(userId: number): Promise<Recovered | null> {
+  return (looking ??= lookFor(userId).finally(() => { looking = null; }));
+}
+
+async function lookFor(userId: number): Promise<Recovered | null> {
   if (Platform.OS !== "android") return null;
   try {
     const raw = await AsyncStorage.getItem(KEY);

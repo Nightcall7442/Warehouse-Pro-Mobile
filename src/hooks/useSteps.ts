@@ -7,9 +7,11 @@ import { useSwipeBack } from "./useSwipeBack";
  * Шаги внутри экрана складываются в след, как страницы: «назад» ведёт туда,
  * откуда пришли, а с первого шага — закрывает экран. Поиск пройденного шага
  * остаётся под следующим, поэтому клавиатуру он за собой не тянет.
+ *
+ * @param first С какого шага начать; весь след — если экран открывают там, где его закрыл телефон.
  */
-export function useSteps<T extends string>(first: () => T, leave: () => void) {
-  const [{ steps, dir }, setTrail] = useState<{ steps: T[]; dir: -1 | 0 | 1 }>(() => ({ steps: [first()], dir: 0 }));
+export function useSteps<T extends string>(first: () => T | T[], leave: () => void) {
+  const [{ steps, dir }, setTrail] = useState<{ steps: T[]; dir: -1 | 0 | 1 }>(() => ({ steps: [first()].flat() as T[], dir: 0 }));
   /** Шаг уже пройден — вернуться к нему, нет — встать дальше. */
   const go = useCallback((step: T) => afterKeyboard(() => setTrail(was => {
     const at = was.steps.indexOf(step);
