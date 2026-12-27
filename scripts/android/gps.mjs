@@ -31,6 +31,8 @@ const ALWAYS = /allow_always_radio_button$/;
 export async function openGps() {
   for (let i = 0; i < 4; i++) {
     const ui = await screen(1500);
+    // Отсюда приложение и закрыли — здесь оно и открылось.
+    if (ui.some(byId("gps-track"))) return ui;
     const tile = ui.find(n => n.press && n.pkg === APP && n.w < width * 0.6 && (n.desc === "GPS" || n.words.includes("GPS")));
     if (tile) { press(tile); return screen(1500); }
     shell(`input swipe ${width / 2} ${Math.round(height * 0.7)} ${width / 2} ${Math.round(height * 0.35)} 300`);

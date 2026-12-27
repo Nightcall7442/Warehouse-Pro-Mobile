@@ -187,6 +187,16 @@ export async function again() {
   await start();
 }
 
+/** Телефону не хватило памяти — он закрывает приложение, которого не видно. */
+export async function phoneCloses() {
+  const was = shell(`pidof ${APP}`).trim();
+  shell(`am kill ${APP}`);
+  await sleep(1000);
+  if (shell(`pidof ${APP}`).trim() === was) shell(`su 0 kill -9 ${was}`);
+  await sleep(1000);
+  if (shell(`pidof ${APP}`).trim() === was) throw new Error("приложение не закрылось — проверять нечего");
+}
+
 /**
  * Что у телефона внутри, когда приложение не отвечает. Дерево uiautomator
  * молчит о прозрачном и уехавшем за край, а оно и ловит нажатия; потоки

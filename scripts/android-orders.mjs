@@ -13,20 +13,18 @@
  *
  * Последний путь — тот, на котором заказ теряли вместе с магазином: фото новой
  * точки снимает камера телефона, и телефон с малой памятью закрывает приложение,
- * пока человек снимает.
+ * пока человек снимает. Вернуться он обязан в ту же анкету, а под ней — тот же заказ.
  *
  *   node scripts/android-orders.mjs agent|ceo <папка для снимков>
  *
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
-import { came, job, openCamera, openTab } from "./android/day.mjs";
-import { again, alive, APP, back, byId, finish, front, height, hideKeyboard, keyboard, name, orphan, phoneKeyboard, press, pressOver, pressRow, reach, ROLE, roll, say, says, screen, see, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
+import { came, inView, job, number, openCamera, openTab, SHOP } from "./android/day.mjs";
+import { again, alive, APP, back, byId, finish, front, hideKeyboard, keyboard, name, orphan, phoneCloses, phoneKeyboard, press, pressOver, pressRow, reach, ROLE, roll, say, says, screen, see, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
 import { me, newOrders, sql } from "./android/server.mjs";
 
-const SHOP = byId(/^order-shop-\d+$/);
 /** Что за магазином: товары, а набрали в каталоге — сразу проверка. */
 const NEXT = byId(/^(picker-search|order-submit)$/);
-const number = n => n.id.match(/\d+/)[0];
 /** Кому директор отдаёт продажу. */
 const [[agent, agentName]] = sql("SELECT id, name FROM users WHERE email = 'agent-urgench@demo-uz.uz'");
 let taken = 0;
@@ -49,9 +47,6 @@ async function fresh() {
   press(asked);
   stuck = false;
 }
-
-/** Строки на виду: верхнюю наполовину закрывает заголовок, и касание достаётся ему. */
-const inView = rows => rows.filter(n => n.top > height * 0.3 && n.y < height * 0.85);
 
 /** Магазин по счёту. Место уточняется уже на экране, и строки меняются местами — ждём, пока встанут. */
 async function pickShop(nth) {
@@ -166,12 +161,7 @@ async function createShop(what, title) {
 async function die(camera) {
   await sleep(2500);
   shot([camera ? "камера открыта" : "камера упала"]);
-  const was = shell(`pidof ${APP}`).trim();
-  shell(`am kill ${APP}`);
-  await sleep(1000);
-  if (shell(`pidof ${APP}`).trim() === was) shell(`su 0 kill -9 ${was}`);
-  await sleep(1000);
-  if (shell(`pidof ${APP}`).trim() === was) throw new Error("приложение не закрылось — проверять нечего");
+  await phoneCloses();
   say(`  приложение закрыто, ${camera ? "камера на экране" : "на экране рабочий стол"}`);
 }
 
@@ -242,6 +232,22 @@ if (first) {
     await confirm("заказ на новую точку", id);
   });
 
+  await job("заказ, магазин найден поиском", async () => {
+    const title = "NovayaTochka1", [[id] = []] = shops(title);
+    if (!id) throw new Error("магазина нет: искать нечего");
+    await openTab("Заказы");
+    await tap("Новый заказ", byId("orders-new"));
+    if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
+    await fresh();
+    clean = false;
+    await type("поиск магазина", "order-shop-search", title);
+    await tap(title, byId(`order-shop-${id}`), 30);
+    if (!(await see(byId(/^add-\d+$/), 30))) throw new Error("на экране нет «товар»");
+    await orphan(["заказ, магазин найден поиском", "товары"]);
+    await pickGoods();
+    await confirm("заказ, магазин найден поиском", id);
+  });
+
   await job("новая точка с фото, приложение закрыто из-под камеры", async () => {
     const title = "NovayaTochka2";
     await openTab("Заказы");
@@ -257,8 +263,8 @@ if (first) {
       return;
     }
     await again();
-    const form = await see(byId("shop-name"), 60);
-    if (form?.text !== title) {
+    const same = (await see(byId("shop-name"), 60))?.text === title;
+    if (!same) {
       trouble("анкета не открылась сама", ["камера"], (await screen()).map(n => n.text).filter(Boolean).join("\n"));
       await openTab("Магазины");
       await tap("Новый магазин", n => n.desc === "Новый магазин");
@@ -268,12 +274,12 @@ if (first) {
     const { id, photo } = await createShop("новая точка с фото", title);
     // Без снимка — тоже проверка: анкета обязана пережить и камеру, из которой вышли ни с чем.
     if (snapped && !photo) trouble("снимок не дошёл до сервера", ["камера"], title);
-    await openTab("Заказы");
-    await tap("Новый заказ", byId("orders-new"));
-    await type("поиск магазина", "order-shop-search", title);
-    await tap(title, byId(`order-shop-${id}`), 30);
-    if (!(await see(byId(/^add-\d+$/), 30))) throw new Error("на экране нет «товар»");
-    await orphan(["заказ на точку с фото", "товары"]);
+    // Заказ, из которого заводили точку, цел и уже на неё. Анкету открывали заново — его больше нет.
+    if (!same) {
+      await openTab("Заказы");
+      await tap("Новый заказ", byId("orders-new"));
+      await tap(title, byId(`order-shop-${id}`), 30);
+    }
     await pickGoods();
     await confirm("заказ на точку с фото", id);
   });

@@ -16,7 +16,7 @@
  * порту 3100 (adb reverse tcp:3100 tcp:3100). Поднимает всё это
  * .github/workflows/android.yml.
  */
-import { APP, back, fell, finish, height, hideKeyboard, isField, keyboard, keyboardTop, kind, layers, name, orphan, ours, place, press, ROLE, say, screen, shell, shot, signIn, sleep, start, tabsOf, troubles, uncover, width, words } from "./android/phone.mjs";
+import { APP, back, fell, finish, front, height, hideKeyboard, isField, keyboard, keyboardTop, kind, layers, name, orphan, ours, place, press, ROLE, say, screen, shell, shot, signIn, sleep, start, tabsOf, troubles, uncover, width, words } from "./android/phone.mjs";
 
 const until = Date.now() + Number(process.env.MINUTES ?? 24) * 60_000;
 /** Сколько кнопок нажать на экране: вкладка, открытый с неё экран, экран с него. */
@@ -111,7 +111,13 @@ async function look(path, depth, known, stop) {
 /** Открыть вкладку по счёту. Ушли глубоко и не вернулись — с начала: вход уже сохранён. */
 async function openTab(i) {
   let bar = tabsOf(await uncover(await screen(500)));
-  if (bar.length < 3) { shell(`am force-stop ${APP}`); await start(); bar = tabsOf(await screen(2500)); }
+  if (bar.length < 3) {
+    // Закрытое из-под чужого приложения открылось бы на той же странице, закрытое на экране — на «Главной».
+    if (front() !== APP) await start();
+    shell(`am force-stop ${APP}`);
+    await start();
+    bar = tabsOf(await screen(2500));
+  }
   if (bar[i]) press(bar[i]);
   return bar[i] ? name(bar[i]) : null;
 }

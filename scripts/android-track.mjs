@@ -16,7 +16,7 @@
  * DATABASE_URL — точки считаются там, где их увидит руководитель.
  */
 import { go, openGps, road, sleepScreen, turnOn, wakeScreen } from "./android/gps.mjs";
-import { APP, fell, finish, height, keep, say, screen, shell, shot, signIn, sleep, start, trouble, width } from "./android/phone.mjs";
+import { APP, byId, fell, finish, height, keep, say, screen, see, shell, shot, signIn, sleep, start, trouble, width } from "./android/phone.mjs";
 import { connect, me, sql } from "./android/server.mjs";
 
 /** Обещано «в пути — раз в две минуты»; столько молчать уже нельзя. */
@@ -107,6 +107,8 @@ if (first) {
 
     await wakeScreen();
     await start();
+    // Окно убрали, а код жив: открыться обязано на той же странице, с которой ушли.
+    if (!(await see(byId("gps-track"), 40))) trouble("открылось не там, откуда ушли", ["слежение", "смахнули из недавних"], (await screen()).map(n => n.text).filter(Boolean).join("\n"));
     const ui = await openGps();
     shot(["вернулись", "GPS"]);
     say(`На экране: ${ui.map(n => n.text).filter(t => /Слежение|Последняя|Не отправлено|\d\d:\d\d/.test(t)).join(" | ")}`);

@@ -17,7 +17,8 @@
  * Wi-Fi, и без навигатора он стоял бы для них на месте, сколько бы ни проехал.
  *
  * И работать такое приложение обязано, как любое другое: окно в нём приходит к коду,
- * который уже давно живёт без окна, — поэтому тут же берём заказ и открываем камеру.
+ * который уже давно живёт без окна, — поэтому тут же берём заказ и открываем камеру. А
+ * открыться — там, где его закрыли: место при этом читает код, начавшийся без окна.
  *
  *   node scripts/android-revive.mjs agent <папка для снимков>
  *
@@ -56,15 +57,18 @@ async function follows(what) {
   else say(`  точка через ${took.toFixed(1)} мин`);
 }
 
-/** Открыть и увидеть вкладки: код, запущенный без окна, обязан показать и экран. */
-async function opens(what) {
+/** Открыть и увидеть страницу, на которой закрыли: код, запущенный без окна, обязан показать и экран. */
+async function opens(what, page) {
   await wakeScreen();
   await start();
-  if (!(await opened(60))) throw new Error("приложение не открылось");
+  const there = await see(byId(page), 60);
   shot([what]);
+  if (there) return;
+  if (!(await opened(5))) throw new Error("приложение не открылось");
+  trouble("открылось не там, где закрыли", [what], (await screen()).map(n => n.text).filter(Boolean).join("\n"));
 }
 
-/** Заказ — до базы, камера — туда и обратно. */
+/** Заказ — до базы, камера — туда и обратно. Кончается на анкете нового магазина. */
 async function works(what) {
   const had = newOrders().length;
   await order(what, new Set());
@@ -144,7 +148,7 @@ if (await signIn()) {
     await job("точка подняла код, а открыли позже", async () => {
       revive("открыли позже");
       await sleep(20_000);
-      await opens("открыли позже");
+      await opens("открыли позже", "gps-track");
       await works("открыли позже");
       await follows("открыли позже");
     });
@@ -154,7 +158,7 @@ if (await signIn()) {
         // Экран уже горит: человек достал телефон раньше, чем нажал на значок.
         await wakeScreen();
         revive(what, after);
-        await opens(what);
+        await opens(what, "shop-name");
         await follows(what);
       });
     }
