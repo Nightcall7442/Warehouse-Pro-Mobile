@@ -104,6 +104,20 @@ describe("кто сколько сделал", () => {
     await open();
     expect(screen.getByTestId("norm-set-6")).toBeTruthy();
     expect(screen.queryByTestId("norm-set-5")).toBeNull();
+    expect(screen.queryByTestId("norms-people-lost")).toBeNull();
+  });
+
+  it("сотрудники не загрузились — сказано, а не «норма есть у всех»; «Повторить» спрашивает снова", async () => {
+    api.getVisitors.mockRejectedValue(offline());
+    await open();
+    expect(screen.getByTestId("norm-5")).toBeTruthy();
+    const lost = screen.getByTestId("norms-people-lost");
+    expect(lost.textContent).toContain("Сотрудники не загрузились");
+    api.getVisitors.mockResolvedValue(VISITORS);
+    fireEvent.click(screen.getByLabelText("Повторить"));
+    await settle();
+    expect(screen.queryByTestId("norms-people-lost")).toBeNull();
+    expect(screen.getByTestId("norm-set-6")).toBeTruthy();
   });
 });
 
