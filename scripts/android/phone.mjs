@@ -344,20 +344,26 @@ export async function settled(find) {
 /**
  * Нажать одну из строк списка (all), когда они встали, и дождаться того, что за ней
  * (next). Строки переставились в тот же миг — приложение такое касание не засчитывает,
- * и человек нажимает ещё раз. А стояли на месте, и ничего не открылось — беда: люди
- * так и говорили, «не нажимается».
+ * и человек нажимает ещё раз; своя уехала с экрана — на другую. А стояли на месте, и
+ * ничего не открылось — беда: люди так и говорили, «не нажимается».
  */
 export async function pressRow(what, all, next, choose = rows => rows[0]) {
-  const where = rows => rows.map(n => `${n.id} ${n.y}`).join();
-  let row = null;
+  const spots = rows => rows.map(n => `${n.id} ${n.y}`), where = rows => spots(rows).join();
+  let row = null, before = [];
   for (let i = 0; i < 3; i++) {
     const rows = await settled(all);
-    const now = row ? rows.find(n => n.id === row.id) : choose(rows);
+    // Соседи на прежних местах, а своей нет — её убрало само касание: брать другую нельзя.
+    const stood = spots(rows).some(s => before.includes(s));
+    const now = (row && rows.find(n => n.id === row.id)) ?? (stood ? null : choose(rows));
     if (!now) break;
     row = now;
+    before = spots(rows);
     press(row);
     if (await see(next, 15)) return row;
-    const moved = where((await screen()).filter(all)) !== where(rows);
+    const left = (await screen()).filter(all);
+    // Списка на экране уже нет — касание засчитано, а то, что за ним, ещё открывается.
+    if (left.length === 0 && await see(next, 15)) return row;
+    const moved = where(left) !== where(rows);
     say(`  ? «${what}»: ${moved ? "строки переставились" : "касание не сработало"}, нажимаем ещё раз`);
     if (!moved) trouble("касание по строке не сработало", [what], where(rows));
   }
