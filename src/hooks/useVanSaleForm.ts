@@ -21,8 +21,11 @@ import { useDebounce } from "./useDebounce";
 import { useLeaveGuard } from "./useLeaveGuard";
 import { useSteps } from "./useSteps";
 import { useVanSale } from "./useVanSale";
+import { useBroughtBack, useWorkAtHand } from "./useWorkAtHand";
 
 export type SellStep = "shop" | "goods" | "money";
+
+interface SaleAtHand { shop: VanShop | null; lines: CartLine[]; money: VanMoney; steps: SellStep[] }
 
 /** Обычная продажа — вся сумма наличными. */
 const USUAL: VanMoney = { given: "full", sum: "", way: "cash" };
@@ -38,10 +41,11 @@ export function useVanSaleForm(vanId: number) {
   const t = useT();
   const router = useRouter();
   const close = useCloseScreen();
-  const { steps, dir, go, back } = useSteps<SellStep>(() => "shop", () => router.back());
-  const [shop, setShop] = useState<VanShop | null>(null);
-  const [raw, setRaw] = useState<CartLine[]>([]);
-  const [form, setForm] = useState<VanMoney>(USUAL);
+  const was = useBroughtBack<SaleAtHand>();
+  const { steps, dir, go, back } = useSteps<SellStep>(() => was?.steps ?? "shop", () => router.back());
+  const [shop, setShop] = useState<VanShop | null>(was?.shop ?? null);
+  const [raw, setRaw] = useState<CartLine[]>(was?.lines ?? []);
+  const [form, setForm] = useState<VanMoney>(was?.money ?? USUAL);
   const set = useCallback((change: Partial<VanMoney>) => setForm(was => ({ ...was, ...change })), []);
 
   const day = useQuery({ queryKey: ["van", "day", vanId], queryFn: () => getVanDay(vanId), enabled: vanId > 0, retry: false, refetchOnMount: "always" });
@@ -102,10 +106,13 @@ export function useVanSaleForm(vanId: number) {
 
   const { selling, sell } = useVanSale();
   const leave = useLeaveGuard(raw.length > 0, { title: t("Продажа не закончена", "Sotuv tugallanmagan"), text: t("Набранный товар не сохранится.", "Tanlangan tovar saqlanmaydi.") });
+  /** Продажа записана: страница закрывается, вернись она — продали бы второй раз. */
+  const [sold, setSold] = useState(false);
+  useWorkAtHand(selling || sold ? null : raw.length > 0 || steps.length > 1 ? { shop, lines: raw, money: form, steps } satisfies SaleAtHand : undefined);
   const ready = shop !== null && total !== null && !quote.isFetching && problem === null;
   const submit = async () => {
     if (!ready || selling) return;
-    if (await sell({ vanId, shop: { id: shop.id, name: shop.name }, items, method: money.method, paid: money.paid, total })) { leave(); close(); return; }
+    if (await sell({ vanId, shop: { id: shop.id, name: shop.name }, items, method: money.method, paid: money.paid, total })) { setSold(true); leave(); close(); return; }
     // Отказ бывает из-за цены или остатка — показать нынешние.
     void day.refetch();
     void each.refetch();

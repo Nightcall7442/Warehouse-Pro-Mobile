@@ -1,9 +1,10 @@
 /**
  * Дела человека на настоящем телефоне: общее у рабочего дня агента
  * (android-work.mjs), рейса курьера (android-courier.mjs), новой версии
- * (android-selfupdate.mjs) и приложения, закрытого телефоном (android-revive.mjs).
+ * (android-selfupdate.mjs) и приложения, закрытого телефоном (android-revive.mjs,
+ * android-return.mjs).
  */
-import { APP, back, byId, fell, front, name, press, pressRow, reach, say, says, screen, see, settled, shell, shot, sleep, start, tabsOf, tap, trouble } from "./phone.mjs";
+import { APP, back, byId, fell, front, height, name, press, pressRow, reach, say, says, screen, see, settled, shell, shot, sleep, start, tabsOf, tap, trouble } from "./phone.mjs";
 
 /** Пока приложение открыто, накопленное пробует уйти раз в полминуты, потом в минуту, в две. */
 export const PATIENT_S = 150;
@@ -51,15 +52,28 @@ export async function openTab(title, tries = 20) {
   throw new Error(`на экране нет вкладки «${title}»`);
 }
 
-const SHOP = byId(/^order-shop-\d+$/), GOODS = byId(/^(like-last-time|add-\d+)$/);
-const number = n => n.id.match(/\d+/)[0];
+export const SHOP = byId(/^order-shop-\d+$/);
+const GOODS = byId(/^(like-last-time|add-\d+)$/);
+export const number = n => n.id.match(/\d+/)[0];
+/** Строки на виду: верхнюю наполовину закрывает заголовок, и касание достаётся ему. */
+export const inView = rows => rows.filter(n => n.top > height * 0.3 && n.y < height * 0.85);
+
+/**
+ * Магазины встали по близости: в строке видно, сколько до неё. Место находится уже после
+ * списка, и строки меняются местами, а обход смотрит на экран раз в три секунды и нажимал
+ * туда, где магазин только что был, — заказ доставался соседу. Человек перестановку видит.
+ */
+const AWAY = /(^|[\s,])\d+(,\d)?\s(м|км|m|km)(?=[\s,]|$)/;
+export async function placed(rows) {
+  if (!(await see(n => rows(n) && [n.desc, ...n.words].some(w => AWAY.test(w)), 45))) say("  ? место не нашлось, магазины стоят по именам");
+}
 
 /** Заказ со вкладки «Заказы» — в магазин, которого нет в busy: взятый туда же и попадёт. */
 export async function order(what, busy) {
   await openTab("Заказы");
   await tap("Новый заказ", byId("orders-new"));
   if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
-  await settled(SHOP);
+  await placed(SHOP);
   const free = await reach("магазин не из плана", n => SHOP(n) && !busy.has(number(n)));
   const [shop] = await settled(byId(free.id));
   if (!shop) throw new Error("магазин уехал с экрана");

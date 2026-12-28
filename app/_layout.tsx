@@ -37,6 +37,7 @@ import { Typography } from "../src/theme";
 import { useThemeColors, useThemeStore } from "../src/store/theme";
 import { useBrandingStore } from "../src/store/branding";
 import { AutoSync } from "../src/components/AutoSync";
+import { DrawAgain } from "../src/components/DrawAgain";
 import { ToastHost } from "../src/components/Toast";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { OfflineBanner } from "../src/components/OfflineBanner";
@@ -48,9 +49,11 @@ import { EngineLocator } from "../src/components/gps/EngineLocator";
 import { usePushNotifications } from "../src/hooks/usePushNotifications";
 import { useAutoLock } from "../src/hooks/useAutoLock";
 import { CONTENT_MAX } from "../src/hooks/useContentWidth";
+import { useLastPlace } from "../src/hooks/useLastPlace";
 import { useSessionCheck } from "../src/hooks/useSessionCheck";
 import { useSplash } from "../src/hooks/useSplash";
 import { useVisitReminders } from "../src/hooks/useVisitReminders";
+import { PageKey } from "../src/hooks/useWorkAtHand";
 import { lookIfDue } from "../src/lib/app-update";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -147,6 +150,9 @@ const RISE = { headerShown: false, presentation: "modal", animation: Platform.OS
 /** Поиск на странице, поверх которой открыли другую, оставлял клавиатуру на ней: страница лежит под новой целиком. */
 const LEFT = { blur: () => Keyboard.dismiss(), beforeRemove: () => Keyboard.dismiss() };
 
+/** Страница знает свой номер: под ним лежит набранное на ней (hooks/useWorkAtHand). */
+const numbered = ({ route, children }: { route: { key: string }; children: React.ReactElement }) => <PageKey value={route.key}>{children}</PageKey>;
+
 /**
  * Пока открыта шторка, экран под ней не читается вслух и не ловит фокус.
  *
@@ -184,12 +190,13 @@ export default function RootLayout() {
     void useShopQueue.getState().load();
   }, []);
 
+  const placed = useLastPlace();
   /*
     Заставка стоит, пока неизвестно, кто вошёл, на каком языке и в какой теме:
     иначе вслед за ней мелькали пустая страница, экран входа и чужие цвета. Шрифт
     не загрузился — открываемся системным: раньше заставка не уходила никогда.
   */
-  const ready = (fontsLoaded || fontsFailed != null) && dressed && known;
+  const ready = (fontsLoaded || fontsFailed != null) && dressed && known && placed;
   useSplash(ready);
   if (!ready) return null;
 
@@ -199,6 +206,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <Signed>
             <AutoSync />
+            <DrawAgain />
             <EngineLocator />
             <StatusBar style={isDark ? "light" : "dark"} />
             <OfflineBanner>
@@ -206,6 +214,7 @@ export default function RootLayout() {
             <View style={{ flex: 1, width: "100%", maxWidth: CONTENT_MAX, alignSelf: "center" }}>
             <Stack
               screenListeners={LEFT}
+              screenLayout={numbered}
               screenOptions={{
                 headerStyle: { backgroundColor: colors.bg.secondary },
                 headerTintColor: colors.text.primary,

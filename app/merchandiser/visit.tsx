@@ -45,12 +45,12 @@ const NONE: Product[] = [];
 const productKey = (p: Product) => String(p.id);
 
 export default function MerchandiserVisitScreen() {
-  const { planId, shopId, shopName } = useLocalSearchParams<{ planId: string; shopId: string; shopName: string }>();
+  const { planId, shopId, shopName, resume } = useLocalSearchParams<{ planId: string; shopId: string; shopName: string; resume?: string }>();
   const colors = useThemeColors();
   const t = useT();
   const close = useCloseScreen();
   const { y, onScroll } = useScrollBar();
-  const { draft, change, loading, shoot, choose, removePhoto, send, busy } = useVisitReport({ planId: Number(planId), shopId: Number(shopId), shopName });
+  const { draft, change, loading, shoot, choose, removePhoto, send, busy } = useVisitReport({ planId: Number(planId), shopId: Number(shopId), shopName, resume: resume !== undefined });
   const { present, prices, promos, photos, competitorNotes } = draft;
 
   const { data: live, isError, error, refetch, isFetching } = useQuery({ queryKey: ["products"], queryFn: () => getProducts() });

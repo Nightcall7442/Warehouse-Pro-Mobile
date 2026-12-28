@@ -6,6 +6,7 @@ import { clampQty, parseAmount } from "../lib/order-money";
 import { useCloseScreen } from "./useCloseScreen";
 import { useDeliveryMark } from "./useDeliveryMark";
 import { useLeaveGuard } from "./useLeaveGuard";
+import { useBroughtBack, useWorkAtHand } from "./useWorkAtHand";
 
 type Draft = Omit<HandoverForm, "way"> & { way: PayWay | null };
 
@@ -28,13 +29,17 @@ export function useHandoverForm(order: Handover, back: boolean): HandoverState {
   const { complete, busy } = useDeliveryMark();
   const sending = busy.has(order.id);
   const [first] = useState<Draft>(() => ({ ...EMPTY, taken: back ? "part" : "all" }));
-  const [draft, setDraft] = useState(first);
+  const was = useBroughtBack<Draft>();
+  const [draft, setDraft] = useState(was ?? first);
+  /** Отметка записана: страница закрывается, второй раз сдавать нечего. */
+  const [handed, setHanded] = useState(false);
   // Способ, о котором договорились, приходит вместе с заказом — а тот бывает позже экрана.
   const form = useMemo((): HandoverForm => ({ ...draft, way: draft.way ?? agreedWay(order) }), [draft, order]);
   const summary = useMemo(() => summaryOf(order, form), [order, form]);
 
   const typed = draft.taken !== first.taken || draft.given !== null || Boolean(draft.due || draft.reason || draft.notes.trim()) || Object.values(draft.returned).some(v => parseAmount(v) > 0);
   const leave = useLeaveGuard(typed && !sending);
+  useWorkAtHand(sending || handed ? null : typed ? draft : undefined);
 
   const set = (change: Partial<HandoverForm>) => setDraft(prev => ({ ...prev, ...change }));
   const putBack = (itemId: number, text: (was: string | undefined) => string) => setDraft(prev => ({ ...prev, returned: { ...prev.returned, [itemId]: text(prev.returned[itemId]) } }));
@@ -44,6 +49,7 @@ export function useHandoverForm(order: Handover, back: boolean): HandoverState {
     const done = summary.refused ? tt("Записано: вернули всё", "Yozildi: hammasi qaytdi") : form.taken === "part" ? tt("Доставлено, часть вернули", "Yetkazildi, bir qismi qaytdi") : tt("Доставлено!", "Yetkazildi!");
     // Закрытый экран курьер прочитал бы как «всё в порядке».
     if (!await complete(order, handoverInput(order, form), done)) return;
+    setHanded(true);
     leave();
     close();
   };

@@ -18,7 +18,7 @@ import { useThemeColors } from "../../src/store/theme";
 export default function NewOrderScreen() {
   const colors = useThemeColors();
   const order = useNewOrder();
-  const { steps, dir, shop, pickShop, back } = order;
+  const { steps, dir, shop, pickShop, addShop, adding, back } = order;
   return (
     // Комментарий и поиск не должны прятаться под клавиатурой.
     <KeyboardSpace style={{ backgroundColor: colors.bg.primary }}>
@@ -27,7 +27,7 @@ export default function NewOrderScreen() {
           const top = i === steps.length - 1;
           return (
             <StepLayer key={step} testID={`order-${step}`} top={top} dir={dir}>
-              {step === "shop" ? <ShopStep picked={shop?.id} onPick={pickShop} onBack={back} />
+              {step === "shop" ? <ShopStep picked={shop?.id} adding={adding} onPick={pickShop} onAdd={addShop} onBack={back} />
                 : step === "goods" ? <GoodsStep order={order} top={top} />
                 : <CheckStep order={order} />}
             </StepLayer>

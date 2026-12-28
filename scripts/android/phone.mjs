@@ -128,10 +128,12 @@ export function shot(path) {
  * Не сползло ли окно. Телефон занят, приложение не успевает убрать заставку, и
  * Android убирает её сам, а своё движение иногда бросает на полпути: всё стоит
  * ниже на 20 dp, и нажатия приходятся мимо. Видно это по чёрной полосе сверху
- * и по неснятой «привязке» движения.
+ * и по движению, с которого не снято само окно. В списке слоёв искать нельзя: там
+ * остаток движения живёт и без окна, и обход закрывал исправное приложение.
  */
 function slipped() {
-  const signs = /starting_reveal/.test(shell("dumpsys SurfaceFlinger --list")) ? ["движение заставки не закончено"] : [];
+  const own = shell("dumpsys window windows").split(/\n(?=\s*Window #\d+ )/).filter(w => w.trim().split("\n", 1)[0].includes(` ${APP}/`));
+  const signs = own.some(w => w.includes("mAnimationType=starting_reveal")) ? ["движение заставки не закончено"] : [];
   try {
     const wide = adb("exec-out", "screencap | head -c 16").readUInt32LE(0);
     const rows = adb("exec-out", `screencap | head -c ${16 + wide * 4 * 90}`).subarray(16);
@@ -164,7 +166,8 @@ export const start = async () => {
   for (let go = 1; go <= 3; go++) {
     starts++;
     shell(`am start -n ${APP}/.MainActivity`);
-    if (await landed()) break;
+    // После третьего раза оставляем как есть: закрытое отсюда никто бы уже не открыл.
+    if ((await landed()) || go === 3) break;
     // Свернуть и вернуться — слежение при этом живо; не помогло — закрываем совсем.
     shell(go === 1 ? "input keyevent 3" : `am force-stop ${APP}`);
     await sleep(1500);
@@ -175,16 +178,46 @@ export const start = async () => {
 /** Чьё окно сверху: у чужого приложения — камеры, карты — и дерево экрана своё. */
 export const front = () => (shell("dumpsys activity activities").match(/ResumedActivity[:=] ?ActivityRecord\{\S+ u\d+ ([\w.]+)\//) ?? [])[1] ?? "";
 
-/** Приложение закрыл и открыл сам телефон (вернулся из камеры). Окно у него новое и сползти может, как при запуске. */
+/**
+ * Журнал падений, если в нём мы: Java подписывается «Process: …», движок и
+ * библиотеки — «>>> … <<<». Камера эмулятора падает и сама — это не наша беда.
+ */
+const crashed = () => {
+  const log = shell("logcat -d -b crash -v brief -t 200").trim();
+  return log.includes(`Process: ${APP},`) || log.includes(`>>> ${APP} <<<`) ? log : "";
+};
+
+/**
+ * Приложение закрыл и открыл сам телефон (вернулся из камеры). Окно у него новое и
+ * сползти может, как при запуске. false — упало, едва открывшись: после падения оно
+ * открывается на «Главной» нарочно, и ждать от него прежнего места нельзя.
+ */
 export async function again() {
   const returned = () => front() === APP && (pid = shell(`pidof ${APP}`).trim());
   for (let i = 0; i < 20 && !returned(); i++) await sleep(1000);
-  // Упала сама камера — телефон остаётся на рабочем столе, и приложение открывает человек.
-  if (!returned()) { say("  ? телефон сам не вернулся, открываем приложение"); return start(); }
-  if (await landed()) return;
+  if (!returned()) {
+    // Упала камера или упали мы — телефон в обоих случаях остаётся на рабочем столе, и приложение открывает человек.
+    const log = crashed();
+    if (log) { trouble("приложение упало, открываясь после камеры", ["камера"], log); shell("logcat -b crash -c"); }
+    else say("  ? телефон сам не вернулся, открываем приложение");
+    await start();
+    return !log;
+  }
+  if (await landed()) return true;
   shell("input keyevent 3");
   await sleep(1500);
   await start();
+  return true;
+}
+
+/** Телефону не хватило памяти — он закрывает приложение, которого не видно. */
+export async function phoneCloses() {
+  const was = shell(`pidof ${APP}`).trim();
+  shell(`am kill ${APP}`);
+  await sleep(1000);
+  if (shell(`pidof ${APP}`).trim() === was) shell(`su 0 kill -9 ${was}`);
+  await sleep(1000);
+  if (shell(`pidof ${APP}`).trim() === was) throw new Error("приложение не закрылось — проверять нечего");
 }
 
 /**
@@ -451,9 +484,12 @@ export async function signIn() {
   return null;
 }
 
-/** Итог последней строкой и код выхода: беды — красный прогон. */
-export function finish(passed) {
+/** Итог последней строкой и код выхода: беды — красный прогон. mayFall — роняли нарочно. */
+export function finish(passed, mayFall = false) {
   console.log("::endgroup::");
+  // Упало, пока обход смотрел в другую сторону: на экране следа нет, а человек это увидел бы.
+  const log = mayFall ? "" : crashed();
+  if (log) trouble("приложение падало, и обход этого не заметил", ["итог"], log);
   say(`Роль ${ROLE}: экранов снято ${shots}, нажатий ${steps}, бед ${troubles.length}`);
   say(`Открывали ${starts} раз; заставку убирал сам Android: ${late.size}; окно сползало: ${slips}`);
   for (const t of troubles) say(`  - ${t}`);

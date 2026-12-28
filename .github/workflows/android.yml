@@ -10,7 +10,8 @@
 # закрывает приложение (scripts/android-work.mjs), едет с включённым слежением и
 # телефоном в кармане (scripts/android-track.mjs), едет с навигатором, когда телефон
 # закрыл приложение сам, и открывает его (scripts/android-revive.mjs), а курьер
-# сдаёт заказ с деньгами без связи (scripts/android-courier.mjs). Карту «Слежения»
+# сдаёт заказ с деньгами без связи (scripts/android-courier.mjs). Звонок посреди
+# заказа и сдачи возвращает на то же место (scripts/android-return.mjs). Карту «Слежения»
 # открывают раз за разом «с холода» (scripts/android-map.mjs). Поверх прежней
 # версии с неотправленным заказом новая ставится в scripts/android-update.mjs, а
 # сама приезжает — и возвращает прежнюю, если сломана, — в
@@ -128,6 +129,10 @@ jobs:
           - { check: orders, role: ceo, phone: usual }
           - { check: orders, role: ceo, phone: latest }
           - { check: orders, role: ceo, phone: twelve }
+          - { check: return, role: agent, phone: usual }
+          - { check: return, role: agent, phone: old }
+          - { check: return, role: agent, phone: latest }
+          - { check: return, role: courier, phone: usual }
           - { check: work, role: agent, phone: usual }
           - { check: track, role: agent, phone: usual }
           - { check: revive, role: agent, phone: usual }
@@ -244,6 +249,10 @@ jobs:
           # Настройку система перечитывает только со сменой оформления.
           adb shell settings put global hide_error_dialogs 1
           adb shell cmd uimode night yes || true; sleep 2; adb shell cmd uimode night no || true
+          # Один запуск приложения из 128 Android 14+ ведёт с проверкой памяти. На процессоре
+          # эмулятора от неё падает сам движок JavaScript (Hermes, №1873; на arm, то есть на
+          # телефонах, — нет): приложение закрылось, едва вернувшись из камеры.
+          adb shell su 0 setprop libc.debug.gwp_asan.process_sampling.app_default 0 || true
           adb shell input keyevent 82
           adb emu geo fix 69.2401 41.2995
           adb reverse tcp:3100 tcp:3100
