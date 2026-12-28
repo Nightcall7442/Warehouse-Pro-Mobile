@@ -1,0 +1,38 @@
+  клавиатура: с 1006 из 1600
+Bosh sahifa
+Do'konlar
+Katalog
+Buyurtmalar
+Profil
+Bosh sahifa
+Bosh sahifa → Bildirishnomalar: 1
+Bosh sahifa → Bildirishnomalar: 1 → Orqaga
+Bosh sahifa → GPS
+Bosh sahifa → , Файз Продукт, 00:49 · Беруний кўчаси, 41, Tashrif
+Bosh sahifa → , Файз Продукт, 00:49 · Беруний кўчаси, 41, Tashrif → Sizning ulushingiz, 320 000
+Bosh sahifa → , Гулистон do'koni, 01:49 · Тинчлик кўчаси, 17, Tashrif
+Do'konlar
+Do'konlar → Yangi do'kon
+Do'konlar → Yangi buyurtma: Кўпчilik Market
+Do'konlar → Yangi buyurtma: Файз Продукт
+Do'konlar → Yangi buyurtma: Бешмерган Савдо
+Do'konlar → Yangi buyurtma: Файз Продукт
+Do'konlar → Yangi buyurtma: Умид Мағозин
+Katalog
+Katalog → Shtrix-kodni skanerlash
+Katalog → Лаваш тонкий 400г
+Katalog → Лаваш тонкий 400г → Rasmiylashtirish · 1 ta
+Katalog → 5 000 so'm · 8 dona
+Buyurtmalar
+Buyurtmalar → Навруз Савдо, 04:41 · ORD-01076, 1 237 300 so'm, Bekor qilin
+Buyurtmalar → Кўпчilik Market, 05:46 · ORD-01090, 1 631 600 so'm, Qaytaril
+Buyurtmalar → Гулистон do'koni, 06:45 · ORD-01139, 1 352 000 so'm, Bekor q
+Buyurtmalar → Умид Мағозин, 12:58 · ORD-01010, 969 000 so'm, Bekor qilindi
+Buyurtmalar → Гулистон do'koni, 06:45 · ORD-01139, 1 352 000 so'm, Bekor q
+Buyurtmalar → Навруз Савдо, 12:23 · ORD-01013, 299 000 so'm, Qaytarildi
+Buyurtmalar → Yangi buyurtma
+Profil
+Profil → , Mening oyligim, Hisoblangan, berilgan, qoldiq, 
+Profil → , Mening qarzlarim, Pul yig'ish uchun kimga borish, 
+Роль agent: экранов снято 122, нажатий 209, бед 0
+Открывали 3 раз; заставку убирал сам Android: 0; окно сползало: 0

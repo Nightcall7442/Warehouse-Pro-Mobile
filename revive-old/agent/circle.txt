@@ -1,0 +1,1545 @@
+SERVICE com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService d184bcc pid=2107
+  Client:
+
+     value of active_collector_trigger_period_millis is 18000000
+
+     value of enable_ar_batching is true
+
+     value of floor_change_accel_fifo_required is 3000
+     value of floor_change_baro_fifo_required is 300
+     value of floor_change_detection_enabled is true
+     value of floor_change_fake_event is 
+     value of hardware_floor_change_detection_enabled is false
+     value of hardware_floor_change_report_latency_millis is 2147483647
+
+     value of null_hw_ar_ser is false
+     value of hardware_activity_min_period_millis is 16000
+     value of hardware_activity_recognition_confidence is 75
+     value of hardware_activity_recognition_enabled_v5 is true
+
+     value of in_vehicle_off_body_count_threshold is 1
+     value of in_vehicle_off_body_count_threshold_for_batching is 3
+     value of off_body_detection_angular_threshold is 0.075
+     value of off_body_detection_energy_threshold is 50.0
+     value of off_body_detection_lower_angular_threshold is 0.075
+     value of off_body_detection_upper_angular_threshold is 0.075
+     value of off_body_eligible_apps is com.google.android.wearable.app,com.google.android.wearable.ambient,com.google.android.apps.wearable.settings
+     value of watch_hardware_off_body_enabled is true
+
+     value of ar_road_and_rail_transition_enabled is false
+     value of ar_road_rail_vehicle_enabled is true
+
+     value of activity_recognition_runtime_op is android:activity_recognition
+     value of activity_recognition_runtime_permission is android.permission.ACTIVITY_RECOGNITION
+     value of activity_recognition_runtime_permission_whitelist is 
+     value of add_client_listener_by_default_v27 is true
+     value of check_permission_before_noteop_v27 is true
+     value of enable_activity_recognition_runtime_permission is true
+     value of enable_noteop_for_activity_report is true
+
+     value of aae_relabel_ar_results_as_vehicle is true
+     value of activity_low_power_mode_enabled is true
+     value of activity_power_save_mode_min_interval_millis is 300000
+     value of allow_instant_alarm is false
+     value of ar_batching_api_latency_fix_rollback is false
+     value of ar_disallow_activity_detection_disable is true
+     value of ar_wakeup_align_to_minute is true
+     value of collect_bluetooth_in_vehicle_device_classification is false
+     value of down_sample_ar_interval_ms is 120000
+     value of emulate_hardware_activity_recognition_flush is false
+     value of enable_activity_recognition_clearcut_logging is true
+     value of enable_activity_recognition_throttling is false
+     value of enable_app_importance_listener is false
+     value of enable_bluetooth_in_vehicle is true
+     value of enable_bluetooth_in_vehicle_low_latency is true
+     value of enable_gmm_bluetooth_metrics is true
+     value of enable_gmm_history_tracker is true
+     value of min_ar_interval_ms is 60000
+     value of mock_activity_type is 
+     value of motion_clears_deep_still_state is false
+     value of register_power_connection_broadcasts is true
+     value of relabel_activity_when_wifi_connected is true
+     value of sensor_batching_enabled is true
+     value of sensor_batching_flush_timeout_millis is 200
+     value of sensor_batching_max_period is 240000
+     value of sensor_batching_on_watch_enabled is true
+     value of sensor_batching_prob_decay_const is 0.8
+     value of sensor_batching_prob_min is 0.01
+     value of significant_motion_enabled is true
+     value of track_activity_power_mode_time_prob is 0.00390625
+     value of user_domain is 
+     value of wake_up_tilt_detector_enabled is true
+     value of wrist_tilt_enabled is true
+
+     value of ar_deep_still_transitioning_enabled is true
+     value of ar_report_transition_on_client_added is true
+     value of ar_transition_apply_personal_confidence_filter is true
+     value of ar_transition_biking_wifi_filtering_enabled is true
+     value of ar_transition_event_logging is true
+     value of ar_transition_fast_vehicleexit_onfoot_enabled is true
+     value of ar_transition_filtering_enabled is true
+     value of ar_transition_hardware_software_switch_enabled is true
+     value of ar_transition_vehicle_bluetooth_filtering_enabled is true
+     value of ar_transition_vehicle_bluetooth_timeout_optimizations is true
+     value of ar_transition_wifi_filtering_enabled is true
+     value of bike_high_confidence_threshold is 75
+     value of enable_activity_transition_detection is true
+     value of enable_adaptive_wifi_sampling is false
+     value of foot_high_confidence_threshold is 75
+     value of hardware_transition_filtering_enabled is false
+     value of in_rail_vehicle_confidence_threshold is 75
+     value of in_vehicle_confidence_threshold is 75
+     value of location_staleness_threshold_for_speed_millis is 600000
+     value of max_time_vehicle_exit_with_connected_bluetooth_millis is 900000
+     value of max_time_without_in_car_detection_millis is 300000
+     value of max_time_without_in_vehicle_detection_millis is 900000
+     value of min_ar_throttling_interval_in_millis is 60000
+     value of min_bike_continuous_detection_count is 2
+     value of min_continuous_time_interval_with_connected_wifi is 900000
+     value of min_foot_continuous_detection_count is 2
+     value of min_in_rail_vehicle_continuous_detection_count is 2
+     value of min_in_vehicle_continuous_detection_count is 2
+     value of min_in_vehicle_speed is 10.0
+     value of min_onfoot_confidence_for_chre_results_bike_relabeling is 70
+     value of min_onfoot_count_for_chre_results_bike_relabeling is 2
+     value of min_personal_in_vehicle_confidence is 75
+     value of min_still_continuous_detection_count is 5
+     value of min_still_for_transition_from_foot is 2
+     value of min_still_high_confidence_continuous_detection_count is 1
+     value of min_vehicle_confidence_for_chre_results_bike_relabeling is 75
+     value of min_vehicle_count_for_chre_results_bike_relabeling is 2
+     value of software_activity_recognition_transition_enabled is false
+     value of software_activity_recognition_transition_enabled_v2 is true
+     value of still_high_confidence_threshold is 95
+
+     value of chre_ar_audio_diagnostics_log is true
+     value of chre_ar_audio_enable_audio_based_car_exit is true
+     value of chre_ar_audio_enable_audio_fusion is false
+     value of chre_ar_audio_min_audio_car_classification_confidence is 0.85
+     value of chre_ar_audio_min_audio_noncar_classification_confidence is 0.9
+     value of chre_ar_audio_min_buffered_motion_classifications_car is 5
+     value of chre_ar_audio_min_buffered_motion_classifications_onfoot is 5
+     value of chre_ar_audio_min_buffered_motion_classifications_still is 5
+     value of chre_ar_audio_min_continuous_audio_classifications_car is 2
+     value of chre_ar_audio_min_continuous_audio_classifications_noncar is 5
+     value of chre_ar_audio_min_continuous_motion_classifications_bicycle is 8
+     value of chre_ar_audio_min_continuous_motion_classifications_car is 0
+     value of chre_ar_audio_min_continuous_motion_classifications_onfoot is 2
+     value of chre_ar_audio_min_continuous_motion_classifications_still is 3
+     value of chre_ar_audio_min_motion_bicycle_classification_confidence is 0.8
+     value of chre_ar_audio_min_motion_car_classification_confidence is 0.8
+     value of chre_ar_audio_min_motion_onfoot_classification_confidence is 0.8
+     value of chre_ar_audio_min_motion_still_classification_confidence is 0.8
+     value of chre_ar_audio_min_pressure_peak_spike_back_delta is 0.1
+     value of chre_ar_audio_min_pressure_peak_spike_threshold is 5.0
+     value of chre_ar_audio_time_interval_threshold_for_pressure_peak_millis is 1000
+     value of chre_ar_audio_verbose is false
+     value of chre_ar_deep_still_interval_exit_millis is 600000
+     value of chre_ar_enable_multimodal_model_based_exit_transition is false
+     value of chre_ar_max_last_vehicle_detection_interval_for_all_still_millis is 600000
+     value of chre_ar_max_last_vehicle_detection_interval_for_other_transition_millis is 600000
+     value of chre_ar_onfoot_recency_time_interval_millis is 10000
+     value of enable_activity_recognition_mode is false
+     value of enable_audio_chre_wifi_filtering is true
+     value of enable_car_exit_on_idle is true
+     value of enable_connected_wifi_filter_audio_fusion is false
+     value of enable_driving_dnd_exit_with_audio_fusion is true
+     value of enable_driving_dnd_with_audio_fusion is false
+     value of enable_driving_dnd_with_road_rail is false
+     value of first_party_audio_enabled_package_whitelist is com.google.android.gms.samples.location.activity.firstparty;
+     value of flex_audio_fusion is 0
+     value of only_rely_on_car_transition_state_machine is false
+     value of zero_party_audio_enabled_tag_whitelist is ardnd;DrivingMode;
+
+     value of background_throttle is false
+     value of flp_background_batch_request_min_interval_ms is 0
+     value of flp_background_batch_request_min_wait_ms is 0
+     value of flp_background_request_min_interval_ms is 0
+     value of flp_background_whitelist_apps is 
+     value of flp_background_whitelist_gcore_modules is com.google.android.gms.location,com.google.android.gms.location.geofencing,com.google.android.gms.location__nonwearable,com.google.android.gms.location__wearable,com.google.android.gms.places,com.google.android.gms.thunderbird,com.google.android.gms.security,com.google.android.gms.tapandpay
+     value of flp_forced_background_apps is com.google.android.gms
+     value of flp_forced_background_except_high_accuracy_apps is com.google.android.googlequicksearchbox
+     value of flp_wifi_connection_throttle_enabled is false
+     value of geofence_mininum_radius is 80
+     value of geofence_mininum_responsiveness is 300
+     value of throttled_geofence_location_interval is 300
+
+     value of flp_low_power_mode_min_batch_interval_ms is 300000
+     value of flp_low_power_mode_min_interval_ms is 300000
+     value of flp_low_power_mode_min_priority is 102
+
+     value of BluePixel__auto_stop_collect_enabled is true
+     value of BluePixel__auto_stop_collect_secs is 43200
+     value of BluePixel__clearcut_sampling_rate is 1.0
+     value of BluePixel__deliver_fop_data_not_started_on_fop_reset is false
+     value of BluePixel__flp_blue_pixel_batch_max_time_delta_for_location_element_nanos is 12000000000
+     value of BluePixel__flp_blue_pixel_batch_min_bearing_elements is 2
+     value of BluePixel__flp_blue_pixel_batch_min_duration_ns is 6000000000
+     value of BluePixel__flp_blue_pixel_batch_min_location_elements is 1
+     value of BluePixel__flp_blue_pixel_batch_min_step_elements is 1
+     value of BluePixel__flp_blue_pixel_batch_queue_max_size is 500
+     value of BluePixel__flp_blue_pixel_clearcut_logging_enabled is true
+     value of BluePixel__flp_blue_pixel_earliest_supported_version is 14
+     value of BluePixel__flp_blue_pixel_ignore_pre_prod_versions is true
+     value of BluePixel__flp_blue_pixel_instant_location_delivery_max_time_delta_ns is 1000000000
+     value of BluePixel__flp_blue_pixel_nano_app_activity_gated is true
+     value of BluePixel__flp_blue_pixel_nano_app_gnss_batch_interval_ms is 8000
+     value of BluePixel__flp_blue_pixel_nano_app_gnss_stream_interval_ms is 1000
+     value of BluePixel__flp_blue_pixel_nano_app_max_batching_ns is 30000000000
+     value of BluePixel__flp_blue_pixel_nano_app_wifi_batch_interval_ms is 7500
+     value of BluePixel__flp_blue_pixel_nano_app_wifi_stream_interval_ms is 5000
+     value of BluePixel__flp_blue_pixel_overrule_interval_nanos is 10000000000
+     value of BluePixel__flp_blue_pixel_processor_timeout_window_nlp_callback_ns is 200000000
+     value of BluePixel__flp_enable_blue_pixel is false
+     value of BluePixel__fop_enable_blue_pixel is false
+     value of BluePixel__fop_ia_gcore_config_index is 6
+     value of BluePixel__fop_ia_use_gcore_config is false
+     value of BluePixel__gating_off_hysteresis_nanos is 20000000000
+     value of BluePixel__maximum_started_minutes is 150
+     value of BluePixel__request_queue_max_size is 100
+     value of BluePixel__request_queue_timeout_ms is 10000
+     value of BluePixel__use_geo_magnetic_field is true
+     value of BluePixel__window_started_hrs is 24
+
+     value of Bluesky__bearing_kf_max_backwards_jump_sec is -2.0
+     value of Bluesky__bearing_kf_max_gap_between_updates_sec is 15.0
+     value of Bluesky__bearing_kf_q_sigma_brg_acc_rad_per_sec2 is 0.261799
+     value of Bluesky__bearing_kf_q_sigma_brg_rate_rad_per_sec is 0.261799
+     value of Bluesky__bearing_kf_threshold_variance_theta_rad_squared is 9.8696
+     value of Bluesky__bluesky_additional_clearcut_logging is false
+     value of Bluesky__bluesky_all_pixels_in_building_fix_b151637861 is false
+     value of Bluesky__bluesky_bugreport_log_expiration_time_minutes is 10
+     value of Bluesky__bluesky_bugreport_log_size is 600
+     value of Bluesky__bluesky_check_permissions is false
+     value of Bluesky__bluesky_chipset_asynchronous_capability_fix_153120533 is false
+     value of Bluesky__bluesky_chipset_correction_time_of_week is false
+     value of Bluesky__bluesky_compute_prob_los_for_all_sats is false
+     value of Bluesky__bluesky_compute_prob_los_with_minigrid is true
+     value of Bluesky__bluesky_construct_lat_lng_kf_and_bearing_kf_from_gcl is false
+     value of Bluesky__bluesky_disable_when_screen_off is true
+     value of Bluesky__bluesky_enable_bugreport_logs is false
+     value of Bluesky__bluesky_enable_clearcut_stats is true
+     value of Bluesky__bluesky_enable_for_driving is false
+     value of Bluesky__bluesky_enable_hardware_listener is false
+     value of Bluesky__bluesky_enable_mdd_geofence is false
+     value of Bluesky__bluesky_enabled is false
+     value of Bluesky__bluesky_extend_grid_covering_flp_gnss is false
+     value of Bluesky__bluesky_extra_bounding_radius_to_load_geodata_meters is 100
+     value of Bluesky__bluesky_in_vehicle_stickiness_sec is 10
+     value of Bluesky__bluesky_iscb_scaled_dbhz is # cajb@378baa1c
+     value of Bluesky__bluesky_iscb_use_gcl_value is true
+     value of Bluesky__bluesky_max_grid_radius_meters is 100
+     value of Bluesky__bluesky_min_travel_distance_to_compute_corrections_meters is 1.0
+     value of Bluesky__bluesky_on_foot_stickiness_sec is 90
+     value of Bluesky__bluesky_opensky_min_cn0_dbhz_for_los is 27.0
+     value of Bluesky__bluesky_opensky_min_elevation_deg_for_los is 30.0
+     value of Bluesky__bluesky_opensky_min_num_los_gnss_signals is 2
+     value of Bluesky__bluesky_opensky_min_num_los_gps_signals is 1
+     value of Bluesky__bluesky_raytracing_calculation_radius_meters is 280
+     value of Bluesky__bluesky_reported_sigma_multiplier is 1.0
+     value of Bluesky__bluesky_s2_geofence is # cajc@1a828989
+     value of Bluesky__bluesky_satellite_motion_fix_b148574152 is false
+     value of Bluesky__bluesky_satellite_motion_threshold_deg is 2.0
+     value of Bluesky__bluesky_screen_off_disable_timeout_sec is 60
+     value of Bluesky__bluesky_tile_cache_fix_b149114011 is false
+     value of Bluesky__bluesky_tile_disk_cache_size is 100
+     value of Bluesky__bluesky_tile_size is 512
+     value of Bluesky__bluesky_tile_version is 2
+     value of Bluesky__bluesky_tile_zoom_level is 19
+     value of Bluesky__bluesky_treat_unknown_activity_as_onfoot is true
+     value of Bluesky__bluesky_update_on_tiny_movement is true
+     value of Bluesky__bluesky_use_cached_newton_v2 is false
+     value of Bluesky__bluesky_use_gnss_as_grid_center is false
+     value of Bluesky__bluesky_use_immutable_local_raster is false
+     value of Bluesky__bluesky_use_location_compat is true
+     value of Bluesky__bluesky_use_raster_altitude_for_chipset_correction is false
+     value of Bluesky__bluesky_utc_seconds_at_leaps is # cajb@8557da64
+     value of Bluesky__bluesky_weight_to_gps_accuracy is 0.1
+     value of Bluesky__ebearing_alignment_angle_delta_to_user_max_degrees is 60.0
+     value of Bluesky__ebearing_pixel_angle_delta_max_degrees is 10
+     value of Bluesky__ebearing_pixels_min_pct is 0.01
+     value of Bluesky__ebearing_search_radius_max_meters is 150.0
+     value of Bluesky__ebearing_search_radius_min_meters is 20.0
+     value of Bluesky__ebearing_search_radius_sigma_multiplier is 2.0
+     value of Bluesky__ebearing_shared_direction_min_pixel_pct is 0.7
+     value of Bluesky__enable_bluesky_tile_cache_ttl is false
+     value of Bluesky__enable_environment_bearing_for_chipset is false
+     value of Bluesky__lat_lng_kf_bearing_accuracy_rad is 0.261799
+     value of Bluesky__lat_lng_kf_init_velocity_uncertainty_mps is 1.5
+     value of Bluesky__lat_lng_kf_max_backwards_jump_sec is -2.0
+     value of Bluesky__lat_lng_kf_max_gap_between_updates_sec is 15.0
+     value of Bluesky__lat_lng_kf_measurement_error_reset_threshold_meters is 250.0
+     value of Bluesky__lat_lng_kf_q_sigma_accel_walk_mps2 is 1.0
+     value of Bluesky__lat_lng_kf_sigma_vel_threshold_mps is 0.3
+     value of Bluesky__lat_lng_kf_speed_accuracy_mps is 0.9
+     value of Bluesky__minigrid_min_allowed_horizontal_position_sigma_meters is 3.0
+     value of Bluesky__minigrid_number_of_points_in_inner_circle is 4
+     value of Bluesky__minigrid_radius_of_inner_circle_meters is 2.0
+     value of Bluesky__raster_index_out_of_bounds_exception_mitigation is true
+     value of Bluesky__tile_cache_ttl_check_period_hours is 12
+     value of Bluesky__tile_cache_ttl_days is 90
+
+ value of burst_collector_active_mode_enabled is true
+     value of burst_collector_passive_mode_activity_check_enabled is false
+     value of burst_collector_passive_mode_enabled is true
+
+     value of burst_collection_trigger_min_battery_level is 0.6
+     value of burst_collector_burst_measurement_interval is 12000
+     value of burst_collector_max_burst_time_millis is 140000
+     value of burst_collector_min_battery_level is 0.2
+     value of burst_collector_min_idle_time_on_battery_millis is 18000000
+
+     value of chre_cc_ping_interval_millis is 900000
+     value of chre_cc_supported is false
+
+     value of chre_cc_clearcut_account_enabled is false
+     value of chre_cc_clearcut_logging_enabled is false
+     value of chre_cc_false_notification_confidence_threshold is 0.0
+     value of chre_cc_false_notification_enabled is false
+     value of chre_cc_false_notification_text is 
+     value of chre_cc_false_notification_title is 
+     value of chre_cc_false_notification_uri is 
+     value of chre_cc_health_notification_enabled is false
+     value of chre_cc_health_notification_text is 
+     value of chre_cc_health_notification_title is 
+     value of chre_cc_notification_confidence_threshold is 0.5
+     value of chre_cc_notification_enabled is false
+     value of chre_cc_notification_text is 
+     value of chre_cc_notification_title is 
+     value of chre_cc_notification_uri is 
+     value of chre_cc_detection_enabled is false
+
+     value of chre_cc_transition_detection_enabled is false
+     value of chre_cc_transition_health_event_enabled is false
+
+     value of cell_fingerprint_config is 1
+     value of cell_fingerprint_holdback is 0
+     value of cell_fingerprint_holdback_config is 0
+
+     value of chre_cc_ping_interval_millis is 900000
+     value of chre_cc_supported is false
+
+     value of chre_cc_clearcut_account_enabled is false
+     value of chre_cc_clearcut_logging_enabled is false
+     value of chre_cc_false_notification_confidence_threshold is 0.0
+     value of chre_cc_false_notification_enabled is false
+     value of chre_cc_false_notification_text is 
+     value of chre_cc_false_notification_title is 
+     value of chre_cc_false_notification_uri is 
+ value of chre_cc_health_notification_enabled is false
+     value of chre_cc_health_notification_text is 
+     value of chre_cc_health_notification_title is 
+     value of chre_cc_notification_confidence_threshold is 0.5
+     value of chre_cc_notification_enabled is false
+     value of chre_cc_notification_text is 
+     value of chre_cc_notification_title is 
+     value of chre_cc_notification_uri is 
+     value of chre_cc_detection_enabled is false
+
+     value of chre_cc_transition_detection_enabled is false
+     value of chre_cc_transition_health_event_enabled is false
+
+     value of chre_ar_accel_interval_ns is 20000000
+     value of chre_ar_aggregate_window_millis is 20000
+     value of chre_ar_clock_check_timeout_ms is 600000
+     value of chre_ar_clock_drift_to_resync_ms is 1500
+     value of chre_ar_debug_log_enabled is false
+     value of chre_ar_disallow_disable is true
+     value of chre_ar_enabled is true
+     value of chre_ar_majority_vote_window_millis is 60000
+     value of chre_ar_model is 4
+     value of chre_ar_timeout_to_idle_ms is 120000
+     value of chre_ar_transition_min_version is 131077
+     value of chre_ar_transition_min_version_abms is 65792
+     value of chre_ar_version_to_enable_road_rail_vehicle is 196608
+     value of enable_chre_ar_bluetooth_filtering is false
+     value of enable_chre_ar_wifi_filtering is false
+     value of enable_chre_results_bike_relabeling is false
+     value of legacy_hardware_ar_no_op_enabled is true
+     value of num_consecutive_stills_to_idle is 10
+
+     value of ChreGeofence__bug_fix_unload_from_chre_when_nlp_turns_off is false
+     value of enable_chre_geofencing is false
+     value of enable_on_demand_wifi_scan_chre is false
+     value of ChreGeofence__use_gmscore_alarm_listener is false
+     value of enable_wifi_connection_status_sync_chre is false
+
+     value of ChreGeofencingBugFixes__bugfix_catch_latest_settings is true
+     value of ChreGeofencingBugFixes__ignore_old_chre_geofence_versions is true
+
+     value of ChreWifiScan__bug_fix_only_run_on_primary_profile is true
+     value of wfsna is false
+
+     value of compact_log_enabled is false
+
+     value of ar_access_byte_buffer_directly is true
+     value of ar_cnn_one_shot_enabled is false
+     value of ar_gru_burst_batch_max_attempts_list is 9:9:9:9:9:9
+     value of ar_gru_burst_confidence_threshold_early_exit_list is 0.85:0.85:0.85:0.85:0.85:0.85
+     value of ar_gru_burst_enabled is false
+     value of ar_gru_burst_non_batch_max_attempts_list is 3:3:3:3:3:3
+     value of ar_gru_burst_num_one_shots_for_sensor_batch is 9
+     value of ar_relabel_mode_gru_burst is 2
+     value of ar_relabel_mode_one_shot is 2
+     value of ar_road_vehicle_classification_enabled is false
+     value of ar_testing_classifiers_enabled is false
+     value of ar_vehicle_exit_on_foot_confidence_threshold is 60
+     value of enable_2wheeler_detection is true
+     value of road_vehicle_threshold_for_2wheeler_detection is 0.4
+
+     value of ar_dnd_decision_engine_enabled is true
+     value of car_dnd_rule_action_enabled is true
+
+     value of dnd_unbind_enabled is true
+
+     value of enable_dnd_notification is false
+     value of enable_driving_dnd_gms is true
+
+     value of enable_dnd_exit_onfoot is true
+     value of enable_dnd_notification_bluetooth_only is false
+
+     value of always_route_dnd_rule_to_driving_mode is false
+     value of driving_mode_activity_transition_allow_test_events is false
+     value of driving_mode_activity_transition_allowed_behaviors is car_pref_key_driving_mode_behavior_dnd_preference
+     value of driving_mode_activity_transition_auto_launch is false
+     value of driving_mode_client_api_enabled is false
+     value of driving_mode_setting_enabled is false
+     value of driving_mode_toggle_whitelist is com.google.android.gms,com.google.android.projection.gearhead
+     value of enable_driving_mode_with_audio_fusion is false
+     value of force_driving_mode_frx_rerun is false
+     value of only_rely_on_audio_based_activity_recognition is false
+
+     value of morris_support_enabled is false
+     value of none_behavior_enabled is false
+     value of show_gearhead_in_frx is false
+
+     value of DrivingModeInLocation__driving_mode_proxy_car_service_call is false
+     value of DrivingModeInLocation__enabled is true
+
+     value of enable_driving_mode_dnd_notification is false
+
+     value of activity_location_bind_time_range is 360000
+     value of activity_recognition_result_gls_upload_enabled is true
+     value of enabled_collectors is 2147483582
+
+
+     value of flp_use_gps_wifi_fusion is true
+     value of flp_use_pdr_with_gps_position is true
+
+     value of Flp18__accuracy_factor is 1.0
+     value of Flp18__accuracy_output_filter_max_age_in_window_nanos is 5000000000
+     value of Flp18__allow_proposing_from_gnss is true
+     value of Flp18__altitude_filter_floor_label_valid_time_seconds is 60.0
+     value of Flp18__altitude_filter_gps_valid_time_seconds is 60.0
+     value of Flp18__altitude_filter_request_barometer is false
+     value of Flp18__altitude_filter_wifi_valid_time_seconds is 60.0
+     value of Flp18__always_run_after_one_step is true
+     value of Flp18__bluesky_shadows_probability_density_for_invalid_grid is 1.0E-4
+     value of Flp18__bluesky_shadows_probability_deweighting_factor is 8.0
+     value of Flp18__bluesky_update_max_age_s is 0.5
+     value of Flp18__bluesky_update_timeout_for_propose_from_gnss_sec is -1.0
+     value of Flp18__disable_particle_filter is false
+     value of Flp18__enable_altitude_particle_filter is false
+     value of Flp18__enable_ar_for_driving is true
+     value of Flp18__enable_bearing_range_fix_143083454 is true
+     value of Flp18__enable_bluesky_shadow_likelihood is false
+     value of Flp18__enable_incoming_position_accuracy_scaling is false
+     value of Flp18__enable_inertial_anchor_without_magnetometer is false
+     value of Flp18__enable_logcat_logger is false
+     value of Flp18__enable_output_filter_timestamp_fix is true
+     value of Flp18__enable_smcf_logger is false
+     value of flp_inertial_anchor_bug_report_buffer_size_bytes is 0
+     value of flp_inertial_anchor_configuration_index is 3
+     value of flp_inertial_anchor_use_stateful_logging is false
+     value of flp_particle_fusion_bug_report_max_buffer_size is 5000
+     value of Flp18__flp_particle_fusion_bug_report_store_data_array_only is true
+     value of flp_particle_fusion_bug_report_window_sec is 600.0
+     value of flp_particle_fusion_clearcut_max_carry_change_deltas is 1000
+     value of flp_particle_fusion_clearcut_max_filter_up_deltas is 100
+     value of flp_particle_fusion_clearcut_max_position_re_init_deltas is 100
+     value of flp_particle_fusion_clearcut_max_re_projection_deltas is 100
+     value of flp_particle_fusion_extended_bug_report is false
+     value of flp_particle_fusion_rejection_threshold_sigma_multiplier is 4.0
+     value of flp_particle_fusion_use_fop is false
+     value of flp_report_location_on_step_update is false
+     value of flp_use_particle_fusion is false
+     value of Flp18__global_accuracy_factor is 1.0
+     value of Flp18__gnss_distance_rejection_max_accuracy_m is 10.0
+     value of Flp18__gnss_max_std_dev_m is 100.0
+     value of Flp18__gnss_min_std_dev_m is 5.0
+     value of Flp18__gnss_rejection_distance_m is 0.5
+     value of Flp18__gnss_rejection_period_s is 0.5
+     value of Flp18__gnss_std_dev_scale is 2.5
+     value of Flp18__initialization_window_length_s is 6.0
+     value of Flp18__max_accuracy_m is 150.0
+     value of Flp18__max_bearing_gap_s is 2.0
+     value of Flp18__max_gnss_age_for_not_requesting_wifi_scans_s is 3.0
+     value of Flp18__max_gnss_evidence_age_s is 10.0
+     value of Flp18__max_gnss_wifi_distance_for_gnss_only_m is 500.0
+     value of Flp18__max_step_evidence_age_s is 15.0
+     value of Flp18__max_wifi_evidence_age_s is 10.0
+     value of Flp18__min_accuracy_m is 3.0
+     value of flp_particle_fusion_nominal_sigma_scale_gnss is 1.716
+     value of flp_particle_fusion_nominal_sigma_scale_wifi is 0.84
+     value of flp_particle_fusion_number_of_particles is 500
+     value of Flp18__output_kalman_filter_reset_threshold_m is 250.0
+     value of Flp18__output_linear_kf_process_noise_feet_pos_m is 2.33
+     value of Flp18__output_linear_kf_process_noise_feet_vel_mps is 0.17
+     value of Flp18__output_linear_kf_process_noise_unknown_pos_m is 5.439
+     value of Flp18__output_linear_kf_process_noise_unknown_vel_mps is 3.63
+     value of Flp18__output_linear_kf_process_noise_wheels_pos_m is 5.171
+     value of Flp18__output_linear_kf_process_noise_wheels_vel_mps is 6.718
+     value of Flp18__position_emit_threshold_s is 0.5
+     value of Flp18__position_proposal_gnss_bluesky_min_speed_threshold_mps is 2.25
+     value of Flp18__position_proposal_gnss_max_accuracy_threshold_m is 18.75
+     value of Flp18__position_proposal_gnss_min_speed_threshold_mps is 1.5
+     value of Flp18__re_init_accuracy_threshold_multiplier_gnss is 2.0
+     value of Flp18__re_init_accuracy_threshold_multiplier_wifi is 3.0
+     value of Flp18__required_step_count is 5
+     value of flp_particle_fusion_resampling_threshold is 0.572
+     value of Flp18__reset_location_after_reinit_v2 is true
+     value of flp_particle_filter_speed_upper_threshold_mps is 5.0
+     value of flp_particle_fusion_step_length_factor is 1.071
+     value of flp_particle_fusion_step_length_noise_sigma_m is 0.729
+     value of Flp18__step_timeout_threshold_seconds is 22.0
+     value of flp_particle_fusion_temporal_heading_noise_sigma_rad is 0.08
+     value of flp_particle_fusion_temporal_position_noise_sigma_m is 1.36
+     value of Flp18__use_accuracy_for_distance_rejection is false
+     value of Flp18__use_altitude_filter is true
+     value of Flp18__use_propose_from_gnss_hysteresis is false
+ value of flp_particle_fusion_wifi_accuracy_upper_bound_mm is 80000
+     value of Flp18__wifi_distance_rejection_max_accuracy_m is -1.0
+     value of Flp18__wifi_max_std_dev_m is 200.0
+     value of Flp18__wifi_min_std_dev_m is 1.0
+     value of Flp18__wifi_rejection_distance_m is 0.5
+     value of Flp18__wifi_rejection_period_s is 2.5
+     value of Flp18__wifi_std_dev_scale is 1.0
+
+     value of Flp__aae_flp_gps_forward is true
+     value of analytics_enabled is false
+     value of analytics_tracking_id is UA-44492294-1
+     value of Flp__bugfix_background_throttle_race is false
+     value of Flp__bugfix_lsd_always_ok is true
+     value of Flp__bugfix_lsd_read_provider is true
+     value of Flp__bugfix_reference_escape_in_fusion_engine is false
+     value of Flp__bugfix_release_client_resource is true
+     value of Flp__enable_pressure_in_fusion_engine is false
+     value of flp_event_log_size is 500
+     value of Flp__fix_gls_consent_atv is true
+     value of Flp__fix_gps_location_engine is false
+     value of flp_allowed_delivery_age_ms is 15000
+     value of flp_enable_debug_logging is false
+     value of flp_enable_pdr_only_when_screen_on is false
+     value of flp_enable_sensorfusion_logs is true
+     value of flp_fusion_gps_request_time_period_sec is 1
+     value of flp_fusion_near_indoor_gps_snr_threshold is 25
+     value of flp_fusion_wifi_request_time_period_sec is 5
+     value of flp_high_power_gps_pulse_ms is 30000
+     value of flp_min_ar_screen_off_or_no_high_accuracy_interval_ms is 30000
+     value of flp_min_ar_screen_on_high_accuracy_interval_ms is 0
+     value of flp_min_interval_to_pulse_gps_ms is 45000
+     value of flp_particle_fusion_disable_passive_provider_controller_when_location_disabled is true
+     value of flp_particle_fusion_disable_step_and_ar_provider_controller_when_location_disabled is true
+     value of flp_screen_on_high_accuracy_mode_enabled is true
+     value of flp_use_pdr is true
+     value of Flp__g2k_rollover_correction is false
+     value of Flp__location_mode_buffer_delay_ms is 50
+     value of Flp__log_sensor_fusion_output_position is false
+     value of Flp__min_sdk_for_removal_callback is 200500000
+     value of Flp__pressure_request_max_duration_ms is 2000
+     value of Flp__pressure_request_min_duration_ms is 1000
+     value of Flp__pressure_sampling_interval_us is 100000
+     value of Flp__send_callback_on_removal is false
+     value of Flp__sensor_fusion_output_position_log_max_buffer_size is 900
+     value of Flp__sensor_fusion_output_position_log_time_window_sec is 600
+     value of Flp__set_gls_consent_primary_user_only is false
+     value of Flp__set_wearable_request_module_id is true
+     value of Flp__support_max_location_age is false
+     value of Flp__upload_location_permission is false
+     value of Flp__use_aae_location_caching is false
+     value of Flp__use_full_location_for_coarse is false
+     value of Flp__use_gnss_status is false
+     value of Flp__use_settings_listeners_cache is false
+     value of Flp__use_system_apis is true
+
+
+     value of flp_min_distance_meters is 5.0
+     value of flp_smd_interval_threshold_ms is 360000
+     value of flp_smd_switch_interval_factor is 1.0
+     value of flp_throttle_smallest_displacement_meters is 10.0
+     value of flp_throttle_smallest_priority is 102
+     value of flp_throttle_when_still is true
+     value of flp_throttle_when_still_interval_ms is 300000
+     value of ignore_smd_for_throttling is false
+     value of min_still_time_ms is 1200000
+     value of min_synthetic_smd_delivery is 5000
+     value of min_vehicle_speed_mps is 12.0
+     value of num_still_locations_threshold is 2
+     value of sigma_scale_distance_threshold is 0.5
+     value of vehicle_activity_timeout_ms is 300000
+
+     value of fop_enable_inertial_anchor_orientation_engine_v2 is false
+     value of fop_event_logs_set_client_fix_enable is true
+     value of fop_inertial_anchor_configuration_index is 3
+     value of fop_inertial_anchor_empirical_heading_uncertainty_model_config_index is 0
+     value of fop_inertial_anchor_use_declination_bugfix_119882623 is true
+     value of fop_inertial_anchor_use_heading_uncertainty_model_config is true
+     value of fop_inertial_anchor_use_nan_bugfix_120491249 is true
+     value of fop_inertial_anchor_use_stateful_logging is false
+     value of fop_log_collection_period_ms is 86400000
+     value of fop_log_sampling_rate is 0.1
+     value of fop_logs_check_consent is false
+     value of fop_max_error_degrees_high_accuracy is 45
+     value of fop_max_error_degrees_low_accuracy is 90
+     value of fop_max_error_degrees_medium_accuracy is 60
+     value of fop_min_change_error_degrees_for_level_update is 10
+     value of fop_request_log_sampling_rate is 1.0
+     value of fop_sensor_sampling_period_milliseconds is 20
+     value of fop_use_inertial_anchor is false
+
+     value of elevation_ap_normal_distribution_sigma_exponent is 1.86
+     value of elevation_ap_normal_distribution_sigma_multiplier is 2463.0
+     value of elevation_ap_normal_distribution_weight_divisor is 164.0
+     value of elevation_ap_normal_distribution_weight_exponent is -1.14
+     value of elevation_delta_phone_from_floor_m is 1.1
+     value of elevation_from_wifi_enabled is true
+     value of elevation_from_wifi_min_rssi_dbm is -86
+     value of elevation_from_wifi_outlier_threshold_m is 55.0
+     value of elevation_localizer_use_weighted_likelihoods is false
+     value of elevation_max_vertical_accuracy_meters is 200.0
+     value of enable_conservative_hiking_radius_for_rnn is false
+     value of enable_frewle_floor_estimator is true
+     value of enable_gloc_request_reduced_download_threshold is true
+     value of enable_rnn_frewle_engine is true
+     value of fix_frewle_size_stats is true
+     value of frewle_building_ids_cache_max_size is 200
+     value of frewle_default_max_num_ap_entries_for_download is 6
+     value of frewle_floor_models_cache_max_size is 1000
+     value of frewle_mac_entry_lru_cache_max_size is 10000
+     value of frewle_seen_mac_address_lru_cache_max_size is 10000
+     value of overwrite_rtt_z_axis_info_with_frewle is true
+     value of proks_config is 0
+     value of throw_illegal_arg_exception_on_unsupported_encoding is true
+     value of Frewle__use_partial_gls_fix_142179343 is false
+
+     value of geocoder_cache_cell_level is 21
+     value of geocoder_cache_max_entries is 100
+     value of geocoder_cache_max_ttl_secs is 259200
+     value of geocoder_cache_min_mgmt_secs is 43200
+     value of geocoder_log_cache_stats is true
+     value of geocoder_log_cache_stats_secs is 86400
+     value of geocoder_log_error_stats is true
+     value of geocoder_log_error_stats_secs is 86400
+     value of geocoder_rpc_timeout_ms is 5000
+     value of geocoder_server_name is geomobileservices-pa.googleapis.com
+     value of geofencer_trace_requests is false
+
+     value of GeofencerClearCutLogs__enable_clear_cut_logs is false
+     value of GeofencerClearCutLogs__geofencer_events_per_device_sampling_rate is 0.01
+     value of GeofencerClearCutLogs__geofencer_events_sampling_rate is 0.001
+     value of GeofencerClearCutLogs__geofencer_maximum_events_per_period is 20
+     value of GeofencerClearCutLogs__geofencer_stats_collection_period_millis is 86400000
+     value of GeofencerClearCutLogs__geofencer_stats_sampling_rate is 0.001
+
+     value of GeofencerDumpsys__generate_proto_format_records is false
+     value of geofencing_log_record_size is 0
+     value of geofencing_log_record_ttl is 0
+     value of GeofencerDumpsys__log_geofencer_internal_events is false
+     value of GeofencerDumpsys__log_location_and_ar_events is false
+
+     value of GeofencerMessageThrottling__enable_add_geofences_throttling is false
+     value of GeofencerMessageThrottling__enable_geofencer_message_throttling is false
+     value of GeofencerMessageThrottling__geofencer_add_geofences_burst_events is 5
+     value of GeofencerMessageThrottling__geofencer_add_geofences_interval_seconds is 60
+     value of GeofencerMessageThrottling__geofencer_fastest_location_interval_millis is 5000
+     value of GeofencerMessageThrottling__geofencer_reduce_unnecessary_location_updates is false
+     value of GeofencerMessageThrottling__geofencer_remove_unused_code_path_v25 is true
+     value of GeofencerMessageThrottling__geofencer_special_event_burst_events is 3
+     value of GeofencerMessageThrottling__geofencer_special_event_interval_seconds is 300
+     value of GeofencerMessageThrottling__geofencer_update_detector_burst_events is 5
+     value of GeofencerMessageThrottling__geofencer_update_detector_interval_seconds is 60
+
+     value of geofence_minimum_alert_interval is 0
+
+     value of enable_hardware_geofencing_olivet is true
+     value of flp_geofence_enable_hal_debug is false
+     value of force_hardware_geofence_when_available is false
+     value of Geofencing__preserve_geofences_when_network_location_turns_off is true
+     value of use_hardware_geofence_when_unavailable is false
+
+     value of collection_enabled is true
+
+     value of InertialAnchor__clearcut_log_period_ms is 86400000
+     value of InertialAnchor__clearcut_log_sampling_rate is 0.0
+     value of InertialAnchor__configuration is # bvxu@6e5c533
+     value of InertialAnchor__disable_inertial_anchor is false
+     value of InertialAnchor__force_stop_sensor_bugfix_140052055 is false
+     value of InertialAnchor__use_carry_bearing_tracker is false
+     value of InertialAnchor__use_clearcut_logging is false
+     value of InertialAnchor__use_configuration_flag is false
+     value of InertialAnchor__use_declination_init_bugfix_137541510 is false
+     value of InertialAnchor__use_efficient_quaternion_rate_update is false
+     value of InertialAnchor__use_feature_logger is false
+     value of InertialAnchor__use_imu_cal is true
+     value of InertialAnchor__use_init_without_mag_updates is false
+     value of InertialAnchor__use_jni_global_ref_bugfix_152160758 is false
+     value of InertialAnchor__use_mag_field_tracker is false
+     value of InertialAnchor__use_measurement_throttler is false
+     value of InertialAnchor__use_nis_diversity_consistency_check is false
+     value of InertialAnchor__use_pending_measurement_size_check is false
+     value of InertialAnchor__use_sensor_support_logging is false
+     value of InertialAnchor__use_stack_optimized_matrix_multiply is false
+     value of InertialAnchor__use_synchronizer_max_queue_size is false
+     value of InertialAnchor__use_system_timestamp_for_pose_on_kitkat is false
+     value of InertialAnchor__use_timestamp_checker is false
+
+     value of InjectedServices__show_on_off_status_for_location_accuracy is true
+     value of InjectedServices__show_on_off_status_for_location_sharing is true
+     value of InjectedServices__show_summary_for_location_accuracy is false
+     value of InjectedServices__show_summary_for_location_history is false
+     value of InjectedServices__show_summary_for_location_sharing is false
+
+     value of add_dnd_rule_on_bind is false
+     value of auto_dismiss_notification_on_vehicle_exit is true
+     value of LocationDrivingMode__bugfix149068926 is true
+     value of dnd_clear_cut_log_enabled is true
+     value of dnd_default_interruption is 2
+     value of enable_dnd_notification_broadcast is false
+     value of enable_driving_mode_google_setting is false
+     value of enable_driving_mode_in_connected_device_setting is true
+     value of enable_driving_mode_launch_one_tap_notification is true
+     value of enable_driving_mode_location_clear_cut_log is false
+     value of morris_broadcast_intent is com.google.android.apps.gsa.morris.INTENT_ACTION_ENTER_DRIVING_MODE
+     value of morris_package_name is com.google.android.apps.gsa.staticplugins.opa.morris
+     value of remove_dnd_rule_upon_driving_mode_turned_off is true
+     value of route_dnd_rule_to_driving_mode_for_auto is true
+     value of show_dnd_behavior is true
+
+     value of bypass_dnd_notification_permission_pre_omr1 is true
+     value of dnd_notification_channel_enabled is true
+     value of dnd_notification_clear_cut_log_enabled is true
+     value of dnd_notification_master_switch is false
+     value of dnd_notification_switch_theme is true
+     value of driving_mode_notification_source is 
+     value of driving_mode_notification_text is 
+     value of driving_mode_notification_title is 
+     value of enable_dnd_notification_default_importance_channel is true
+     value of enable_driving_mode_notification_experiment is false
+
+     value of disable_fastest_interval_factor_when_fastest_interval_explicitly_set is false
+     value of location_request_fastest_interval_factor is 0.0
+     value of no_power_min_fastest_interval_millis is 0
+
+     value of add_aggregate_flp_stats_to_dumpsys is false
+     value of LocationLogs__disable_positive_number_check_for_s2_cell_id is true
+     value of LocationLogs__enable_altitude_filter_logs is false
+     value of LocationLogs__enable_elevation_daily_count_logs is false
+     value of LocationLogs__enable_floor_label_level_id_daily_count_logs is false
+     value of LocationLogs__enable_logging_gnss_status is false
+     value of LocationLogs__fix_time_since_location_enabled_for_old_version is true
+     value of LocationLogs__gnss_status_stats_max_satellite_count is 200
+     value of LocationLogs__gnss_status_stats_sampling_rate is 0.001
+     value of location_quality_availability_sampling_rate is 0.01
+     value of location_quality_battery_usage_logs_sampling_rate is 0.1
+     value of location_quality_flp_sample_logs_sampling_rate is 0.001
+     value of location_quality_flp_stats_collection_period_ms is 86400000
+     value of location_quality_flp_stats_sampling_rate is 0.1
+     value of location_quality_flp_ttff_sample_logs_sampling_rate is 1.0
+     value of location_quality_flp_jump_speed_threshold is 40
+     value of location_quality_flp_sample_logs_max_per_period is 15
+     value of LocationLogs__remove_availability_logging is true
+     value of LocationLogs__restrict_clearcut_to_checkbox_consent is false
+
+     value of location_trigger_fresh_period_threshold is 0.4
+     value of location_trigger_fresh_period_threshold_background is 1.0
+
+     value of lowd_backoff_growth_factor is 2
+     value of enable_location_off_warning_dialog is true
+     value of lowd_clearcut_sampling_rate is 0.1
+     value of lowd_exp_id is 
+     value of lowd_max_backoff_millis is 2592000000
+     value of lowd_min_backoff_millis is 86400000
+     value of lowd_min_battery_level_pct is 0.3
+
+     value of NanoappLogging__nanoapp_id_list is 0x476f6f676c001004
+     value of NanoappLogging__nanoapp_logging_enabled is false
+
+     value of bug_fix_use_lifecycle_callbacks_in_floor_change is true
+     value of chre_ar_lifecycle_enabled is true
+     value of enable_additional_verbose_nanoapp_logging is false
+     value of enable_contexthub_api_wrapper is false
+     value of nano_app_clearcut_enabled is false
+     value of nano_app_group_list is chre.nanoapps.loc,chre.nanoapps.gf,chre.nanoapps.ar,chre.nanoapps.extra,chre.nanoapps.test
+     value of nano_app_mdd_timeout_ms is 60000
+     value of nano_app_new_version_check_period_sec is 14400
+     value of nano_app_new_version_idle_check_period_sec is 43200
+     value of nano_app_upload_enabled is false
+
+     value of stats_collect_nlp_api is 1.0E-7
+     value of nlp_cu_e is false
+     value of lp_sb is false
+     value of nlp_rtt_p is false
+     value of Nlp__enable_nlp_qcm_bug_78491466_workaround is true
+     value of tp_q_api is true
+     value of tp_q_ex is false
+     value of nlp_req_rtt is false
+     value of tp_err is false
+     value of Nlp__enable_test_log_sensor_ids is false
+     value of enable_testing_features is false
+     value of Nlp__enable_wifi_scan_broadcasts is false
+     value of Nlp__enforce_thread_affinity is true
+     value of smc_g is false
+     value of q_nr is true
+     value of flp_nlp_usage_audit_log_enabled is false
+     value of nlp_pk is true
+     value of nlp_kkt_s is preprod-kollektomat-pa.sandbox.googleapis.com
+     value of google_location_server is 
+     value of Nlp__log_success_metrics is true
+     value of st_c_t is true
+     value of nlp_stats_log is false
+     value of nlp_stats_omit_append is false
+     value of nlp_sf_enabled is true
+     value of nlp_sf_intrvl is 60000
+     value of nlp_cl_f is true
+     value of wf_wl_n is true
+     value of stats_collect_nlp_enabled is 0.01
+     value of tp_rq_pm is false
+     value of Nlp__rtt_history_range_time_to_live_seconds is 4.5
+     value of nlp_rtt_m is 4294967295
+     value of st_l is false
+     value of rttl is 
+     value of upload_nlp_daily_stats is false
+     value of Nlp__upload_wifi_aware_and_wifi_rtt_features_to_clearcut is false
+     value of Nlp__use_intent_operation_start_nlp is true
+     value of st_ls is false
+     value of nano_gls_server is true
+     value of use_wifi_batching is 20
+     value of use_wifi_rtt is true
+
+     value of gpwle_flags is 0
+
+     value of passive_collector_enable_cell_change_upload is true
+     value of passive_collector_enable_gps_change_upload is true
+     value of passive_collector_enable_moved_too_far_change_upload is true
+     value of passive_collector_enable_wifi_change_upload is true
+
+     value of add_personalized_bit_to_detector_info is true
+     value of apply_activity_personalization is false
+     value of apply_activity_personalization_for_walking is false
+     value of check_battery_status is false
+     value of personalization_cluster_min_size is 2
+     value of personalized_model_refresh_interval_days is 4
+     value of use_footprints_to_fetch_models is true
+
+     value of PlatformUpgradeHandlers__enable_platform_upgrade_detection is false
+     value of PlatformUpgradeHandlers__location_history_notification_for_q is true
+     value of PlatformUpgradeHandlers__location_history_notification_for_q_alternative_title is false
+     value of save_platform_version_o is true
+
+     value of show_scanning_upgrade_notification is false
+
+     value of flp_location_staleness_threshold_millis is 600000
+     value of flp_minimum_screen_on_location_request_time_delta_millis is 60000
+     value of flp_screen_on_location_enabled is false
+
+     value of force_sensor_collection_upload is true
+     value of is_sensor_collection_enabled is true
+     value of is_sensor_collection_size_limited is true
+     value of max_sensor_trace_size_bytes is 10000000
+     value of request_on_change_sensor_after_batch_reading is false
+     value of sensor_collection_size_limited_packages is com.google.android.gms
+     value of sensor_collection_wifi_scan_delay_ms is 2000
+
+     value of allow_missing_windows_detection is true
+     value of always_report_classify_event is true
+     value of backfill_with_sleep_threshold_epochs is 4
+     value of bedtime_first_party_whitelisted_app_enabled is true
+     value of chre_sleep_audio_enabled is false
+     value of chre_sleep_detection_enabled is false
+     value of extend_sleep_using_supplemental_features is false
+     value of gms_sleep_classification_event_logging_enabled is true
+     value of hsmm_store_backup_interval_epochs is 2
+     value of init_sleep_runner_on_start is true
+     value of log_sleep_api_stats is true
+     value of max_sleep_hours is 12
+     value of max_sleep_segment_count is 1
+     value of min_awake_count_before_segment is 1
+     value of min_awake_hsmm_param is 30
+     value of min_bedtime_supported_gmscore_version is 200900000
+     value of min_segmented_sleep_hours is 4
+     value of min_sleep_hsmm_param is 40
+     value of min_total_epochs_before_segment is 60
+     value of motion_confidence_direct_overwrite is false
+     value of preferred_sleep_time_whitelist is com.google.android.apps.wellbeing,com.google.android.apps.location.context.activity.sleep,
+     value of save_sleep_with_missing_data is true
+     value of segment_sleep_before_window_ends is true
+     value of segment_sleep_end_hour is 13
+     value of segment_sleep_start_hour is 6
+     value of send_sleep_segment_upon_register is true
+     value of set_allow_idle_alarm_for_sleep is true
+     value of sleep_accel_feature_from_motion is 1.0
+     value of sleep_activity_detection_idle_interval_millis is 570000
+     value of sleep_activity_detection_interval_millis is 360000
+     value of sleep_alarm_ring_bug_fix is true
+     value of sleep_api_whitelist is com.google.android.apps.fitness,com.google.android.apps.location.context.activity.sleep,com.google.android.apps.dreamliner,com.verily.myalo.scaleit,com.google.android.apps.wellbeing,com.google.android.apps.cerebra.dunlin,
+     value of sleep_clock_alarm_confidence_overwrite_minutes is 12
+     value of sleep_confidence_from_motion is 1
+     value of sleep_detection_alarm_allow_idle is true
+     value of sleep_detection_first_party_only is false
+     value of sleep_early_alarm_tolerance_millis is 60000
+     value of sleep_high_confidence_awake_threshold is 5
+     value of sleep_min_period_bug_fix is true
+     value of sleep_missing_data_max_gap_epochs is 4
+     value of sleep_segment_detection_enabled is false
+     value of sleep_window_epoch_calculation_bug_fix is true
+     value of store_previous_sleep_in_shared_preference is true
+     value of truncate_sleep_in_user_window is true
+     value of write_sleep_classify_interval_minutes is 5
+
+     value of flp_last_location_max_age_millis is 8640000000
+
+     value of rttulr is false
+     value of wifiscanapi is false
+
+     value of voilatile_api_hostname is voilatile-pa.googleapis.com
+
+     value of wearable_batching_enabled is false
+     value of wearable_flp_hal is 1
+
+    Fused Location Provider State:
+    Current System Time: 12-28 03:05:15, Current Elapsed Time: 8m1s402ms
+    Location Enabled: 3
+      NLP/GLS Consent: true
+
+    --FusionEngine--
+      enabled: true
+      controllers:
+        GpsPulse[requested=true, enabled=true, start(ERT)=96112ms, clients=[10147:uz.walk.navigator], interval=1000ms, trigger=false, minpulse=MAX]
+        Passive[requested=true, enabled=true, start(ERT)=24269ms, clients=[]]
+        StepDetector[requested=true, enabled=true, start(ERT)=96219ms, clients=[10147:uz.walk.navigator]]
+        Nlp[requested=true, enabled=true, start(ERT)=96130ms, clients=[10147:uz.walk.navigator], interval=1000ms, trigger=false, debug info=true]
+        NlpLowPower[requested=false, enabled=true, clients=[], interval=MAX, trigger=false, debug info=false]
+        ActivityRecognition[requested=true, enabled=true, start(ERT)=96130ms, clients=[10147:uz.walk.navigator], interval=1000ms, trigger=false, debug info=false]
+        Bluesky[requested=false, enabled=true, clients=[]]
+        PressureProvider[requested=false, enabled=true, clients=[]]
+      last locations:
+        fused: Location[fused 41.324344,69.273178 hAcc=12 et=+8m0s897ms alt=0.0 vel=0.0 vAcc=40 sAcc=??? bAcc=??? {Bundle[{locationType=1, verticalAccuracy=40.0}]}]
+        fused(coarse): null
+        gps: Location[gps 41.324462,69.273335 hAcc=20 et=+8m0s897ms alt=0.0 vel=0.0 vAcc=??? sAcc=??? bAcc=??? {Bundle[{locationType=1}]}]
+        network: null
+        network(coarse): null
+    --SensorFusion--
+    FLP orientation source: OrientationEngine
+    InjectionSensorFusion: time(ns): {lastAbsoluteTimeNs=480897012981,lastInjectedTimeNs=0}
+    FusedPositionKalmanFusion: gpsNormalization=1.0 Kalman active: true
+    FailOverFusion:activity{time(ns)=478354000000, activity=STILL} time(ns): {primary=480897012981,failover=0}
+    PedestrianSwitchingFusion: activity{time(ns)=478354000000, activity=true} snr{time(ns)=480897000000, filteredSnr=0.0, lastGpsStatus= GpsStatusInfo{ numSatellites=0 averageSnr=0.0 topFiveSnrs=[]}}  pedestrianFusion:true
+    FailOverFusion:activity{time(ns)=478354000000, activity=STILL} time(ns): {primary=480897012981,failover=0}
+    FilteringFusion based on GPS position.
+      activity stationary engine throttling: moving
+      wifi stationary engine throttling: moving
+
+    Active Location Requests:
+      Request[PRIORITY_HIGH_ACCURACY requested=120000ms fastest=120000ms] hideAppOps=false clients=[10146:com.warehousepro.agent] forceCoarseLocation=false numDeliveries=3 lastDelivery(ERT)=479897ms foreground
+      Request[PRIORITY_HIGH_ACCURACY requested=1000ms fastest=166ms] tag=overlay moduleId=com.google.android.gms.location hideAppOps=false clients=[10147:uz.walk.navigator] forceCoarseLocation=false exemptFromBackgroundThrottle numDeliveries=261 lastDelivery(ERT)=480897ms foreground
+      Request[PRIORITY_BALANCED_POWER_ACCURACY requested=60000ms fastest=5000ms] tag=geofencing moduleId=com.google.android.gms.location.geofencing hideAppOps=true clients=[10146:com.warehousepro.agent] forceCoarseLocation=false exemptFromBackgroundThrottle numDeliveries=1 lastDelivery(ERT)=479897ms foreground
+
+    Location Request History By Package:
+    Tracked duration 8[minutes]
+    Interval effective/min/max 1/1/1[s] Duration: 4[minutes] [uz.walk.navigator, PRIORITY_HIGH_ACCURACY, overlay] Num requests: 1 Active: true
+    Interval effective/min/max 3/0/120[s] Duration: 6[minutes] [com.warehousepro.agent, PRIORITY_HIGH_ACCURACY] Num requests: 4 Active: true
+    Interval effective/min/max 0/0/0[s] Duration: 2[minutes] [com.warehousepro.agent, PRIORITY_BALANCED_POWER_ACCURACY] Num requests: 1 Active: false
+    Interval effective/min/max 0/0/0[s] Duration: 0[minutes] [com.google.android.gms, PRIORITY_NO_POWER, SingletonLocationProducer] Num requests: 3 Active: false
+    Interval effective/min/max 60/60/60[s] Duration: 6[minutes] [com.warehousepro.agent, PRIORITY_BALANCED_POWER_ACCURACY, geofencing] Num requests: 45 Active: true
+    Interval effective/min/max 360/360/360[s] Duration: 1[minutes] [com.google.android.googlequicksearchbox, PRIORITY_BALANCED_POWER_ACCURACY] Num requests: 3 Active: false
+    Interval effective/min/max 300/300/300[s] Duration: 0[minutes] [com.google.android.gms, PRIORITY_BALANCED_POWER_ACCURACY, places_signal_manager] Num requests: 3 Active: false
+    Interval effective/min/max 60/60/60[s] Duration: 0[minutes] [com.google.android.gms, PRIORITY_BALANCED_POWER_ACCURACY, geofencing] Num requests: 3 Active: false
+    Interval effective/min/max 300/300/300[s] Duration: 0[minutes] [com.google.android.gms, PRIORITY_NO_POWER, places_signal_manager] Num requests: 6 Active: false
+
+
+    FLP WakeLock Count:
+      received AR result: 159 (16%)
+      received NLP status: 80 (8%)
+      fusion engine enabled: 1 (0%)
+      fusion engine set requests: 99 (10%)
+      fusion engine set callback: 1 (0%)
+      fusion engine getLastLocation: 26 (3%)
+      init system cache: 1 (0%)
+      dump: 1 (0%)
+      requestLocationUpdates: 69 (7%)
+      removeLocationUpdates: 49 (5%)
+      gps status received: 510 (51%)
+
+    Event Log:
+    12-28 03:05:14: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:14: Received GPS locations [1]
+    12-28 03:05:13: Added location request [10146:com.warehousepro.agent]
+    12-28 03:05:13: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:05:13: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:05:13: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:13: Delivered UNKNOWN location(s) [10146:com.warehousepro.agent]
+    12-28 03:05:13: Received GPS locations [1]
+    12-28 03:05:12: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:05:12: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:12: Received GPS locations [1]
+    12-28 03:05:11: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:11: Received GPS locations [1]
+    12-28 03:05:10: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:10: Received GPS locations [1]
+    12-28 03:05:09: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:09: Received GPS locations [1]
+    12-28 03:05:08: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:08: Received GPS locations [1]
+    12-28 03:05:07: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:05:07: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:07: Received GPS locations [1]
+    12-28 03:05:06: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:06: Received GPS locations [1]
+    12-28 03:05:05: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:05: Received GPS locations [1]
+    12-28 03:05:04: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:04: Received GPS locations [1]
+    12-28 03:05:03: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:03: Received GPS locations [1]
+    12-28 03:05:02: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:05:02: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:02: Received GPS locations [1]
+    12-28 03:05:01: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:01: Received GPS locations [1]
+    12-28 03:05:00: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:05:00: Received GPS locations [1]
+    12-28 03:04:59: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:59: Received GPS locations [1]
+    12-28 03:04:58: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:58: Received GPS locations [1]
+    12-28 03:04:57: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:57: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:57: Received GPS locations [1]
+    12-28 03:04:56: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:56: Received GPS locations [1]
+    12-28 03:04:55: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:55: Received GPS locations [1]
+    12-28 03:04:54: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:54: Received GPS locations [1]
+    12-28 03:04:53: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:53: Received GPS locations [1]
+    12-28 03:04:52: Added location request [10146:com.warehousepro.agent]
+    12-28 03:04:52: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:52: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:04:52: Added location request [10146:com.warehousepro.agent]
+    12-28 03:04:52: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:52: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:04:52: Delivered GPS location(s) [10146:com.warehousepro.agent]
+12-28 03:04:52: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:52: Received GPS locations [1]
+    12-28 03:04:51: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:51: Received GPS locations [1]
+    12-28 03:04:50: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:50: Received GPS locations [1]
+    12-28 03:04:49: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:49: Received GPS locations [1]
+    12-28 03:04:48: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:48: Received GPS locations [1]
+    12-28 03:04:47: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:47: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:47: Received GPS locations [1]
+    12-28 03:04:46: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:46: Received GPS locations [1]
+    12-28 03:04:45: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:45: Received GPS locations [1]
+    12-28 03:04:44: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:44: Received GPS locations [1]
+    12-28 03:04:43: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:43: Received GPS locations [1]
+    12-28 03:04:42: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:42: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:42: Received GPS locations [1]
+    12-28 03:04:41: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:41: Received GPS locations [1]
+    12-28 03:04:40: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:40: Received GPS locations [1]
+    12-28 03:04:39: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:39: Received GPS locations [1]
+    12-28 03:04:38: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:38: Received GPS locations [1]
+    12-28 03:04:37: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:37: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:37: Received GPS locations [1]
+    12-28 03:04:36: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:36: Received GPS locations [1]
+    12-28 03:04:35: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:35: Received GPS locations [1]
+    12-28 03:04:34: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:34: Received GPS locations [1]
+    12-28 03:04:33: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:33: Received GPS locations [1]
+    12-28 03:04:32: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:32: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:32: Received GPS locations [1]
+    12-28 03:04:31: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:31: Received GPS locations [1]
+    12-28 03:04:30: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:30: Received GPS locations [1]
+    12-28 03:04:29: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:29: Received GPS locations [1]
+    12-28 03:04:28: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:28: Received GPS locations [1]
+    12-28 03:04:27: Added location request [10146:com.warehousepro.agent]
+    12-28 03:04:27: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:27: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:04:27: Added location request [10146:com.warehousepro.agent]
+    12-28 03:04:27: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:27: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:04:27: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:27: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:27: Received GPS locations [1]
+    12-28 03:04:26: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:26: Received GPS locations [1]
+    12-28 03:04:25: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:25: Received GPS locations [1]
+    12-28 03:04:24: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:24: Received GPS locations [1]
+    12-28 03:04:23: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:23: Received GPS locations [1]
+    12-28 03:04:22: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:22: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:22: Received GPS locations [1]
+    12-28 03:04:21: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:21: Received GPS locations [1]
+    12-28 03:04:20: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:20: Received GPS locations [1]
+    12-28 03:04:19: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:19: Received GPS locations [1]
+    12-28 03:04:18: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:18: Received GPS locations [1]
+    12-28 03:04:17: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:17: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:17: Received GPS locations [1]
+    12-28 03:04:16: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:16: Received GPS locations [1]
+    12-28 03:04:15: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:15: Received GPS locations [1]
+    12-28 03:04:14: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:14: Received GPS locations [1]
+    12-28 03:04:13: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:13: Received GPS locations [1]
+    12-28 03:04:12: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:12: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:12: Received GPS locations [1]
+    12-28 03:04:11: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:11: Received GPS locations [1]
+    12-28 03:04:10: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:10: Received GPS locations [1]
+    12-28 03:04:09: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:09: Received GPS locations [1]
+    12-28 03:04:08: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:08: Received GPS locations [1]
+    12-28 03:04:07: Delivered GPS location(s) [10146:com.warehousepro.agent]
+12-28 03:04:07: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:07: Received GPS locations [1]
+    12-28 03:04:06: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:06: Received GPS locations [1]
+    12-28 03:04:05: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:05: Received GPS locations [1]
+    12-28 03:04:04: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:04: Received GPS locations [1]
+    12-28 03:04:03: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:03: Received GPS locations [1]
+    12-28 03:04:02: Added location request [10146:com.warehousepro.agent]
+    12-28 03:04:02: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:02: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:04:02: Added location request [10146:com.warehousepro.agent]
+    12-28 03:04:02: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:02: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:04:02: Added location request [10146:com.warehousepro.agent]
+    12-28 03:04:02: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:02: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:04:02: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:04:02: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:02: Received GPS locations [1]
+    12-28 03:04:01: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:01: Received GPS locations [1]
+    12-28 03:04:00: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:04:00: Received GPS locations [1]
+    12-28 03:03:59: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:59: Received GPS locations [1]
+    12-28 03:03:58: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:58: Received GPS locations [1]
+    12-28 03:03:57: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:57: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:57: Received GPS locations [1]
+    12-28 03:03:56: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:56: Received GPS locations [1]
+    12-28 03:03:55: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:55: Received GPS locations [1]
+    12-28 03:03:54: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:54: Received GPS locations [1]
+    12-28 03:03:53: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:53: Received GPS locations [1]
+    12-28 03:03:52: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:52: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:52: Received GPS locations [1]
+    12-28 03:03:51: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:51: Received GPS locations [1]
+    12-28 03:03:50: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:50: Received GPS locations [1]
+    12-28 03:03:49: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:49: Received GPS locations [1]
+    12-28 03:03:48: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:48: Received GPS locations [1]
+    12-28 03:03:47: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:47: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:47: Received GPS locations [1]
+    12-28 03:03:46: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:46: Received GPS locations [1]
+    12-28 03:03:45: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:45: Received GPS locations [1]
+    12-28 03:03:44: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:44: Received GPS locations [1]
+    12-28 03:03:43: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:43: Received GPS locations [1]
+    12-28 03:03:42: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:42: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:42: Received GPS locations [1]
+    12-28 03:03:41: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:41: Received GPS locations [1]
+    12-28 03:03:40: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:40: Received GPS locations [1]
+    12-28 03:03:39: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:39: Received GPS locations [1]
+    12-28 03:03:38: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:38: Received GPS locations [1]
+    12-28 03:03:37: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:37: Received GPS locations [1]
+    12-28 03:03:36: Added location request [10146:com.warehousepro.agent]
+    12-28 03:03:36: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:36: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:03:36: Added location request [10146:com.warehousepro.agent]
+    12-28 03:03:36: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:36: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:03:36: Added location request [10146:com.warehousepro.agent]
+    12-28 03:03:36: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:36: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:03:36: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:36: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:36: Received GPS locations [1]
+    12-28 03:03:35: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:35: Received GPS locations [1]
+    12-28 03:03:34: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:34: Received GPS locations [1]
+    12-28 03:03:33: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:33: Received GPS locations [1]
+    12-28 03:03:32: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:32: Received GPS locations [1]
+    12-28 03:03:31: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:31: Received GPS locations [1]
+    12-28 03:03:30: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:30: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:30: Received GPS locations [1]
+    12-28 03:03:29: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:29: Received GPS locations [1]
+    12-28 03:03:28: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:28: Received GPS locations [1]
+    12-28 03:03:27: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:27: Received GPS locations [1]
+    12-28 03:03:26: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:26: Received GPS locations [1]
+    12-28 03:03:25: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:25: Received GPS locations [1]
+    12-28 03:03:24: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:24: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:24: Received GPS locations [1]
+    12-28 03:03:23: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:23: Received GPS locations [1]
+    12-28 03:03:22: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:22: Received GPS locations [1]
+    12-28 03:03:21: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:21: Received GPS locations [1]
+    12-28 03:03:20: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:20: Received GPS locations [1]
+    12-28 03:03:19: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:19: Received GPS locations [1]
+    12-28 03:03:18: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:18: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:18: Received GPS locations [1]
+    12-28 03:03:17: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:17: Received GPS locations [1]
+    12-28 03:03:16: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:16: Received GPS locations [1]
+    12-28 03:03:15: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:15: Received GPS locations [1]
+    12-28 03:03:14: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:14: Received GPS locations [1]
+    12-28 03:03:13: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:13: Delivered UNKNOWN location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:13: Received GPS locations [1]
+    12-28 03:03:12: Added location request [10146:com.warehousepro.agent]
+    12-28 03:03:12: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:12: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:03:12: Added location request [10146:com.warehousepro.agent]
+    12-28 03:03:12: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:12: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:03:12: Added location request [10146:com.warehousepro.agent]
+    12-28 03:03:12: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:12: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:03:12: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:12: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:12: Received GPS locations [1]
+    12-28 03:03:11: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:11: Received GPS locations [1]
+    12-28 03:03:10: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:10: Received GPS locations [1]
+    12-28 03:03:09: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:09: Received GPS locations [1]
+    12-28 03:03:08: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:08: Received GPS locations [1]
+    12-28 03:03:07: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:07: Received GPS locations [1]
+    12-28 03:03:06: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:06: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:06: Received GPS locations [1]
+    12-28 03:03:05: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:05: Received GPS locations [1]
+    12-28 03:03:04: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:04: Received GPS locations [1]
+    12-28 03:03:03: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:03: Received GPS locations [1]
+    12-28 03:03:02: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:02: Received GPS locations [1]
+    12-28 03:03:01: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:01: Received GPS locations [1]
+    12-28 03:03:00: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:03:00: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:03:00: Received GPS locations [1]
+    12-28 03:02:59: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:59: Received GPS locations [1]
+    12-28 03:02:58: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:58: Received GPS locations [1]
+    12-28 03:02:57: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:57: Received GPS locations [1]
+    12-28 03:02:56: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:56: Received GPS locations [1]
+    12-28 03:02:55: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:55: Received GPS locations [1]
+    12-28 03:02:54: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:54: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:54: Received GPS locations [1]
+    12-28 03:02:53: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:53: Received GPS locations [1]
+    12-28 03:02:52: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:52: Received GPS locations [1]
+    12-28 03:02:51: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:51: Received GPS locations [1]
+    12-28 03:02:50: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:50: Received GPS locations [1]
+    12-28 03:02:49: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:49: Received GPS locations [1]
+    12-28 03:02:48: Added location request [10146:com.warehousepro.agent]
+    12-28 03:02:48: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:48: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:02:48: Added location request [10146:com.warehousepro.agent]
+    12-28 03:02:48: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:48: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:02:48: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:48: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:48: Received GPS locations [1]
+    12-28 03:02:47: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:47: Received GPS locations [1]
+    12-28 03:02:46: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:46: Received GPS locations [1]
+    12-28 03:02:45: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:45: Received GPS locations [1]
+    12-28 03:02:44: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:44: Received GPS locations [1]
+    12-28 03:02:43: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:43: Received GPS locations [1]
+    12-28 03:02:42: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:42: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:42: Received GPS locations [1]
+    12-28 03:02:41: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:41: Received GPS locations [1]
+    12-28 03:02:40: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:40: Received GPS locations [1]
+    12-28 03:02:39: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:39: Received GPS locations [1]
+    12-28 03:02:38: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:38: Received GPS locations [1]
+    12-28 03:02:37: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:37: Received GPS locations [1]
+    12-28 03:02:36: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:36: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:36: Received GPS locations [1]
+    12-28 03:02:35: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:35: Received GPS locations [1]
+    12-28 03:02:34: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:34: Received GPS locations [1]
+    12-28 03:02:33: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:33: Received GPS locations [1]
+    12-28 03:02:32: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:32: Received GPS locations [1]
+    12-28 03:02:31: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:31: Received GPS locations [1]
+    12-28 03:02:30: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:30: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:30: Received GPS locations [1]
+    12-28 03:02:29: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:29: Received GPS locations [1]
+    12-28 03:02:28: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:28: Received GPS locations [1]
+    12-28 03:02:27: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:27: Received GPS locations [1]
+    12-28 03:02:26: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:26: Received GPS locations [1]
+    12-28 03:02:25: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:25: Received GPS locations [1]
+    12-28 03:02:24: Added location request [10146:com.warehousepro.agent]
+    12-28 03:02:24: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:24: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:02:24: Added location request [10146:com.warehousepro.agent]
+    12-28 03:02:24: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:24: Removed location request [10119:com.google.android.gms]
+    12-28 03:02:24: Added location request [10119:com.google.android.gms]
+    12-28 03:02:24: Delivered GPS location(s) [10119:com.google.android.gms]
+    12-28 03:02:24: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:02:24: Added location request [10146:com.warehousepro.agent]
+    12-28 03:02:24: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:24: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:02:24: Added location request [10146:com.warehousepro.agent]
+    12-28 03:02:24: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:24: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:02:24: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:24: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:24: Received GPS locations [1]
+    12-28 03:02:23: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:23: Received GPS locations [1]
+    12-28 03:02:22: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:22: Received GPS locations [1]
+    12-28 03:02:21: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:21: Received GPS locations [1]
+    12-28 03:02:20: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:20: Received GPS locations [1]
+    12-28 03:02:19: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:19: Received GPS locations [1]
+    12-28 03:02:18: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:18: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:18: Received GPS locations [1]
+    12-28 03:02:17: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:17: Received GPS locations [1]
+    12-28 03:02:16: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:16: Received GPS locations [1]
+    12-28 03:02:15: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:15: Received GPS locations [1]
+    12-28 03:02:14: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:14: Received GPS locations [1]
+    12-28 03:02:13: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:13: Received GPS locations [1]
+    12-28 03:02:12: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:12: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:12: Received GPS locations [1]
+    12-28 03:02:11: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:11: Received GPS locations [1]
+    12-28 03:02:10: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:10: Received GPS locations [1]
+    12-28 03:02:09: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:09: Received GPS locations [1]
+    12-28 03:02:08: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:08: Received GPS locations [1]
+    12-28 03:02:07: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:07: Received GPS locations [1]
+    12-28 03:02:06: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:06: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:06: Received GPS locations [1]
+    12-28 03:02:05: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:05: Received GPS locations [1]
+    12-28 03:02:04: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:04: Received GPS locations [1]
+    12-28 03:02:03: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:03: Received GPS locations [1]
+    12-28 03:02:02: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:02: Received GPS locations [1]
+    12-28 03:02:01: Delivered GPS location(s) [10147:uz.walk.navigator]
+    12-28 03:02:01: Received GPS locations [1]
+    12-28 03:02:00: Added location request [10146:com.warehousepro.agent]
+    12-28 03:02:00: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:00: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:02:00: Added location request [10146:com.warehousepro.agent]
+    12-28 03:02:00: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:00: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:02:00: Added location request [10146:com.warehousepro.agent]
+    12-28 03:02:00: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:00: Removed location request [10146:com.warehousepro.agent]
+    12-28 03:02:00: Added location request [10146:com.warehousepro.agent]
+    12-28 03:02:00: Delivered GPS location(s) [10146:com.warehousepro.agent]
+    12-28 03:02:00: Removed location request [10146:com.warehousepro.agent]
+
+    SystemMemoryCache for com.google.android.location.internal.GoogleLocationManagerService
+     type = 1
+     id = 5eac81d5-a25e-4ca9-9cd0-142ada5f6915
+     cacheData = [Bundle[{lr=Request[PRIORITY_HIGH_ACCURACY requested=120000ms fastest=120000ms], pi=PendingIntent{fdd4394: android.os.BinderProxy@47ff10c}}]]
+
+    Geofencer State:
+    Registered geofences:
+    Active Geofences:
+    Package: com.warehousepro.agent, count: 1
+        Geofence[CIRCLE id:circle-2 transitions:2 41.324300, 69.273118 200m, resp=0s, dwell=-1ms, @-1] it=3, d=0 IN dwelled com.warehousepro.agent
+
+    Location updater: NearbyGeofenceLocationUpdater.
+        Monitoring all now.
+        Sentinel geofence: null
+    SystemMemoryCache for com.google.android.location.internal.GoogleLocationManagerService
+     type = 2
+     id = 96294da1-472e-4f10-b9a1-18b528d021a8
+     cacheData = [PendingIntentCacheItem [mPendingIntent=PendingIntent{bebd632: android.os.BinderProxy@bb3d49c}, mExternalKey=30e3d256-ee07-43cd-a353-1b4b8b97872a, mTag=null, mAssociatedGeofenceIds=[circle-2]]]
+
+    UniqueIds in use: 1
+    Last location:
+        Time=Mon Dec 28 03:05:13 UTC 2026
+        Location[fused 41.324300,69.273118 hAcc=12 et=+7m59s897ms alt=0.0 vel=0.0 vAcc=40 sAcc=??? bAcc=??? {Bundle[mParcelledData.dataSize=92]}]
+    Dump of hardware geofencing:
+        Class is RealBlockingGeofenceHardware, monitoringType=0, limit=50
+        Supported=false, available=false, enabled on this device=true
+        Registered geofences:
+        <none>
+    Location update interval=60s
+    Dump of ActivityDetector:
+        Interval=180s
+    Dump of current state:
+        UnavailableActivityState
+    GeofencerStateMachine:
+     total records=397
+     rec[0]: time=12-28 03:04:57.893 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_LOCATION_CMD
+     rec[1]: time=12-28 03:05:02.893 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_LOCATION_CMD
+     rec[2]: time=12-28 03:05:07.891 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_LOCATION_CMD
+     rec[3]: time=12-28 03:05:12.901 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_LOCATION_CMD
+     rec[4]: time=12-28 03:05:13.917 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REMOVE_GEOFENCE_CMD
+     rec[5]: time=12-28 03:05:13.923 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_ADD_GEOFENCE_LIST_CMD
+     rec[6]: time=12-28 03:05:13.924 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REGISTERED_GEOFENCES_CHANGED_CMD
+     rec[7]: time=12-28 03:05:13.925 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REGISTERED_GEOFENCES_CHANGED_CMD
+     rec[8]: time=12-28 03:05:13.937 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_LOCATION_CMD
+     rec[9]: time=12-28 03:05:13.939 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_LOCATION_AVAILABILITY_CHANGED
+    curState=UnavailableActivityState
+    LogRecords: capacity=0
+
+    Dump of CHRE hardware geofencing:
+        Class is BlockingChreGeofenceHardware, limit=0
+        Enabled on this device=false
+        Registered geofences:
+        <none>
+    Current list of nanoapp logging IDs 
+    Have active CHRE settings listener
+    Has active CHRE connection status listener : false. Connected : false
+
+    ContextHub State:
+      NullContextHub is being used.
+    Fused Device Orientation Provider State:
+    --Start OrientationEngine Log--
+    Active OrientationEngine Instance: DeviceOrientationDetectorOrientationEngine
+    Active Device Orientation Requests:
+    [DeviceOrientationRequestInternal{deviceOrientationRequest=DeviceOrientationRequest[mShouldUseMag=true mMinimumSamplingPeriodMs=50 mSmallestAngleChangeRadians=0.0], clients=[], tag='FusionEngine'}]
+    --End OrientationEngine Log--
+
+    Active Device Orientation Listener 
+
+    Event Log:
+    ActivityRecognition Accuracy Mode : 0
+

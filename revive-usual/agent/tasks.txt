@@ -1,0 +1,576 @@
+12-28 03:09:43.835 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation null
+12-28 03:09:44.879 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation null
+12-28 03:09:45.983 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation null
+12-28 03:09:47.498 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation null
+12-28 03:09:47.506 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation null
+12-28 03:09:47.506 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation null
+12-28 03:09:47.513 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation null
+12-28 03:09:47.516 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation null
+12-28 03:09:47.536 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation null
+12-28 03:09:48.947 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation 10127/com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService@1
+12-28 03:09:52.115 I/ServiceWatcher(  540): [GeofenceProxy] connected to {com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService}
+12-28 03:09:58.378 I/ActivityManager(  540): Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10145; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-28 03:09:58.381 I/SuperpacksForegroundTaskService( 1663): SuperpacksForegroundTaskService.onStartCommand():41 SuperpacksForegroundTaskService.onStartCommand(): 1
+12-28 03:09:58.385 W/ActivityManager(  540): Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-28 03:10:03.674 I/SuperpacksForegroundTaskService( 1663): SuperpacksForegroundTaskService.finishJob():54 SuperpacksForegroundTaskService.finishJob()
+12-28 03:10:05.733 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.languageprofile.GcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 45 [CONTEXT service_id=218 ]
+12-28 03:10:06.834 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.languageprofile.GcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 3132 uptime_millis: 3132 exec_start_elapsed_seconds: 45 [CONTEXT service_id=218 ]
+12-28 03:10:07.799 W/GmsTaskScheduler( 1566): ScheduledCheckinGmsTaskService is not available. This may cause the task to be lost.
+12-28 03:10:08.414 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:1 exec_start_elapsed_seconds: 49 [CONTEXT service_id=218 ]
+12-28 03:10:08.414 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 49 [CONTEXT service_id=218 ]
+12-28 03:10:08.674 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:1 result: 3 elapsed_millis: 1522 uptime_millis: 1522 exec_start_elapsed_seconds: 49 [CONTEXT service_id=218 ]
+12-28 03:10:08.870 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:5 result: 3 elapsed_millis: 1262 uptime_millis: 1262 exec_start_elapsed_seconds: 49 [CONTEXT service_id=218 ]
+12-28 03:10:13.280 W/GmsTaskScheduler( 1566): ScheduledCheckinGmsTaskService is not available. This may cause the task to be lost.
+12-28 03:10:14.400 W/NetworkScheduler( 1502): The extras of the task (com.google.android.gms.ocr.service.ModelCleanUpTaskService:type_[4]) are not valid to be persisted so that the task is not persisted [CONTEXT service_id=218 ]
+12-28 03:10:14.534 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 56 [CONTEXT service_id=218 ]
+12-28 03:10:15.498 W/NetworkScheduler( 1502): The extras of the task (com.google.android.gms.ocr.service.ModelCleanUpTaskService:type_[4]) are not valid to be persisted so that the task is not persisted [CONTEXT service_id=218 ]
+12-28 03:10:15.507 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:5 result: 1 elapsed_millis: 983 uptime_millis: 983 exec_start_elapsed_seconds: 56 [CONTEXT service_id=218 ]
+12-28 03:10:16.311 W/GmsTaskScheduler( 1566): ScheduledCheckinGmsTaskService is not available. This may cause the task to be lost.
+12-28 03:10:17.191 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 59 [CONTEXT service_id=218 ]
+12-28 03:10:17.265 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:5 result: 1 elapsed_millis: 31 uptime_millis: 31 exec_start_elapsed_seconds: 59 [CONTEXT service_id=218 ]
+12-28 03:10:18.475 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 60 [CONTEXT service_id=218 ]
+12-28 03:10:18.584 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 188 uptime_millis: 188 exec_start_elapsed_seconds: 60 [CONTEXT service_id=218 ]
+12-28 03:10:18.608 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 60 [CONTEXT service_id=218 ]
+12-28 03:10:18.613 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:5 result: 1 elapsed_millis: 12 uptime_millis: 12 exec_start_elapsed_seconds: 60 [CONTEXT service_id=218 ]
+12-28 03:10:18.764 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 61 [CONTEXT service_id=218 ]
+12-28 03:10:18.770 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 17 uptime_millis: 17 exec_start_elapsed_seconds: 61 [CONTEXT service_id=218 ]
+12-28 03:10:18.821 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 61 [CONTEXT service_id=218 ]
+12-28 03:10:18.858 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 58 uptime_millis: 58 exec_start_elapsed_seconds: 61 [CONTEXT service_id=218 ]
+12-28 03:10:18.886 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 61 [CONTEXT service_id=218 ]
+12-28 03:10:18.894 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 16 uptime_millis: 16 exec_start_elapsed_seconds: 61 [CONTEXT service_id=218 ]
+12-28 03:10:18.977 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 61 [CONTEXT service_id=218 ]
+12-28 03:10:18.988 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 38 uptime_millis: 38 exec_start_elapsed_seconds: 61 [CONTEXT service_id=218 ]
+12-28 03:10:20.116 I/ActivityManager(  540): Force stopping com.warehousepro.agent appid=10192 user=0: clear data
+12-28 03:10:20.127 I/ActivityManager(  540): Force stopping com.warehousepro.agent appid=10192 user=-1: clearApplicationUserData
+12-28 03:10:20.514 I/ActivityManager(  540): Start proc 4936:com.warehousepro.agent/u0a192 for next-top-activity {com.warehousepro.agent/com.warehousepro.agent.MainActivity}
+12-28 03:10:21.888 W/unknown:BridgelessReact( 4936): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-28 03:10:21.890 W/unknown:BridgelessReact( 4936): ReactHost{0}.attachSurface(surfaceId = 0)
+12-28 03:10:21.891 W/unknown:BridgelessReact( 4936): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:10:21.891 W/unknown:BridgelessReact( 4936): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-28 03:10:21.891 W/unknown:BridgelessReact( 4936): ReactHost{0}.getJSBundleLoader()
+12-28 03:10:21.892 W/unknown:BridgelessReact( 4936): ReactHost{0}.onHostResume(activity)
+12-28 03:10:21.893 W/unknown:BridgelessReact( 4936): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-28 03:10:21.893 W/unknown:BridgelessReact( 4936): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-28 03:10:22.035 W/unknown:BridgelessReact( 4936): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-28 03:10:22.035 W/unknown:BridgelessReact( 4936): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-28 03:10:22.035 W/unknown:BridgelessReact( 4936): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-28 03:10:22.039 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:2 exec_start_elapsed_seconds: 64 [CONTEXT service_id=218 ]
+12-28 03:10:22.044 W/unknown:BridgelessReact( 4936): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:10:22.051 W/unknown:BridgelessReact( 4936): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-28 03:10:22.060 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:2 result: 2 elapsed_millis: 41 uptime_millis: 41 exec_start_elapsed_seconds: 64 [CONTEXT service_id=218 ]
+12-28 03:10:22.077 W/BridgelessReactContext( 4936): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-28 03:10:27.998 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 70 [CONTEXT service_id=218 ]
+12-28 03:10:28.107 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 122 uptime_millis: 122 exec_start_elapsed_seconds: 70 [CONTEXT service_id=218 ]
+12-28 03:10:29.109 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 71 [CONTEXT service_id=218 ]
+12-28 03:10:29.116 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 88 uptime_millis: 88 exec_start_elapsed_seconds: 71 [CONTEXT service_id=218 ]
+12-28 03:10:30.961 I/ActivityManager(  540): Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10145; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-28 03:10:30.963 I/SuperpacksForegroundTaskService( 1663): SuperpacksForegroundTaskService.onStartCommand():41 SuperpacksForegroundTaskService.onStartCommand(): 1
+12-28 03:10:30.968 W/ActivityManager(  540): Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-28 03:10:30.995 I/SuperpacksForegroundTaskService( 1663): SuperpacksForegroundTaskService.onStartCommand():41 SuperpacksForegroundTaskService.onStartCommand(): 2
+12-28 03:10:31.034 I/SuperpacksForegroundTaskService( 1663): SuperpacksForegroundTaskService.onStartCommand():41 SuperpacksForegroundTaskService.onStartCommand(): 3
+12-28 03:10:31.045 I/SuperpacksForegroundTaskService( 1663): SuperpacksForegroundTaskService.onStartCommand():41 SuperpacksForegroundTaskService.onStartCommand(): 4
+12-28 03:10:31.053 I/SuperpacksForegroundTaskService( 1663): SuperpacksForegroundTaskService.onStartCommand():41 SuperpacksForegroundTaskService.onStartCommand(): 5
+12-28 03:10:33.141 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 75 [CONTEXT service_id=218 ]
+12-28 03:10:33.178 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 257 uptime_millis: 257 exec_start_elapsed_seconds: 75 [CONTEXT service_id=218 ]
+12-28 03:10:33.777 I/SuperpacksForegroundTaskService( 1663): SuperpacksForegroundTaskService.finishJob():54 SuperpacksForegroundTaskService.finishJob()
+12-28 03:10:33.825 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 76 [CONTEXT service_id=218 ]
+12-28 03:10:33.840 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 31 uptime_millis: 31 exec_start_elapsed_seconds: 76 [CONTEXT service_id=218 ]
+12-28 03:10:40.953 I/ActivityManager(  540): Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10145; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:UID_VISIBLE; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-28 03:10:41.093 I/SuperpacksForegroundTaskService( 1663): SuperpacksForegroundTaskService.onStartCommand():41 SuperpacksForegroundTaskService.onStartCommand(): 1
+12-28 03:10:42.700 I/SuperpacksForegroundTaskService( 1663): SuperpacksForegroundTaskService.finishJob():54 SuperpacksForegroundTaskService.finishJob()
+12-28 03:10:44.225 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-28 03:10:44.504 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:5 result: 1 elapsed_millis: 289 uptime_millis: 289 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-28 03:10:44.540 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-28 03:10:44.542 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-28 03:10:45.522 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 87 [CONTEXT service_id=218 ]
+12-28 03:10:45.538 I/NetworkScheduler.Stats( 1502): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 94 uptime_millis: 94 exec_start_elapsed_seconds: 87 [CONTEXT service_id=218 ]
+12-28 03:10:46.608 I/ServiceWatcher(  540): [GeofenceProxy] disconnected from 10127/com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService@1
+12-28 03:10:47.176 I/ServiceWatcher(  540): [GeofenceProxy] chose new implementation 10127/com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService@1
+12-28 03:10:47.478 I/ServiceWatcher(  540): [GeofenceProxy] connected to {com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService}
+12-28 03:10:49.442 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 91 [CONTEXT service_id=218 ]
+12-28 03:10:49.526 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 126 uptime_millis: 126 exec_start_elapsed_seconds: 91 [CONTEXT service_id=218 ]
+12-28 03:10:50.187 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 92 [CONTEXT service_id=218 ]
+12-28 03:10:50.189 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 31 uptime_millis: 31 exec_start_elapsed_seconds: 92 [CONTEXT service_id=218 ]
+12-28 03:10:54.592 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 96 [CONTEXT service_id=218 ]
+12-28 03:10:54.692 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 143 uptime_millis: 143 exec_start_elapsed_seconds: 96 [CONTEXT service_id=218 ]
+12-28 03:10:55.664 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 97 [CONTEXT service_id=218 ]
+12-28 03:10:55.670 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 12 uptime_millis: 12 exec_start_elapsed_seconds: 97 [CONTEXT service_id=218 ]
+12-28 03:10:58.585 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 100 [CONTEXT service_id=218 ]
+12-28 03:10:58.605 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 40 uptime_millis: 40 exec_start_elapsed_seconds: 100 [CONTEXT service_id=218 ]
+12-28 03:10:59.579 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 101 [CONTEXT service_id=218 ]
+12-28 03:10:59.581 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 101 [CONTEXT service_id=218 ]
+12-28 03:11:00.996 W/GmsTaskScheduler( 5840): ScheduledCheckinGmsTaskService is not available. This may cause the task to be lost.
+12-28 03:11:01.704 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 103 [CONTEXT service_id=218 ]
+12-28 03:11:01.841 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 260 uptime_millis: 260 exec_start_elapsed_seconds: 103 [CONTEXT service_id=218 ]
+12-28 03:11:02.614 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 104 [CONTEXT service_id=218 ]
+12-28 03:11:02.617 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 10 uptime_millis: 10 exec_start_elapsed_seconds: 104 [CONTEXT service_id=218 ]
+12-28 03:11:02.649 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 104 [CONTEXT service_id=218 ]
+12-28 03:11:02.653 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 104 [CONTEXT service_id=218 ]
+12-28 03:11:02.700 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:02.707 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 16 uptime_millis: 16 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:02.740 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:02.742 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 20 uptime_millis: 20 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:02.796 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:02.800 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 32 uptime_millis: 32 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:02.851 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:02.860 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 26 uptime_millis: 26 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:02.893 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:02.902 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 17 uptime_millis: 17 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:03.353 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:03.356 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 21 uptime_millis: 21 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-28 03:11:05.246 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 107 [CONTEXT service_id=218 ]
+12-28 03:11:05.268 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 82 uptime_millis: 82 exec_start_elapsed_seconds: 107 [CONTEXT service_id=218 ]
+12-28 03:11:06.103 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 108 [CONTEXT service_id=218 ]
+12-28 03:11:06.105 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 11 uptime_millis: 11 exec_start_elapsed_seconds: 108 [CONTEXT service_id=218 ]
+12-28 03:11:08.541 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 110 [CONTEXT service_id=218 ]
+12-28 03:11:08.547 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 19 uptime_millis: 19 exec_start_elapsed_seconds: 110 [CONTEXT service_id=218 ]
+12-28 03:11:09.660 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 111 [CONTEXT service_id=218 ]
+12-28 03:11:09.715 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 30 uptime_millis: 30 exec_start_elapsed_seconds: 111 [CONTEXT service_id=218 ]
+12-28 03:11:10.469 W/ExpoModulesCore( 4936): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-28 03:11:10.566 I/TaskService( 4936): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:11:10.581 I/ActivityManager(  540): Background started FGS: Allowed [callingPackage: com.warehousepro.agent; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.warehousepro.agent/expo.modules.location.services.LocationTaskService (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-28 03:11:11.021 W/NetworkScheduler( 5763): The extras of the task (com.google.android.gms.ocr.service.ModelCleanUpTaskService:type_[4]) are not valid to be persisted so that the task is not persisted [CONTEXT service_id=218 ]
+12-28 03:11:11.738 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-28 03:11:12.127 W/NetworkScheduler( 5763): Immediate task was not started com.google.android.gms/.tapandpay.gcmtask.TapAndPayGcmTaskService{u=0 tag="hce.dynamic_aid_registration.oneoff" trigger=window{start=0s,end=1s,earliest=0s,latest=0s} requirements=[NET_ANY,PREFERRED_CHARGING] attributes=[] scheduled=0s last_run=N/A exec_window_multiplier=1.0000 jid=N/A status=PENDING retries=0 client_lib=GMS_TASK_SCHEDULER-231818000}. Rescheduling immediate tasks can cause excessive battery drain.
+12-28 03:11:12.471 W/NetworkScheduler( 5763): Running in whitelist mode. Ignoring task: com.google.android.gms/.tapandpay.gcmtask.TapAndPayGcmTaskService{u=0 tag="keyguard.check" trigger=window{period=3600s,flex=1200s,earliest=2399s,latest=3599s} requirements=[NET_CONNECTED,PREFERRED_CHARGING] attributes=[PERSISTED,RECURRING] scheduled=0s last_run=N/A exec_window_multiplier=1.0000 jid=N/A status=UNKNOWN retries=0 client_lib=GMS_TASK_SCHEDULER-231818000} [CONTEXT service_id=218 ]
+12-28 03:11:13.532 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 1304 uptime_millis: 1304 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-28 03:11:14.393 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 116 [CONTEXT service_id=218 ]
+12-28 03:11:14.399 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 119 uptime_millis: 119 exec_start_elapsed_seconds: 116 [CONTEXT service_id=218 ]
+12-28 03:11:14.618 I/TaskService( 4936): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:11:14.672 I/TaskService( 4936): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:11:14.687 I/TaskService( 4936): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-28 03:11:14.895 I/TaskService( 4936): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:11:15.019 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 116 [CONTEXT service_id=218 ]
+12-28 03:11:15.367 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 3 elapsed_millis: 726 uptime_millis: 726 exec_start_elapsed_seconds: 116 [CONTEXT service_id=218 ]
+12-28 03:11:15.565 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 117 [CONTEXT service_id=218 ]
+12-28 03:11:15.621 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 93 uptime_millis: 93 exec_start_elapsed_seconds: 117 [CONTEXT service_id=218 ]
+12-28 03:11:15.723 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 117 [CONTEXT service_id=218 ]
+12-28 03:11:15.835 W/unknown:BridgelessReact( 4936): ReactHost{0}.onUserLeaveHint(activity)
+12-28 03:11:15.835 W/unknown:BridgelessReact( 4936): ReactHost{0}.onHostPause(activity)
+12-28 03:11:15.835 W/unknown:BridgelessReact( 4936): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:11:15.888 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 59 uptime_millis: 59 exec_start_elapsed_seconds: 117 [CONTEXT service_id=218 ]
+12-28 03:11:16.970 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 118 [CONTEXT service_id=218 ]
+12-28 03:11:16.972 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 317 uptime_millis: 317 exec_start_elapsed_seconds: 118 [CONTEXT service_id=218 ]
+12-28 03:11:17.765 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 119 [CONTEXT service_id=218 ]
+12-28 03:11:17.771 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 163 uptime_millis: 163 exec_start_elapsed_seconds: 119 [CONTEXT service_id=218 ]
+12-28 03:11:18.509 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 120 [CONTEXT service_id=218 ]
+12-28 03:11:18.594 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 234 uptime_millis: 234 exec_start_elapsed_seconds: 120 [CONTEXT service_id=218 ]
+12-28 03:11:18.728 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 121 [CONTEXT service_id=218 ]
+12-28 03:11:18.744 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 37 uptime_millis: 37 exec_start_elapsed_seconds: 121 [CONTEXT service_id=218 ]
+12-28 03:11:18.833 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 121 [CONTEXT service_id=218 ]
+12-28 03:11:18.873 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 102 uptime_millis: 102 exec_start_elapsed_seconds: 121 [CONTEXT service_id=218 ]
+12-28 03:11:23.572 W/NetworkScheduler( 5763): The extras of the task (com.google.android.gms.ocr.service.ModelCleanUpTaskService:type_[4]) are not valid to be persisted so that the task is not persisted [CONTEXT service_id=218 ]
+12-28 03:11:23.649 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 125 [CONTEXT service_id=218 ]
+12-28 03:11:23.667 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 25 uptime_millis: 25 exec_start_elapsed_seconds: 125 [CONTEXT service_id=218 ]
+12-28 03:11:26.697 W/NetworkScheduler( 5763): The extras of the task (com.google.android.gms.ocr.service.ModelCleanUpTaskService:type_[4]) are not valid to be persisted so that the task is not persisted [CONTEXT service_id=218 ]
+12-28 03:11:26.773 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 129 [CONTEXT service_id=218 ]
+12-28 03:11:26.785 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 24 uptime_millis: 24 exec_start_elapsed_seconds: 129 [CONTEXT service_id=218 ]
+12-28 03:11:27.097 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 129 [CONTEXT service_id=218 ]
+12-28 03:11:27.109 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 24 uptime_millis: 24 exec_start_elapsed_seconds: 129 [CONTEXT service_id=218 ]
+12-28 03:11:28.012 W/NetworkScheduler( 5763): The extras of the task (com.google.android.gms.ocr.service.ModelCleanUpTaskService:type_[4]) are not valid to be persisted so that the task is not persisted [CONTEXT service_id=218 ]
+12-28 03:11:28.064 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 130 [CONTEXT service_id=218 ]
+12-28 03:11:28.071 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 14 uptime_millis: 14 exec_start_elapsed_seconds: 130 [CONTEXT service_id=218 ]
+12-28 03:11:49.217 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 151 [CONTEXT service_id=218 ]
+12-28 03:11:49.265 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:7 result: 3 elapsed_millis: 31 uptime_millis: 31 exec_start_elapsed_seconds: 151 [CONTEXT service_id=218 ]
+12-28 03:11:49.268 I/NewModuleOp( 5840): Enable component: com.google.android.gms.languageprofile.GcmTaskService [CONTEXT service_id=167 ]
+12-28 03:11:49.372 I/LSRModuleInit( 5840): New Geofences: [] [CONTEXT service_id=277 ]
+12-28 03:11:49.576 W/NetworkScheduler( 5763): The extras of the task (com.google.android.gms.ocr.service.ModelCleanUpTaskService:type_[4]) are not valid to be persisted so that the task is not persisted [CONTEXT service_id=218 ]
+12-28 03:11:50.246 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.250 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 60 uptime_millis: 60 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.310 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.328 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 28 uptime_millis: 28 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.343 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.345 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.357 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.359 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.370 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.374 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.396 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.402 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 10 uptime_millis: 10 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.431 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.434 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 10 uptime_millis: 10 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.463 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:11:50.469 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 22 uptime_millis: 22 exec_start_elapsed_seconds: 152 [CONTEXT service_id=218 ]
+12-28 03:12:49.950 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 212 [CONTEXT service_id=218 ]
+12-28 03:12:49.954 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 212 [CONTEXT service_id=218 ]
+12-28 03:12:49.954 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:7 result: 3 elapsed_millis: 12 uptime_millis: 12 exec_start_elapsed_seconds: 212 [CONTEXT service_id=218 ]
+12-28 03:12:50.007 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 59 uptime_millis: 59 exec_start_elapsed_seconds: 212 [CONTEXT service_id=218 ]
+12-28 03:12:50.015 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 212 [CONTEXT service_id=218 ]
+12-28 03:12:50.032 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 27 uptime_millis: 27 exec_start_elapsed_seconds: 212 [CONTEXT service_id=218 ]
+12-28 03:12:50.037 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.telephonyspam.sync.SpamListSyncTaskService started execution. cause:5 exec_start_elapsed_seconds: 212 [CONTEXT service_id=218 ]
+12-28 03:12:50.037 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.telephonyspam.sync.SpamListSyncTaskService finished executing. cause:5 result: 1 elapsed_millis: 14 uptime_millis: 14 exec_start_elapsed_seconds: 212 [CONTEXT service_id=218 ]
+12-28 03:13:15.464 I/TaskService( 4936): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:13:15.467 I/TaskService( 4936): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:13:15.474 I/TaskService( 4936): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:13:15.620 I/TaskService( 4936): Finished task 'background-location-task' with eventId 'd9a74a82-5a5a-4922-9027-3f9d1298204b'.
+12-28 03:13:28.433 I/ActivityManager(  540): Process com.warehousepro.agent (pid 4936) has died: prcp FGS 
+12-28 03:13:28.435 W/ActivityManager(  540): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 275706ms for start-requested
+12-28 03:13:35.476 I/ActivityManager(  540): Start proc 6895:com.warehousepro.agent/u0a192 for broadcast {com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver}
+12-28 03:13:35.598 I/TaskService( 6895): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:13:35.600 I/TaskService( 6895): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:13:35.601 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:13:35.606 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:13:35.629 I/TaskService( 6895): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:13:35.632 I/TaskService( 6895): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:13:35.632 W/unknown:BridgelessReact( 6895): ReactHost{0}.getOrCreateStartTask(): Schedule
+12-28 03:13:35.632 W/unknown:BridgelessReact( 6895): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:13:35.632 W/unknown:BridgelessReact( 6895): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-28 03:13:35.632 W/unknown:BridgelessReact( 6895): ReactHost{0}.getJSBundleLoader()
+12-28 03:13:35.636 W/unknown:BridgelessReact( 6895): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-28 03:13:35.636 W/unknown:BridgelessReact( 6895): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-28 03:13:35.687 W/unknown:BridgelessReact( 6895): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-28 03:13:35.687 W/unknown:BridgelessReact( 6895): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-28 03:13:35.687 W/unknown:BridgelessReact( 6895): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-28 03:13:35.688 I/TaskService( 6895): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-28 03:13:35.702 W/BridgelessReactContext( 6895): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-28 03:13:36.913 W/ExpoModulesCore( 6895): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-28 03:13:36.921 I/TaskService( 6895): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:13:36.943 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId 'ac8eba05-f212-4d6c-aae8-56e398a95263'.
+12-28 03:14:00.962 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:14:00.964 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:14:00.979 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId 'b2d9fed4-0147-4466-9655-d590fa9ebb35'.
+12-28 03:14:25.472 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:14:25.474 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:14:25.486 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId '9231b266-1d51-4a1d-8379-7da4340e7dce'.
+12-28 03:14:51.478 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:14:51.480 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:14:51.491 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId '3f46834b-8d8f-4f56-a672-be418401cb2b'.
+12-28 03:14:52.479 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 334 [CONTEXT service_id=218 ]
+12-28 03:14:52.485 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 9 uptime_millis: 9 exec_start_elapsed_seconds: 334 [CONTEXT service_id=218 ]
+12-28 03:15:11.478 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:15:11.481 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:15:11.490 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId 'd2446764-c63c-45ed-97d9-5036e86f5f26'.
+12-28 03:15:23.478 I/TaskService( 6895): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:15:23.480 I/TaskService( 6895): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:15:23.560 I/TaskService( 6895): Finished task 'background-location-task' with eventId 'd78a4e2c-024d-474e-8c6f-967bb44103da'.
+12-28 03:15:44.484 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:15:44.486 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:15:44.496 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId '85ac55b4-923c-4530-856d-1e23eb2aab9c'.
+12-28 03:15:48.553 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.languageprofile.GcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 390 [CONTEXT service_id=218 ]
+12-28 03:15:48.571 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.languageprofile.GcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 25 uptime_millis: 25 exec_start_elapsed_seconds: 390 [CONTEXT service_id=218 ]
+12-28 03:15:52.836 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 395 [CONTEXT service_id=218 ]
+12-28 03:15:52.869 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 42 uptime_millis: 42 exec_start_elapsed_seconds: 395 [CONTEXT service_id=218 ]
+12-28 03:16:05.488 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:16:05.491 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:16:05.501 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId '925ce713-84e0-45da-ba3f-ab596937ce57'.
+12-28 03:16:27.493 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:16:27.495 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:16:27.505 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId '5c7feeb0-055c-4ff1-8788-ed898b3dd2c7'.
+12-28 03:16:48.495 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:16:48.499 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:16:48.510 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId 'b5460d16-de8d-4182-9b46-8a4a8e8c5653'.
+12-28 03:17:09.499 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:09.501 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:09.511 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId 'bf0897d1-9569-4281-9c36-6de998114e45'.
+12-28 03:17:11.494 I/TaskService( 6895): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:11.497 I/TaskService( 6895): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:11.503 I/TaskService( 6895): Finished task 'background-location-task' with eventId '678ff37f-9d50-40c8-8970-bad4e09aa170'.
+12-28 03:17:32.507 I/TaskService( 6895): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:32.510 I/TaskService( 6895): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:32.549 I/TaskService( 6895): Finished task 'wake-circle-task' with eventId '55c98d73-d082-4370-b362-839105dd076f'.
+12-28 03:17:33.505 I/ActivityManager(  540): Process com.warehousepro.agent (pid 6895) has died: prcp FGS 
+12-28 03:17:33.506 W/ActivityManager(  540): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 1102824ms for start-requested
+12-28 03:17:34.044 I/ActivityManager(  540): Broadcasting: Intent { act=expo.modules.taskManager.TaskBroadcastReceiver dat= flg=0x400000 cmp=com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver }
+12-28 03:17:34.045 I/ActivityManager(  540): Enqueued broadcast Intent { act=expo.modules.taskManager.TaskBroadcastReceiver dat= flg=0x400000 cmp=com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver }: 0
+12-28 03:17:34.070 I/ActivityManager(  540): Start proc 7272:com.warehousepro.agent/u0a192 for broadcast {com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver}
+12-28 03:17:34.243 I/TaskService( 7272): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:34.246 I/TaskService( 7272): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:34.251 I/TaskService( 7272): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:34.315 I/TaskService( 7272): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:34.380 I/TaskService( 7272): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:34.393 W/unknown:BridgelessReact( 7272): ReactHost{0}.getOrCreateStartTask(): Schedule
+12-28 03:17:34.393 W/unknown:BridgelessReact( 7272): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:17:34.394 W/unknown:BridgelessReact( 7272): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-28 03:17:34.394 W/unknown:BridgelessReact( 7272): ReactHost{0}.getJSBundleLoader()
+12-28 03:17:34.424 W/unknown:BridgelessReact( 7272): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-28 03:17:34.424 W/unknown:BridgelessReact( 7272): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-28 03:17:34.505 W/unknown:BridgelessReact( 7272): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-28 03:17:34.518 W/unknown:BridgelessReact( 7272): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-28 03:17:34.521 W/unknown:BridgelessReact( 7272): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-28 03:17:34.521 I/TaskService( 7272): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-28 03:17:34.580 W/BridgelessReactContext( 7272): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-28 03:17:35.932 W/ExpoModulesCore( 7272): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-28 03:17:35.941 I/TaskService( 7272): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:17:56.846 W/unknown:BridgelessReact( 7272): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-28 03:17:56.846 W/unknown:BridgelessReact( 7272): ReactHost{0}.attachSurface(surfaceId = 0)
+12-28 03:17:56.846 W/unknown:BridgelessReact( 7272): ReactHost{0}.onHostResume(activity)
+12-28 03:17:56.846 W/unknown:BridgelessReact( 7272): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:17:56.850 W/unknown:BridgelessReact( 7272): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:17:56.850 W/unknown:BridgelessReact( 7272): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-28 03:17:59.005 I/TaskService( 7272): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:18:01.530 I/TaskService( 7272): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:18:01.538 I/TaskService( 7272): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:18:01.547 I/TaskService( 7272): Finished task 'wake-circle-task' with eventId '2a1bca48-b3ab-462b-b605-8add1b559b30'.
+12-28 03:18:03.379 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 525 [CONTEXT service_id=218 ]
+12-28 03:18:03.387 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 16 uptime_millis: 16 exec_start_elapsed_seconds: 525 [CONTEXT service_id=218 ]
+12-28 03:18:04.297 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 526 [CONTEXT service_id=218 ]
+12-28 03:18:04.299 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 526 [CONTEXT service_id=218 ]
+12-28 03:18:06.347 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 528 [CONTEXT service_id=218 ]
+12-28 03:18:06.350 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 528 [CONTEXT service_id=218 ]
+12-28 03:18:07.252 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 529 [CONTEXT service_id=218 ]
+12-28 03:18:07.256 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 11 uptime_millis: 11 exec_start_elapsed_seconds: 529 [CONTEXT service_id=218 ]
+12-28 03:18:09.616 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 531 [CONTEXT service_id=218 ]
+12-28 03:18:09.618 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 11 uptime_millis: 11 exec_start_elapsed_seconds: 531 [CONTEXT service_id=218 ]
+12-28 03:18:10.694 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 533 [CONTEXT service_id=218 ]
+12-28 03:18:10.697 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 11 uptime_millis: 11 exec_start_elapsed_seconds: 533 [CONTEXT service_id=218 ]
+12-28 03:18:12.809 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 535 [CONTEXT service_id=218 ]
+12-28 03:18:12.813 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 535 [CONTEXT service_id=218 ]
+12-28 03:18:13.731 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 536 [CONTEXT service_id=218 ]
+12-28 03:18:13.733 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 536 [CONTEXT service_id=218 ]
+12-28 03:18:15.489 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 537 [CONTEXT service_id=218 ]
+12-28 03:18:15.493 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 537 [CONTEXT service_id=218 ]
+12-28 03:18:16.411 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 538 [CONTEXT service_id=218 ]
+12-28 03:18:16.414 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 9 uptime_millis: 9 exec_start_elapsed_seconds: 538 [CONTEXT service_id=218 ]
+12-28 03:18:18.267 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 540 [CONTEXT service_id=218 ]
+12-28 03:18:18.270 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 540 [CONTEXT service_id=218 ]
+12-28 03:18:19.185 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 541 [CONTEXT service_id=218 ]
+12-28 03:18:19.186 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 5 uptime_millis: 5 exec_start_elapsed_seconds: 541 [CONTEXT service_id=218 ]
+12-28 03:18:21.249 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 543 [CONTEXT service_id=218 ]
+12-28 03:18:21.251 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 543 [CONTEXT service_id=218 ]
+12-28 03:18:22.152 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 544 [CONTEXT service_id=218 ]
+12-28 03:18:22.154 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 544 [CONTEXT service_id=218 ]
+12-28 03:18:24.210 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 546 [CONTEXT service_id=218 ]
+12-28 03:18:24.211 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 546 [CONTEXT service_id=218 ]
+12-28 03:18:25.103 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 547 [CONTEXT service_id=218 ]
+12-28 03:18:25.106 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 547 [CONTEXT service_id=218 ]
+12-28 03:18:27.158 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 549 [CONTEXT service_id=218 ]
+12-28 03:18:27.160 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 549 [CONTEXT service_id=218 ]
+12-28 03:18:28.047 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 550 [CONTEXT service_id=218 ]
+12-28 03:18:28.049 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 550 [CONTEXT service_id=218 ]
+12-28 03:18:30.130 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 552 [CONTEXT service_id=218 ]
+12-28 03:18:30.132 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 552 [CONTEXT service_id=218 ]
+12-28 03:18:31.055 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 553 [CONTEXT service_id=218 ]
+12-28 03:18:31.057 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 553 [CONTEXT service_id=218 ]
+12-28 03:18:33.946 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 556 [CONTEXT service_id=218 ]
+12-28 03:18:33.948 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 556 [CONTEXT service_id=218 ]
+12-28 03:18:34.908 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 557 [CONTEXT service_id=218 ]
+12-28 03:18:34.910 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 557 [CONTEXT service_id=218 ]
+12-28 03:18:36.685 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 559 [CONTEXT service_id=218 ]
+12-28 03:18:36.686 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 559 [CONTEXT service_id=218 ]
+12-28 03:18:37.653 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 559 [CONTEXT service_id=218 ]
+12-28 03:18:37.656 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 559 [CONTEXT service_id=218 ]
+12-28 03:18:39.741 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 562 [CONTEXT service_id=218 ]
+12-28 03:18:39.741 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 562 [CONTEXT service_id=218 ]
+12-28 03:18:40.697 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 563 [CONTEXT service_id=218 ]
+12-28 03:18:40.699 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 563 [CONTEXT service_id=218 ]
+12-28 03:18:42.761 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 565 [CONTEXT service_id=218 ]
+12-28 03:18:42.764 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 9 uptime_millis: 9 exec_start_elapsed_seconds: 565 [CONTEXT service_id=218 ]
+12-28 03:18:43.727 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 566 [CONTEXT service_id=218 ]
+12-28 03:18:43.731 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 566 [CONTEXT service_id=218 ]
+12-28 03:18:45.529 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 567 [CONTEXT service_id=218 ]
+12-28 03:18:45.530 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 567 [CONTEXT service_id=218 ]
+12-28 03:18:46.505 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 568 [CONTEXT service_id=218 ]
+12-28 03:18:46.508 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 568 [CONTEXT service_id=218 ]
+12-28 03:18:48.269 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 570 [CONTEXT service_id=218 ]
+12-28 03:18:48.270 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 570 [CONTEXT service_id=218 ]
+12-28 03:18:49.220 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 571 [CONTEXT service_id=218 ]
+12-28 03:18:49.222 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 571 [CONTEXT service_id=218 ]
+12-28 03:18:51.143 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 573 [CONTEXT service_id=218 ]
+12-28 03:18:51.145 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 573 [CONTEXT service_id=218 ]
+12-28 03:18:52.172 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 574 [CONTEXT service_id=218 ]
+12-28 03:18:52.173 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 574 [CONTEXT service_id=218 ]
+12-28 03:18:54.205 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 576 [CONTEXT service_id=218 ]
+12-28 03:18:54.214 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 576 [CONTEXT service_id=218 ]
+12-28 03:18:54.217 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 17 uptime_millis: 17 exec_start_elapsed_seconds: 576 [CONTEXT service_id=218 ]
+12-28 03:18:54.226 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:9 result: 3 elapsed_millis: 10 uptime_millis: 10 exec_start_elapsed_seconds: 576 [CONTEXT service_id=218 ]
+12-28 03:18:55.240 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 577 [CONTEXT service_id=218 ]
+12-28 03:18:55.241 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 577 [CONTEXT service_id=218 ]
+12-28 03:18:57.607 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 579 [CONTEXT service_id=218 ]
+12-28 03:18:57.609 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 579 [CONTEXT service_id=218 ]
+12-28 03:18:58.617 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 580 [CONTEXT service_id=218 ]
+12-28 03:18:58.621 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 580 [CONTEXT service_id=218 ]
+12-28 03:19:00.682 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 582 [CONTEXT service_id=218 ]
+12-28 03:19:00.683 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 582 [CONTEXT service_id=218 ]
+12-28 03:19:01.628 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 583 [CONTEXT service_id=218 ]
+12-28 03:19:01.631 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 583 [CONTEXT service_id=218 ]
+12-28 03:19:03.697 I/TaskService( 7272): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:19:03.755 I/TaskService( 7272): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:19:03.874 I/TaskService( 7272): Finished task 'wake-circle-task' with eventId '62b7c10b-ef80-45c5-8eba-0141bd1a13c2'.
+12-28 03:19:04.875 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 587 [CONTEXT service_id=218 ]
+12-28 03:19:04.876 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 587 [CONTEXT service_id=218 ]
+12-28 03:19:05.823 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 588 [CONTEXT service_id=218 ]
+12-28 03:19:05.824 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 588 [CONTEXT service_id=218 ]
+12-28 03:19:07.737 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 590 [CONTEXT service_id=218 ]
+12-28 03:19:07.739 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 16 uptime_millis: 16 exec_start_elapsed_seconds: 590 [CONTEXT service_id=218 ]
+12-28 03:19:08.593 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 590 [CONTEXT service_id=218 ]
+12-28 03:19:08.594 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 590 [CONTEXT service_id=218 ]
+12-28 03:19:10.665 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 592 [CONTEXT service_id=218 ]
+12-28 03:19:10.693 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 38 uptime_millis: 38 exec_start_elapsed_seconds: 592 [CONTEXT service_id=218 ]
+12-28 03:19:11.510 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 593 [CONTEXT service_id=218 ]
+12-28 03:19:11.511 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 593 [CONTEXT service_id=218 ]
+12-28 03:19:13.305 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 595 [CONTEXT service_id=218 ]
+12-28 03:19:13.307 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 595 [CONTEXT service_id=218 ]
+12-28 03:19:14.208 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 596 [CONTEXT service_id=218 ]
+12-28 03:19:14.209 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 596 [CONTEXT service_id=218 ]
+12-28 03:19:14.253 W/unknown:BridgelessReact( 7272): ReactHost{0}.onUserLeaveHint(activity)
+12-28 03:19:14.254 W/unknown:BridgelessReact( 7272): ReactHost{0}.onHostPause(activity)
+12-28 03:19:14.255 W/unknown:BridgelessReact( 7272): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:19:14.423 W/unknown:BridgelessReact( 7272): ReactHost{0}.onHostResume(activity)
+12-28 03:19:14.423 W/unknown:BridgelessReact( 7272): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:19:14.528 W/unknown:BridgelessReact( 7272): ReactHost{0}.onUserLeaveHint(activity)
+12-28 03:19:14.529 W/unknown:BridgelessReact( 7272): ReactHost{0}.onHostPause(activity)
+12-28 03:19:14.529 W/unknown:BridgelessReact( 7272): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:19:14.687 W/unknown:BridgelessReact( 7272): ReactHost{0}.onHostResume(activity)
+12-28 03:19:14.687 W/unknown:BridgelessReact( 7272): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:19:14.730 W/unknown:BridgelessReact( 7272): ReactHost{0}.onUserLeaveHint(activity)
+12-28 03:19:14.730 W/unknown:BridgelessReact( 7272): ReactHost{0}.onHostPause(activity)
+12-28 03:19:14.730 W/unknown:BridgelessReact( 7272): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:19:18.117 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 600 [CONTEXT service_id=218 ]
+12-28 03:19:18.158 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 258 uptime_millis: 258 exec_start_elapsed_seconds: 600 [CONTEXT service_id=218 ]
+12-28 03:19:20.176 W/unknown:BridgelessReact( 7272): ReactHost{0}.onHostResume(activity)
+12-28 03:19:20.176 W/unknown:BridgelessReact( 7272): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:19:23.426 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 605 [CONTEXT service_id=218 ]
+12-28 03:19:23.437 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 17 uptime_millis: 17 exec_start_elapsed_seconds: 605 [CONTEXT service_id=218 ]
+12-28 03:19:24.282 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 606 [CONTEXT service_id=218 ]
+12-28 03:19:24.285 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 606 [CONTEXT service_id=218 ]
+12-28 03:19:24.292 W/unknown:BridgelessReact( 7272): ReactHost{0}.onUserLeaveHint(activity)
+12-28 03:19:24.293 W/unknown:BridgelessReact( 7272): ReactHost{0}.onHostPause(activity)
+12-28 03:19:24.293 W/unknown:BridgelessReact( 7272): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:19:26.072 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.languageprofile.GcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 608 [CONTEXT service_id=218 ]
+12-28 03:19:26.086 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.languageprofile.GcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 19 uptime_millis: 19 exec_start_elapsed_seconds: 608 [CONTEXT service_id=218 ]
+12-28 03:21:04.545 I/TaskService( 7272): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:21:04.548 I/TaskService( 7272): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:21:04.549 I/TaskService( 7272): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:21:04.550 I/TaskService( 7272): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:21:04.553 I/TaskService( 7272): Finished task 'wake-circle-task' with eventId '40aa5a59-0286-47be-a8ed-281fd9a0e3ca'.
+12-28 03:21:04.597 I/TaskService( 7272): Finished task 'background-location-task' with eventId 'e159bf5d-eac6-450d-9b90-1eb8108159e6'.
+12-28 03:21:08.511 I/ActivityManager(  540): Process com.warehousepro.agent (pid 7272) has died: prcp FGS 
+12-28 03:21:08.514 W/ActivityManager(  540): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 4411296ms for start-requested
+12-28 03:21:09.010 I/ActivityManager(  540): Broadcasting: Intent { act=expo.modules.taskManager.TaskBroadcastReceiver dat= flg=0x400000 cmp=com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver }
+12-28 03:21:09.010 I/ActivityManager(  540): Enqueued broadcast Intent { act=expo.modules.taskManager.TaskBroadcastReceiver dat= flg=0x400000 cmp=com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver }: 0
+12-28 03:21:09.015 I/ActivityManager(  540): Start proc 8391:com.warehousepro.agent/u0a192 for broadcast {com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver}
+12-28 03:21:09.150 I/TaskService( 8391): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:21:09.153 I/TaskService( 8391): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:21:09.154 I/TaskService( 8391): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:21:09.336 W/unknown:BridgelessReact( 8391): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-28 03:21:09.338 W/unknown:BridgelessReact( 8391): ReactHost{0}.attachSurface(surfaceId = 0)
+12-28 03:21:09.339 W/unknown:BridgelessReact( 8391): ReactHost{0}.onHostResume(activity)
+12-28 03:21:09.340 W/unknown:BridgelessReact( 8391): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:21:09.341 W/unknown:BridgelessReact( 8391): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-28 03:21:09.341 W/unknown:BridgelessReact( 8391): ReactHost{0}.getJSBundleLoader()
+12-28 03:21:09.341 W/unknown:BridgelessReact( 8391): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-28 03:21:09.341 W/unknown:BridgelessReact( 8391): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-28 03:21:09.539 I/TaskService( 8391): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:21:09.609 E/unknown:HeadlessJsTaskContext( 8391): 	at expo.modules.taskManager.TaskService.lambda$invokeStartHeadlessTask$4(TaskService.java:661)
+12-28 03:21:09.609 E/unknown:HeadlessJsTaskContext( 8391): 	at expo.modules.taskManager.TaskService$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 03:21:09.609 I/TaskService( 8391): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-28 03:21:09.823 W/unknown:BridgelessReact( 8391): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-28 03:21:09.823 W/unknown:BridgelessReact( 8391): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-28 03:21:09.823 W/unknown:BridgelessReact( 8391): ReactHost{0}.getOrCreateStartTask(): Schedule
+12-28 03:21:09.823 W/unknown:BridgelessReact( 8391): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:21:09.823 W/unknown:BridgelessReact( 8391): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-28 03:21:09.831 W/unknown:BridgelessReact( 8391): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:21:09.892 W/unknown:BridgelessReact( 8391): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-28 03:21:09.919 W/BridgelessReactContext( 8391): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-28 03:21:10.693 W/ExpoModulesCore( 8391): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-28 03:21:10.735 I/TaskService( 8391): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:21:12.600 W/unknown:BridgelessReact( 8391): ReactHost{0}.onHostPause(activity)
+12-28 03:21:12.600 W/unknown:BridgelessReact( 8391): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:21:12.619 W/unknown:BridgelessReact( 8391): ReactHost{0}.onHostResume(activity)
+12-28 03:21:12.619 W/unknown:BridgelessReact( 8391): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:21:18.302 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 720 [CONTEXT service_id=218 ]
+12-28 03:21:18.315 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 24 uptime_millis: 24 exec_start_elapsed_seconds: 720 [CONTEXT service_id=218 ]
+12-28 03:21:19.148 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 721 [CONTEXT service_id=218 ]
+12-28 03:21:19.153 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 12 uptime_millis: 12 exec_start_elapsed_seconds: 721 [CONTEXT service_id=218 ]
+12-28 03:21:19.404 W/unknown:BridgelessReact( 8391): ReactHost{0}.onUserLeaveHint(activity)
+12-28 03:21:19.405 W/unknown:BridgelessReact( 8391): ReactHost{0}.onHostPause(activity)
+12-28 03:21:19.405 W/unknown:BridgelessReact( 8391): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:23:16.534 I/TaskService( 8391): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:23:16.537 I/TaskService( 8391): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:23:16.539 I/TaskService( 8391): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:23:16.546 I/TaskService( 8391): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:23:16.552 I/TaskService( 8391): Finished task 'wake-circle-task' with eventId '4004042a-7a77-4d7b-b643-d4baad4e5a72'.
+12-28 03:23:16.585 I/TaskService( 8391): Finished task 'background-location-task' with eventId 'd38eb048-19c0-45c6-948d-016f9be5f2c0'.
+12-28 03:23:19.788 I/ActivityManager(  540): Process com.warehousepro.agent (pid 8391) has died: prcp FGS 
+12-28 03:23:19.791 W/ActivityManager(  540): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 17645184ms for start-requested
+12-28 03:23:20.300 I/ActivityManager(  540): Broadcasting: Intent { act=expo.modules.taskManager.TaskBroadcastReceiver dat= flg=0x400000 cmp=com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver }
+12-28 03:23:20.300 I/ActivityManager(  540): Enqueued broadcast Intent { act=expo.modules.taskManager.TaskBroadcastReceiver dat= flg=0x400000 cmp=com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver }: 0
+12-28 03:23:20.305 I/ActivityManager(  540): Start proc 8629:com.warehousepro.agent/u0a192 for broadcast {com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver}
+12-28 03:23:20.433 I/TaskService( 8629): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:23:20.434 I/TaskService( 8629): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:23:20.435 I/TaskService( 8629): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:23:20.455 I/TaskService( 8629): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:23:20.502 W/unknown:BridgelessReact( 8629): ReactHost{0}.getOrCreateStartTask(): Schedule
+12-28 03:23:20.502 W/unknown:BridgelessReact( 8629): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:23:20.502 W/unknown:BridgelessReact( 8629): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-28 03:23:20.502 W/unknown:BridgelessReact( 8629): ReactHost{0}.getJSBundleLoader()
+12-28 03:23:20.503 W/unknown:BridgelessReact( 8629): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-28 03:23:20.506 W/unknown:BridgelessReact( 8629): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-28 03:23:20.646 W/unknown:BridgelessReact( 8629): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-28 03:23:20.646 W/unknown:BridgelessReact( 8629): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-28 03:23:20.647 W/unknown:BridgelessReact( 8629): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-28 03:23:20.649 I/TaskService( 8629): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-28 03:23:20.663 W/BridgelessReactContext( 8629): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-28 03:23:21.776 W/unknown:BridgelessReact( 8629): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-28 03:23:21.782 W/unknown:BridgelessReact( 8629): ReactHost{0}.attachSurface(surfaceId = 0)
+12-28 03:23:21.782 W/unknown:BridgelessReact( 8629): ReactHost{0}.onHostResume(activity)
+12-28 03:23:21.782 W/unknown:BridgelessReact( 8629): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:23:21.782 W/unknown:BridgelessReact( 8629): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:23:21.783 W/unknown:BridgelessReact( 8629): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-28 03:23:22.662 W/ExpoModulesCore( 8629): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-28 03:23:24.145 I/TaskService( 8629): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:23:24.169 W/unknown:BridgelessReact( 8629): ReactHost{0}.onHostPause(activity)
+12-28 03:23:24.169 W/unknown:BridgelessReact( 8629): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:23:24.179 W/unknown:BridgelessReact( 8629): ReactHost{0}.onHostResume(activity)
+12-28 03:23:24.179 W/unknown:BridgelessReact( 8629): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:23:30.071 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 852 [CONTEXT service_id=218 ]
+12-28 03:23:30.088 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 33 uptime_millis: 33 exec_start_elapsed_seconds: 852 [CONTEXT service_id=218 ]
+12-28 03:23:30.917 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 853 [CONTEXT service_id=218 ]
+12-28 03:23:30.919 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 10 uptime_millis: 10 exec_start_elapsed_seconds: 853 [CONTEXT service_id=218 ]
+12-28 03:23:31.164 W/unknown:BridgelessReact( 8629): ReactHost{0}.onUserLeaveHint(activity)
+12-28 03:23:31.167 W/unknown:BridgelessReact( 8629): ReactHost{0}.onHostPause(activity)
+12-28 03:23:31.167 W/unknown:BridgelessReact( 8629): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:25:28.563 I/TaskService( 8629): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:25:28.566 I/TaskService( 8629): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:25:28.568 I/TaskService( 8629): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:25:28.569 I/TaskService( 8629): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:25:28.571 I/TaskService( 8629): Finished task 'wake-circle-task' with eventId '85d55656-f2c7-4ed7-8279-eec7ee038bf6'.
+12-28 03:25:28.608 I/TaskService( 8629): Finished task 'background-location-task' with eventId '015298a0-3756-41ce-81ad-11daff2a19d2'.
+12-28 03:25:31.515 I/ActivityManager(  540): Process com.warehousepro.agent (pid 8629) has died: prcp FGS 
+12-28 03:25:31.517 W/ActivityManager(  540): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 70580736ms for start-requested
+12-28 03:25:32.024 I/ActivityManager(  540): Broadcasting: Intent { act=expo.modules.taskManager.TaskBroadcastReceiver dat= flg=0x400000 cmp=com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver }
+12-28 03:25:32.024 I/ActivityManager(  540): Enqueued broadcast Intent { act=expo.modules.taskManager.TaskBroadcastReceiver dat= flg=0x400000 cmp=com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver }: 0
+12-28 03:25:32.030 I/ActivityManager(  540): Start proc 8859:com.warehousepro.agent/u0a192 for broadcast {com.warehousepro.agent/expo.modules.taskManager.TaskBroadcastReceiver}
+12-28 03:25:32.170 I/TaskService( 8859): Registered task with name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:25:32.173 I/TaskService( 8859): Registered task with name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:25:32.175 I/TaskService( 8859): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:25:32.261 I/TaskService( 8859): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:25:32.312 W/unknown:BridgelessReact( 8859): ReactHost{0}.getOrCreateStartTask(): Schedule
+12-28 03:25:32.313 W/unknown:BridgelessReact( 8859): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:25:32.316 W/unknown:BridgelessReact( 8859): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-28 03:25:32.316 W/unknown:BridgelessReact( 8859): ReactHost{0}.getJSBundleLoader()
+12-28 03:25:32.330 W/unknown:BridgelessReact( 8859): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-28 03:25:32.330 W/unknown:BridgelessReact( 8859): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-28 03:25:32.431 W/unknown:BridgelessReact( 8859): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-28 03:25:32.437 W/unknown:BridgelessReact( 8859): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-28 03:25:32.438 W/unknown:BridgelessReact( 8859): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-28 03:25:32.443 I/TaskService( 8859): Started headless task 1 to keep JS timers alive for 'com.warehousepro.agent'
+12-28 03:25:32.465 W/BridgelessReactContext( 8859): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-28 03:25:33.893 W/ExpoModulesCore( 8859): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-28 03:25:33.909 I/TaskService( 8859): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:25:35.326 W/unknown:BridgelessReact( 8859): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-28 03:25:35.326 W/unknown:BridgelessReact( 8859): ReactHost{0}.attachSurface(surfaceId = 0)
+12-28 03:25:35.326 W/unknown:BridgelessReact( 8859): ReactHost{0}.onHostResume(activity)
+12-28 03:25:35.326 W/unknown:BridgelessReact( 8859): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:25:35.405 W/unknown:BridgelessReact( 8859): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:25:35.406 W/unknown:BridgelessReact( 8859): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-28 03:25:36.231 I/TaskService( 8859): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:25:37.938 W/unknown:BridgelessReact( 8859): ReactHost{0}.onHostPause(activity)
+12-28 03:25:37.938 W/unknown:BridgelessReact( 8859): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:25:38.036 W/unknown:BridgelessReact( 8859): ReactHost{0}.onHostResume(activity)
+12-28 03:25:38.037 W/unknown:BridgelessReact( 8859): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:25:43.506 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 985 [CONTEXT service_id=218 ]
+12-28 03:25:43.523 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 41 uptime_millis: 41 exec_start_elapsed_seconds: 985 [CONTEXT service_id=218 ]
+12-28 03:25:44.337 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 986 [CONTEXT service_id=218 ]
+12-28 03:25:44.339 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 5 uptime_millis: 5 exec_start_elapsed_seconds: 986 [CONTEXT service_id=218 ]
+12-28 03:25:44.590 W/unknown:BridgelessReact( 8859): ReactHost{0}.onUserLeaveHint(activity)
+12-28 03:25:44.591 W/unknown:BridgelessReact( 8859): ReactHost{0}.onHostPause(activity)
+12-28 03:25:44.591 W/unknown:BridgelessReact( 8859): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:27:27.953 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 1090 [CONTEXT service_id=218 ]
+12-28 03:27:27.957 I/NetworkScheduler.Stats( 5763): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 10 uptime_millis: 10 exec_start_elapsed_seconds: 1090 [CONTEXT service_id=218 ]
+12-28 03:27:41.642 I/TaskService( 8859): Handling intent with task name 'background-location-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:27:41.646 I/TaskService( 8859): Handling intent with task name 'wake-circle-task' and app scoping identifier 'com.warehousepro.agent'.
+12-28 03:27:41.647 I/TaskService( 8859): Handling job with task name 'background-location-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:27:41.649 I/TaskService( 8859): Handling job with task name 'wake-circle-task' for app with scoping identifier 'com.warehousepro.agent'.
+12-28 03:27:41.651 I/TaskService( 8859): Finished task 'wake-circle-task' with eventId 'b9c322d4-1814-430a-a3de-82ba3b09bc90'.
+12-28 03:27:41.682 I/TaskService( 8859): Finished task 'background-location-task' with eventId '5296d47d-392c-4be0-9b92-87f746273247'.

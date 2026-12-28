@@ -1,0 +1,38 @@
+  клавиатура: с 1006 из 1600
+Bosh sahifa
+  ? kecha sotuv bo'lmadi
+Buyurtmalar
+Jamoa
+Do'konlar
+Moliya
+Bosh sahifa
+  ? kecha sotuv bo'lmadi
+Bosh sahifa → Bildirishnomalar: 2
+Bosh sahifa → Bildirishnomalar: 2 → Orqaga
+  ? kecha sotuv bo'lmadi
+Bosh sahifa → , Hisob-kitob kutmoqda, 147 ta yetkazilgan buyurtma, 
+Bosh sahifa → , Hisob-kitob kutmoqda, 147 ta yetkazilgan buyurtma,  → Бараka Market, 03:07 · Эшмуродов Жасур, 479 900 so'm, Yangi
+Bosh sahifa → , Hisob-kitob kutmoqda, 147 ta yetkazilgan buyurtma,  → Олтин Сари Маркет, 02:52 · Тошматов Сардор, 545 200 so'm, Yu
+Bosh sahifa → , Hisob-kitob kutmoqda, 147 ta yetkazilgan buyurtma,  → Рахмат Савдо, 02:50 · Эшмуродов Жасур, 171 100 so'm, Jarayon
+Buyurtmalar
+Buyurtmalar → Рахмат Савдо, 02:50 · Эшмуродов Жасур, 171 100 so'm, Bekor q
+Buyurtmalar → Пойтахт Савдо, 02:47 · Назаров Бехзод, 983 500 so'm, Yetkazi
+Buyurtmalar → Дўстлик Савдо, 02:45 · Тошматов Сардор, 1 651 670 so'm, Yukl
+Buyurtmalar → Рахмат Савдо, 02:41 · Эшмуродов Жасур, 332 500 so'm, Yetkazi
+Jamoa
+Jamoa → Tashrif rejalari
+Jamoa → Xarita
+Jamoa → ТД, Тўраев Дилшод, 55 ta yetkazish, 46,7 mln
+  ? bugun aloqa bo'lmadi
+Jamoa → БЖ, Ботиров Жамшид, 52 ta yetkazish, 56,9 mln
+  ? bugun aloqa bo'lmadi
+Jamoa → АФ, Алиев Фирдавс, Agent
+Jamoa → АФ, Алиев Фирдавс, Agent → Buyurtmalar
+Jamoa → МО, Маматов Ойбек, Agent
+  ? buyurtma bo'lmadi
+Do'konlar
+Do'konlar → Yangi buyurtma: Кўпчilik Market
+Do'konlar → Yangi buyurtma: Файз Продукт
+Moliya
+Роль ceo: экранов снято 119, нажатий 204, бед 0
+Открывали 4 раз; заставку убирал сам Android: 0; окно сползало: 0

@@ -1,0 +1,832 @@
+SERVICE com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService 9b0bd1f pid=5763 user=0
+  Client:
+    Overridden Flags:
+      eiyk:
+        hardware_activity_min_period_millis = 5000
+      eiyq:
+        ar_road_and_rail_transition_enabled = true
+      eiyt:
+        ArRuntimePermission__ar_support_attribution_tag = true
+        ArRuntimePermission__enable_ar_attribution_tag_bluetooth = true
+        ArRuntimePermission__enable_ar_carcrash_gms_attribution = true
+        ArRuntimePermission__enable_ar_location_history_attribution = true
+      eiyw:
+        ArSettings__bypass_ar_pending_intent_temp_allow_list = true
+        disable_force_detection = true
+        sensor_batching_enabled = true
+      eiyz:
+        max_num_low_confidence_response_for_enter_road_vehicle = 5
+      eizf:
+        background_throttle = true
+        flp_wifi_connection_throttle_enabled = true
+      eizn:
+        BluePixel__inertial_anchor_configuration = # dsbm@a572aacb
+        6: "\b\001\025\000\000HB\035\000\000HB"
+      eizs:
+        Bluesky__bluesky_enabled = true
+        Bluesky__bluesky_tile_version = 5
+        Bluesky__enable_device_ml_chipset = true
+        Bluesky__enable_device_ml_flp = true
+        Bluesky__enable_environment_bearing_for_chipset = true
+        Bluesky__enable_positions_distance_threshold = true
+        Bluesky__lat_lng_kf_bearing_accuracy_rad = 0.58
+        Bluesky__lat_lng_kf_init_velocity_uncertainty_mps = 2.24
+        Bluesky__lat_lng_kf_measurement_error_reset_threshold_meters = 101.1
+        Bluesky__lat_lng_kf_q_sigma_accel_walk_mps2 = 6.94
+        Bluesky__lat_lng_kf_sigma_vel_threshold_mps = 0.83
+        Bluesky__lat_lng_kf_speed_accuracy_mps = 1.02
+        Bluesky__positions_distance_threshold_meters = 65.0
+        Bluesky__bluesky_update_on_tiny_movement = true
+        Bluesky__bluesky_use_flp_as_grid_center_and_flp_unc_for_radius = true
+        Bluesky__bluesky_use_gnss_as_grid_center = true
+        Bluesky__bearing_kf_q_sigma_brg_acc_rad_per_sec2 = 0.06
+        Bluesky__bearing_kf_q_sigma_brg_rate_rad_per_sec = 0.73
+        Bluesky__bearing_kf_threshold_variance_theta_rad_squared = 29.11
+        Bluesky__bluesky_allow_stale_or_null_other_location_for_grid_extension = true
+        Bluesky__bluesky_apply_extended_location_staleness_check = true
+        Bluesky__bluesky_chipset_correction_leap_second_count = true
+        Bluesky__bluesky_chipset_lc_weight = 0.7
+        Bluesky__bluesky_chipset_lx_weight = 0.57
+        Bluesky__bluesky_construct_lat_lng_kf_and_bearing_kf_from_gcl = true
+        Bluesky__bluesky_disable_when_screen_off = false
+        Bluesky__bluesky_enable_for_driving = true
+        Bluesky__bluesky_enable_hardware_listener = true
+        Bluesky__bluesky_enable_mdd_geofence = true
+      ejar:
+        chre_ar_road_rail_vehicle_cleanup = true
+        enable_chre_ar_bluetooth_filtering = true
+        enable_chre_ar_wifi_filtering = true
+      ejau:
+        ChreGeofence__bug_fix_unload_from_chre_when_nlp_turns_off = true
+      ejbg:
+        ar_cnn_one_shot_enabled = true
+        ar_gru_burst_confidence_threshold_early_exit_list = 0.95:0.95:0.95:0.95:0.95:0.95
+        ar_gru_burst_enabled = true
+        ar_road_vehicle_classification_enabled = true
+        system_memory_cache_anr_bug_fix = true
+      ejci:
+        ElevationGraphOptimizer__pressure_smooth_seconds = 20.0
+      ejco:
+        Flp18__gnss_max_std_dev_m = 200.0
+        Flp18__should_use_accuracy_in_failover_fusion = true
+        Flp18__use_injection_fusion_v2 = true
+        Flp18__log_sensor_fusion_additional_internals = true
+        Flp18__max_wifi_evidence_age_s = 15.0
+        Flp18__disable_particle_filter = false
+        Flp18__disable_stop_pf_for_new_cell_location = true
+        Flp18__enable_bluesky_shadow_likelihood = true
+      ejct:
+        Flp__remove_daat = true
+        Flp__switch_to_fused_event_log_for_nlp = true
+        Flp__throttle_never_allowlist = # dzpk@4a18b7a8
+        Flp__use_new_stationary_throttling_engine = true
+        Flp__age_coarse_current_locations = true
+      ejdh:
+        flp_throttle_when_still_interval_ms = 300000
+      ejdk:
+        fop_inertial_anchor_use_stateful_logging = true
+        fop_log_collection_period_ms = 43200000
+        fop_use_inertial_anchor = true
+      ejdn:
+        elevation_additional_offset_m = 0.5
+        fused_frewle_add_aps_to_cluster_weight = true
+      ejea:
+        GeofencerClearCutLogs__enable_clear_cut_logs = true
+        GeofencerClearCutLogs__geofencer_enable_periodic_stats_persists = true
+        GeofencerClearCutLogs__geofencer_log_gps_sampling = true
+        GeofencerClearCutLogs__log_filtered_events_when_still = true
+        GeofencerClearCutLogs__log_period_stats_only_when_geofences_set = true
+      ejed:
+        geofencing_log_record_size = 200
+        geofencing_log_record_ttl = 172800000
+      ejej:
+        GeofencerLatencyMeasurement__enabled = true
+      ejep:
+        Geofencing__pass_through_context_attribution_tags = true
+        Geofencing__register_receivers_when_activity_detector_starts = true
+        Geofencing__unavailable_activity_if_creating_pending_intent_failed = true
+        Geofencing__use_executor = true
+      ejfd:
+        InertialAnchor__clearcut_log_period_ms = 43200000
+        InertialAnchor__configuration = # dsbm@2c66aa25
+        InertialAnchor__use_configuration_flag = true
+        InertialAnchor__use_system_timestamp_for_pose_on_kitkat = true
+      ejfg:
+        InjectedServices__show_summary_for_location_history = true
+        InjectedServices__show_summary_for_location_sharing = true
+      ejfm:
+        LocationDrivingMode__route_setting_dnd_granted_for_driving = true
+      ejge:
+        NanoappLogging__nanoapp_logging_enabled = true
+      ejgh:
+        enable_contexthub_api_wrapper = true
+        nano_app_group_list = chre.nanoapps.loc,chre.nanoapps.gf,chre.nanoapps.ar,chre.nanoapps.cc,chre.nanoapps.health,chre.nanoapps.sound,chre.nanoapps.test
+      ejgk:
+        Nlp__propagate_listenable_futures_for_rtt_cache = true
+        dc_g = true
+        Nlp__add_gms_package_name_to_broadcast_intents = true
+        Nlp__add_gnss_hardware_model_name_to_sensor_trace = true
+        asetl = true
+        dc_bs = true
+        cosrr = true
+        Nlp__deprecate_silent_feedback = true
+        Nlp__disable_gls_client_id_in_queries = true
+        do_not_package_reset_whitelist = com.google.android.apps.wellbeing
+        Nlp__enable_adding_lci_to_passive_traces = true
+      ejgr:
+        apply_activity_personalization = true
+      ejhf:
+        SensorCollector__remove_app_whitelist = true
+        sensor_collection_wifi_scan_delay_ms = 3000
+      ejho:
+        sleep_detection_allow_third_party = true
+        sleep_segment_detection_enabled = true
+        enable_multiple_sleep_segments = true
+        log_not_detected_debugging_data = true
+        report_previous_sleep_to_requesting_app_only = true
+        report_segment_or_classify_event_only = true
+        run_alternative_segment_if_none = true
+      ejhs:
+        wifiscanapi = true
+      ejde:
+        FlpRtt__ap_selector_max_aps_for_positioning = 6
+        FlpRtt__likelihood_weighting_floor = 6.5E-5
+        FlpRtt__max_distance_meters = 50.0
+        FlpRtt__min_distance_meters = 1.1
+        FlpRtt__min_range_measurements_in_scan = 2
+        FlpRtt__min_rssi_dbm = -95
+        FlpRtt__min_rtt_burst_success_ratio = 0.4
+        FlpRtt__wifi_rtt_measurement_max_vertical_distance_meters = 13.0
+
+    Location Settings:
+      location mode=3 (cached)
+      nlp consent=true (cached)
+      enabled providers=[fused, gps, network, passive] (cached)
+      wifi scanning=true
+
+    FLP Settings Store:
+      nlp qs prompt consent: true
+
+    Wearable FLP Shim:
+      location capable: true
+      nearby nodes:
+      requests:
+
+    Fused Location Provider:
+      source: Request[@1s HIGH_ACCURACY, WorkSource{10127 com.google.android.gms}]
+      listeners:
+        10127/com.google.android.gms[geofencer_provider]/8d98fbdb (FINE) Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+        10127/com.google.android.gms[fused_location_provider]/ba6d65f2 (FINE) Request[@1s HIGH_ACCURACY, minUpdateInterval=0s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+        10192/com.warehousepro.agent/4813ebe (FINE) Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      last availability: LocationAvailability[true]
+      last location (fine): {fused, 41.324458,69.273329±5.0m, alt=.0±.5m, spd=12.34±.5m/s, brg=45.21±30.0°, ert=12-28 03:17:32.493}
+      last location (coarse): {fused, 41.297297,69.237782±2000.0m, ert=12-28 03:11:14.435}
+
+    Location Engine:
+      --FusionEngine--
+        enabled: true
+        controllers:
+          GpsBatch[requested=true, enabled=true, start(ERT)=112965ms, clients=[10127:com.google.android.gms], interval=1000ms, trigger=true, minpulse=MAX, NoBatching]
+          Passive[requested=true, enabled=true, start(ERT)=89788ms, clients=[]]
+          StepDetector[requested=false, enabled=true, clients=[]]
+          Nlp[requested=true, enabled=true, start(ERT)=126760ms, clients=[10127:com.google.android.gms], interval=1000ms, trigger=true, maxWaitTime=1000, debug info=true]
+          NlpLowPower[requested=false, enabled=true, clients=[], interval=MAX, trigger=false, maxWaitTime=0, debug info=false]
+          ActivityRecognition[requested=true, enabled=true, start(ERT)=112978ms, clients=[10127:com.google.android.gms], interval=30000ms, trigger=true, maxWaitTime=0, debug info=false]
+          Bluesky[requested=false, enabled=true, clients=[]]
+          AlwaysAvailablePressureProvider[requested=true, enabled=true, start(ERT)=89789ms, clients=[10127:com.google.android.gms]]
+          Optional.absent()
+        last locations:
+          fused: Location[fused 41.324458,69.273329 hAcc=5.0 et=+8m14s815ms alt=0.0 vAcc=0.5 vel=12.34759 sAcc=0.5 bear=45.21393 bAcc=30.0 {Bundle[{locationType=1}]}]
+          gps: Location[gps 41.324462,69.273335 hAcc=5.0 et=+8m14s815ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 {Bundle[{locationType=1}]}]
+          network: null
+      --SensorFusion--
+      FLP orientation source: InertialAnchor
+      InjectionSensorFusion: time(ns): {lastAbsoluteTimeNs=494815052085,lastInjectedTimeNs=0}
+      ParticleFilterFusion: should run: false
+        Particle filter implementation not instantiated.
+      FailOverFusion:activity{time(ns)=492826000000, activity=STILL} time(ns): {primary=494815052085,provider=GPS, failover=0} primary location is used
+      FilteringFusion based on CELL position.
+      ElevationGraphOptimizationSensorFusion - dump - 495539453059
+        activity stationary engine throttling: moving
+        wifi stationary engine throttling: moving
+
+    Event Log:
+      12-28 03:10:47.460: location fused provider enabled
+      12-28 03:10:47.460: location gps provider enabled
+      12-28 03:10:47.460: location network provider enabled
+      12-28 03:10:47.460: location passive provider enabled
+      12-28 03:10:47.466: capable of flp wearable delegation
+      12-28 03:10:47.741: +client 10127/com.google.android.gms[fused_location_provider]/24c840af -> Request[PASSIVE, maxCachedUpdateAge=0s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:10:47.742: -client 10127/com.google.android.gms[fused_location_provider]/24c840af
+      12-28 03:10:47.743: engine request = Request[OFF]
+      12-28 03:10:47.746: +client 10127/com.google.android.gms[fused_location_provider]/ba6d65f2 -> Request[PASSIVE, maxCachedUpdateAge=0s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:10:50.088: received LocationAvailability[true]
+      12-28 03:11:10.618: +client 10192/com.warehousepro.agent/34e6ca49 -> Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.619: -/+client 10192/com.warehousepro.agent/34e6ca49 -> Request[@10m BALANCED_POWER_ACCURACY, minUpdateInterval=2m, maxCachedUpdateAge=2m, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.630: -/+client 10192/com.warehousepro.agent/34e6ca49 -> Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.633: engine request = Request[@2m HIGH_ACCURACY, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.659: network location requested @2m
+      12-28 03:11:10.746: received LocationAvailability[true]
+      12-28 03:11:10.952: +client 10192/com.warehousepro.agent/53eebfd7 -> Request[@0s BALANCED_POWER_ACCURACY, maxCachedUpdateAge=5s, duration=30s, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.966: -/+client 10192/com.warehousepro.agent/53eebfd7 -> Request[@10m BALANCED_POWER_ACCURACY, minUpdateInterval=0s, maxCachedUpdateAge=5s, duration=30s, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.967: -/+client 10192/com.warehousepro.agent/53eebfd7 -> Request[@0s BALANCED_POWER_ACCURACY, maxCachedUpdateAge=5s, duration=30s, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.968: engine request = Request[@0s HIGH_ACCURACY, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.968: +client 10192/com.warehousepro.agent/fde1de7 -> Request[@0s HIGH_ACCURACY, maxCachedUpdateAge=2s, duration=30s, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.976: -/+client 10192/com.warehousepro.agent/fde1de7 -> Request[@10m BALANCED_POWER_ACCURACY, minUpdateInterval=0s, maxCachedUpdateAge=2s, duration=30s, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.976: -/+client 10192/com.warehousepro.agent/fde1de7 -> Request[@0s HIGH_ACCURACY, maxCachedUpdateAge=2s, duration=30s, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:10.982: network location requested @0s
+      12-28 03:11:11.087: received LocationAvailability[true]
+      12-28 03:11:14.464: received GPS locations[1]
+      12-28 03:11:14.483: delivered locations[1] to 10192/com.warehousepro.agent/53eebfd7
+      12-28 03:11:14.486: delivered locations[1] to 10192/com.warehousepro.agent/fde1de7
+      12-28 03:11:14.493: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:11:14.497: -client 10192/com.warehousepro.agent/53eebfd7
+      12-28 03:11:14.499: received LocationAvailability[true]
+      12-28 03:11:14.506: -client 10192/com.warehousepro.agent/fde1de7
+      12-28 03:11:14.506: engine request = Request[@2m HIGH_ACCURACY, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:11:14.518: delivered locations[1] to 10192/com.warehousepro.agent/34e6ca49
+      12-28 03:11:14.558: network location requested @2m
+      12-28 03:11:14.589: network location stopped
+      12-28 03:11:14.589: received LocationAvailability[true]
+      12-28 03:11:14.606: received LocationAvailability[true]
+      12-28 03:11:15.393: +client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:11:15.396: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:11:15.444: received GPS locations[1]
+      12-28 03:11:15.445: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:11:15.455: received LocationAvailability[true]
+      12-28 03:11:24.439: network location requested @2m
+      12-28 03:11:24.443: received LocationAvailability[true]
+      12-28 03:13:15.416: received LocationAvailability[true]
+      12-28 03:13:15.456: received GPS locations[1]
+      12-28 03:13:15.456: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:15.458: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:13:15.458: delivered locations[1] to 10192/com.warehousepro.agent/34e6ca49
+      12-28 03:13:15.476: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:13:15.490: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:13:15.491: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:13:18.854: -/+client 10127/com.google.android.gms[fused_location_provider]/ba6d65f2 -> Request[@1s HIGH_ACCURACY, minUpdateInterval=0s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:13:18.857: engine request = Request[@1s HIGH_ACCURACY, WorkSource{10127 com.google.android.gms}]
+      12-28 03:13:18.865: network location requested @1s
+      12-28 03:13:18.900: received LocationAvailability[true]
+      12-28 03:13:18.984: received GPS locations[1]
+      12-28 03:13:18.994: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:18.995: received LocationAvailability[true]
+      12-28 03:13:19.049: received LocationAvailability[true]
+      12-28 03:13:20.560: received GPS locations[1]
+      12-28 03:13:20.563: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:13:20.565: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:21.952: received GPS locations[1]
+      12-28 03:13:21.952: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:23.457: received GPS locations[1]
+      12-28 03:13:23.458: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:24.459: received GPS locations[1]
+      12-28 03:13:24.459: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:25.459: received GPS locations[1]
+      12-28 03:13:25.460: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:25.460: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:13:27.458: received GPS locations[1]
+      12-28 03:13:27.458: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:28.437: -/+client 10192/com.warehousepro.agent/34e6ca49 -> Request[@10m BALANCED_POWER_ACCURACY, minUpdateInterval=2m, maxCachedUpdateAge=2m, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:13:28.468: received GPS locations[1]
+      12-28 03:13:28.469: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:30.460: received GPS locations[1]
+      12-28 03:13:30.461: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:30.461: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:13:31.460: received GPS locations[1]
+      12-28 03:13:31.461: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:32.462: received GPS locations[1]
+      12-28 03:13:32.462: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:33.951: received GPS locations[1]
+      12-28 03:13:33.952: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:35.463: received GPS locations[1]
+      12-28 03:13:35.464: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:35.465: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:13:35.510: -/+client 10192/com.warehousepro.agent/34e6ca49 -> Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:13:35.613: -/+client 10192/com.warehousepro.agent/34e6ca49 -> Request[@2s HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:13:35.613: -/+client 10192/com.warehousepro.agent/34e6ca49 -> Request[@10m BALANCED_POWER_ACCURACY, minUpdateInterval=2s, maxCachedUpdateAge=2s, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:13:35.613: -/+client 10192/com.warehousepro.agent/34e6ca49 -> Request[@2s HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:13:35.614: engine request = Request[@1s HIGH_ACCURACY, WorkSource{10127 com.google.android.gms, 10192 com.warehousepro.agent}]
+      12-28 03:13:35.615: delivered locations[1] to 10192/com.warehousepro.agent/34e6ca49
+      12-28 03:13:35.617: network location requested @1s
+      12-28 03:13:35.622: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:13:35.623: received LocationAvailability[true]
+      12-28 03:13:36.917: -client 10192/com.warehousepro.agent/34e6ca49
+      12-28 03:13:36.917: engine request = Request[@1s HIGH_ACCURACY, WorkSource{10127 com.google.android.gms}]
+      12-28 03:13:36.918: +client 10192/com.warehousepro.agent/4813ebe -> Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:13:36.918: -/+client 10192/com.warehousepro.agent/4813ebe -> Request[@10m BALANCED_POWER_ACCURACY, minUpdateInterval=2m, maxCachedUpdateAge=2m, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:13:36.918: -/+client 10192/com.warehousepro.agent/4813ebe -> Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10192 com.warehousepro.agent}]
+      12-28 03:13:36.921: network location requested @1s
+      12-28 03:13:36.921: delivered locations[1] to 10192/com.warehousepro.agent/4813ebe
+      12-28 03:13:36.926: received LocationAvailability[true]
+      12-28 03:13:36.946: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:13:36.947: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:13:36.951: received GPS locations[1]
+      12-28 03:13:36.951: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:36.952: received LocationAvailability[true]
+      12-28 03:13:38.461: received GPS locations[1]
+      12-28 03:13:38.461: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:39.461: received GPS locations[1]
+      12-28 03:13:39.462: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:40.462: received GPS locations[1]
+      12-28 03:13:40.463: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:40.463: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:13:42.462: received GPS locations[1]
+      12-28 03:13:42.462: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:43.461: received GPS locations[1]
+      12-28 03:13:43.462: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:44.461: received GPS locations[1]
+      12-28 03:13:44.461: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:45.952: received GPS locations[1]
+      12-28 03:13:45.953: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:45.953: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:13:47.462: received GPS locations[1]
+      12-28 03:13:47.463: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:48.463: received GPS locations[1]
+      12-28 03:13:48.463: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:49.462: received GPS locations[1]
+      12-28 03:13:49.463: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:50.463: received GPS locations[1]
+      12-28 03:13:50.464: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:50.465: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:13:51.952: received GPS locations[1]
+      12-28 03:13:51.953: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:53.462: received GPS locations[1]
+      12-28 03:13:53.463: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:54.463: received GPS locations[1]
+      12-28 03:13:54.463: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:55.463: received GPS locations[1]
+      12-28 03:13:55.464: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:55.464: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:13:57.464: received GPS locations[1]
+      12-28 03:13:57.464: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:13:59.465: received GPS locations[1]
+      12-28 03:13:59.465: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:00.954: received GPS locations[1]
+      12-28 03:14:00.954: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:00.955: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:00.992: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:14:00.993: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:00.995: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:14:00.996: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:14:02.464: received GPS locations[1]
+      12-28 03:14:02.465: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:03.956: received GPS locations[1]
+      12-28 03:14:03.956: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:05.464: received GPS locations[1]
+      12-28 03:14:05.464: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:05.465: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:06.956: received GPS locations[1]
+      12-28 03:14:06.957: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:08.464: received GPS locations[1]
+      12-28 03:14:08.464: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:09.464: received GPS locations[1]
+      12-28 03:14:09.464: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:10.464: received GPS locations[1]
+      12-28 03:14:10.464: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:10.465: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:11.465: received GPS locations[1]
+      12-28 03:14:11.465: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:12.955: received GPS locations[1]
+      12-28 03:14:12.956: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:14.465: received GPS locations[1]
+      12-28 03:14:14.465: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:15.465: received GPS locations[1]
+      12-28 03:14:15.466: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:15.466: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:16.466: received GPS locations[1]
+      12-28 03:14:16.466: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:17.466: received GPS locations[1]
+      12-28 03:14:17.466: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:18.977: received GPS locations[1]
+      12-28 03:14:18.978: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:20.468: received GPS locations[1]
+      12-28 03:14:20.469: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:20.469: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:21.977: received GPS locations[1]
+      12-28 03:14:21.978: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:23.466: received GPS locations[1]
+      12-28 03:14:23.466: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:24.467: received GPS locations[1]
+      12-28 03:14:24.467: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:25.466: received GPS locations[1]
+      12-28 03:14:25.467: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:25.468: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:25.497: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:14:25.498: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:14:26.466: received GPS locations[1]
+      12-28 03:14:26.467: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:27.468: received GPS locations[1]
+      12-28 03:14:27.468: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:29.467: received GPS locations[1]
+      12-28 03:14:29.467: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:30.468: received GPS locations[1]
+      12-28 03:14:30.469: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:30.470: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:31.468: received GPS locations[1]
+      12-28 03:14:31.468: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:33.467: received GPS locations[1]
+      12-28 03:14:33.468: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:34.467: received GPS locations[1]
+      12-28 03:14:34.468: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:35.468: received GPS locations[1]
+      12-28 03:14:35.469: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:35.469: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:36.984: received GPS locations[1]
+      12-28 03:14:36.985: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:38.469: received GPS locations[1]
+      12-28 03:14:38.470: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:39.985: received GPS locations[1]
+      12-28 03:14:39.985: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:39.985: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:41.469: received GPS locations[1]
+      12-28 03:14:41.469: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:42.469: received GPS locations[1]
+      12-28 03:14:42.469: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:43.471: received GPS locations[1]
+      12-28 03:14:43.471: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:45.470: received GPS locations[1]
+      12-28 03:14:45.471: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:45.472: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:47.469: received GPS locations[1]
+      12-28 03:14:47.470: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:48.470: received GPS locations[1]
+      12-28 03:14:48.470: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:49.471: received GPS locations[1]
+      12-28 03:14:49.472: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:51.470: received GPS locations[1]
+      12-28 03:14:51.471: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:51.471: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:51.503: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:14:51.504: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:14:53.472: received GPS locations[1]
+      12-28 03:14:53.472: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:54.993: received GPS locations[1]
+      12-28 03:14:54.993: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:56.472: received GPS locations[1]
+      12-28 03:14:56.472: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:56.472: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:14:57.991: received GPS locations[1]
+      12-28 03:14:57.991: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:14:59.472: received GPS locations[1]
+      12-28 03:14:59.473: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:00.994: received GPS locations[1]
+      12-28 03:15:00.995: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:00.996: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:02.473: received GPS locations[1]
+      12-28 03:15:02.473: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:03.994: received GPS locations[1]
+      12-28 03:15:03.994: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:05.473: received GPS locations[1]
+      12-28 03:15:05.473: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:06.473: received GPS locations[1]
+      12-28 03:15:06.473: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:06.473: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:07.475: received GPS locations[1]
+      12-28 03:15:07.475: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:09.473: received GPS locations[1]
+      12-28 03:15:09.474: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:11.473: received GPS locations[1]
+      12-28 03:15:11.474: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:11.474: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:11.500: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:15:11.502: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:11.506: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:15:11.507: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:15:12.473: received GPS locations[1]
+      12-28 03:15:12.473: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:13.478: received GPS locations[1]
+      12-28 03:15:13.478: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:15.474: received GPS locations[1]
+      12-28 03:15:15.475: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:16.475: received GPS locations[1]
+      12-28 03:15:16.475: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:16.477: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:17.476: received GPS locations[1]
+      12-28 03:15:17.477: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:18.996: received GPS locations[1]
+      12-28 03:15:18.996: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:20.475: received GPS locations[1]
+      12-28 03:15:20.476: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:21.997: received GPS locations[1]
+      12-28 03:15:21.997: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:21.998: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:23.475: received GPS locations[1]
+      12-28 03:15:23.475: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:23.477: delivered locations[1] to 10192/com.warehousepro.agent/4813ebe
+      12-28 03:15:23.493: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:15:24.475: received GPS locations[1]
+      12-28 03:15:24.475: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:25.475: received GPS locations[1]
+      12-28 03:15:25.477: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:26.476: received GPS locations[1]
+      12-28 03:15:26.476: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:27.998: received GPS locations[1]
+      12-28 03:15:27.999: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:27.999: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:29.477: received GPS locations[1]
+      12-28 03:15:29.477: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:30.999: received GPS locations[1]
+      12-28 03:15:31.000: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:32.476: received GPS locations[1]
+      12-28 03:15:32.476: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:33.476: received GPS locations[1]
+      12-28 03:15:33.476: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:33.476: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:34.476: received GPS locations[1]
+      12-28 03:15:34.477: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:35.476: received GPS locations[1]
+      12-28 03:15:35.477: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:36.476: received GPS locations[1]
+      12-28 03:15:36.477: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:37.478: received GPS locations[1]
+      12-28 03:15:37.479: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:39.477: received GPS locations[1]
+      12-28 03:15:39.478: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:39.478: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:40.478: received GPS locations[1]
+      12-28 03:15:40.478: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:41.478: received GPS locations[1]
+      12-28 03:15:41.479: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:42.999: received GPS locations[1]
+      12-28 03:15:42.999: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:44.478: received GPS locations[1]
+      12-28 03:15:44.479: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:44.479: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:44.507: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:15:44.509: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:44.511: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:15:44.512: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:15:45.479: received GPS locations[1]
+      12-28 03:15:45.479: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:47.478: received GPS locations[1]
+      12-28 03:15:47.478: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:48.479: received GPS locations[1]
+      12-28 03:15:48.479: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:49.478: received GPS locations[1]
+      12-28 03:15:49.479: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:49.479: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:50.479: received GPS locations[1]
+      12-28 03:15:50.479: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:51.478: received GPS locations[1]
+      12-28 03:15:51.479: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:52.480: received GPS locations[1]
+      12-28 03:15:52.480: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:54.482: received GPS locations[1]
+      12-28 03:15:54.483: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:54.484: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:15:56.479: received GPS locations[1]
+      12-28 03:15:56.480: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:57.480: received GPS locations[1]
+      12-28 03:15:57.480: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:58.480: received GPS locations[1]
+      12-28 03:15:58.480: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:59.480: received GPS locations[1]
+      12-28 03:15:59.481: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:15:59.482: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:00.481: received GPS locations[1]
+      12-28 03:16:00.482: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:02.482: received GPS locations[1]
+      12-28 03:16:02.483: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:03.481: received GPS locations[1]
+      12-28 03:16:03.482: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:05.480: received GPS locations[1]
+      12-28 03:16:05.481: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:05.482: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:05.513: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:16:05.514: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:05.516: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:16:05.517: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:16:06.483: received GPS locations[1]
+      12-28 03:16:06.484: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:07.482: received GPS locations[1]
+      12-28 03:16:07.482: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:08.482: received GPS locations[1]
+      12-28 03:16:08.483: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:09.484: received GPS locations[1]
+      12-28 03:16:09.484: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:11.483: received GPS locations[1]
+      12-28 03:16:11.484: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:11.484: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:13.013: received GPS locations[1]
+      12-28 03:16:13.014: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:14.484: received GPS locations[1]
+      12-28 03:16:14.484: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:16.014: received GPS locations[1]
+      12-28 03:16:16.015: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:16.015: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:17.483: received GPS locations[1]
+      12-28 03:16:17.484: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:19.015: received GPS locations[1]
+      12-28 03:16:19.015: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:20.484: received GPS locations[1]
+      12-28 03:16:20.484: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:21.486: received GPS locations[1]
+      12-28 03:16:21.486: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:21.488: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:23.484: received GPS locations[1]
+      12-28 03:16:23.484: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:24.486: received GPS locations[1]
+      12-28 03:16:24.488: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:25.485: received GPS locations[1]
+      12-28 03:16:25.486: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:27.486: received GPS locations[1]
+      12-28 03:16:27.487: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:27.487: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:27.517: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:16:27.517: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:16:29.486: received GPS locations[1]
+      12-28 03:16:29.487: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:31.017: received GPS locations[1]
+      12-28 03:16:31.018: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:32.487: received GPS locations[1]
+      12-28 03:16:32.487: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:32.487: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:34.017: received GPS locations[1]
+      12-28 03:16:34.018: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:35.487: received GPS locations[1]
+      12-28 03:16:35.487: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:36.488: received GPS locations[1]
+      12-28 03:16:36.488: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:38.487: received GPS locations[1]
+      12-28 03:16:38.488: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:38.489: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:40.021: received GPS locations[1]
+      12-28 03:16:40.021: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:41.487: received GPS locations[1]
+      12-28 03:16:41.488: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:42.487: received GPS locations[1]
+      12-28 03:16:42.488: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:43.488: received GPS locations[1]
+      12-28 03:16:43.489: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:43.489: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:45.489: received GPS locations[1]
+      12-28 03:16:45.489: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:47.488: received GPS locations[1]
+      12-28 03:16:47.489: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:48.490: received GPS locations[1]
+      12-28 03:16:48.490: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:48.491: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:48.526: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:16:48.528: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:48.530: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:16:48.532: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:16:50.489: received GPS locations[1]
+      12-28 03:16:50.489: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:51.489: received GPS locations[1]
+      12-28 03:16:51.489: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:52.491: received GPS locations[1]
+      12-28 03:16:52.492: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:53.490: received GPS locations[1]
+      12-28 03:16:53.491: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:53.491: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:55.023: received GPS locations[1]
+      12-28 03:16:55.024: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:56.490: received GPS locations[1]
+      12-28 03:16:56.491: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:58.022: received GPS locations[1]
+      12-28 03:16:58.022: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:16:58.023: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:16:59.492: received GPS locations[1]
+      12-28 03:16:59.492: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:01.023: received GPS locations[1]
+      12-28 03:17:01.024: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:02.491: received GPS locations[1]
+      12-28 03:17:02.491: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:04.023: received GPS locations[1]
+      12-28 03:17:04.024: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:17:04.024: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:05.491: received GPS locations[1]
+      12-28 03:17:05.491: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:06.491: received GPS locations[1]
+      12-28 03:17:06.492: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:07.492: received GPS locations[1]
+      12-28 03:17:07.492: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:09.491: received GPS locations[1]
+      12-28 03:17:09.492: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:09.492: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:17:09.525: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:17:09.528: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:17:09.529: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:17:09.530: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:17:10.491: received GPS locations[1]
+      12-28 03:17:10.492: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:11.492: received GPS locations[1]
+      12-28 03:17:11.492: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:11.493: delivered locations[1] to 10192/com.warehousepro.agent/4813ebe
+      12-28 03:17:12.492: received GPS locations[1]
+      12-28 03:17:12.492: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:13.492: received GPS locations[1]
+      12-28 03:17:13.492: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:15.492: received GPS locations[1]
+      12-28 03:17:15.493: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:15.494: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:17:17.493: received GPS locations[1]
+      12-28 03:17:17.493: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:18.495: received GPS locations[1]
+      12-28 03:17:18.495: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:20.493: received GPS locations[1]
+      12-28 03:17:20.494: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:20.494: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:17:21.495: received GPS locations[1]
+      12-28 03:17:21.496: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:23.493: received GPS locations[1]
+      12-28 03:17:23.494: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:24.494: received GPS locations[1]
+      12-28 03:17:24.494: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:26.494: received GPS locations[1]
+      12-28 03:17:26.495: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:17:26.495: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:27.494: received GPS locations[1]
+      12-28 03:17:27.495: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:28.494: received GPS locations[1]
+      12-28 03:17:28.495: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:30.495: received GPS locations[1]
+      12-28 03:17:30.495: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:32.496: received GPS locations[1]
+      12-28 03:17:32.501: delivered locations[1] to 10127/com.google.android.gms[fused_location_provider]/ba6d65f2
+      12-28 03:17:32.501: delivered locations[1] to 10127/com.google.android.gms[geofencer_provider]/8d98fbdb
+      12-28 03:17:32.524: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+      12-28 03:17:32.531: -/+client 10127/com.google.android.gms[geofencer_provider]/8d98fbdb -> Request[@5m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10127 com.google.android.gms}]
+
+    Historical Aggregate Data:
+      10127/com.google.android.gms[fused_location_provider]: min/max = passive/0s, total/active/foreground = 6m45s/6m45s/6m45s, locations = 189
+      10127/com.google.android.gms[geofencer_provider]: min/max = passive/0s, total/active/foreground = 6m17s/6m17s/6m17s, fine = 6m17s, locations = 56
+      10192/com.warehousepro.agent: min/max = 0s/10m, total/active/foreground = 6m22s/6m22s/6m15s, fine = 6m22s, locations = 8
+
+    Deprecated Event Log:
+      12-28 03:17:32: Received GPS locations [1]
+      12-28 03:17:30: Received GPS locations [1]
+      12-28 03:17:28: Received GPS locations [1]
+      12-28 03:17:27: Received GPS locations [1]
+      12-28 03:17:26: Received GPS locations [1]
+      12-28 03:17:24: Received GPS locations [1]
+      12-28 03:17:23: Received GPS locations [1]
+      12-28 03:17:21: Received GPS locations [1]
+      12-28 03:17:20: Received GPS locations [1]
+      12-28 03:17:18: Received GPS locations [1]
+    NLP Internal Clients:
+      id -2147483648 -> ArRegistration[WifiStationaryDetector PendingIntent{fddb247: android.os.BinderProxy@35bbea5}, registrationRealtime=112956]
+
+    Geofencer State:
+    Registered geofences:
+    Active Geofences:
+    Package: com.warehousepro.agent, count: 1
+        Geofence[CIRCLE id:circle-13 transitions:2 41.324458, 69.273329 200m, resp=0s, dwell=-1ms, @-1] it=3, d=0 IN com.warehousepro.agent
+
+    Location updater: NearbyGeofenceLocationUpdater.
+        Monitoring all now.
+        Sentinel geofence: null
+    SystemMemoryCache for com.google.android.location.internal.GoogleLocationManagerService
+     type = 2
+     id = 918080c8-78b9-455b-92e5-2c7dddc98ab7
+     cacheData = [PendingIntentCacheItem [mPendingIntent=PendingIntent{a5a5812: android.os.BinderProxy@1d38dfe}, mExternalKey=0d94395f-3123-4c7b-9a12-768d704f58fc, mAssociatedGeofenceIds=[circle-13]]]
+
+    UniqueIds in use: 1
+    Last location:
+        Time=Mon Dec 28 03:17:32 UTC 2026
+        Location[fused 41.324458,69.273329 hAcc=5.0 et=+8m14s815ms alt=0.0 vAcc=0.5 vel=12.34759 sAcc=0.5 bear=45.21393 bAcc=30.0 {Bundle[{locationType=1}]}]
+    Dump of hardware geofencing:
+        Class is RealBlockingGeofenceHardware, monitoringType=0, limit=50
+        Supported=true, available=true, enabled on this device=true
+        Registered geofences:
+        <none>
+    Location update interval=300s
+    Dump of ActivityDetector:
+        Interval=180s
+    Dump of current state:
+        UnavailableActivityState
+    GeofencerStateMachine:
+     total records=205
+     rec[0]: time=12-28 03:17:26.498 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_LOCATION_CMD
+     rec[1]: time=12-28 03:17:32.506 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_LOCATION_CMD
+     rec[2]: time=12-28 03:17:32.517 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REMOVE_GEOFENCE_CMD
+     rec[3]: time=12-28 03:17:32.522 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_ADD_GEOFENCE_LIST_CMD
+     rec[4]: time=12-28 03:17:32.523 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REGISTERED_GEOFENCES_CHANGED_CMD
+     rec[5]: time=12-28 03:17:32.523 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REGISTERED_GEOFENCES_CHANGED_CMD
+     rec[6]: time=12-28 03:17:32.525 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REMOVE_GEOFENCE_CMD
+     rec[7]: time=12-28 03:17:32.529 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_ADD_GEOFENCE_LIST_CMD
+     rec[8]: time=12-28 03:17:32.529 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REGISTERED_GEOFENCES_CHANGED_CMD
+     rec[9]: time=12-28 03:17:32.530 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REGISTERED_GEOFENCES_CHANGED_CMD
+    curState=UnavailableActivityState
+    LogRecords: capacity=0
+
+    Dump of CHRE hardware geofencing:
+        Class is BlockingChreGeofenceHardware, limit=0
+        Enabled on this device=false
+        Registered geofences:
+        <none>
+    Have active CHRE settings listener
+    Has active CHRE connection status listener : false. Connected : false
+    Current list of nanoapp logging IDs 
+
+    Fused Device Orientation Provider State:
+    --Start OrientationEngine Log--
+    Active OrientationEngine Instance: DeviceOrientationDetectorOrientationEngine
+    Active Device Orientation Requests:
+    []
+    --End OrientationEngine Log--
+
+    Active Device Orientation Listener 
+
+    ActivityRecognition Accuracy Mode : 0
+

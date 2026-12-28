@@ -1,0 +1,878 @@
+SERVICE com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService 5b7192b pid=1440 user=0
+  Client:
+    current elapsedRealtime: 535796
+    Overridden Flags:
+    current elapsedRealtime: 535798
+
+    Location Settings:
+      location mode=3 (cached)
+      nlp consent=true (cached)
+      enabled providers=[fused, gps, network, passive] (cached)
+      wifi scanning=false
+      device idle=false (cached)
+
+    FLP Settings Store:
+      nlp qs prompt consent: true
+      lowd displayed time ms: 0
+      lowd backoff duration ms: 0
+      lowd suppressed until ms: 0
+      nanoapp uris:
+      gnss location service last reset time ms: 0
+      gnss location service reset counter: 0
+      gla notification has shown: false
+
+    Wearable FLP Shim:
+      unsupported (wearable api unavailable)
+
+    Fused Location Provider:
+      source: Request[@1s HIGH_ACCURACY, WorkSource{10217 uz.walk.navigator}]
+      listeners:
+        1000/android[LocationService]/1c68803f (FINE) Request[@1s HIGH_ACCURACY, minUpdateInterval=0s, THROTTLE_NEVER, WorkSource{10217 uz.walk.navigator}]
+        10216/com.warehousepro.agent (FINE) Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+        10147/com.google.android.gms[geofencer_provider]/a02ebcfd (FINE) Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+        10147/com.google.android.gms[.personalsafety]/3297fc47 (FINE) Request[@10m BALANCED_POWER_ACCURACY, minUpdateInterval=2m, THROTTLE_NEVER, WorkSource{10147 com.google.android.gms chains=WorkChain{(10147, com.google.android.gms.personalsafety)}}]
+      last availability: true
+      last location (fine): {fused, 41.326738,69.276366±5.0m, alt=.0±.5m, spd=17.93±.5m/s, brg=45.44±30.0°, ert=12-28 03:17:59.349}
+      last location (coarse): {fused, 41.279279,69.242640±2000.0m, ert=12-28 03:11:06.290}
+
+    PI Requests System Memory Map:
+      state: initialized
+      contents:
+        PendingIntent{b0f9bc6: android.os.BinderProxy@1b40c0f} -> [- 0b1, Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+
+    Location Engine:
+      StationaryThrottlingLocationEngine:
+        request: Request[@1s HIGH_ACCURACY, WorkSource{10217 uz.walk.navigator}]
+        stationary: false
+        wifi connected: true (47170 (-8m8s634ms ago))
+        wifi stationary: false
+        last ar: DetectedActivity [type=STILL, confidence=100] (514239 (-21s565ms ago))
+        ar stationary: true
+        location stationary: false
+      DelayingLocationEngine:
+        request: Request[@1s HIGH_ACCURACY, WorkSource{10217 uz.walk.navigator}]
+      FusionEngine
+        controllers:
+          GpsBatch[requested=true, enabled=true, workSource=WorkSource{10217 uz.walk.navigator}, interval=1000ms, minpulse=45000ms, NoBatching]
+          Passive[requested=true, enabled=true, workSource=WorkSource{}]
+          StepDetector[requested=false, enabled=true, workSource=WorkSource{}]
+          Nlp[requested=true, enabled=true, workSource=WorkSource{10217 uz.walk.navigator}, interval=1000ms, maxWaitTime=1000]
+          NlpLowPower[requested=false, enabled=true, workSource=WorkSource{}, interval=MAX, maxWaitTime=0]
+          ActivityRecognition[requested=true, enabled=true, workSource=WorkSource{10217 uz.walk.navigator}, interval=30000ms, maxWaitTime=0, trigger=true]
+          Bluesky[requested=false, enabled=true, workSource=WorkSource{}]
+          AlwaysAvailablePressureProvider[requested=true, enabled=true, workSource=WorkSource{10217 uz.walk.navigator}]
+          null
+          WeatherTileProviderController[requested=false, enabled=true, workSource=WorkSource{}, currentDownloadIntervalMillis=3000, lastAttemptedDownloadElapsedRealtimeMillis=-1]
+        last locations:
+          fused: {fused, 41.326738,69.276366±5.0m, alt=.0±.5m, spd=17.93±.5m/s, brg=45.44±30.0°, ert=12-28 03:17:59.349}
+          gps: {gps, 41.326748,69.276380±5.0m, alt=.0±.5m, spd=.0±.5m/s, ert=12-28 03:17:59.349}
+          network: null
+      --SensorFusion--
+      PrincipalSensorFusion: shouldRunParticleFilter: false
+        Particle filter implementation not instantiated.
+      Debug logging disabled.
+      
+      InjectionSensorFusion: time(ns): {lastAbsoluteTimeNs=534824061072,lastInjectedTimeNs=0}
+      FailoverSensorFusion:activity{time(ns)=514239000000, activity=STILL} time(ns): {primary=534824061072,provider=GPS, failover=0} primary location is used
+      FilteringFusion based on CELL position.
+      ElevationGraphOptimizationSensorFusion - dump - 535805344772
+      uwbe -false
+
+    current elapsedRealtime: 535806
+    Event Log:
+      12-28 03:09:48.612: location fused provider enabled
+      12-28 03:09:48.612: location gps provider enabled
+      12-28 03:09:48.612: location passive provider enabled
+      12-28 03:09:51.594: +client 1000/android[LocationService]/1c68803f -> Request[PASSIVE/106751991167d7h12m55s807ms, minUpdateInterval=0s, THROTTLE_NEVER, bypass, WorkSource{1000 android chains=WorkChain{(1000, LocationService)}}]
+      12-28 03:09:52.557: wear APIs are unavailable
+      12-28 03:10:23.386: +client 10147/com.google.android.gms[.personalsafety]/3297fc47 -> Request[@10m BALANCED_POWER_ACCURACY, minUpdateInterval=2m, minUpdateDistance=40.0, THROTTLE_NEVER, WorkSource{10147 com.google.android.gms chains=WorkChain{(10147, com.google.android.gms.personalsafety)}}]
+      12-28 03:10:23.398: engine request = Request[@10m BALANCED_POWER_ACCURACY, WorkSource{10147 com.google.android.gms chains=WorkChain{(10147, com.google.android.gms.personalsafety)}}]
+      12-28 03:10:23.400: network location requested @10m
+      12-28 03:10:23.427: received availability[false]
+      12-28 03:11:01.645: +client 10216/com.warehousepro.agent -> Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:11:01.648: engine request = Request[@2m HIGH_ACCURACY, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:11:01.655: network location requested @2m
+      12-28 03:11:01.782: +client 10216/com.warehousepro.agent/96b2521f -> Request[@0s BALANCED_POWER_ACCURACY, maxUpdateAge=5s, duration=30s, waitForAccurateLocation, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:11:01.788: engine request = Request[@0s HIGH_ACCURACY, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:11:01.819: network location requested @0s
+      12-28 03:11:06.313: received availability[true]
+      12-28 03:11:06.313: received GPS locations[1]
+      12-28 03:11:06.336: delivered locations[1] to 10216/com.warehousepro.agent/96b2521f
+      12-28 03:11:06.337: delivered locations[1] to 10147/com.google.android.gms[.personalsafety]/3297fc47
+      12-28 03:11:06.343: -client 10216/com.warehousepro.agent/96b2521f
+      12-28 03:11:06.343: engine request = Request[OFF]
+      12-28 03:11:06.343: engine request (delayed 1m59s947ms) = Request[@2m HIGH_ACCURACY, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:11:06.345: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:11:06.369: network location stopped
+      12-28 03:11:06.371: delivered locations[1] to 10216/com.warehousepro.agent
+      12-28 03:11:09.906: location network provider enabled
+      12-28 03:11:10.291: +client 10216/com.warehousepro.agent/7dcdf1ba -> Request[@0s HIGH_ACCURACY, maxUpdateAge=2s, duration=30s, waitForAccurateLocation, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:11:10.305: engine request = Request[@0s HIGH_ACCURACY, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:11:10.543: network location requested @0s
+      12-28 03:11:10.736: network location requested @0s
+      12-28 03:11:10.737: network-low-power location stopped
+      12-28 03:11:10.744: +client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10147 com.google.android.gms chains=WorkChain{(10147, geofencer_provider)}}]
+      12-28 03:11:10.760: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:11:10.774: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10147 com.google.android.gms chains=WorkChain{(10147, geofencer_provider)}}]
+      12-28 03:11:10.787: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:11:11.327: received availability[false]
+      12-28 03:11:14.375: received availability[true]
+      12-28 03:11:14.378: received GPS locations[1]
+      12-28 03:11:14.387: delivered locations[1] to 10216/com.warehousepro.agent/7dcdf1ba
+      12-28 03:11:14.497: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:11:14.612: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:11:14.614: -client 10216/com.warehousepro.agent/7dcdf1ba
+      12-28 03:11:14.614: engine request = Request[@1m HIGH_ACCURACY, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:11:14.627: network location requested @1m
+      12-28 03:11:14.665: device stationary [LOCATION_MODE, LOCATION, WIFI, AR]
+      12-28 03:12:14.357: received availability[false]
+      12-28 03:12:18.312: received availability[true]
+      12-28 03:12:18.312: received GPS locations[1]
+      12-28 03:12:18.314: device moving [LOCATION]
+      12-28 03:12:18.314: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:12:18.315: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:12:18.323: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10147 com.google.android.gms chains=WorkChain{(10147, geofencer_provider)}}]
+      12-28 03:12:18.324: engine request = Request[@1m HIGH_ACCURACY, WorkSource{10147 com.google.android.gms chains=WorkChain{(10147, geofencer_provider)}}]
+      12-28 03:12:18.325: network location requested @1m
+      12-28 03:12:18.331: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:12:18.332: engine request = Request[@1m HIGH_ACCURACY, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:12:18.332: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:12:18.333: network location requested @1m
+      12-28 03:13:18.310: received availability[false]
+      12-28 03:13:22.318: received availability[true]
+      12-28 03:13:22.318: received GPS locations[1]
+      12-28 03:13:22.318: delivered locations[1] to 10147/com.google.android.gms[.personalsafety]/3297fc47
+      12-28 03:13:22.319: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:22.321: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:13:22.321: delivered locations[1] to 10216/com.warehousepro.agent
+      12-28 03:13:22.322: -/+client 10147/com.google.android.gms[.personalsafety]/3297fc47 -> Request[@10m BALANCED_POWER_ACCURACY, minUpdateInterval=2m, THROTTLE_NEVER, WorkSource{10147 com.google.android.gms chains=WorkChain{(10147, com.google.android.gms.personalsafety)}}]
+      12-28 03:13:22.323: delivered locations[1] to 10147/com.google.android.gms[.personalsafety]/3297fc47
+      12-28 03:13:22.335: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10147 com.google.android.gms chains=WorkChain{(10147, geofencer_provider)}}]
+      12-28 03:13:22.336: engine request = Request[@1m HIGH_ACCURACY, WorkSource{10147 com.google.android.gms chains=WorkChain{(10147, geofencer_provider)}}]
+      12-28 03:13:22.339: network location requested @1m
+      12-28 03:13:22.345: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:13:22.346: engine request = Request[@1m HIGH_ACCURACY, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:13:22.347: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:13:22.348: network location requested @1m
+      12-28 03:13:26.359: -/+client 1000/android[LocationService]/1c68803f -> Request[@1s HIGH_ACCURACY, minUpdateInterval=0s, THROTTLE_NEVER, WorkSource{10217 uz.walk.navigator}]
+      12-28 03:13:26.362: engine request = Request[@1s HIGH_ACCURACY, WorkSource{10217 uz.walk.navigator}]
+      12-28 03:13:26.419: network location requested @1s
+      12-28 03:13:27.317: received availability[false]
+      12-28 03:13:30.320: received availability[true]
+      12-28 03:13:30.320: received GPS locations[1]
+      12-28 03:13:30.322: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:13:30.322: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:30.322: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:13:31.320: received GPS locations[1]
+      12-28 03:13:31.320: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:32.320: received GPS locations[1]
+      12-28 03:13:32.321: device moving [LOCATION]
+      12-28 03:13:32.321: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:33.320: received GPS locations[1]
+      12-28 03:13:33.322: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:34.321: received GPS locations[1]
+      12-28 03:13:34.322: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:13:34.322: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:35.971: Δclient 10216/com.warehousepro.agent -> Request[@10m BALANCED_POWER_ACCURACY, minUpdateInterval=2m, maxUpdateAge=2m, waitForAccurateLocation, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:13:36.321: received GPS locations[1]
+      12-28 03:13:36.322: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:36.322: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:13:37.791: received GPS locations[1]
+      12-28 03:13:37.792: device moving [LOCATION]
+      12-28 03:13:37.792: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:39.321: received GPS locations[1]
+      12-28 03:13:39.322: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:40.321: received GPS locations[1]
+      12-28 03:13:40.321: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:40.322: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:13:42.321: received GPS locations[1]
+      12-28 03:13:42.322: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:42.323: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:13:42.406: Δclient 10216/com.warehousepro.agent -> Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:13:42.418: -/+client 10216/com.warehousepro.agent -> Request[@2s HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:13:42.419: engine request = Request[@1s HIGH_ACCURACY, WorkSource{10216 com.warehousepro.agent, 10217 uz.walk.navigator chains=WorkChain{(10216)}}]
+      12-28 03:13:42.422: network location requested @1s
+      12-28 03:13:42.423: delivered locations[1] to 10216/com.warehousepro.agent
+      12-28 03:13:42.426: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:13:43.321: received GPS locations[1]
+      12-28 03:13:43.322: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:43.633: -client 10216/com.warehousepro.agent
+      12-28 03:13:43.633: engine request = Request[@1s HIGH_ACCURACY, WorkSource{10217 uz.walk.navigator}]
+      12-28 03:13:43.634: +client 10216/com.warehousepro.agent -> Request[@2m HIGH_ACCURACY, waitForAccurateLocation, WorkSource{10216 com.warehousepro.agent chains=WorkChain{(10216)}}]
+      12-28 03:13:43.636: network location requested @1s
+      12-28 03:13:43.637: delivered locations[1] to 10216/com.warehousepro.agent
+      12-28 03:13:43.654: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:13:43.655: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:13:44.321: received GPS locations[1]
+      12-28 03:13:44.322: device moving [LOCATION]
+      12-28 03:13:44.322: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:45.321: received GPS locations[1]
+      12-28 03:13:45.322: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:46.322: received GPS locations[1]
+      12-28 03:13:46.323: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:13:46.323: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:48.322: received GPS locations[1]
+      12-28 03:13:48.323: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:48.323: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:13:49.322: received GPS locations[1]
+      12-28 03:13:49.323: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:50.323: received GPS locations[1]
+      12-28 03:13:50.324: device moving [LOCATION]
+      12-28 03:13:50.324: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:52.322: received GPS locations[1]
+      12-28 03:13:52.322: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:53.322: received GPS locations[1]
+      12-28 03:13:53.323: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:53.323: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:13:54.323: received GPS locations[1]
+      12-28 03:13:54.324: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:55.322: received GPS locations[1]
+      12-28 03:13:55.323: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:13:55.323: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:56.322: received GPS locations[1]
+      12-28 03:13:56.323: device moving [LOCATION]
+      12-28 03:13:56.323: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:57.323: received GPS locations[1]
+      12-28 03:13:57.323: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:58.323: received GPS locations[1]
+      12-28 03:13:58.324: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:13:58.324: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:13:58.324: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:13:59.323: device moving [LOCATION]
+      12-28 03:13:59.323: received GPS locations[1]
+      12-28 03:13:59.323: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:01.323: received GPS locations[1]
+      12-28 03:14:01.324: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:02.323: received GPS locations[1]
+      12-28 03:14:02.324: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:03.324: received GPS locations[1]
+      12-28 03:14:03.325: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:03.325: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:03.345: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:14:03.349: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:14:04.796: received GPS locations[1]
+      12-28 03:14:04.797: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:06.323: received GPS locations[1]
+      12-28 03:14:06.325: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:07.323: received GPS locations[1]
+      12-28 03:14:07.324: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:14:07.324: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:08.324: received GPS locations[1]
+      12-28 03:14:08.325: device moving [LOCATION]
+      12-28 03:14:08.325: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:08.325: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:09.324: received GPS locations[1]
+      12-28 03:14:09.325: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:10.324: received GPS locations[1]
+      12-28 03:14:10.325: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:14:10.325: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:12.324: received GPS locations[1]
+      12-28 03:14:12.325: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:13.324: received GPS locations[1]
+      12-28 03:14:13.325: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:13.325: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:14.324: received GPS locations[1]
+      12-28 03:14:14.326: device moving [LOCATION]
+      12-28 03:14:14.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:15.324: received GPS locations[1]
+      12-28 03:14:15.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:16.324: received GPS locations[1]
+      12-28 03:14:16.325: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:14:16.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:18.325: received GPS locations[1]
+      12-28 03:14:18.325: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:18.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:19.325: received GPS locations[1]
+      12-28 03:14:19.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:21.325: received GPS locations[1]
+      12-28 03:14:21.326: device moving [LOCATION]
+      12-28 03:14:21.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:22.325: received GPS locations[1]
+      12-28 03:14:22.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:23.325: received GPS locations[1]
+      12-28 03:14:23.326: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:23.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:23.349: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:14:23.350: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:14:24.328: received GPS locations[1]
+      12-28 03:14:24.329: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:25.325: received GPS locations[1]
+      12-28 03:14:25.326: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:14:25.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:26.326: received GPS locations[1]
+      12-28 03:14:26.327: device moving [LOCATION]
+      12-28 03:14:26.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:27.326: received GPS locations[1]
+      12-28 03:14:27.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:28.325: received GPS locations[1]
+      12-28 03:14:28.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:28.327: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:14:28.327: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:29.325: received GPS locations[1]
+      12-28 03:14:29.326: device moving [LOCATION]
+      12-28 03:14:29.326: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:30.326: received GPS locations[1]
+      12-28 03:14:30.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:31.326: received GPS locations[1]
+      12-28 03:14:31.327: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:14:31.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:32.326: received GPS locations[1]
+      12-28 03:14:32.327: device moving [LOCATION]
+      12-28 03:14:32.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:33.326: received GPS locations[1]
+      12-28 03:14:33.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:33.327: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:34.326: received GPS locations[1]
+      12-28 03:14:34.327: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:14:34.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:35.326: received GPS locations[1]
+      12-28 03:14:35.327: device moving [LOCATION]
+      12-28 03:14:35.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:36.327: received GPS locations[1]
+      12-28 03:14:36.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:37.327: received GPS locations[1]
+      12-28 03:14:37.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:37.328: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:14:39.327: received GPS locations[1]
+      12-28 03:14:39.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:39.328: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:40.327: received GPS locations[1]
+      12-28 03:14:40.328: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:42.327: received GPS locations[1]
+      12-28 03:14:42.328: device moving [LOCATION]
+      12-28 03:14:42.328: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:43.327: received GPS locations[1]
+      12-28 03:14:43.327: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:44.327: received GPS locations[1]
+      12-28 03:14:44.328: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:44.328: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:44.348: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:14:44.348: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:14:46.328: received GPS locations[1]
+      12-28 03:14:46.328: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:47.329: received GPS locations[1]
+      12-28 03:14:47.330: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:48.333: received GPS locations[1]
+      12-28 03:14:48.342: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:49.807: received GPS locations[1]
+      12-28 03:14:49.808: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:14:49.808: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:49.808: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:51.329: received GPS locations[1]
+      12-28 03:14:51.330: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:52.329: received GPS locations[1]
+      12-28 03:14:52.330: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:54.329: received GPS locations[1]
+      12-28 03:14:54.330: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:54.330: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:14:55.329: received GPS locations[1]
+      12-28 03:14:55.330: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:56.329: received GPS locations[1]
+      12-28 03:14:56.330: device moving [LOCATION]
+      12-28 03:14:56.330: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:58.329: received GPS locations[1]
+      12-28 03:14:58.330: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:59.329: received GPS locations[1]
+      12-28 03:14:59.330: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:14:59.331: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:00.330: received GPS locations[1]
+      12-28 03:15:00.330: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:01.330: received GPS locations[1]
+      12-28 03:15:01.331: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:15:01.331: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:03.330: received GPS locations[1]
+      12-28 03:15:03.331: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:04.330: received GPS locations[1]
+      12-28 03:15:04.330: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:04.331: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:06.330: received GPS locations[1]
+      12-28 03:15:06.331: device moving [LOCATION]
+      12-28 03:15:06.331: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:07.330: received GPS locations[1]
+      12-28 03:15:07.331: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:08.330: received GPS locations[1]
+      12-28 03:15:08.331: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:09.331: received GPS locations[1]
+      12-28 03:15:09.331: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:09.332: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:09.351: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:15:09.351: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:15:10.809: received GPS locations[1]
+      12-28 03:15:10.810: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:10.810: delivered locations[1] to 10147/com.google.android.gms[.personalsafety]/3297fc47
+      12-28 03:15:12.331: received GPS locations[1]
+      12-28 03:15:12.332: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:13.331: received GPS locations[1]
+      12-28 03:15:13.332: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:15:13.332: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:14.331: received GPS locations[1]
+      12-28 03:15:14.332: device moving [LOCATION]
+      12-28 03:15:14.332: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:14.332: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:16.331: received GPS locations[1]
+      12-28 03:15:16.332: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:18.331: received GPS locations[1]
+      12-28 03:15:18.332: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:19.331: received GPS locations[1]
+      12-28 03:15:19.332: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:19.332: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:20.331: received GPS locations[1]
+      12-28 03:15:20.332: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:21.332: received GPS locations[1]
+      12-28 03:15:21.333: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:22.332: received GPS locations[1]
+      12-28 03:15:22.333: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:15:22.333: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:23.332: received GPS locations[1]
+      12-28 03:15:23.333: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:23.334: device moving [LOCATION]
+      12-28 03:15:24.332: received GPS locations[1]
+      12-28 03:15:24.333: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:24.333: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:25.814: received GPS locations[1]
+      12-28 03:15:25.815: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:27.332: received GPS locations[1]
+      12-28 03:15:27.333: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:28.332: received GPS locations[1]
+      12-28 03:15:28.333: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:15:28.333: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:29.333: received GPS locations[1]
+      12-28 03:15:29.334: device moving [LOCATION]
+      12-28 03:15:29.334: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:29.334: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:29.356: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:15:29.357: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:29.360: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:15:29.361: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:15:30.333: received GPS locations[1]
+      12-28 03:15:30.334: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:31.333: received GPS locations[1]
+      12-28 03:15:31.334: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:15:31.334: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:31.335: delivered locations[1] to 10216/com.warehousepro.agent
+      12-28 03:15:33.333: received GPS locations[1]
+      12-28 03:15:33.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:34.333: received GPS locations[1]
+      12-28 03:15:34.334: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:34.334: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:35.333: received GPS locations[1]
+      12-28 03:15:35.334: device moving [LOCATION]
+      12-28 03:15:35.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:36.333: received GPS locations[1]
+      12-28 03:15:36.334: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:37.821: received GPS locations[1]
+      12-28 03:15:37.822: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:15:37.822: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:39.334: received GPS locations[1]
+      12-28 03:15:39.334: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:39.335: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:40.334: received GPS locations[1]
+      12-28 03:15:40.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:42.334: received GPS locations[1]
+      12-28 03:15:42.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:43.334: received GPS locations[1]
+      12-28 03:15:43.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:44.334: received GPS locations[1]
+      12-28 03:15:44.335: device moving [LOCATION]
+      12-28 03:15:44.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:44.335: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:45.334: received GPS locations[1]
+      12-28 03:15:45.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:46.334: received GPS locations[1]
+      12-28 03:15:46.335: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:15:46.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:47.335: device moving [LOCATION]
+      12-28 03:15:47.335: received GPS locations[1]
+      12-28 03:15:47.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:48.335: received GPS locations[1]
+      12-28 03:15:48.336: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:49.335: received GPS locations[1]
+      12-28 03:15:49.336: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:15:49.336: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:49.336: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:51.335: received GPS locations[1]
+      12-28 03:15:51.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:52.335: received GPS locations[1]
+      12-28 03:15:52.335: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:53.335: received GPS locations[1]
+      12-28 03:15:53.336: device moving [LOCATION]
+      12-28 03:15:53.336: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:55.335: received GPS locations[1]
+      12-28 03:15:55.336: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:55.336: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:15:55.363: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:15:55.364: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:15:56.335: received GPS locations[1]
+      12-28 03:15:56.336: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:57.335: received GPS locations[1]
+      12-28 03:15:57.336: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:58.335: received GPS locations[1]
+      12-28 03:15:58.336: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:15:58.336: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:59.336: received GPS locations[1]
+      12-28 03:15:59.336: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:15:59.337: device moving [LOCATION]
+      12-28 03:16:00.336: received GPS locations[1]
+      12-28 03:16:00.337: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:00.337: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:01.824: received GPS locations[1]
+      12-28 03:16:01.825: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:03.336: received GPS locations[1]
+      12-28 03:16:03.337: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:04.336: received GPS locations[1]
+      12-28 03:16:04.337: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:04.337: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:05.337: received GPS locations[1]
+      12-28 03:16:05.338: device moving [LOCATION]
+      12-28 03:16:05.338: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:05.338: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:06.336: received GPS locations[1]
+      12-28 03:16:06.338: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:07.825: received GPS locations[1]
+      12-28 03:16:07.826: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:09.337: received GPS locations[1]
+      12-28 03:16:09.338: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:10.337: received GPS locations[1]
+      12-28 03:16:10.337: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:10.338: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:10.338: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:11.337: received GPS locations[1]
+      12-28 03:16:11.338: device moving [LOCATION]
+      12-28 03:16:11.338: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:12.337: received GPS locations[1]
+      12-28 03:16:12.338: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:13.337: received GPS locations[1]
+      12-28 03:16:13.338: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:13.338: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:14.337: received GPS locations[1]
+      12-28 03:16:14.338: device moving [LOCATION]
+      12-28 03:16:14.338: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:16.337: received GPS locations[1]
+      12-28 03:16:16.338: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:16.339: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:16.361: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:16:16.362: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:16:17.338: received GPS locations[1]
+      12-28 03:16:17.341: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:19.338: received GPS locations[1]
+      12-28 03:16:19.339: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:20.338: received GPS locations[1]
+      12-28 03:16:20.339: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:21.338: received GPS locations[1]
+      12-28 03:16:21.339: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:21.339: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:22.338: received GPS locations[1]
+      12-28 03:16:22.339: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:22.339: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:24.339: received GPS locations[1]
+      12-28 03:16:24.340: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:25.831: received GPS locations[1]
+      12-28 03:16:25.832: device moving [LOCATION]
+      12-28 03:16:25.832: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:27.339: received GPS locations[1]
+      12-28 03:16:27.340: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:27.340: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:28.339: received GPS locations[1]
+      12-28 03:16:28.340: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:28.340: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:29.339: received GPS locations[1]
+      12-28 03:16:29.340: device moving [LOCATION]
+      12-28 03:16:29.340: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:30.339: received GPS locations[1]
+      12-28 03:16:30.340: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:31.339: received GPS locations[1]
+      12-28 03:16:31.340: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:31.340: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:32.340: received GPS locations[1]
+      12-28 03:16:32.341: device moving [LOCATION]
+      12-28 03:16:32.341: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:32.341: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:33.340: received GPS locations[1]
+      12-28 03:16:33.341: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:34.340: received GPS locations[1]
+      12-28 03:16:34.341: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:34.341: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:35.341: received GPS locations[1]
+      12-28 03:16:35.342: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:37.341: received GPS locations[1]
+      12-28 03:16:37.342: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:37.342: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:37.369: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:16:37.370: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:37.372: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:16:37.372: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:16:38.340: received GPS locations[1]
+      12-28 03:16:38.341: device moving [LOCATION]
+      12-28 03:16:38.341: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:39.340: received GPS locations[1]
+      12-28 03:16:39.341: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:40.341: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:40.341: received GPS locations[1]
+      12-28 03:16:40.341: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:42.340: received GPS locations[1]
+      12-28 03:16:42.341: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:42.342: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:43.340: received GPS locations[1]
+      12-28 03:16:43.341: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:44.341: received GPS locations[1]
+      12-28 03:16:44.342: device moving [LOCATION]
+      12-28 03:16:44.342: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:45.341: received GPS locations[1]
+      12-28 03:16:45.342: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:46.341: received GPS locations[1]
+      12-28 03:16:46.342: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:46.342: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:47.341: received GPS locations[1]
+      12-28 03:16:47.342: device moving [LOCATION]
+      12-28 03:16:47.342: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:47.342: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:48.342: received GPS locations[1]
+      12-28 03:16:48.342: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:49.341: received GPS locations[1]
+      12-28 03:16:49.342: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:49.342: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:50.342: received GPS locations[1]
+      12-28 03:16:50.343: device moving [LOCATION]
+      12-28 03:16:50.343: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:51.342: received GPS locations[1]
+      12-28 03:16:51.342: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:52.342: received GPS locations[1]
+      12-28 03:16:52.343: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:16:52.343: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:52.343: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:53.342: received GPS locations[1]
+      12-28 03:16:53.343: device moving [LOCATION]
+      12-28 03:16:53.343: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:55.342: received GPS locations[1]
+      12-28 03:16:55.343: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:57.343: received GPS locations[1]
+      12-28 03:16:57.343: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:57.344: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:16:57.366: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:16:57.366: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:16:58.343: received GPS locations[1]
+      12-28 03:16:58.343: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:59.343: received GPS locations[1]
+      12-28 03:16:59.344: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:16:59.344: delivered locations[1] to 10147/com.google.android.gms[.personalsafety]/3297fc47
+      12-28 03:17:00.343: received GPS locations[1]
+      12-28 03:17:00.343: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:01.343: received GPS locations[1]
+      12-28 03:17:01.344: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:01.344: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:02.343: received GPS locations[1]
+      12-28 03:17:02.344: device moving [LOCATION]
+      12-28 03:17:02.344: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:02.345: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:03.343: received GPS locations[1]
+      12-28 03:17:03.344: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:04.343: received GPS locations[1]
+      12-28 03:17:04.344: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:04.344: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:05.343: received GPS locations[1]
+      12-28 03:17:05.344: device moving [LOCATION]
+      12-28 03:17:05.344: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:06.344: received GPS locations[1]
+      12-28 03:17:06.344: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:07.343: received GPS locations[1]
+      12-28 03:17:07.344: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:07.344: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:07.344: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:08.344: received GPS locations[1]
+      12-28 03:17:08.344: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:08.345: device moving [LOCATION]
+      12-28 03:17:09.344: received GPS locations[1]
+      12-28 03:17:09.345: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:10.344: received GPS locations[1]
+      12-28 03:17:10.345: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:10.345: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:12.344: received GPS locations[1]
+      12-28 03:17:12.345: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:12.345: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:13.839: received GPS locations[1]
+      12-28 03:17:13.840: device moving [LOCATION]
+      12-28 03:17:13.841: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:15.344: received GPS locations[1]
+      12-28 03:17:15.345: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:16.345: received GPS locations[1]
+      12-28 03:17:16.345: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:16.346: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:18.345: received GPS locations[1]
+      12-28 03:17:18.346: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:18.346: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:18.375: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:17:18.375: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:18.377: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:17:18.378: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:17:19.345: received GPS locations[1]
+      12-28 03:17:19.346: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:19.347: delivered locations[1] to 10216/com.warehousepro.agent
+      12-28 03:17:20.345: received GPS locations[1]
+      12-28 03:17:20.346: device moving [LOCATION]
+      12-28 03:17:20.346: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:21.345: received GPS locations[1]
+      12-28 03:17:21.346: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:22.345: received GPS locations[1]
+      12-28 03:17:22.346: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:22.346: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:23.345: received GPS locations[1]
+      12-28 03:17:23.346: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:23.347: device moving [LOCATION]
+      12-28 03:17:23.347: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:24.346: received GPS locations[1]
+      12-28 03:17:24.347: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:25.346: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:25.346: received GPS locations[1]
+      12-28 03:17:25.346: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:26.346: received GPS locations[1]
+      12-28 03:17:26.347: device moving [LOCATION]
+      12-28 03:17:26.347: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:27.347: received GPS locations[1]
+      12-28 03:17:27.347: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:28.844: received GPS locations[1]
+      12-28 03:17:28.845: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:28.845: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:30.346: received GPS locations[1]
+      12-28 03:17:30.347: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:31.346: received GPS locations[1]
+      12-28 03:17:31.347: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:31.347: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:32.347: received GPS locations[1]
+      12-28 03:17:32.350: device moving [LOCATION]
+      12-28 03:17:32.350: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:34.350: received GPS locations[1]
+      12-28 03:17:34.351: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:34.352: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:36.347: received GPS locations[1]
+      12-28 03:17:36.348: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:37.347: received GPS locations[1]
+      12-28 03:17:37.348: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:38.348: received GPS locations[1]
+      12-28 03:17:38.348: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:39.347: received GPS locations[1]
+      12-28 03:17:39.348: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:39.349: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:39.371: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:17:39.371: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:17:40.348: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:40.348: received GPS locations[1]
+      12-28 03:17:40.348: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:42.348: received GPS locations[1]
+      12-28 03:17:42.349: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:43.348: received GPS locations[1]
+      12-28 03:17:43.349: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:44.348: received GPS locations[1]
+      12-28 03:17:44.349: device moving [LOCATION]
+      12-28 03:17:44.349: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:44.349: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:46.349: received GPS locations[1]
+      12-28 03:17:46.350: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:48.349: received GPS locations[1]
+      12-28 03:17:48.350: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:49.349: received GPS locations[1]
+      12-28 03:17:49.349: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:49.349: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:51.349: received GPS locations[1]
+      12-28 03:17:51.350: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:52.349: received GPS locations[1]
+      12-28 03:17:52.349: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:53.349: received GPS locations[1]
+      12-28 03:17:53.350: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:54.349: received GPS locations[1]
+      12-28 03:17:54.350: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:54.350: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:55.349: received GPS locations[1]
+      12-28 03:17:55.350: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:55.350: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:56.349: received GPS locations[1]
+      12-28 03:17:56.350: device moving [LOCATION]
+      12-28 03:17:56.350: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:57.350: received GPS locations[1]
+      12-28 03:17:57.351: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:58.350: received GPS locations[1]
+      12-28 03:17:58.350: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:58.351: device stationary [LOCATION_MODE, LOCATION, AR]
+      12-28 03:17:59.350: received GPS locations[1]
+      12-28 03:17:59.350: delivered locations[1] to 1000/android[LocationService]/1c68803f
+      12-28 03:17:59.351: device moving [LOCATION]
+      12-28 03:17:59.351: delivered locations[1] to 10147/com.google.android.gms[geofencer_provider]/a02ebcfd
+      12-28 03:17:59.383: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+      12-28 03:17:59.384: -/+client 10147/com.google.android.gms[geofencer_provider]/a02ebcfd -> Request[@1m BALANCED_POWER_ACCURACY, minUpdateInterval=5s, THROTTLE_NEVER, WorkSource{10216 com.warehousepro.agent}]
+    current elapsedRealtime: 535832
+
+    Historical Aggregate Data:
+      1000/android[LocationService]: total/permitted/active = 8m8s/8m7s/4m33s, min/max = 1s/1s, total/active deliveries = 227/223
+      10147/com.google.android.gms[geofencer_provider]: total = 6m49s, min/max = 1m/1m, deliveries = 60
+      10216/com.warehousepro.agent: total/foreground = 6m58s/6m52s, min/max = 0s/10m, deliveries = 8
+      10147/com.google.android.gms[.personalsafety]: total = 7m36s, min/max = 10m/10m, deliveries = 5
+
+    NLP Internal Clients:
+      id -2147483648 -> LocationRegistration[NLPShim PendingIntent{c865002: android.os.BinderProxy@ec313b2}, registrationRealtime=41730]
+      id -2147483647 -> ArRegistration[StationaryDetector PendingIntent{51cdd13: android.os.BinderProxy@e67ecb8}, registrationRealtime=42882]
+
+    current elapsedRealtime: 535832
+    Geofencing:
+      Geofencer State:
+      Registered geofences:
+      Active Geofences:
+      Package: com.warehousepro.agent, count: 1
+          Geofence[CIRCLE id:circle-3 transitions:2 41.326738, 69.276366 200m, resp=0s, dwell=-1ms, @-1] it=3, d=0 IN com.warehousepro.agent
+      
+      Location updater: NearbyGeofenceLocationUpdater.
+          Monitoring all now.
+          Sentinel geofence: null
+      SystemMemoryCache for com.google.android.location.internal.GoogleLocationManagerService
+       type = 2
+       id = 4f2d64e9-38bf-42f1-b98f-48d4c8f2d4e6
+       cacheData = [PendingIntentCacheItem [mPendingIntent=PendingIntent{76e376f: android.os.BinderProxy@1d512d8}, mExternalKey=4a0d1173-d24d-4ec2-99d3-e5c0c425b94e, mAssociatedGeofenceIds=[circle-3]]]
+      
+      UniqueIds in use: 1
+      Last location:
+          Time=Mon Dec 28 03:17:59 UTC 2026
+          Location[fused 41.326738,69.276366 hAcc=5.0 et=+8m54s824ms alt=0.0 vAcc=0.5 vel=17.931532 sAcc=0.5 bear=45.44151 bAcc=30.0 {Bundle[{weatherElevationAccuracyM=0.0, locationType=1, weatherElevationWgs84M=0.0}]}]
+      Dump of hardware geofencing:
+          Class is RealBlockingGeofenceHardware, monitoringType=0, limit=50
+          Supported=true, available=true, enabled on this device=true
+          Registered geofences:
+          <none>
+      Location update interval=60s
+      Dump of GmsActivityDetector:
+          Interval=180s
+      Dump of current state:
+          UnavailableActivityState
+      Recent Wi-Fi connectivity:
+        connected=true
+        bssid=02:15:b2:00:00:01
+        nomadic=false
+        wifiStationary=false
+      GeofencerStateMachine:
+       total records=213
+       rec[0]: time=12-28 03:17:54.353 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_LOCATION_CMD
+       rec[1]: time=12-28 03:17:59.354 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_LOCATION_CMD
+       rec[2]: time=12-28 03:17:59.364 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REMOVE_GEOFENCE_CMD
+       rec[3]: time=12-28 03:17:59.369 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_ADD_GEOFENCE_LIST_CMD
+       rec[4]: time=12-28 03:17:59.369 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REGISTERED_GEOFENCES_CHANGED_CMD
+       rec[5]: time=12-28 03:17:59.372 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REMOVE_GEOFENCE_CMD
+       rec[6]: time=12-28 03:17:59.381 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_ADD_GEOFENCE_LIST_CMD
+       rec[7]: time=12-28 03:17:59.382 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REGISTERED_GEOFENCES_CHANGED_CMD
+       rec[8]: time=12-28 03:17:59.382 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REGISTERED_GEOFENCES_CHANGED_CMD
+       rec[9]: time=12-28 03:17:59.382 processed=UnavailableActivityState org=UnavailableActivityState dest=<null> what=SM_REGISTERED_GEOFENCES_CHANGED_CMD
+      curState=UnavailableActivityState
+      LogRecords: capacity=0
+      
+      Dump of CHRE hardware geofencing:
+          Class is BlockingChreGeofenceHardware, limit=0
+          Registered geofences:
+          <none>
+    current elapsedRealtime: 535846
+
+    current elapsedRealtime: 535846
+    Fused Orientation:
+      --Start OrientationEngine Log--
+      FOP version: AOSP Rotation Vector
+      AOSP Sensor: TYPE_ROTATION_VECTOR
+      Active Device Orientation Requests:
+      None.
+      --End OrientationEngine Log--
+      source: unregistered
+    current elapsedRealtime: 535846

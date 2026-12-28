@@ -1,0 +1,1060 @@
+Settings:
+  min_ready_non_active_jobs_count=5 
+  max_non_active_job_batch_delay_ms=1860000 
+  heavy_use_factor=0.9 
+  moderate_use_factor=0.5 
+  min_linear_backoff_time_ms=10000 
+  min_exp_backoff_time_ms=10000 
+  system_stop_to_failure_ratio=3 
+  conn_congestion_delay_frac=0.5 
+  conn_prefetch_relax_frac=0.5 
+  conn_use_cell_signal_strength=true 
+  conn_update_all_jobs_min_interval_ms=60000 
+  conn_low_signal_strength_relax_frac=0.5 
+  prefetch_force_batch_relax_threshold_ms=3600000 
+  enable_api_quotas=true 
+  aq_schedule_count=250 
+  aq_schedule_window_ms=60000 
+  aq_schedule_throw_exception=true 
+  aq_schedule_return_failure=false 
+  enable_execution_safeguards_udc=true 
+  es_u_timeout_uij_count=2 
+  es_u_timeout_ej_count=5 
+  es_u_timeout_reg_count=3 
+  es_u_timeout_total_count=10 
+  es_u_timeout_window_ms=86400000 
+  es_u_anr_count=3 
+  es_u_anr_window_ms=21600000 
+  runtime_min_guarantee_ms=600000 
+  runtime_min_ej_guarantee_ms=180000 
+  runtime_free_quota_max_limit_ms=1800000 
+  runtime_min_ui_guarantee_ms=21600000 
+  runtime_ui_limit_ms=43200000 
+  runtime_min_ui_data_transfer_guarantee_buffer_factor=1.35 
+  runtime_min_ui_data_transfer_guarantee_ms=21600000 
+  runtime_cumulative_ui_limit_ms=86400000 
+  runtime_use_data_estimates_for_limits=false 
+  persist_in_split_files=true 
+  max_num_persisted_job_work_items=100000 
+  enable_tare=false 
+  
+  PrefetchController:
+    pc_launch_time_threshold_ms=25200000 
+    pc_launch_time_allowance_ms=1200000 
+  
+  FlexibilityController:
+    fc_enable_flexibility=false 
+    fc_flexibility_deadline_proximity_limit_ms=900000 
+    fc_fallback_flexibility_deadline_ms=259200000 
+    fc_min_time_between_flexibility_alarms_ms=60000 
+    fc_percents_to_drop_num_flexible_constraints=[50, 60, 70, 80] 
+    fc_rescheduled_job_deadline_ms=3600000 
+    fc_max_rescheduled_deadline_ms=432000000 
+  
+  QuotaController:
+    qc_allowed_time_per_period_exempted_ms=600000 
+    qc_allowed_time_per_period_active_ms=600000 
+    qc_allowed_time_per_period_working_ms=600000 
+    qc_allowed_time_per_period_frequent_ms=600000 
+    qc_allowed_time_per_period_rare_ms=600000 
+    qc_allowed_time_per_period_restricted_ms=600000 
+    qc_in_quota_buffer_ms=30000 
+    qc_window_size_exempted_ms=600000 
+    qc_window_size_active_ms=600000 
+    qc_window_size_working_ms=7200000 
+    qc_window_size_frequent_ms=28800000 
+    qc_window_size_rare_ms=86400000 
+    qc_window_size_restricted_ms=86400000 
+    qc_max_execution_time_ms=14400000 
+    qc_max_job_count_exempted=75 
+    qc_max_job_count_active=75 
+    qc_max_job_count_working=120 
+    qc_max_job_count_frequent=200 
+    qc_max_job_count_rare=48 
+    qc_max_job_count_restricted=10 
+    qc_rate_limiting_window_ms=60000 
+    qc_max_job_count_per_rate_limiting_window=20 
+    qc_max_session_count_exempted=75 
+    qc_max_session_count_active=75 
+    qc_max_session_count_working=10 
+    qc_max_session_count_frequent=8 
+    qc_max_session_count_rare=3 
+    qc_max_session_count_restricted=1 
+    qc_max_session_count_per_rate_limiting_window=20 
+    qc_timing_session_coalescing_duration_ms=5000 
+    qc_min_quota_check_delay_ms=60000 
+    qc_ej_limit_exempted_ms=3600000 
+    qc_ej_limit_active_ms=1800000 
+    qc_ej_limit_working_ms=1800000 
+    qc_ej_limit_frequent_ms=600000 
+    qc_ej_limit_rare_ms=600000 
+    qc_ej_limit_restricted_ms=300000 
+    qc_ej_limit_addition_installer_ms=1800000 
+    qc_ej_limit_addition_special_ms=900000 
+    qc_ej_window_size_ms=86400000 
+    qc_ej_top_app_time_chunk_size_ms=30000 
+    qc_ej_reward_top_app_ms=10000 
+    qc_ej_reward_interaction_ms=15000 
+    qc_ej_reward_notification_seen_ms=0 
+    qc_ej_grace_period_temp_allowlist_ms=180000 
+    qc_ej_grace_period_top_app_ms=60000 
+    qc_quota_bump_additional_duration_ms=60000 
+    qc_quota_bump_additional_job_count=2 
+    qc_quota_bump_additional_session_count=1 
+    qc_quota_bump_window_size_ms=28800000 
+    qc_quota_bump_limit=8 
+
+Thermal status: 0
+
+QuotaTracker:
+  Is enabled: true
+  Is global quota free: false
+  Current elapsed time: 1518675
+  
+  
+  In quota alarms:
+    NOT WAITING
+  
+  Per-app free quota:
+
+Battery charging: false
+Battery not low: true
+
+Started users: [0]
+
+Media Cloud Providers: {}
+
+Registered 211 jobs:
+  None.
+
+PrefetchController:
+  Cached launch times:
+  
+  
+  Prefetch threshold alarms:
+    NOT WAITING
+
+FlexibilityController:
+  # Constraints Satisfied: 1
+  Satisfied Flexible Constraints:  BATTERY_NOT_LOW [0x2]
+  
+  
+  Flexible Constraint Check alarms:
+    NOT WAITING
+
+ConnectivityController:
+  Available networks:
+    103: [ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED LinkUpBandwidth>=12000Kbps LinkDnBandwidth>=30000Kbps TransportInfo: <SSID: <unknown ssid>, BSSID: 02:00:00:00:00:00, MAC: 02:00:00:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: 1, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: -1, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none><none>MLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>> SignalStrength: -50 AdminUids: [10158] SSID: "AndroidWifi" UnderlyingNetworks: Null]
+  
+  No cached signal strengths
+  
+  Background metered allowed: {1000=true, 10118=true, 10119=true, 10130=true, 10133=true, 10139=true, 10144=true, 10146=true, 10148=true, 10154=true, 10156=true, 10186=true, 10191=true}
+  
+  Current default network callbacks:
+    UID: 1000; Network: 103 (blocked=REASON_NONE)
+    UID: 10118; Network: 103 (blocked=REASON_NONE)
+    UID: 10119; Network: 103 (blocked=REASON_NONE)
+    UID: 10125; Network: 103 (blocked=REASON_NONE)
+    UID: 10127; Network: 103 (blocked=REASON_NONE)
+    UID: 10129; Network: 103 (blocked=REASON_NONE)
+    UID: 10130; Network: 103 (blocked=REASON_NONE)
+    UID: 10132; Network: 103 (blocked=REASON_NONE)
+    UID: 10133; Network: 103 (blocked=REASON_NONE)
+    UID: 10139; Network: 103 (blocked=REASON_NONE)
+    UID: 10144; Network: 103 (blocked=REASON_NONE)
+    UID: 10146; Network: 103 (blocked=REASON_NONE)
+    UID: 10148; Network: 103 (blocked=REASON_NONE)
+    UID: 10154; Network: 103 (blocked=REASON_NONE)
+    UID: 10156; Network: 103 (blocked=REASON_NONE)
+    UID: 10186; Network: 103 (blocked=REASON_NONE)
+    UID: 10191; Network: 103 (blocked=REASON_NONE)
+  
+  UID Pecking Order:
+    0: UidStats{uid=1000 pri=0 #run=0 #readyWithConn=-1 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    1: UidStats{uid=10119 pri=0 #run=0 #readyWithConn=-1 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    2: UidStats{uid=10139 pri=0 #run=0 #readyWithConn=-13 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    3: UidStats{uid=10125 pri=0 #run=0 #readyWithConn=-34 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    4: UidStats{uid=10146 pri=0 #run=0 #readyWithConn=-21 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    5: UidStats{uid=10132 pri=30 #run=0 #readyWithConn=-29 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    6: UidStats{uid=10156 pri=0 #run=0 #readyWithConn=-10 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    7: UidStats{uid=10148 pri=0 #run=0 #readyWithConn=0 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    8: UidStats{uid=10130 pri=0 #run=0 #readyWithConn=-12 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    9: UidStats{uid=10133 pri=0 #run=0 #readyWithConn=0 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    10: UidStats{uid=10118 pri=0 #run=0 #readyWithConn=0 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    11: UidStats{uid=10127 pri=35 #run=0 #readyWithConn=-2 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    12: UidStats{uid=10154 pri=0 #run=0 #readyWithConn=0 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    13: UidStats{uid=10186 pri=0 #run=0 #readyWithConn=-1 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    14: UidStats{uid=10144 pri=0 #run=0 #readyWithConn=0 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    15: UidStats{uid=10191 pri=0 #run=0 #readyWithConn=-1 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+    16: UidStats{uid=10129 pri=0 #run=0 #readyWithConn=-11 #netAvail=0 #EJs=0 #reg=0 earliestEnqueue=0 earliestEJEnqueue=0 earliestUIJEnqueue=0 updated=-25m18s675ms}
+  
+
+TimeController:
+  Elapsed clock: 1518676
+  Next delay alarm in +563ms
+  Last delay alarm fired @ +3m41s916ms
+  Next deadline alarm in +15m17s771ms
+  
+
+IdleController:
+  Currently idle: false
+  Idleness tracker:
+    mIdle: false
+    mScreenOn: true
+    mDockIdle: false
+    mProjectionActive: false
+  
+
+BatteryController:
+  Power connected: false
+  Stable power: false
+  Not low: true
+
+StorageController:
+  Not low: true
+  Sequence: -1
+  
+
+BackgroundJobsController:
+  Current AppStateTracker State:
+    Force all apps standby: false
+    Small Battery Device: false
+    Force all apps standby for small battery device: false
+    Plugged In: false
+    Active uids: [u0a125 u0a127 u0a132 u0a146 u0a168 u0a169 u0a176 u0a189 u0a192]
+    Except-idle + user exemption list appids: [2000, 10084, 10086, 10090, 10091, 10093, 10118, 10127, 10134, 10166, 10190]
+    User exemption list appids: []
+    Temp exemption list appids: []
+    Exempted bucket packages:
+      User 0
+        com.google.android.networkstack.tethering
+        com.android.providers.telephony
+        com.android.dynsystem
+        com.google.android.cellbroadcastservice
+        com.android.providers.calendar
+        com.android.mms.service
+        com.android.providers.downloads
+        com.android.vending
+        android
+        com.android.nfc
+        com.android.ons
+        com.android.stk
+        com.google.android.bluetooth
+        com.android.providers.settings
+        com.android.se
+        com.android.inputdevices
+        com.google.android.devicelockcontroller
+        com.android.cellbroadcastreceiver
+        com.google.android.networkstack
+        com.android.server.telecom
+        com.android.keychain
+        com.google.android.gms
+        com.android.localtransport
+        com.android.proxyhandler
+        com.android.emulator.multidisplay
+        com.android.imsserviceentitlement
+        com.android.settings
+        com.android.phone
+        com.android.shell
+        com.android.wallpaperbackup
+        com.android.emergency
+        com.android.location.fused
+        com.google.android.cellbroadcastreceiver
+        com.android.bluetooth
+        com.android.providers.contacts
+    
+    Restricted packages:
+    Stats:
+      UID_FG_STATE_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      UID_ACTIVE_STATE_CHANGED: count=107, total=8.0ms, avg=0.074ms, max calls/s=12 max dur/s=3.3ms max time=3.2ms
+      RUN_ANY_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      ALL_UNEXEMPTED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      ALL_EXEMPTION_LIST_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      TEMP_EXEMPTION_LIST_CHANGED: count=134, total=359.5ms, avg=2.683ms, max calls/s=8 max dur/s=339.4ms max time=339.4ms
+      EXEMPTED_BUCKET_CHANGED: count=3, total=0.1ms, avg=0.049ms, max calls/s=0 max dur/s=0.0ms max time=0.1ms
+      FORCE_ALL_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      IS_UID_ACTIVE_CACHED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      IS_UID_ACTIVE_RAW: count=6, total=1.3ms, avg=0.225ms, max calls/s=0 max dur/s=0.0ms max time=1.2ms
+  
+
+ContentObserverController:
+  
+  Observers:
+
+DeviceIdleJobsController:
+  Idle mode: false
+  
+
+QuotaController:
+  Is enabled: true
+  Current elapsed time: 1518676
+  
+  Foreground UIDs: {1001=true, 1002=true, 1037=true, 1068=true, 1073=true, 10127=true, 10168=true, 10176=true, 10192=true}
+  
+  Cached top apps: {1001=true, 1002=true, 1037=true, 1068=true, 1073=true, 10168=true, 10176=true, 10192=true}
+  Cached top app grace period: {10169=1538627}
+  Cached temp allowlist: {}
+  Cached temp allowlist grace period: {1001=243156, 1002=1171914, 10168=1171914, 10176=248456, 10192=1678927}
+  
+  Special apps:
+    System installers={0->{com.google.android.devicelockcontroller, com.google.android.packageinstaller, com.android.managedprovisioning, com.android.shell}}
+  
+  
+  Timer<REG>{<0>com.google.android.youtube} NOT active, 0 running bg jobs
+  
+    Saved events:
+      1046502 -> 1046573 (71), 1 bg jobs.
+      984285 -> 984310 (25), 1 bg jobs.
+  
+  Timer<REG>{<0>com.google.android.googlequicksearchbox} NOT active, 0 running bg jobs
+  
+    Saved events:
+      982764 -> 982979 (215), 3 bg jobs.
+      439923 -> 441103 (1180), 1 bg jobs.
+      339237 -> 339254 (17), 1 bg jobs.
+      176937 -> 176942 (5), 1 bg jobs.
+      150195 -> 168029 (17834), 2 bg jobs.
+      139794 -> 149152 (9358), 1 bg jobs.
+  
+  Timer<REG>{<0>com.google.android.configupdater} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>android} NOT active, 0 running bg jobs
+  
+    Saved events:
+      1296761 -> 1296805 (44), 1 bg jobs.
+  
+  Timer<REG>{<0>com.google.android.as} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>com.google.android.gm} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>com.google.android.permissioncontroller} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>com.android.providers.settings} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>com.google.android.apps.wellbeing} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>com.google.android.devicelockcontroller} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>com.google.android.dialer} NOT active, 0 running bg jobs
+  
+    Saved events:
+      1478855 -> 1479039 (184), 1 bg jobs.
+      1296762 -> 1296812 (50), 1 bg jobs.
+      985759 -> 985830 (71), 1 bg jobs.
+      138159 -> 374985 (236826), 1 bg jobs.
+  
+  Timer<REG>{<0>com.google.android.webview} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>com.google.android.rkpdapp} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>com.google.android.contacts} NOT active, 0 running bg jobs
+  
+    Saved events:
+      165714 -> 165721 (7), 1 bg jobs.
+      164712 -> 164719 (7), 1 bg jobs.
+      155692 -> 155700 (8), 1 bg jobs.
+      154693 -> 154741 (48), 1 bg jobs.
+  
+  Timer<REG>{<0>com.google.android.partnersetup} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>com.android.imsserviceentitlement} NOT active, 0 running bg jobs
+  
+  Timer<REG>{<0>com.google.android.settings.intelligence} NOT active, 0 running bg jobs
+  
+    Saved events:
+      986492 -> 986514 (22), 1 bg jobs.
+      985803 -> 985812 (9), 1 bg jobs.
+  
+  Timer<REG>{<0>com.google.android.projection.gearhead} NOT active, 0 running bg jobs
+  
+    Saved events:
+      439918 -> 439943 (25), 1 bg jobs.
+  
+  Timer<REG>{<0>com.google.android.apps.youtube.music} NOT active, 0 running bg jobs
+  
+    Saved events:
+      1042293 -> 1042343 (50), 1 bg jobs.
+      983154 -> 983162 (8), 1 bg jobs.
+  
+  Timer<REG>{<0>com.google.android.inputmethod.latin} NOT active, 0 running bg jobs
+  
+  
+  Timer<EJ>{<0>com.android.providers.calendar} NOT active, 0 running bg jobs (debit adj=0)
+  
+  Timer<EJ>{<0>com.warehousepro.agent} NOT active, 0 running bg jobs (debit adj=0)
+  
+  
+  TopAppTimer{<0>com.android.settings} NOT active
+  TopAppTimer{<0>com.warehousepro.agent} started at 1477956 (40721ms ago)
+    com.warehousepro.agent.MainActivity
+  TopAppTimer{<0>com.google.android.apps.nexuslauncher} NOT active
+  TopAppTimer{<0>com.google.android.googlesdksetup} NOT active
+  TopAppTimer{<0>com.google.android.permissioncontroller} NOT active
+  
+  Cached execution stats:
+    <0>com.google.android.youtube
+      ACTIVE: expirationTime=1584285, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=96, bgJobCountInWindow=2, executionTimeInMaxPeriod=96, bgJobCountInMaxPeriod=2, sessionCountInWindow=2, inQuotaTime=0, rateLimitJobCountExpirationTime=1106502, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1106573, rateLimitSessionCountWindow=1
+      WORKING_SET: expirationTime=1046573, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1106502, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1106573, rateLimitSessionCountWindow=1
+      FREQUENT: expirationTime=1046573, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1106502, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1106573, rateLimitSessionCountWindow=1
+      RARE: expirationTime=1046573, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1106502, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1106573, rateLimitSessionCountWindow=1
+      NEVER: expirationTime=1046573, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1106502, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1106573, rateLimitSessionCountWindow=1
+      RESTRICTED: expirationTime=1046573, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1106502, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1106573, rateLimitSessionCountWindow=1
+      EXEMPTED: expirationTime=1046573, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1106502, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1106573, rateLimitSessionCountWindow=1
+    <0>com.google.android.googlequicksearchbox
+      ACTIVE: expirationTime=1582764, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=215, bgJobCountInWindow=3, executionTimeInMaxPeriod=28609, bgJobCountInMaxPeriod=9, sessionCountInWindow=1, inQuotaTime=0, rateLimitJobCountExpirationTime=1042764, rateLimitJobCountWindow=3, rateLimitSessionCountExpirationTime=1042979, rateLimitSessionCountWindow=1
+      WORKING_SET: expirationTime=982979, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1042764, rateLimitJobCountWindow=3, rateLimitSessionCountExpirationTime=1042979, rateLimitSessionCountWindow=1
+      FREQUENT: expirationTime=982979, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1042764, rateLimitJobCountWindow=3, rateLimitSessionCountExpirationTime=1042979, rateLimitSessionCountWindow=1
+      RARE: expirationTime=982979, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1042764, rateLimitJobCountWindow=3, rateLimitSessionCountExpirationTime=1042979, rateLimitSessionCountWindow=1
+      NEVER: expirationTime=982979, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1042764, rateLimitJobCountWindow=3, rateLimitSessionCountExpirationTime=1042979, rateLimitSessionCountWindow=1
+      RESTRICTED: expirationTime=982979, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1042764, rateLimitJobCountWindow=3, rateLimitSessionCountExpirationTime=1042979, rateLimitSessionCountWindow=1
+      EXEMPTED: expirationTime=982979, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1042764, rateLimitJobCountWindow=3, rateLimitSessionCountExpirationTime=1042979, rateLimitSessionCountWindow=1
+    <0>com.android.providers.downloads
+      EXEMPTED: expirationTime=86443772, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.configupdater
+      ACTIVE: expirationTime=86538169, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.providers.media.module
+      ACTIVE: expirationTime=86439918, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>android
+      ACTIVE: expirationTime=1296805, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1356761, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1356805, rateLimitSessionCountWindow=1
+      WORKING_SET: expirationTime=1296805, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1356761, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1356805, rateLimitSessionCountWindow=1
+      FREQUENT: expirationTime=1296805, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1356761, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1356805, rateLimitSessionCountWindow=1
+      RARE: expirationTime=1296805, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1356761, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1356805, rateLimitSessionCountWindow=1
+      NEVER: expirationTime=1296805, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1356761, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1356805, rateLimitSessionCountWindow=1
+      RESTRICTED: expirationTime=1296805, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1356761, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1356805, rateLimitSessionCountWindow=1
+      EXEMPTED: expirationTime=1296805, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=1, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=1, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1356761, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1356805, rateLimitSessionCountWindow=1
+    <0>com.google.android.as
+      ACTIVE: expirationTime=86445578, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.gm
+      ACTIVE: expirationTime=86446584, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.permissioncontroller
+      ACTIVE: expirationTime=86510947, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.android.providers.settings
+      EXEMPTED: expirationTime=86426867, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.apps.wellbeing
+      ACTIVE: expirationTime=86436008, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.devicelockcontroller
+      EXEMPTED: expirationTime=86538169, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.dialer
+      ACTIVE: expirationTime=1585759, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=305, bgJobCountInWindow=3, executionTimeInMaxPeriod=237131, bgJobCountInMaxPeriod=4, sessionCountInWindow=3, inQuotaTime=0, rateLimitJobCountExpirationTime=1538855, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1539039, rateLimitSessionCountWindow=1
+      WORKING_SET: expirationTime=1479039, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1538855, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1539039, rateLimitSessionCountWindow=1
+      FREQUENT: expirationTime=1479039, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1538855, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1539039, rateLimitSessionCountWindow=1
+      RARE: expirationTime=1479039, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1538855, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1539039, rateLimitSessionCountWindow=1
+      NEVER: expirationTime=1479039, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1538855, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1539039, rateLimitSessionCountWindow=1
+      RESTRICTED: expirationTime=1479039, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1538855, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1539039, rateLimitSessionCountWindow=1
+      EXEMPTED: expirationTime=1479039, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1538855, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=1539039, rateLimitSessionCountWindow=1
+    <0>com.google.android.networkstack
+      EXEMPTED: expirationTime=86538170, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.rkpdapp
+      ACTIVE: expirationTime=86538170, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.contacts
+      ACTIVE: expirationTime=86554693, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=70, bgJobCountInMaxPeriod=4, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=214693, rateLimitJobCountWindow=4, rateLimitSessionCountExpirationTime=214741, rateLimitSessionCountWindow=4
+      WORKING_SET: expirationTime=165721, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=214693, rateLimitJobCountWindow=4, rateLimitSessionCountExpirationTime=214741, rateLimitSessionCountWindow=4
+      FREQUENT: expirationTime=165721, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=214693, rateLimitJobCountWindow=4, rateLimitSessionCountExpirationTime=214741, rateLimitSessionCountWindow=4
+      RARE: expirationTime=165721, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=214693, rateLimitJobCountWindow=4, rateLimitSessionCountExpirationTime=214741, rateLimitSessionCountWindow=4
+      NEVER: expirationTime=165721, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=214693, rateLimitJobCountWindow=4, rateLimitSessionCountExpirationTime=214741, rateLimitSessionCountWindow=4
+      RESTRICTED: expirationTime=165721, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=214693, rateLimitJobCountWindow=4, rateLimitSessionCountExpirationTime=214741, rateLimitSessionCountWindow=4
+      EXEMPTED: expirationTime=165721, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=214693, rateLimitJobCountWindow=4, rateLimitSessionCountExpirationTime=214741, rateLimitSessionCountWindow=4
+    <0>com.google.android.gms
+      EXEMPTED: expirationTime=86491401, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.tts
+      ACTIVE: expirationTime=86448520, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.partnersetup
+      ACTIVE: expirationTime=86447783, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.android.imsserviceentitlement
+      EXEMPTED: expirationTime=86443158, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.warehousepro.agent
+      ACTIVE: expirationTime=86538170, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.android.settings
+      EXEMPTED: expirationTime=86538170, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+    <0>com.google.android.settings.intelligence
+      ACTIVE: expirationTime=1585803, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=31, bgJobCountInWindow=2, executionTimeInMaxPeriod=31, bgJobCountInMaxPeriod=2, sessionCountInWindow=1, inQuotaTime=0, rateLimitJobCountExpirationTime=1045803, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1045812, rateLimitSessionCountWindow=2
+      WORKING_SET: expirationTime=986514, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1045803, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1045812, rateLimitSessionCountWindow=2
+      FREQUENT: expirationTime=986514, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1045803, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1045812, rateLimitSessionCountWindow=2
+      RARE: expirationTime=986514, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1045803, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1045812, rateLimitSessionCountWindow=2
+      NEVER: expirationTime=986514, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1045803, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1045812, rateLimitSessionCountWindow=2
+      RESTRICTED: expirationTime=986514, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1045803, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1045812, rateLimitSessionCountWindow=2
+      EXEMPTED: expirationTime=986514, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1045803, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1045812, rateLimitSessionCountWindow=2
+    <0>com.google.android.projection.gearhead
+      ACTIVE: expirationTime=439943, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=24, bgJobCountInWindow=1, executionTimeInMaxPeriod=24, bgJobCountInMaxPeriod=1, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=499918, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=499943, rateLimitSessionCountWindow=1
+      WORKING_SET: expirationTime=439943, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=499918, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=499943, rateLimitSessionCountWindow=1
+      FREQUENT: expirationTime=439943, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=499918, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=499943, rateLimitSessionCountWindow=1
+      RARE: expirationTime=439943, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=499918, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=499943, rateLimitSessionCountWindow=1
+      NEVER: expirationTime=439943, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=499918, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=499943, rateLimitSessionCountWindow=1
+      RESTRICTED: expirationTime=439943, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=499918, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=499943, rateLimitSessionCountWindow=1
+      EXEMPTED: expirationTime=439943, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=499918, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=499943, rateLimitSessionCountWindow=1
+    <0>com.google.android.apps.youtube.music
+      ACTIVE: expirationTime=1583154, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=58, bgJobCountInWindow=2, executionTimeInMaxPeriod=58, bgJobCountInMaxPeriod=2, sessionCountInWindow=2, inQuotaTime=0, rateLimitJobCountExpirationTime=1043154, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1043162, rateLimitSessionCountWindow=2
+      WORKING_SET: expirationTime=1042343, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1043154, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1043162, rateLimitSessionCountWindow=2
+      FREQUENT: expirationTime=1042343, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1043154, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1043162, rateLimitSessionCountWindow=2
+      RARE: expirationTime=1042343, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1043154, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1043162, rateLimitSessionCountWindow=2
+      NEVER: expirationTime=1042343, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1043154, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1043162, rateLimitSessionCountWindow=2
+      RESTRICTED: expirationTime=1042343, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1043154, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1043162, rateLimitSessionCountWindow=2
+      EXEMPTED: expirationTime=1042343, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=1043154, rateLimitJobCountWindow=2, rateLimitSessionCountExpirationTime=1043162, rateLimitSessionCountWindow=2
+    <0>com.google.android.inputmethod.latin
+      ACTIVE: expirationTime=86444569, allowedTimePerPeriodMs=600000, windowSizeMs=600000, jobCountLimit=75, sessionCountLimit=75, executionTimeInWindow=0, bgJobCountInWindow=0, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=0, rateLimitJobCountWindow=0, rateLimitSessionCountExpirationTime=0, rateLimitSessionCountWindow=0
+  
+  EJ debits:
+    <0>com.google.android.youtube: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.googlequicksearchbox: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.android.providers.downloads: ShrinkableDebits { debit tally: 0, bucket: 6 }
+    <0>com.google.android.configupdater: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.providers.media.module: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>android: ShrinkableDebits { debit tally: 0, bucket: 6 }
+    <0>com.google.android.as: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.gm: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.permissioncontroller: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.android.providers.settings: ShrinkableDebits { debit tally: 0, bucket: 6 }
+    <0>com.google.android.apps.wellbeing: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.devicelockcontroller: ShrinkableDebits { debit tally: 0, bucket: 6 }
+    <0>com.google.android.dialer: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.rkpdapp: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.contacts: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.gms: ShrinkableDebits { debit tally: 0, bucket: 6 }
+    <0>com.google.android.tts: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.googlesdksetup: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.partnersetup: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.apps.nexuslauncher: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.android.imsserviceentitlement: ShrinkableDebits { debit tally: 0, bucket: 6 }
+    <0>com.warehousepro.agent: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.android.settings: ShrinkableDebits { debit tally: 0, bucket: 6 }
+    <0>com.google.android.settings.intelligence: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.projection.gearhead: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.apps.youtube.music: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    <0>com.google.android.inputmethod.latin: ShrinkableDebits { debit tally: 0, bucket: 0 }
+  
+  In quota alarms:
+    NOT WAITING
+
+ComponentController:
+  0-ComponentInfo{com.google.android.rkpdapp/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.rkpdapp
+  0-ComponentInfo{com.google.android.contacts/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.contacts
+  0-ComponentInfo{android/com.android.server.PruneInstantAppsJobService}: system
+  0-ComponentInfo{com.google.android.tts/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.tts
+  0-ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.hibernation.HibernationJobService}: com.google.android.permissioncontroller
+  0-ComponentInfo{com.google.android.dialer/com.android.dialer.shortcuts.PeriodicJobService}: com.google.android.dialer
+  0-ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.PermissionEventCleanupJobService}: com.google.android.permissioncontroller
+  0-ComponentInfo{android/com.android.server.appsearch.contactsindexer.ContactsIndexerMaintenanceService}: system
+  0-ComponentInfo{com.google.android.configupdater/com.google.android.configupdater.MainJobService}: com.google.android.configupdater
+  0-ComponentInfo{com.google.android.gm/com.google.android.libraries.notifications.entrypoints.scheduled.ScheduledTaskService}: com.google.android.gm
+  0-ComponentInfo{android/com.android.server.camera.CameraStatsJobService}: system
+  0-ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.echo.notificationintelligence.scheduler.impl.NotificationJobService}: com.google.android.as
+  0-ComponentInfo{com.android.providers.downloads/com.android.providers.downloads.DownloadJobService}: android.process.media
+  0-ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.smartrec.pixelsearch.cronjob.PixelSearchCronJobService}: com.google.android.as
+  0-ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService}: com.google.android.googlequicksearchbox:search
+  0-ComponentInfo{com.google.android.webview/org.chromium.android_webview.services.AwVariationsSeedFetcher}: com.google.android.webview:webview_service
+  0-ComponentInfo{com.android.providers.settings/com.android.providers.settings.WriteFallbackSettingsFilesJobService}: system
+  0-ComponentInfo{com.google.android.gm/com.android.mail.widget.NotifyDatasetChangedJob$NotifyDatasetChangedJobService}: com.google.android.gm
+  0-ComponentInfo{android/com.android.server.blob.BlobStoreIdleJobService}: system
+  0-ComponentInfo{com.google.android.contacts/com.google.android.libraries.notifications.entrypoints.scheduled.ScheduledTaskService}: com.google.android.contacts
+  0-ComponentInfo{com.google.android.providers.media.module/com.android.providers.media.stableuris.job.StableUriIdleMaintenanceService}: com.google.android.providers.media.module
+  0-ComponentInfo{com.android.providers.calendar/com.android.providers.calendar.CalendarProviderJobService}: com.android.providers.calendar
+  0-ComponentInfo{android/com.android.server.BinaryTransparencyService$UpdateMeasurementsJobService}: system
+  0-ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.common.brella.service.AiAiExampleStoreTtlService}: com.google.android.as
+  0-ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.common.superpacks.impl.PeriodicCleanupService}: com.google.android.as
+  0-ComponentInfo{com.android.settings/com.android.settings.fuelgauge.batterytip.AnomalyConfigJobService}: com.android.settings
+  0-ComponentInfo{com.google.android.apps.youtube.music/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.apps.youtube.music
+  0-ComponentInfo{android/com.android.server.art.BackgroundDexoptJobService}: system
+  0-ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.privacysources.NotificationListenerCheckJobService}: com.google.android.permissioncontroller
+  0-ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.privacysources.AccessibilityJobService}: com.google.android.permissioncontroller
+  0-ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.fedass.ekho.service.EkhoTtlService}: com.google.android.as
+  0-ComponentInfo{com.google.android.providers.media.module/com.android.providers.media.IdleService}: com.google.android.providers.media.module
+  0-ComponentInfo{com.google.android.youtube/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.youtube
+  0-ComponentInfo{android/com.android.server.backup.KeyValueBackupJob}: system
+  0-ComponentInfo{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.RoutinesJobIntentService}: com.google.android.settings.intelligence
+  0-ComponentInfo{android/com.android.server.healthconnect.HealthConnectDailyService}: system
+  0-ComponentInfo{com.google.android.googlequicksearchbox/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.googlequicksearchbox:search
+  0-ComponentInfo{com.android.providers.downloads/com.android.providers.downloads.MediaScanTriggerJob}: android.process.media
+  0-ComponentInfo{android/com.android.server.storage.DiskStatsLoggingService}: system
+  0-ComponentInfo{com.google.android.contacts/com.google.android.apps.contacts.operation.ContactsService}: com.google.android.contacts
+  0-ComponentInfo{com.google.android.providers.media.module/com.android.providers.media.MediaService}: com.google.android.providers.media.module
+  0-ComponentInfo{com.warehousepro.agent/expo.modules.taskManager.TaskJobService}: com.warehousepro.agent
+  0-ComponentInfo{android/com.android.server.pm.DynamicCodeLoggingService}: system
+  0-ComponentInfo{android/com.android.server.net.watchlist.ReportWatchlistJobService}: system
+  0-ComponentInfo{com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.LauncherIconStateVerificationService}: com.google.android.projection.gearhead:shared
+  0-ComponentInfo{android/com.android.server.people.data.DataMaintenanceService}: system
+  0-ComponentInfo{com.android.providers.downloads/com.android.providers.downloads.DownloadIdleService}: android.process.media
+  0-ComponentInfo{com.google.android.inputmethod.latin/com.google.android.libraries.inputmethod.taskscheduler.JobSchedulerImpl$TaskRunnerJobService}: com.google.android.inputmethod.latin
+  0-ComponentInfo{com.google.android.networkstack/com.android.networkstack.ipmemorystore.RegularMaintenanceJobService}: com.android.networkstack.process
+  0-ComponentInfo{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.SampleCurrentRingerModeJobService}: com.google.android.settings.intelligence
+  0-ComponentInfo{com.android.settings/com.android.settings.fuelgauge.batterytip.AnomalyCleanupJobService}: com.android.settings
+  0-ComponentInfo{com.google.android.partnersetup/com.google.android.partnersetup.InstalledAppJobService}: com.google.android.partnersetup
+  0-ComponentInfo{android/com.android.server.usage.UsageStatsIdleService}: system
+  0-ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.echo.scheduler.EchoJobService}: com.google.android.as
+  0-ComponentInfo{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.ComputeNewInferencesJobService}: com.google.android.settings.intelligence
+  0-ComponentInfo{com.google.android.gms/com.google.android.gms.backup.component.MmsBackupSchedulerService}: com.google.android.gms
+  0-ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.libraries.notifications.entrypoints.scheduled.ScheduledTaskService}: com.google.android.googlequicksearchbox:search
+  0-ComponentInfo{com.android.imsserviceentitlement/com.android.imsserviceentitlement.fcm.FcmRegistrationService}: com.android.imsserviceentitlement
+  0-ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.LocationAccessCheck$LocationAccessCheckJobService}: com.google.android.permissioncontroller
+  0-ComponentInfo{com.google.android.as/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.as
+  0-ComponentInfo{com.google.android.gm/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.gm
+  0-ComponentInfo{com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService}: com.google.android.contacts
+  0-ComponentInfo{com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksBackgroundJobService}: com.google.android.inputmethod.latin
+  0-ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.safetycenter.service.SafetyCenterBackgroundRefreshJobService}: com.google.android.permissioncontroller
+  0-ComponentInfo{com.google.android.dialer/com.android.voicemail.impl.StatusCheckJobService}: com.google.android.dialer
+  0-ComponentInfo{com.google.android.partnersetup/com.google.android.partnersetup.RlzPingJobService}: com.google.android.partnersetup
+  0-ComponentInfo{com.google.android.dialer/com.android.voicemail.impl.scheduling.TaskSchedulerJobService}: com.google.android.dialer
+  0-ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.common.superpacks.impl.AiAiPersistentDownloadJobService}: com.google.android.as
+  0-ComponentInfo{android/com.android.server.backup.FullBackupJob}: system
+  0-ComponentInfo{com.google.android.gm/com.google.android.gm.job.ProviderCreatedJob$ProviderCreatedJobService}: com.google.android.gm
+  0-ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.v34.SafetyLabelChangesJobService}: com.google.android.permissioncontroller
+  0-ComponentInfo{com.google.android.apps.wellbeing/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.apps.wellbeing
+  0-ComponentInfo{com.google.android.devicelockcontroller/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.devicelockcontroller
+  0-ComponentInfo{com.google.android.dialer/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.dialer
+  0-ComponentInfo{android/com.android.server.notification.NotificationHistoryJobService}: system
+  0-ComponentInfo{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.PruneDatabaseJobService}: com.google.android.settings.intelligence
+  0-ComponentInfo{com.google.android.partnersetup/com.google.android.partnersetup.PhenotypeJobService}: com.google.android.partnersetup
+  0-ComponentInfo{android/com.android.server.companion.InactiveAssociationsRemovalService}: system
+  0-ComponentInfo{android/com.android.server.MountServiceIdler}: system
+
+TareController:
+  Is enabled: false
+  Affordability cache:
+
+Uid proc states:
+  u0a192: TOP 
+
+Uid bias overrides:
+  u0a192: 40
+
+Uid capabilities:
+  u0a192: LCMNFU
+
+Cached UID->package map:
+  10192: {com.warehousepro.agent}
+
+Current stats at 2026-12-28-02-57-51 (-24m54s79ms) over +24m54s79ms:
+  Max concurrency: 12 total, 1 foreground
+  
+  u0a192 / com.warehousepro.agent:
+    20x pending 12x active 1% 1x active-top
+    20x successful_finish
+
+  Job history:
+       -23m08s876ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -22m53s874ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -21m07s948ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -21m07s944ms   START: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -21m07s939ms    STOP: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -21m07s911ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -19m07s935ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -19m07s932ms   START: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -19m07s930ms    STOP: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -19m07s901ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -17m07s922ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -17m07s919ms   START: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -17m07s914ms    STOP: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -17m07s881ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -15m07s913ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -15m07s911ms   START: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -15m07s907ms    STOP: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -15m07s882ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -14m07s904ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -14m07s895ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -12m06s893ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -12m06s888ms   START: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -12m06s883ms    STOP: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -12m06s874ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -10m06s881ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -10m06s877ms   START: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+       -10m06s874ms    STOP: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+       -10m06s863ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+        -8m51s803ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        -8m51s721ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+        -6m50s851ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        -6m50s843ms   START: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        -6m50s839ms    STOP: #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+        -6m50s818ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+        -4m50s840ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        -4m50s801ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+        -2m50s831ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        -2m50s803ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+          -50s810ms   START: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+          -50s779ms    STOP: #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService app called jobFinished
+
+Pending queue:
+  None
+
+Active jobs:
+  N/A
+
+Idle contexts (16):
+  ID=37034470: inactive since -39s636ms, stopped because: cancel() called by app, callingUid=10130 uid=10130 jobId=21
+  ID=53014130: inactive since -3m41s863ms, stopped because: app called jobFinished
+  ID=90636353: inactive since -8m55s696ms, stopped because: cancel() called by app, callingUid=10132 uid=10132 jobId=-43
+  ID=96581146: inactive since -8m55s876ms, stopped because: cancel() called by app, callingUid=10132 uid=10132 jobId=-17
+  ID=121272128: inactive since -23m31s245ms, stopped because: app called jobFinished
+  ID=123344700: inactive since -19m3s691ms, stopped because: app called jobFinished
+  ID=139422504: inactive since -24m10s715ms, stopped because: app called jobFinished
+  ID=148397253: inactive since -23m19s378ms, stopped because: app called jobFinished
+  ID=182607741: inactive since -23m0s489ms, stopped because: cancelled due to unsatisfied constraints
+  ID=185771339: inactive since -23m29s526ms, stopped because: app called jobFinished
+  ID=207899431: inactive since -23m0s489ms, stopped because: cancelled due to unsatisfied constraints
+  ID=214176212: inactive since -23m18s78ms, stopped because: app called jobFinished
+  ID=219381694: inactive since -24m28s973ms, stopped because: app called jobFinished
+  ID=221083679: inactive since -24m30s693ms, stopped because: app called jobFinished
+  ID=255881923: inactive since -24m38s947ms, stopped because: app called jobFinished
+  ID=263878265: inactive since -24m40s340ms, stopped because: last work dequeued
+
+Recently completed jobs:
+  -50s776ms
+      b01c579 #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+      u0a192 tag=*job*/com.warehousepro.agent/expo.modules.taskManager.TaskJobService#0
+      Source: uid=u0a192 user=0 pkg=com.warehousepro.agent
+      JobInfo:
+        Service: com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        PERSISTED
+        Priority: 500 [MAX]
+        Flags: 10
+        Internal flags: 1 HAS_FOREGROUND_EXEMPTION
+        Requires: charging=false batteryNotLow=false deviceIdle=false
+        Extras: mParcelledData.dataSize=636
+        Backoff: policy=1 initial=+30s0ms
+      Required constraints:
+      Preferred constraints:
+      Dynamic constraints:
+      Satisfied constraints: BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0x9400000]
+      Unsatisfied constraints:
+      Constraint history:
+        -50s809ms = BACKGROUND_NOT_RESTRICTED [0x400000]
+        -50s809ms = BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x1400000]
+        -50s809ms = BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0x9400000]
+      Uid: active
+      Implicit constraints:
+        readyNotDozing: true
+        readyNotRestrictedInBg: true
+        readyComponentEnabled: true
+        expeditedQuotaApproved: true expeditedTareApproved: true (started as EJ: true)
+      Started with foreground flag: false
+      Standby bucket: ACTIVE
+      Enqueue time: -50s809ms
+      Run time: earliest=none, latest=none, original latest=none
+      Cumulative execution time=+32ms
+  -2m50s800ms
+      30eb3e0 #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+      u0a192 tag=*job*/com.warehousepro.agent/expo.modules.taskManager.TaskJobService#0
+      Source: uid=u0a192 user=0 pkg=com.warehousepro.agent
+      JobInfo:
+        Service: com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        PERSISTED
+        Priority: 500 [MAX]
+        Flags: 10
+        Internal flags: 1 HAS_FOREGROUND_EXEMPTION
+        Requires: charging=false batteryNotLow=false deviceIdle=false
+        Extras: mParcelledData.dataSize=636
+        Backoff: policy=1 initial=+30s0ms
+      Required constraints:
+      Preferred constraints:
+      Dynamic constraints:
+      Satisfied constraints: BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0x9400000]
+      Unsatisfied constraints:
+      Constraint history:
+        -2m50s830ms = BACKGROUND_NOT_RESTRICTED [0x400000]
+        -2m50s830ms = BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x1400000]
+        -2m50s830ms = BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0x9400000]
+      Uid: active
+      Implicit constraints:
+        readyNotDozing: true
+        readyNotRestrictedInBg: true
+        readyComponentEnabled: true
+        expeditedQuotaApproved: true expeditedTareApproved: true (started as EJ: true)
+      Started with foreground flag: false
+      Standby bucket: ACTIVE
+      Enqueue time: -2m50s830ms
+      Run time: earliest=none, latest=none, original latest=none
+      Cumulative execution time=+29ms
+  -4m50s798ms
+      f385850 #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+      u0a192 tag=*job*/com.warehousepro.agent/expo.modules.taskManager.TaskJobService#0
+      Source: uid=u0a192 user=0 pkg=com.warehousepro.agent
+      JobInfo:
+        Service: com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        PERSISTED
+        Priority: 500 [MAX]
+        Flags: 10
+        Internal flags: 1 HAS_FOREGROUND_EXEMPTION
+        Requires: charging=false batteryNotLow=false deviceIdle=false
+        Extras: mParcelledData.dataSize=636
+        Backoff: policy=1 initial=+30s0ms
+      Required constraints:
+      Preferred constraints:
+      Dynamic constraints:
+      Satisfied constraints: DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400000]
+      Unsatisfied constraints:
+      Constraint history:
+        -4m50s839ms = BACKGROUND_NOT_RESTRICTED [0x400000]
+        -4m50s839ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED [0x2400000]
+        -4m50s839ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x3400000]
+        -4m50s839ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400000]
+      Uid: active
+      Implicit constraints:
+        readyNotDozing: true
+        readyNotRestrictedInBg: true
+        readyComponentEnabled: true
+        expeditedQuotaApproved: true expeditedTareApproved: true (started as EJ: true)
+      Started with foreground flag: false
+      Standby bucket: ACTIVE
+      Enqueue time: -4m50s839ms
+      Run time: earliest=none, latest=none, original latest=none
+      Cumulative execution time=+39ms
+  -6m50s815ms
+      de95a43 #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+      u0a192 tag=*job*/com.warehousepro.agent/expo.modules.taskManager.TaskJobService#0
+      Source: uid=u0a192 user=0 pkg=com.warehousepro.agent
+      JobInfo:
+        Service: com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        PERSISTED
+        Priority: 500 [MAX]
+        Flags: 10
+        Internal flags: 1 HAS_FOREGROUND_EXEMPTION
+        Requires: charging=false batteryNotLow=false deviceIdle=false
+        Extras: mParcelledData.dataSize=636
+        Backoff: policy=1 initial=+30s0ms
+      Required constraints:
+      Preferred constraints:
+      Dynamic constraints:
+      Satisfied constraints: DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400000]
+      Unsatisfied constraints:
+      Constraint history:
+        -6m50s850ms = BACKGROUND_NOT_RESTRICTED [0x400000]
+        -6m50s850ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED [0x2400000]
+        -6m50s850ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x3400000]
+        -6m50s850ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400000]
+      Uid: active
+      Implicit constraints:
+        readyNotDozing: true
+        readyNotRestrictedInBg: true
+        readyComponentEnabled: true
+        expeditedQuotaApproved: true expeditedTareApproved: true (started as EJ: true)
+      Started with foreground flag: false
+      Standby bucket: ACTIVE
+      Enqueue time: -6m50s850ms
+      Run time: earliest=none, latest=none, original latest=none
+      Cumulative execution time=+34ms
+  -6m50s837ms
+      4caf0ec #u0a192/1 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+      u0a192 tag=*job*/com.warehousepro.agent/expo.modules.taskManager.TaskJobService#1
+      Source: uid=u0a192 user=0 pkg=com.warehousepro.agent
+      JobInfo:
+        Service: com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        PERSISTED
+        Priority: 500 [MAX]
+        Flags: 10
+        Internal flags: 1 HAS_FOREGROUND_EXEMPTION
+        Requires: charging=false batteryNotLow=false deviceIdle=false
+        Extras: mParcelledData.dataSize=516
+        Backoff: policy=1 initial=+30s0ms
+      Required constraints:
+      Preferred constraints:
+      Dynamic constraints:
+      Satisfied constraints: DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400000]
+      Unsatisfied constraints:
+      Constraint history:
+        -6m50s842ms = BACKGROUND_NOT_RESTRICTED [0x400000]
+        -6m50s842ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED [0x2400000]
+        -6m50s842ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x3400000]
+        -6m50s842ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400000]
+      Uid: active
+      Implicit constraints:
+        readyNotDozing: true
+        readyNotRestrictedInBg: true
+        readyComponentEnabled: true
+        expeditedQuotaApproved: true expeditedTareApproved: true (started as EJ: true)
+      Started with foreground flag: false
+      Standby bucket: ACTIVE
+      Enqueue time: -6m50s842ms
+      Run time: earliest=none, latest=none, original latest=none
+      Cumulative execution time=+5ms
+  -8m51s716ms
+      e4e7cf4 #u0a192/0 com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+      u0a192 tag=*job*/com.warehousepro.agent/expo.modules.taskManager.TaskJobService#0
+      Source: uid=u0a192 user=0 pkg=com.warehousepro.agent
+      JobInfo:
+        Service: com.warehousepro.agent/expo.modules.taskManager.TaskJobService
+        PERSISTED
+        Priority: 500 [MAX]
+        Flags: 10
+        Internal flags: 1 HAS_FOREGROUND_EXEMPTION
+        Requires: charging=false batteryNotLow=false deviceIdle=false
+        Extras: mParcelledData.dataSize=516
+        Backoff: policy=1 initial=+30s0ms
+      Required constraints:
+      Preferred constraints:
+      Dynamic constraints:
+      Satisfied constraints: DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400000]
+      Unsatisfied constraints:
+      Constraint history:
+        -8m51s813ms = BACKGROUND_NOT_RESTRICTED [0x400000]
+        -8m51s813ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED [0x2400000]
+        -8m51s813ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x3400000]
+        -8m51s813ms = DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400000]
+      Uid: active
+      Implicit constraints:
+        readyNotDozing: true
+        readyNotRestrictedInBg: true
+        readyComponentEnabled: true
+        expeditedQuotaApproved: true expeditedTareApproved: true (started as EJ: true)
+      Started with foreground flag: false
+      Standby bucket: ACTIVE
+      Enqueue time: -8m51s813ms
+      Run time: earliest=none, latest=none, original latest=none
+      Cumulative execution time=+93ms
+
+
+
+Concurrency:
+  Configuration:
+    concurrency_limit=16 
+    concurrency_screen_off_adjustment_delay_ms=30000 
+    concurrency_pkg_concurrency_limit_ej=3 
+    concurrency_pkg_concurrency_limit_regular=8 
+    concurrency_enable_max_wait_time_bypass=true 
+    concurrency_max_wait_ui_ms=300000 
+    concurrency_max_wait_ej_ms=300000 
+    concurrency_max_wait_regular_ms=1800000 
+    
+    concurrency_max_total_screen_on_normal=12 
+    concurrency_min_ratio_top_screen_on_normal=4 
+    concurrency_max_ratio_top_screen_on_normal=12 
+    concurrency_min_ratio_fgs_screen_on_normal=2 
+    concurrency_max_ratio_fgs_screen_on_normal=12 
+    concurrency_min_ratio_ui_screen_on_normal=1 
+    concurrency_max_ratio_ui_screen_on_normal=12 
+    concurrency_min_ratio_ej_screen_on_normal=1 
+    concurrency_max_ratio_ej_screen_on_normal=12 
+    concurrency_min_ratio_bg_screen_on_normal=0 
+    concurrency_max_ratio_bg_screen_on_normal=6 
+    concurrency_min_ratio_bguser_screen_on_normal=0 
+    concurrency_max_ratio_bguser_screen_on_normal=3 
+    concurrency_min_ratio_bguser_screen_on_normal=0 
+    concurrency_max_ratio_bguser_screen_on_normal=2 
+    
+    concurrency_max_total_screen_on_moderate=8 
+    concurrency_min_ratio_top_screen_on_moderate=3 
+    concurrency_max_ratio_top_screen_on_moderate=8 
+    concurrency_min_ratio_fgs_screen_on_moderate=0 
+    concurrency_max_ratio_fgs_screen_on_moderate=8 
+    concurrency_min_ratio_ui_screen_on_moderate=0 
+    concurrency_max_ratio_ui_screen_on_moderate=8 
+    concurrency_min_ratio_ej_screen_on_moderate=0 
+    concurrency_max_ratio_ej_screen_on_moderate=8 
+    concurrency_min_ratio_bg_screen_on_moderate=0 
+    concurrency_max_ratio_bg_screen_on_moderate=3 
+    concurrency_min_ratio_bguser_screen_on_moderate=0 
+    concurrency_max_ratio_bguser_screen_on_moderate=1 
+    concurrency_min_ratio_bguser_screen_on_moderate=0 
+    concurrency_max_ratio_bguser_screen_on_moderate=1 
+    
+    concurrency_max_total_screen_on_low=6 
+    concurrency_min_ratio_top_screen_on_low=3 
+    concurrency_max_ratio_top_screen_on_low=6 
+    concurrency_min_ratio_fgs_screen_on_low=0 
+    concurrency_max_ratio_fgs_screen_on_low=6 
+    concurrency_min_ratio_ui_screen_on_low=0 
+    concurrency_max_ratio_ui_screen_on_low=6 
+    concurrency_min_ratio_ej_screen_on_low=0 
+    concurrency_max_ratio_ej_screen_on_low=6 
+    concurrency_min_ratio_bg_screen_on_low=0 
+    concurrency_max_ratio_bg_screen_on_low=2 
+    concurrency_min_ratio_bguser_screen_on_low=0 
+    concurrency_max_ratio_bguser_screen_on_low=1 
+    concurrency_min_ratio_bguser_screen_on_low=0 
+    concurrency_max_ratio_bguser_screen_on_low=1 
+    
+    concurrency_max_total_screen_on_critical=6 
+    concurrency_min_ratio_top_screen_on_critical=4 
+    concurrency_max_ratio_top_screen_on_critical=6 
+    concurrency_min_ratio_fgs_screen_on_critical=0 
+    concurrency_max_ratio_fgs_screen_on_critical=6 
+    concurrency_min_ratio_ui_screen_on_critical=0 
+    concurrency_max_ratio_ui_screen_on_critical=6 
+    concurrency_min_ratio_ej_screen_on_critical=0 
+    concurrency_max_ratio_ej_screen_on_critical=6 
+    concurrency_min_ratio_bg_screen_on_critical=0 
+    concurrency_max_ratio_bg_screen_on_critical=1 
+    concurrency_min_ratio_bguser_screen_on_critical=0 
+    concurrency_max_ratio_bguser_screen_on_critical=1 
+    concurrency_min_ratio_bguser_screen_on_critical=0 
+    concurrency_max_ratio_bguser_screen_on_critical=1 
+    
+    concurrency_max_total_screen_off_normal=16 
+    concurrency_min_ratio_top_screen_off_normal=4 
+    concurrency_max_ratio_top_screen_off_normal=16 
+    concurrency_min_ratio_fgs_screen_off_normal=3 
+    concurrency_max_ratio_fgs_screen_off_normal=16 
+    concurrency_min_ratio_ui_screen_off_normal=3 
+    concurrency_max_ratio_ui_screen_off_normal=16 
+    concurrency_min_ratio_ej_screen_off_normal=2 
+    concurrency_max_ratio_ej_screen_off_normal=16 
+    concurrency_min_ratio_bg_screen_off_normal=1 
+    concurrency_max_ratio_bg_screen_off_normal=9 
+    concurrency_min_ratio_bguser_screen_off_normal=0 
+    concurrency_max_ratio_bguser_screen_off_normal=3 
+    concurrency_min_ratio_bguser_screen_off_normal=0 
+    concurrency_max_ratio_bguser_screen_off_normal=3 
+    
+    concurrency_max_total_screen_off_moderate=14 
+    concurrency_min_ratio_top_screen_off_moderate=4 
+    concurrency_max_ratio_top_screen_off_moderate=14 
+    concurrency_min_ratio_fgs_screen_off_moderate=2 
+    concurrency_max_ratio_fgs_screen_off_moderate=14 
+    concurrency_min_ratio_ui_screen_off_moderate=2 
+    concurrency_max_ratio_ui_screen_off_moderate=14 
+    concurrency_min_ratio_ej_screen_off_moderate=2 
+    concurrency_max_ratio_ej_screen_off_moderate=14 
+    concurrency_min_ratio_bg_screen_off_moderate=1 
+    concurrency_max_ratio_bg_screen_off_moderate=7 
+    concurrency_min_ratio_bguser_screen_off_moderate=0 
+    concurrency_max_ratio_bguser_screen_off_moderate=1 
+    concurrency_min_ratio_bguser_screen_off_moderate=0 
+    concurrency_max_ratio_bguser_screen_off_moderate=1 
+    
+    concurrency_max_total_screen_off_low=9 
+    concurrency_min_ratio_top_screen_off_low=2 
+    concurrency_max_ratio_top_screen_off_low=9 
+    concurrency_min_ratio_fgs_screen_off_low=1 
+    concurrency_max_ratio_fgs_screen_off_low=9 
+    concurrency_min_ratio_ui_screen_off_low=1 
+    concurrency_max_ratio_ui_screen_off_low=9 
+    concurrency_min_ratio_ej_screen_off_low=0 
+    concurrency_max_ratio_ej_screen_off_low=9 
+    concurrency_min_ratio_bg_screen_off_low=0 
+    concurrency_max_ratio_bg_screen_off_low=2 
+    concurrency_min_ratio_bguser_screen_off_low=0 
+    concurrency_max_ratio_bguser_screen_off_low=1 
+    concurrency_min_ratio_bguser_screen_off_low=0 
+    concurrency_max_ratio_bguser_screen_off_low=1 
+    
+    concurrency_max_total_screen_off_critical=6 
+    concurrency_min_ratio_top_screen_off_critical=1 
+    concurrency_max_ratio_top_screen_off_critical=6 
+    concurrency_min_ratio_fgs_screen_off_critical=0 
+    concurrency_max_ratio_fgs_screen_off_critical=6 
+    concurrency_min_ratio_ui_screen_off_critical=0 
+    concurrency_max_ratio_ui_screen_off_critical=6 
+    concurrency_min_ratio_ej_screen_off_critical=0 
+    concurrency_max_ratio_ej_screen_off_critical=6 
+    concurrency_min_ratio_bg_screen_off_critical=0 
+    concurrency_max_ratio_bg_screen_off_critical=1 
+    concurrency_min_ratio_bguser_screen_off_critical=0 
+    concurrency_max_ratio_bguser_screen_off_critical=1 
+    concurrency_min_ratio_bguser_screen_off_critical=0 
+    concurrency_max_ratio_bguser_screen_off_critical=1 
+    
+  Screen state: current ON  effective ON
+  Last screen ON: 2026-12-28 03:22:02.396 (-42s847ms)
+  Last screen OFF: 2026-12-28 03:14:03.329 (-8m41s914ms)
+  
+  Current work counts: Config={tot=12 mins={1=4, 2=2, 4=1, 8=1, 16=0, 32=0, 64=0} maxs={1=12, 2=12, 4=12, 8=12, 16=6, 32=3, 64=2}}, act res={1=0, 2=0, 4=0, 8=0, 16=0, 32=0, 64=0}, Pending={16=0}, Running={16=0}, Staged={}, # unspecialized remaining=12
+  
+  mLastMemoryTrimLevel: 0
+  
+  Active Package stats:
+  
+  User Grace Period: {}
+  
+  Stats:
+    assignJobsToContexts: count=1667, total=3595.1ms, avg=2.157ms, max calls/s=70 max dur/s=544.2ms max time=339.7ms
+    refreshSystemState: count=77, total=525.1ms, avg=6.819ms, max calls/s=19 max dur/s=430.2ms max time=202.5ms
+
+PersistStats: FirstLoad: 0/0/0 LastSave: 0/0/0
+

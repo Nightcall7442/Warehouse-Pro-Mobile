@@ -1,0 +1,813 @@
+--------- beginning of system
+12-28 03:24:00.436 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428189971
+12-28 03:24:00.462 W/ProcessStats(  682): Tracking association SourceState{8d6741f com.google.android.gms/10147 Service #6978} whose proc state 8 is better than process ProcessState{ed8e4f5 com.google.android.adservices.api/10207 pkg=com.google.android.adservices.api} proc state 14 (2 skipped)
+--------- beginning of main
+12-28 03:24:00.470 W/FeatureMgr( 1854): Attempted to request and unrequest the same feature: appsearch_impl. Ignoring unrequest.
+12-28 03:24:00.470 W/FeatureMgr( 1854): Attempted to request and unrequest the same feature: wasmlibs. Ignoring unrequest.
+12-28 03:24:00.477 W/ZappDownloader( 1854): No successful Zapp module downloads for requested modules [MlkitOcrCommon.optional:252635100800:permitMetered, MlkitBarcodeUi.optional:252635100800:permitMetered, VisionBarcode.optional:252635100800:permitMetered, VisionOcr.optional:252635100000:permitMetered, TfliteDynamiteDynamite.integ:264010405100800:permitMetered].
+12-28 03:24:00.478 W/ChimeraConfigService( 1854): Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-28 03:24:00.478 W/Vision  ( 1854): Request for optional module download of barcode_ui failed. Request again.
+12-28 03:24:00.478 W/Vision  ( 1854): Would have logged:
+12-28 03:24:00.478 W/Vision  ( 1854): # gptm@1f51b146
+12-28 03:24:00.479 W/Vision  ( 1854): Request for optional module download of ocr failed. Request again.
+12-28 03:24:00.479 W/Vision  ( 1854): Would have logged:
+12-28 03:24:00.479 W/Vision  ( 1854): # gptm@37884fe7
+12-28 03:24:00.517 W/SystemServiceRegistry( 1440): No service published for: wifirtt
+12-28 03:24:01.039 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 79 startTime of in progress event=1798428185001
+12-28 03:24:01.040 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 79 startTime of in progress event=1798428185001
+12-28 03:24:01.045 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 113 startTime of in progress event=1798428185001
+12-28 03:24:01.436 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 113 startTime of in progress event=1798428185001
+12-28 03:24:04.444 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428189971
+12-28 03:24:04.445 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda14@eee497f
+12-28 03:24:04.445 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda13@d142d4c
+12-28 03:24:04.450 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428189971
+--------- beginning of kernel
+12-28 03:24:20.105 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 03:24:45.804 E/GnssPsdsDownloader(  682): No Long-Term PSDS servers were specified in the GnssConfiguration
+12-28 03:25:04.443 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428244455
+12-28 03:25:04.468 W/SystemServiceRegistry( 1440): No service published for: wifirtt
+12-28 03:25:04.989 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 79 startTime of in progress event=1798428185001
+12-28 03:25:04.990 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 79 startTime of in progress event=1798428244462
+12-28 03:25:04.992 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 113 startTime of in progress event=1798428185001
+12-28 03:25:05.445 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 113 startTime of in progress event=1798428185001
+12-28 03:25:08.448 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428244455
+12-28 03:25:08.450 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428244455
+12-28 03:25:08.451 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda14@eee497f
+12-28 03:25:08.451 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda13@d142d4c
+12-28 03:25:08.452 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428244455
+12-28 03:25:08.454 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428244455
+12-28 03:25:08.455 W/ScanManager( 1249): There is no scan radio to stop
+12-28 03:25:08.478 E/chromium( 7473): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.saveLocations for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-28 03:25:10.417 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.417 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.417 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.417 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.417 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.417 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.417 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.418 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.419 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.419 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.554 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 03:25:10.440 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.440 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.446 W/ProcessStats(  682): Tracking association SourceState{6080e7b com.google.android.googlequicksearchbox:interactor/10146 BFgs #7064} whose proc state 4 is better than process ProcessState{c5ac62d com.google.android.googlequicksearchbox:search/10146 pkg=com.google.android.googlequicksearchbox} proc state 15 (16 skipped)
+12-28 03:25:10.490 E/ServiceManager( 1108): error in isDeclared
+12-28 03:25:10.490 E/ServiceManager( 1108): java.lang.SecurityException: SELinux denied for service.
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3340)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at android.os.Parcel.createException(Parcel.java:3324)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at android.os.Parcel.readException(Parcel.java:3307)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at android.os.Parcel.readException(Parcel.java:3249)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at android.os.IServiceManager$Stub$Proxy.isDeclared(IServiceManager.java:656)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at android.os.ServiceManagerProxy.isDeclared(ServiceManagerNative.java:104)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at android.os.ServiceManager.isDeclared(ServiceManager.java:297)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at android.os.ServiceManager.waitForDeclaredService(ServiceManager.java:353)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at com.google.android.systemui.googlebattery.GoogleBatteryManager.initHalInterface(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:16)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at com.google.android.systemui.power.batteryevent.repository.SystemEventDataSource$processIntent$2.invokeSuspend(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:139)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:8)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at kotlinx.coroutines.DispatchedTask.run(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:112)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:348)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-28 03:25:10.490 E/ServiceManager( 1108): 	at java.lang.Thread.run(Thread.java:1119)
+12-28 03:25:10.508 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.508 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.513 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.513 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:10.579 W/.gms.persistent( 1440): Large reply transaction of 1056768 bytes, interface descriptor , code 1
+12-28 03:25:10.616 W/PackageConfigPersister(  682): App-specific configuration not found for packageName: com.google.android.apps.nexuslauncher and userId: 0
+12-28 03:25:10.631 W/BugleSpam( 7074): trimming memory: closing msg model.
+12-28 03:25:10.635 W/Bugle   ( 7074): TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-28 03:25:12.590 W/ActivityManager(  682): Scheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 79011212ms for start-requested
+12-28 03:25:12.591 W/ActivityManager(  682): setHasOverlayUi called on unknown pid: 7473
+12-28 03:25:12.593 W/UsageStatsService(  682): Unexpected activity event reported! (com.warehousepro.agent/com.warehousepro.agent.MainActivity event : 23 instanceId : 107501907)
+12-28 03:25:13.119 W/ehousepro.agent( 7708): Unexpected CPU variant for x86: x86_64.
+12-28 03:25:13.119 W/ehousepro.agent( 7708): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-28 03:25:13.120 E/ehousepro.agent( 7708): Not starting debugger since process cannot load the jdwp agent.
+12-28 03:25:13.124 W/ActivityManager(  682): Rescheduling restart of crashed service com.warehousepro.agent/expo.modules.location.services.LocationTaskService in 79010679ms for mem-pressure-event
+12-28 03:25:13.135 W/FirebaseApp( 7708): Default FirebaseApp failed to initialize because no default options were found. This usually means that com.google.gms:google-services was not applied to your gradle project.
+12-28 03:25:13.137 W/SoLoader( 7708): Initializing SoLoader: 0
+12-28 03:25:13.137 W/SoLoader( 7708): Recording new base apk path: /data/app/~~CqqqEL3Uqw_-oQs08cOD5g==/com.warehousepro.agent-ht3rBvy6T0I7FLXMjHC3HQ==/base.apk
+12-28 03:25:13.137 W/SoLoader( 7708): Previously recorded 0 base apk paths.
+12-28 03:25:13.139 W/SoLoader( 7708): SoLoader initialized: 8
+12-28 03:25:13.157 W/LocationTaskConsumer( 7708): Foreground location task cannot be started while the app is in the background!
+12-28 03:25:13.164 E/AppOps  (  682): Operation not started: uid=10216 pkg=com.warehousepro.agent(null) op=FINE_LOCATION
+12-28 03:25:13.170 E/AppOps  (  682): Operation not started: uid=10216 pkg=com.warehousepro.agent(null) op=MONITOR_LOCATION
+12-28 03:25:13.174 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428313170
+12-28 03:25:13.175 W/LocationManagerService(  682): received (and ignoring) illegal worksource with no attribution tag
+12-28 03:25:13.197 E/ashmem  ( 7708): Pinning is deprecated since Android Q. Please use trim or other methods.
+12-28 03:25:13.214 W/unknown:BridgelessReact( 7708): ReactHost{0}.getOrCreateStartTask(): Schedule
+12-28 03:25:13.214 W/unknown:BridgelessReact( 7708): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:25:13.214 W/unknown:BridgelessReact( 7708): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-28 03:25:13.214 W/unknown:BridgelessReact( 7708): ReactHost{0}.getJSBundleLoader()
+12-28 03:25:13.221 W/GLSUser ( 1440): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-28 03:25:13.231 W/unknown:BridgelessReact( 7708): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-28 03:25:13.232 W/unknown:BridgelessReact( 7708): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-28 03:25:13.248 E/dev.expo.updates( 7708): {"timestamp":1798428313247,"message":"Failed to download remote update","code":"UpdateFailedToLoad","level":"error","stacktrace":["okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:297)","okhttp3.internal.connection.RealConnection.connect(RealConnection.kt:207)","okhttp3.internal.connection.ExchangeFinder.findConnection(ExchangeFinder.kt:226)","okhttp3.internal.connection.ExchangeFinder.findHealthyConnection(ExchangeFinder.kt:106)","okhttp3.internal.connection.ExchangeFinder.find(ExchangeFinder.kt:74)","okhttp3.internal.connection.RealCall.initExchange$okhttp(RealCall.kt:255)","okhttp3.internal.connection.ConnectInterceptor.intercept(ConnectInterceptor.kt:32)","okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)","okhttp3.internal.cache.CacheInterceptor.intercept(CacheInterceptor.kt:95)","okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)","okhttp3.internal.http.BridgeInterceptor.intercept(BridgeInterceptor.kt:83)","okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)","okhttp3.internal.http.RetryAndFollowUpInterceptor.intercept(RetryAndFollowUpInterceptor.kt:76)","okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)","expo.modules.updates.loader.CompressionInterceptor.intercept(CompressionInterceptor.kt:48)","okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)","okhttp3.internal.connection.RealCall.getResponseWithInterceptorChain$okhttp(RealCall.kt:201)","okhttp3.internal.connection.RealCall.execute(RealCall.kt:154)","expo.modules.updates.loader.FileDownloader.downloadData(FileDownloader.kt:838)","expo.modules.updates.loader.FileDownloader.downloadData$default(FileDownloader.kt:829)"]}
+12-28 03:25:13.248 E/dev.expo.updates( 7708): {"timestamp":1798428313248,"message":"Load error","code":"UpdateFailedToLoad","level":"error","stacktrace":["expo.modules.updates.loader.FileDownloader.downloadRemoteUpdate(FileDownloader.kt:720)","expo.modules.updates.loader.RemoteLoader.loadRemoteUpdate(RemoteLoader.kt:59)","expo.modules.updates.loader.Loader.load(Loader.kt:98)","expo.modules.updates.loader.LoaderTask.launchRemoteUpdateInBackground(LoaderTask.kt:339)","expo.modules.updates.loader.LoaderTask.launchRemoteUpdate(LoaderTask.kt:209)","expo.modules.updates.loader.LoaderTask.start(LoaderTask.kt:186)","expo.modules.updates.procedures.StartupProcedure.run(StartupProcedure.kt:211)","expo.modules.updates.procedures.StateMachineSerialExecutorQueue.executeProcedure(StateMachineSerialExecutorQueue.kt:43)","expo.modules.updates.procedures.StateMachineSerialExecutorQueue.access$executeProcedure(StateMachineSerialExecutorQueue.kt:19)","expo.modules.updates.procedures.StateMachineSerialExecutorQueue$1.invokeSuspend(StateMachineSerialExecutorQueue.kt:36)","kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)","kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)","kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)","kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)","kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)","kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)","kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)","kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)"]}
+12-28 03:25:13.248 E/dev.expo.updates( 7708): {"timestamp":1798428313248,"message":"UpdatesController onBackgroundUpdateFinished","code":"Unknown","level":"error","stacktrace":["expo.modules.updates.loader.FileDownloader.downloadRemoteUpdate(FileDownloader.kt:720)","expo.modules.updates.loader.RemoteLoader.loadRemoteUpdate(RemoteLoader.kt:59)","expo.modules.updates.loader.Loader.load(Loader.kt:98)","expo.modules.updates.loader.LoaderTask.launchRemoteUpdateInBackground(LoaderTask.kt:339)","expo.modules.updates.loader.LoaderTask.launchRemoteUpdate(LoaderTask.kt:209)","expo.modules.updates.loader.LoaderTask.start(LoaderTask.kt:186)","expo.modules.updates.procedures.StartupProcedure.run(StartupProcedure.kt:211)","expo.modules.updates.procedures.StateMachineSerialExecutorQueue.executeProcedure(StateMachineSerialExecutorQueue.kt:43)","expo.modules.updates.procedures.StateMachineSerialExecutorQueue.access$executeProcedure(StateMachineSerialExecutorQueue.kt:19)","expo.modules.updates.procedures.StateMachineSerialExecutorQueue$1.invokeSuspend(StateMachineSerialExecutorQueue.kt:36)","kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)","kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)","kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)","kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)","kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)","kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)","kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)","kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)"]}
+12-28 03:25:13.257 E/dev.expo.updates( 7708): {"timestamp":1798428313257,"message":"Failed to download remote update","code":"UpdateFailedToLoad","level":"error","stacktrace":["expo.modules.updates.loader.FileDownloader.downloadRemoteUpdate(FileDownloader.kt:720)","expo.modules.updates.loader.RemoteLoader.loadRemoteUpdate(RemoteLoader.kt:59)","expo.modules.updates.loader.Loader.load(Loader.kt:98)","expo.modules.updates.loader.LoaderTask.launchRemoteUpdateInBackground(LoaderTask.kt:339)","expo.modules.updates.loader.LoaderTask.launchRemoteUpdate(LoaderTask.kt:209)","expo.modules.updates.loader.LoaderTask.start(LoaderTask.kt:186)","expo.modules.updates.procedures.StartupProcedure.run(StartupProcedure.kt:211)","expo.modules.updates.procedures.StateMachineSerialExecutorQueue.executeProcedure(StateMachineSerialExecutorQueue.kt:43)","expo.modules.updates.procedures.StateMachineSerialExecutorQueue.access$executeProcedure(StateMachineSerialExecutorQueue.kt:19)","expo.modules.updates.procedures.StateMachineSerialExecutorQueue$1.invokeSuspend(StateMachineSerialExecutorQueue.kt:36)","kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)","kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)","kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)","kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)","kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)","kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)","kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)","kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)"]}
+12-28 03:25:13.275 W/libc    ( 2470): Access denied finding property "persist.adb.tls_server.enable"
+12-28 03:25:13.275 W/libc    ( 2470): Access denied finding property "service.adb.tls.port"
+12-28 03:25:13.272 W/binder:2470_B( 2470): type=1400 audit(0.0:73): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=338 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-28 03:25:13.272 W/binder:2470_B( 2470): type=1400 audit(0.0:74): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=63 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-28 03:25:13.308 W/GmsUrlRequestImpl( 1440): Content-Type header is overwritten.
+12-28 03:25:13.339 W/unknown:BridgelessReact( 7708): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-28 03:25:13.348 W/unknown:BridgelessReact( 7708): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-28 03:25:13.349 W/unknown:BridgelessReact( 7708): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-28 03:25:13.356 W/BridgelessReactContext( 7708): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-28 03:25:13.362 W/NotificationHistory(  682): Attempted to add notif for locked/gone/disabled user 0
+12-28 03:25:13.372 W/AiAiEcho( 1680): LyftNotificationParser Ridesharing ETA not enabled
+12-28 03:25:13.428 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class expo.modules.kotlin.views.GroupViewManagerWrapper
+12-28 03:25:13.429 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.uimanager.LayoutShadowNode
+12-28 03:25:13.430 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.ScreenContainerViewManager
+12-28 03:25:13.430 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.reanimated.view.REASharedTransitionBoundaryManager
+12-28 03:25:13.431 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class expo.modules.kotlin.views.SimpleViewManagerWrapper
+12-28 03:25:13.431 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.gamma.tabs.host.TabsHostViewManager
+12-28 03:25:13.432 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.ScreenStackHeaderConfigViewManager
+12-28 03:25:13.432 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.ScreenStackHeaderSubviewManager
+12-28 03:25:13.432 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.gamma.modals.formsheet.FormSheetHostViewManager
+12-28 03:25:13.434 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.gamma.scrollviewmarker.ScrollViewMarkerViewManager
+12-28 03:25:13.434 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.gamma.modals.formsheet.FormSheetContentWrapperViewManager
+12-28 03:25:13.435 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.ScreenContentWrapperManager
+12-28 03:25:13.435 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.gamma.stack.screen.StackScreenViewManager
+12-28 03:25:13.436 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewManager
+12-28 03:25:13.436 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewShadowNode
+12-28 03:25:13.437 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.ScreenViewManager
+12-28 03:25:13.437 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.gamma.stack.header.config.StackHeaderConfigViewManager
+12-28 03:25:13.437 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaProviderManager
+12-28 03:25:13.437 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.SearchBarManager
+12-28 03:25:13.438 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.gamma.stack.host.StackHostViewManager
+12-28 03:25:13.438 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.ScreenFooterManager
+12-28 03:25:13.439 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.ModalScreenViewManager
+12-28 03:25:13.439 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.safearea.SafeAreaViewManager
+12-28 03:25:13.439 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.ScreenStackViewManager
+12-28 03:25:13.440 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.gamma.stack.header.subview.StackHeaderSubviewViewManager
+12-28 03:25:13.440 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.reactnativecommunity.webview.RNCWebViewManager
+12-28 03:25:13.441 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class org.reactnative.maskedview.RNCMaskedViewManager
+12-28 03:25:13.442 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.rnscreens.gamma.tabs.screen.TabsScreenViewManager
+12-28 03:25:13.457 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428313170
+12-28 03:25:13.476 W/HWUI    ( 1108): Image decoding logging dropped!
+12-28 03:25:13.517 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$DefsViewManager
+12-28 03:25:13.518 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.VirtualViewManager$RenderableShadowNode
+12-28 03:25:13.519 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeMergeManager
+12-28 03:25:13.519 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewManager
+12-28 03:25:13.520 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$LinearGradientManager
+12-28 03:25:13.521 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeGaussianBlurManager
+12-28 03:25:13.521 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.progressbar.ReactProgressBarViewManager
+12-28 03:25:13.522 W/GLSUser ( 1440): [AppCertManager] Exception while requesting key: 
+12-28 03:25:13.522 W/GLSUser ( 1440): java.util.concurrent.ExecutionException: cilv: Parse Proto Exception with response code 400
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at ggaz.j(:com.google.android.gms@252635038@25.26.35 (260800-783060121):21)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at ggbi.u(:com.google.android.gms@252635038@25.26.35 (260800-783060121):71)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at agui.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):439)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at agug.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):83)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at aguc.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):3)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at ague.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):58)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at ague.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):21)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at azim.m(:com.google.android.gms@252635038@25.26.35 (260800-783060121):13)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at aziz.f(:com.google.android.gms@252635038@25.26.35 (260800-783060121):10)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at fprh.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):45)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at fprb.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):301)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at frlb.call(:com.google.android.gms@252635038@25.26.35 (260800-783060121):932)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at azpj.c(:com.google.android.gms@252635038@25.26.35 (260800-783060121):50)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at azpj.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):70)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at azva.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):8)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at java.lang.Thread.run(Thread.java:1119)
+12-28 03:25:13.522 W/GLSUser ( 1440): Caused by: cilv: Parse Proto Exception with response code 400
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at cina.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):71)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at cipp.d(:com.google.android.gms@252635038@25.26.35 (260800-783060121):18)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at ciqg.onSucceeded(:com.google.android.gms@252635038@25.26.35 (260800-783060121):9)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at m1.ng.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at m1.md.run(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):21)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at m1.lx.run(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):31)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at azpj.c(:com.google.android.gms@252635038@25.26.35 (260800-783060121):50)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at azpj.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):89)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	... 4 more
+12-28 03:25:13.522 W/GLSUser ( 1440): Caused by: gztt: Protocol message contained an invalid tag (zero).
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at gzqp.k(:com.google.android.gms@252635038@25.26.35 (260800-783060121):43)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at gzut.c(:com.google.android.gms@252635038@25.26.35 (260800-783060121):398)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at gzut.i(:com.google.android.gms@252635038@25.26.35 (260800-783060121):8)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at gzsx.oo(:com.google.android.gms@252635038@25.26.35 (260800-783060121):23)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at gzss.g(:com.google.android.gms@252635038@25.26.35 (260800-783060121):3)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at gzql.e(:com.google.android.gms@252635038@25.26.35 (260800-783060121):1)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at gzql.d(:com.google.android.gms@252635038@25.26.35 (260800-783060121):3)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at gzql.p(:com.google.android.gms@252635038@25.26.35 (260800-783060121):1)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at cina.g(:com.google.android.gms@252635038@25.26.35 (260800-783060121):69)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	at cina.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):11)
+12-28 03:25:13.522 W/GLSUser ( 1440): 	... 11 more
+12-28 03:25:13.523 W/GLSUser ( 1440): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-28 03:25:13.524 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollViewManager
+12-28 03:25:13.525 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.text.ReactTextViewManager
+12-28 03:25:13.526 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeColorMatrixManager
+12-28 03:25:13.526 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollContainerViewManager
+12-28 03:25:13.527 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ClipPathViewManager
+12-28 03:25:13.528 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$SymbolManager
+12-28 03:25:13.532 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$PatternManager
+12-28 03:25:13.532 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeBlendManager
+12-28 03:25:13.533 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.view.ReactViewManager
+12-28 03:25:13.534 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.SvgViewManager
+12-28 03:25:13.535 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchManager
+12-28 03:25:13.535 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$UseViewManager
+12-28 03:25:13.536 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$CircleViewManager
+12-28 03:25:13.540 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TSpanViewManager
+12-28 03:25:13.540 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FilterManager
+12-28 03:25:13.541 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$MarkerManager
+12-28 03:25:13.542 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.gesturehandler.react.RNGestureHandlerButtonViewManager
+12-28 03:25:13.545 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.modal.ReactModalHostManager
+12-28 03:25:13.546 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ForeignObjectManager
+12-28 03:25:13.546 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$EllipseViewManager
+12-28 03:25:13.547 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$LineViewManager
+12-28 03:25:13.548 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeFloodManager
+12-28 03:25:13.551 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$GroupViewManager
+12-28 03:25:13.552 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TextViewManager
+12-28 03:25:13.552 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ImageViewManager
+12-28 03:25:13.553 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeCompositeManager
+12-28 03:25:13.553 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-28 03:25:13.556 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$RadialGradientManager
+12-28 03:25:13.556 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$MaskManager
+12-28 03:25:13.557 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.unimplementedview.ReactUnimplementedViewManager
+12-28 03:25:13.557 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$RectViewManager
+12-28 03:25:13.559 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TextPathViewManager
+12-28 03:25:13.560 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.scroll.ReactScrollViewManager
+12-28 03:25:13.562 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeOffsetManager
+12-28 03:25:13.562 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$PathViewManager
+12-28 03:25:13.562 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.drawer.ReactDrawerLayoutManager
+12-28 03:25:13.564 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.swiperefresh.SwipeRefreshLayoutManager
+12-28 03:25:13.564 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputManager
+12-28 03:25:13.565 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.text.SelectableTextViewManager
+12-28 03:25:13.566 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.swmansion.gesturehandler.react.RNGestureHandlerRootViewManager
+12-28 03:25:13.567 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.views.virtual.view.ReactVirtualViewManager
+12-28 03:25:13.608 W/HWUI    ( 1108): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 03:25:13.613 W/HWUI    ( 1108): Image decoding logging dropped!
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): hubh: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at aziz.s(:com.google.android.gms@252635038@25.26.35 (260800-783060121):31)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at aziz.f(:com.google.android.gms@252635038@25.26.35 (260800-783060121):90)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at fprh.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):45)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at fprb.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):301)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at frlb.call(:com.google.android.gms@252635038@25.26.35 (260800-783060121):932)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at azpj.c(:com.google.android.gms@252635038@25.26.35 (260800-783060121):50)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at azpj.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):70)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at azva.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):8)
+12-28 03:25:13.614 W/GlsClientGrpc( 1440): 	at java.lang.Thread.run(Thread.java:1119)
+12-28 03:25:13.637 W/HWUI    ( 1108): Image decoding logging dropped!
+12-28 03:25:14.576 W/ExpoModulesCore( 7708): Introspectable data is missing for class expo.modules.location.records.LocationTaskOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-28 03:25:14.767 W/ExpoModulesCore( 7708): Introspectable data is missing for class expo.modules.location.records.LocationTaskServiceOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-28 03:25:14.776 W/LocationTaskConsumer( 7708): Foreground location task cannot be started while the app is in the background!
+12-28 03:25:14.783 W/ExpoModulesCore( 7708): Introspectable data is missing for class expo.modules.location.records.Region. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-28 03:25:14.784 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda14@eee497f
+12-28 03:25:14.784 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda13@d142d4c
+12-28 03:25:14.787 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428313170
+12-28 03:25:14.799 W/.gms.persistent( 1440): Missing inline cache for void com.google.android.location.internal.server.GoogleLocationChimeraService.onStart(android.content.Intent, int)
+12-28 03:25:14.799 W/.gms.persistent( 1440): Missing inline cache for void com.google.android.location.internal.server.GoogleLocationChimeraService.onStart(android.content.Intent, int)
+12-28 03:25:14.799 W/.gms.persistent( 1440): Missing inline cache for void com.google.android.location.internal.server.GoogleLocationChimeraService.onStart(android.content.Intent, int)
+12-28 03:25:14.800 W/.gms.persistent( 1440): Missing inline cache for void com.google.android.location.internal.server.GoogleLocationChimeraService.onStart(android.content.Intent, int)
+12-28 03:25:14.800 W/.gms.persistent( 1440): Missing inline cache for void com.google.android.location.internal.server.GoogleLocationChimeraService.onStart(android.content.Intent, int)
+12-28 03:25:14.800 W/.gms.persistent( 1440): Missing inline cache for void com.google.android.location.internal.server.GoogleLocationChimeraService.onStart(android.content.Intent, int)
+12-28 03:25:14.804 W/GLSUser ( 1440): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-28 03:25:14.804 W/GLSUser ( 1440): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): hubh: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at aziz.s(:com.google.android.gms@252635038@25.26.35 (260800-783060121):31)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at aziz.f(:com.google.android.gms@252635038@25.26.35 (260800-783060121):90)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at fprh.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):45)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at fprb.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):301)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at frlb.call(:com.google.android.gms@252635038@25.26.35 (260800-783060121):932)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at azpj.c(:com.google.android.gms@252635038@25.26.35 (260800-783060121):50)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at azpj.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):70)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at azva.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):8)
+12-28 03:25:14.836 W/GlsClientGrpc( 1440): 	at java.lang.Thread.run(Thread.java:1119)
+12-28 03:25:15.897 W/ActivityTaskManager(  682): callingPackage for (uid=2000, pid=7763) has no WPC
+12-28 03:25:15.898 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE
+12-28 03:25:15.898 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE
+12-28 03:25:15.898 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-28 03:25:15.898 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-28 03:25:15.901 W/IPCThreadState(  614): Sending oneway calls to frozen process.
+12-28 03:25:15.901 W/IPCThreadState(  614): Sending oneway calls to frozen process.
+12-28 03:25:15.902 W/SplitSelectStateCtor( 1361): Missing session instanceIds
+12-28 03:25:15.952 W/WindowOnBackDispatcher( 7708): OnBackInvokedCallback is not enabled for the application.
+12-28 03:25:15.952 W/WindowOnBackDispatcher( 7708): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 03:25:16.015 W/HWUI    ( 7708): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 03:25:16.046 W/HWUI    ( 7708): Unknown dataspace 0
+12-28 03:25:16.250 W/unknown:BridgelessReact( 7708): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-28 03:25:16.250 W/unknown:BridgelessReact( 7708): ReactHost{0}.attachSurface(surfaceId = 0)
+12-28 03:25:16.251 W/unknown:BridgelessReact( 7708): ReactHost{0}.getOrCreateReactInstanceTask()
+12-28 03:25:16.251 W/unknown:BridgelessReact( 7708): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-28 03:25:16.253 W/unknown:BridgelessReact( 7708): ReactHost{0}.onHostResume(activity)
+12-28 03:25:16.253 W/unknown:BridgelessReact( 7708): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:25:16.299 W/unknown:ViewManagerPropertyUpdater( 7708): Could not find generated setter for class com.facebook.react.uimanager.RootViewManager
+12-28 03:25:16.411 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428315913
+12-28 03:25:16.415 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428315913
+12-28 03:25:16.628 W/ehousepro.agent( 7708): Failed to find entry 'classes.dex': Entry not found
+12-28 03:25:16.657 W/HWUI    ( 7708): Image decoding logging dropped!
+12-28 03:25:16.658 W/HWUI    ( 7708): Image decoding logging dropped!
+12-28 03:25:16.665 E/chromium( 7708): [1228/032516.661448:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-28 03:25:16.678 W/HWUI    ( 7708): Image decoding logging dropped!
+12-28 03:25:16.678 W/HWUI    ( 7708): Image decoding logging dropped!
+12-28 03:25:16.678 W/HWUI    ( 7708): Image decoding logging dropped!
+12-28 03:25:16.682 E/chromium( 7708): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/auth.me for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-28 03:25:16.703 W/unknown:ReactNative( 7708): StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-28 03:25:16.703 W/unknown:ReactNative( 7708): StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-28 03:25:16.717 E/chromium( 7708): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/branding.get for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-28 03:25:16.721 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428315913
+12-28 03:25:16.733 E/chromium( 7708): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.myShops for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-28 03:25:16.740 E/chromium( 7708): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/territory.list for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-28 03:25:16.760 E/chromium( 7708): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.myWorkZones for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-28 03:25:16.770 E/chromium( 7708): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.getPlans?input=%7B%22json%22%3A%7B%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-28 03:25:16.775 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428315913
+12-28 03:25:16.790 W/LocationManagerService(  682): received (and ignoring) illegal worksource with no attribution tag
+12-28 03:25:16.802 E/chromium( 7708): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/settings.brandingAuth for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-28 03:25:16.804 W/SystemServiceRegistry( 1440): No service published for: wifirtt
+12-28 03:25:17.033 W/AiAiEcho( 1680): LyftNotificationParser Ridesharing ETA not enabled
+12-28 03:25:17.107 E/chromium( 7708): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/shop.lights?input=%7B%22json%22%3A%7B%22shopIds%22%3A%5B1%2C2%2C3%2C4%2C5%2C6%2C7%2C8%2C9%2C10%2C11%2C12%2C13%2C14%2C15%2C16%2C17%2C18%2C19%2C20%2C21%2C22%2C23%2C24%2C26%2C27%2C28%2C29%2C30%2C31%5D%7D%7D for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
+12-28 03:25:17.123 W/HWUI    ( 1108): Image decoding logging dropped!
+12-28 03:25:17.133 W/HWUI    ( 1108): Image decoding logging dropped!
+12-28 03:25:18.074 W/ActivityTaskManager(  682): callingPackage for (uid=2000, pid=7807) has no WPC
+12-28 03:25:18.075 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE
+12-28 03:25:18.075 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE
+12-28 03:25:18.075 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-28 03:25:18.075 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-28 03:25:18.223 W/unknown:BridgelessReact( 7708): ReactHost{0}.onHostPause(activity)
+12-28 03:25:18.223 W/unknown:BridgelessReact( 7708): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:25:18.227 W/unknown:BridgelessReact( 7708): ReactHost{0}.onHostResume(activity)
+12-28 03:25:18.227 W/unknown:BridgelessReact( 7708): ReactHost{0}.ReactContext.onHostResume()
+12-28 03:25:18.261 W/PackageConfigPersister(  682): App-specific configuration not found for packageName: com.warehousepro.agent and userId: 0
+12-28 03:25:18.347 W/IPCThreadState(  614): Sending oneway calls to frozen process.
+12-28 03:25:18.347 W/IPCThreadState(  614): Sending oneway calls to frozen process.
+12-28 03:25:18.422 W/WindowOnBackDispatcher( 1108): sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda13@9881a42
+12-28 03:25:18.465 W/ScanManager( 1249): There is no scan radio to stop
+12-28 03:25:18.618 W/unknown:WrappingUtils( 7708): Don't know how to round that drawable: com.facebook.react.views.image.ReactImageDownloadListener$EmptyDrawable@70220b4
+12-28 03:25:18.931 E/TaskPersister(  682): File error accessing recents directory (directory doesn't exist?).
+12-28 03:25:20.105 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 03:25:20.454 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428315913
+12-28 03:25:20.454 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428315913
+12-28 03:25:20.459 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda14@eee497f
+12-28 03:25:20.459 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda13@d142d4c
+12-28 03:25:20.665 W/GLSUser ( 1440): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-28 03:25:20.666 W/GLSUser ( 1440): [DeviceKeyStore] Cannot load key: Device key file not found.
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): hubh: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at aziz.s(:com.google.android.gms@252635038@25.26.35 (260800-783060121):31)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at aziz.f(:com.google.android.gms@252635038@25.26.35 (260800-783060121):90)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at fprh.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):45)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at fprb.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):301)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at frlb.call(:com.google.android.gms@252635038@25.26.35 (260800-783060121):932)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at azpj.c(:com.google.android.gms@252635038@25.26.35 (260800-783060121):50)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at azpj.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):70)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at azva.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):8)
+12-28 03:25:20.705 W/GlsClientGrpc( 1440): 	at java.lang.Thread.run(Thread.java:1119)
+12-28 03:25:22.090 W/dumpsys ( 7813): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: window
+12-28 03:25:22.147 W/screencap( 7818): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-28 03:25:22.147 W/BpBinder( 7818): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-28 03:25:22.147 W/ProcessState( 7818): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-28 03:25:22.149 E/HwcComposer(  543): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-28 03:25:22.149 E/HWComposer(  543): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-28 03:25:22.241 W/screencap( 7823): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-28 03:25:22.241 W/BpBinder( 7823): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-28 03:25:22.241 W/ProcessState( 7823): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-28 03:25:22.243 E/HwcComposer(  543): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-28 03:25:22.243 E/HWComposer(  543): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-28 03:25:23.151 W/app_process( 7833): Unexpected CPU variant for x86: x86_64.
+12-28 03:25:23.151 W/app_process( 7833): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-28 03:25:23.152 W/app_process( 7833): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2789897741]#PCL[/system/framework/android.test.mock.jar*3361312393]} | PCL[])
+12-28 03:25:23.153 W/app_process( 7833): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*895143020]#PCL[/system/framework/android.test.base.jar*2789897741]} | PCL[/system/framework/android.test.runner.jar*895143020])
+12-28 03:25:23.169 E/FeatureFlagsImplExport( 7833): android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-28 03:25:23.170 W/UiAutomation( 7833): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-28 03:25:23.172 W/MagnificationConnectionManager(  682): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 03:25:23.173 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.175 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.175 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.175 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.175 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.175 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.175 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.175 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.175 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.175 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.176 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.176 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.176 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.176 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.176 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.177 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.177 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.177 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.177 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.178 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.178 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.178 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.178 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.178 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.179 W/PageIndicator( 1108): Total number of pages invalid: 0. Assuming 1 page.
+12-28 03:25:23.179 W/MagnificationConnectionManager(  682): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 03:25:23.179 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.179 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.179 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.179 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.179 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.179 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.179 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.179 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.179 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.180 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.180 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.180 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.180 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.180 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.180 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.180 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:23.182 W/PageIndicator( 1108): Total number of pages invalid: 0. Assuming 1 page.
+12-28 03:25:23.733 W/adbd    (  552): timeout expired while flushing socket, closing
+12-28 03:25:23.737 W/adbd    (  552): timeout expired while flushing socket, closing
+12-28 03:25:23.745 W/adbd    (  552): timeout expired while flushing socket, closing
+12-28 03:25:23.749 W/adbd    (  552): timeout expired while flushing socket, closing
+12-28 03:25:24.096 W/adbd    (  552): timeout expired while flushing socket, closing
+12-28 03:25:24.185 W/MediaProvider( 1690): isAppCloneUserPair for user 0: false
+12-28 03:25:24.194 W/AccessibilityNodeInfoDumper( 7833): Fetch time: 12ms
+12-28 03:25:24.195 W/MagnificationConnectionManager(  682): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 03:25:24.195 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.195 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.195 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.195 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.196 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:24.198 W/IPCThreadState( 7833): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-28 03:25:24.198 W/IPCThreadState( 7833): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-28 03:25:24.198 W/IPCThreadState( 7833): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-28 03:25:24.198 W/PageIndicator( 1108): Total number of pages invalid: 0. Assuming 1 page.
+12-28 03:25:25.021 W/MediaProvider( 1690): Ignoring param:deletedata post U for external apps
+12-28 03:25:25.073 W/screencap( 7851): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-28 03:25:25.073 W/BpBinder( 7851): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-28 03:25:25.073 W/ProcessState( 7851): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-28 03:25:25.075 E/HwcComposer(  543): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-28 03:25:25.075 E/HWComposer(  543): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-28 03:25:25.241 W/ActivityTaskManager(  682): callingPackage for (uid=-1, pid=0) has no WPC
+12-28 03:25:25.241 W/ActivityStartInterceptor(  682): Starting home with component specified, uid=0
+12-28 03:25:25.241 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE
+12-28 03:25:25.241 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE
+12-28 03:25:25.241 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-28 03:25:25.242 W/OptProp (  682): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-28 03:25:25.247 W/unknown:BridgelessReact( 7708): ReactHost{0}.onUserLeaveHint(activity)
+12-28 03:25:25.249 W/unknown:BridgelessReact( 7708): ReactHost{0}.onHostPause(activity)
+12-28 03:25:25.249 W/unknown:BridgelessReact( 7708): ReactHost{0}.ReactContext.onHostPause()
+12-28 03:25:25.249 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.252 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.253 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:25.264 E/HwcComposer(  543): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-28 03:25:25.264 E/HWComposer(  543): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-28 03:25:25.301 E/EGL_emulation(  682): eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-28 03:25:25.301 E/EGL_emulation(  682): tid 738: eglQueryContext(2159): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-28 03:25:25.380 W/Looper  ( 1108): Slow dispatch took 37ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@c8cb29c m=0
+12-28 03:25:25.839 W/NotificationCenter( 1605): NotificationCenter$NotificationQueue.notifyPendingNotificationsOnExecutor():877 Heavy notify work detected on UI thread: [kig->ilu, kig->ilu, kig->ilu, kig->fef, kig->fro, kig->ilu, kig->ilu, kig->ilu, kig->jnx, kig->lux, kig->khg, kig->jvb, kig->ilu, kig->ilu, kig->imt, kig->fcb, kig->ilu, kig->ilu, kig->ilu, kig->ilu, kig->khc, kig->ilu, kig->ijm, kig->gkl] takes 35ms
+12-28 03:25:25.869 W/PackageConfigPersister(  682): App-specific configuration not found for packageName: com.google.android.apps.nexuslauncher and userId: 0
+12-28 03:25:25.876 W/NotificationCenter( 1605): NotificationCenter$NotificationQueue.notifyPendingNotificationsOnExecutor():877 Heavy notify work detected on UI thread: [kig->jjs] takes 30ms
+12-28 03:25:26.369 E/Surface (  682): freeAllBuffers: 1 buffers were freed while being dequeued!
+12-28 03:25:26.373 E/Surface (  682): getSlotFromBufferLocked: unknown buffer: 0x0
+12-28 03:25:26.562 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 03:25:26.433 W/SurfaceControl(  682): Invalid layer stack -1
+12-28 03:25:26.444 W/SplitSelectStateCtor( 1361): Missing session instanceIds
+12-28 03:25:26.472 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:26.473 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:26.476 W/ScanManager( 1249): There is no scan radio to stop
+12-28 03:25:26.484 E/ServiceManager( 1108): error in isDeclared
+12-28 03:25:26.484 E/ServiceManager( 1108): java.lang.SecurityException: SELinux denied for service.
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3340)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at android.os.Parcel.createException(Parcel.java:3324)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at android.os.Parcel.readException(Parcel.java:3307)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at android.os.Parcel.readException(Parcel.java:3249)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at android.os.IServiceManager$Stub$Proxy.isDeclared(IServiceManager.java:656)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at android.os.ServiceManagerProxy.isDeclared(ServiceManagerNative.java:104)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at android.os.ServiceManager.isDeclared(ServiceManager.java:297)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at android.os.ServiceManager.waitForDeclaredService(ServiceManager.java:353)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at com.google.android.systemui.googlebattery.GoogleBatteryManager.initHalInterface(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:16)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at com.google.android.systemui.power.batteryevent.repository.SystemEventDataSource$processIntent$2.invokeSuspend(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:139)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:8)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at kotlinx.coroutines.DispatchedTask.run(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:112)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:348)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-28 03:25:26.484 E/ServiceManager( 1108): 	at java.lang.Thread.run(Thread.java:1119)
+12-28 03:25:27.312 W/Transition(  682): Transition already started id=43 state=2
+12-28 03:25:33.203 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:33.203 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:34.200 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:35.030 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:35.037 W/JobScheduler(  682): Job didn't exist in JobStore: c051155 #u0a160/1034 com.google.android.apps.photos/com.google.android.libraries.social.mediamonitor.MediaMonitorJobSchedulerService
+12-28 03:25:35.041 W/UriGrantsManagerService(  682): No permission grants found for com.google.android.apps.photos
+12-28 03:25:35.041 W/UriGrantsManagerService(  682): No permission grants found for com.google.android.apps.photos
+12-28 03:25:35.048 W/UriGrantsManagerService(  682): No permission grants found for com.google.android.apps.photos
+12-28 03:25:35.048 W/UriGrantsManagerService(  682): No permission grants found for com.google.android.apps.photos
+12-28 03:25:35.052 W/UriGrantsManagerService(  682): No permission grants found for com.google.android.apps.photos
+12-28 03:25:35.052 W/UriGrantsManagerService(  682): No permission grants found for com.google.android.apps.photos
+12-28 03:25:36.669 W/BugleSpam( 7074): trimming memory: closing msg model.
+12-28 03:25:36.669 W/Bugle   ( 7074): TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-28 03:25:37.990 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:38.000 W/StateMachineV2( 7074): Current state 24 and its parents requested to transition to more than 1 state. Requests: [(24, 1), (24, 1)]
+12-28 03:25:38.001 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:38.004 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:38.009 W/StateMachineV2( 7074): Current state 1 and its parents requested to transition to more than 1 state. Requests: [(24, 1), (24, 1), (1, 14)]
+12-28 03:25:38.014 W/StateMachineV2( 7074): Current state 14 and its parents requested to transition to more than 1 state. Requests: [(24, 1), (24, 1), (1, 14), (14, 14)]
+12-28 03:25:38.015 W/BugleSpam( 7074): trimming memory: closing msg model.
+12-28 03:25:38.016 W/Bugle   ( 7074): TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-28 03:25:38.016 W/BugleSpam( 7074): trimming memory: closing msg model.
+12-28 03:25:38.016 W/Bugle   ( 7074): TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-28 03:25:38.019 W/BugleSpam( 7074): trimming memory: closing msg model.
+12-28 03:25:38.019 W/Bugle   ( 7074): TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-28 03:25:38.020 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:38.021 W/StateMachineV2( 7074): Current state 14 and its parents requested to transition to more than 1 state. Requests: [(24, 1), (24, 1), (1, 14), (14, 14), (14, 3)]
+12-28 03:25:38.021 W/StateMachineV2( 7074): Current state 1 and its parents requested to transition to more than 1 state. Requests: [(24, 1), (24, 1), (1, 14), (14, 14), (14, 3), (1, 3)]
+12-28 03:25:38.022 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:38.030 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:38.032 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:38.035 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=141 ]
+12-28 03:25:38.035 W/StateMachineV2( 7074): Current state 3 and its parents requested to transition to more than 1 state. Requests: [(24, 1), (24, 1), (1, 14), (14, 14), (14, 3), (1, 3), (3, 19)]
+12-28 03:25:38.036 W/StateMachineV2( 7074): Current state 3 and its parents requested to transition to more than 1 state. Requests: [(24, 1), (24, 1), (1, 14), (14, 14), (14, 3), (1, 3), (3, 19), (3, 19)]
+12-28 03:25:38.037 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:38.039 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:38.042 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=140 ]
+12-28 03:25:38.045 W/BugleRcsEngine( 7074): Could not retrieve MSISDN from configuration. Configuration is empty. [ed41a341-80c0-4b6a-9679-0e302370bf3d] [CONTEXT log_prefix="(PEv2-SM-Bugle-149940216)" thread_id=138 ]
+12-28 03:25:38.046 W/BugleRcsEngine( 7074): Skipping adding Tachyon identity key to request. Null/empty RCS msisdn from configuration for sim ID: redacted-pii:sim_id[chars:20,last3:897]. [ed41a341-80c0-4b6a-9679-0e302370bf3d] [CONTEXT log_prefix="(PEv2-SM-Bugle-149940216)" thread_id=138 ]
+12-28 03:25:38.050 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:38.050 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:25:40.828 W/libc    ( 2470): Access denied finding property "persist.adb.tls_server.enable"
+12-28 03:25:40.828 W/libc    ( 2470): Access denied finding property "service.adb.tls.port"
+12-28 03:25:40.824 W/binder:2470_5( 2470): type=1400 audit(0.0:75): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=338 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-28 03:25:40.824 W/binder:2470_5( 2470): type=1400 audit(0.0:76): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=63 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-28 03:25:40.841 E/BugleRcsEngine( 7074): Could not create DroidGuard token creation event [CONTEXT log_prefix="DroidGuardLogger" thread_id=138 ]
+12-28 03:25:40.842 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:40.843 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=60 ]
+12-28 03:25:41.428 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=60 ]
+12-28 03:25:41.429 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:41.430 W/StateMachineV2( 7074): Current state 19 and its parents requested to transition to more than 1 state. Requests: [(24, 1), (24, 1), (1, 14), (14, 14), (14, 3), (1, 3), (3, 19), (3, 19), (19, 24)]
+12-28 03:25:41.431 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:41.431 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:41.433 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=60 ]
+12-28 03:25:41.434 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:41.438 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=138 ]
+12-28 03:25:41.438 W/BugleRcsEngine( 7074): onQuitting [ed41a341-80c0-4b6a-9679-0e302370bf3d] [CONTEXT log_prefix="(PEv2-SM-Bugle-149940216)" thread_id=138 ]
+12-28 03:25:41.442 W/BugleRcsEngine( 7074): Unable to send diagnostic log [CONTEXT thread_id=141 ]
+12-28 03:25:44.212 W/ProcessStats(  682): Tracking association SourceState{435c357 com.google.android.gms.persistent/10147 ImpBg #7203} whose proc state 6 is better than process ProcessState{fa42840 com.google.android.gms/10147 pkg=com.google.android.gms} proc state 14 (5 skipped)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): Cannot acquire BluetoothActivityEnergyInfo
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): java.util.concurrent.ExecutionException: java.lang.RuntimeException: error: 11
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:372)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2072)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at com.android.server.power.stats.BluetoothPowerStatsCollector.collectBluetoothActivityInfo(BluetoothPowerStatsCollector.java:192)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at com.android.server.power.stats.BluetoothPowerStatsCollector.collectStats(BluetoothPowerStatsCollector.java:155)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at com.android.server.power.stats.PowerStatsCollector.collectAndDeliverStats(PowerStatsCollector.java:176)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at com.android.server.power.stats.PowerStatsCollector$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.os.Handler.handleCallback(Handler.java:995)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.os.Handler.dispatchMessage(Handler.java:103)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.os.Looper.loopOnce(Looper.java:248)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.os.Looper.loop(Looper.java:338)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): Caused by: java.lang.RuntimeException: error: 11
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at com.android.server.power.stats.BluetoothPowerStatsCollector$1.onBluetoothActivityEnergyInfoError(BluetoothPowerStatsCollector.java:181)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.bluetooth.BluetoothAdapter$OnBluetoothActivityEnergyInfoProxy.lambda$onBluetoothActivityEnergyInfoAvailable$0(BluetoothAdapter.java:1037)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.bluetooth.BluetoothAdapter$OnBluetoothActivityEnergyInfoProxy$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.bluetooth.BluetoothUtils.lambda$executeFromBinder$0(BluetoothUtils.java:343)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.bluetooth.BluetoothUtils$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at com.android.server.SystemServerInitThreadPool$$ExternalSyntheticLambda0.execute(R8$$SyntheticClass:0)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.bluetooth.BluetoothUtils.executeFromBinder(BluetoothUtils.java:343)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.bluetooth.BluetoothAdapter$OnBluetoothActivityEnergyInfoProxy.onBluetoothActivityEnergyInfoAvailable(BluetoothAdapter.java:1035)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.bluetooth.IBluetoothActivityEnergyInfoListener$Stub.onTransact(IBluetoothActivityEnergyInfoListener.java:98)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.os.Binder.execTransactInternal(Binder.java:1426)
+12-28 03:26:10.433 E/BluetoothPowerStatsCollector(  682): 	at android.os.Binder.execTransact(Binder.java:1365)
+12-28 03:26:20.105 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 03:26:20.455 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428330809
+12-28 03:26:20.492 W/ProcessStats(  682): Tracking association SourceState{8d6741f com.google.android.gms/10147 Service #7223} whose proc state 8 is better than process ProcessState{ed8e4f5 com.google.android.adservices.api/10207 pkg=com.google.android.adservices.api} proc state 14 (2 skipped)
+12-28 03:26:20.499 E/ConfigUpdater( 3514): Content URL or Metadata URL from flag is empty, ignoring flag change.
+12-28 03:26:20.501 E/ConfigUpdater( 3514): Content URL or Metadata URL from flag is empty, ignoring flag change.
+12-28 03:26:20.501 E/ConfigUpdater( 3514): Content URL or Metadata URL from flag is empty, ignoring flag change.
+12-28 03:26:20.501 E/ConfigUpdater( 3514): Content URL or Metadata URL from flag is empty, ignoring flag change.
+12-28 03:26:20.714 W/SystemServiceRegistry( 1440): No service published for: wifirtt
+12-28 03:26:21.235 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 79 startTime of in progress event=1798428325807
+12-28 03:26:21.236 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 79 startTime of in progress event=1798428325807
+12-28 03:26:21.239 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 113 startTime of in progress event=1798428325807
+12-28 03:26:21.456 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 113 startTime of in progress event=1798428325807
+12-28 03:26:24.467 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428330809
+12-28 03:26:24.467 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda14@eee497f
+12-28 03:26:24.467 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda13@d142d4c
+12-28 03:26:24.468 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428330809
+12-28 03:26:24.469 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428330809
+12-28 03:26:46.825 W/TimedProcessReaper( 1630): Memory state is: 125
+12-28 03:27:20.105 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 03:27:20.717 W/SystemServiceRegistry( 1440): No service published for: wifirtt
+12-28 03:27:21.238 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 79 startTime of in progress event=1798428325807
+12-28 03:27:21.239 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 79 startTime of in progress event=1798428325807
+12-28 03:27:21.242 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 113 startTime of in progress event=1798428325807
+12-28 03:27:22.239 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 113 startTime of in progress event=1798428325807
+12-28 03:28:20.105 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 03:28:24.490 W/ProcessStats(  682): Tracking association SourceState{2e2c3b system/1000 ImpBg #7265} whose proc state 6 is better than process ProcessState{c5ac62d com.google.android.googlequicksearchbox:search/10146 pkg=com.google.android.googlequicksearchbox} proc state 15 (1 skipped)
+12-28 03:28:24.492 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428384475
+12-28 03:28:24.495 W/SystemServiceRegistry( 1440): No service published for: wifirtt
+12-28 03:28:24.500 W/acte    ( 5270): Account id is not cached
+12-28 03:28:24.507 W/dncx    ( 5270): Upload request without a content type.
+12-28 03:28:24.508 E/rdv     ( 5270): onError
+12-28 03:28:24.508 E/rdv     ( 5270): afvv: errorCode: 65561, engine: 2
+12-28 03:28:24.508 E/rdv     ( 5270): 	at auki.a(PG:23)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at abhl.hv(PG:13)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at fyqd.e(PG:9)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at ahbi.d(PG:154)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at ahbi.iW(PG:26)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at abhm.c(PG:102)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at abhn.run(PG:1)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at aggv.run(PG:20)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at aght.run(PG:3)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at aght.run(PG:3)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at java.lang.Thread.run(Thread.java:1119)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at aggj.run(PG:42)
+12-28 03:28:24.508 E/rdv     ( 5270): Caused by: afvx: errorCode: 65586, engine: 2
+12-28 03:28:24.508 E/rdv     ( 5270): 	at abhl.hv(PG:6)
+12-28 03:28:24.508 E/rdv     ( 5270): 	... 14 more
+12-28 03:28:24.508 E/rdv     ( 5270): Caused by: afvt: errorCode: 401, engine: 2
+12-28 03:28:24.508 E/rdv     ( 5270): 	at rds.b(PG:30)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at abii.hJ(PG:11)
+12-28 03:28:24.508 E/rdv     ( 5270): 	at ahbi.d(PG:129)
+12-28 03:28:24.508 E/rdv     ( 5270): 	... 12 more
+12-28 03:28:24.511 W/qrh     ( 5270): Failed to sync device settings.
+12-28 03:28:24.512 W/JobInfo ( 5270): Job 'com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService#-353' has a deadline with functional constraints and an extremely short time window of 0 ms (delay=960000, deadline=960000). The functional constraints are not likely to be satisfied when the job runs.
+12-28 03:28:24.513 W/JobInfo (  682): Job 'com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService#-353' has a deadline with functional constraints and an extremely short time window of 0 ms (delay=960000, deadline=960000). The functional constraints are not likely to be satisfied when the job runs.
+12-28 03:28:24.513 W/JobInfo (  682): Job 'com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService#-353' has a deadline with functional constraints and an extremely short time window of 0 ms (delay=960000, deadline=960000). The functional constraints are not likely to be satisfied when the job runs.
+12-28 03:28:24.515 W/JobScheduler(  682): Job didn't exist in JobStore: 2ae42f #u0a146/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-28 03:28:24.534 W/libc    ( 2470): Access denied finding property "persist.adb.tls_server.enable"
+12-28 03:28:24.534 W/libc    ( 2470): Access denied finding property "service.adb.tls.port"
+12-28 03:28:24.532 W/binder:2470_7( 2470): type=1400 audit(0.0:77): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=338 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-28 03:28:24.532 W/binder:2470_7( 2470): type=1400 audit(0.0:78): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=63 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-28 03:28:24.546 W/GmsUrlRequestImpl( 1440): Content-Type header is overwritten.
+12-28 03:28:24.616 W/GLSUser ( 1440): [AppCertManager] Exception while requesting key: 
+12-28 03:28:24.616 W/GLSUser ( 1440): java.util.concurrent.ExecutionException: cilv: Parse Proto Exception with response code 400
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at ggaz.j(:com.google.android.gms@252635038@25.26.35 (260800-783060121):21)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at ggbi.u(:com.google.android.gms@252635038@25.26.35 (260800-783060121):71)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at agui.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):439)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at agug.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):45)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at agub.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):1)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at ague.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):58)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at acba.call(:com.google.android.gms@252635038@25.26.35 (260800-783060121):56)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at azpj.c(:com.google.android.gms@252635038@25.26.35 (260800-783060121):50)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at azpj.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):70)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at azva.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):8)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at java.lang.Thread.run(Thread.java:1119)
+12-28 03:28:24.616 W/GLSUser ( 1440): Caused by: cilv: Parse Proto Exception with response code 400
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at cina.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):71)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at cipp.d(:com.google.android.gms@252635038@25.26.35 (260800-783060121):18)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at ciqg.onSucceeded(:com.google.android.gms@252635038@25.26.35 (260800-783060121):9)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at m1.ng.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at m1.md.run(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):21)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at m1.lx.run(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):31)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	... 6 more
+12-28 03:28:24.616 W/GLSUser ( 1440): Caused by: gztt: Protocol message contained an invalid tag (zero).
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at gzqp.k(:com.google.android.gms@252635038@25.26.35 (260800-783060121):43)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at gzut.c(:com.google.android.gms@252635038@25.26.35 (260800-783060121):398)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at gzut.i(:com.google.android.gms@252635038@25.26.35 (260800-783060121):8)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at gzsx.oo(:com.google.android.gms@252635038@25.26.35 (260800-783060121):23)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at gzss.g(:com.google.android.gms@252635038@25.26.35 (260800-783060121):3)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at gzql.e(:com.google.android.gms@252635038@25.26.35 (260800-783060121):1)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at gzql.d(:com.google.android.gms@252635038@25.26.35 (260800-783060121):3)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at gzql.p(:com.google.android.gms@252635038@25.26.35 (260800-783060121):1)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at cina.g(:com.google.android.gms@252635038@25.26.35 (260800-783060121):69)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	at cina.b(:com.google.android.gms@252635038@25.26.35 (260800-783060121):11)
+12-28 03:28:24.616 W/GLSUser ( 1440): 	... 11 more
+12-28 03:28:26.520 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:28:26.520 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:28:26.520 W/IPCThreadState(  682): Sending oneway calls to frozen process.
+12-28 03:28:28.102 W/abht    ( 5270): (REDACTED) [%s] response code: %d
+12-28 03:29:20.105 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 03:30:20.105 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 03:30:24.466 W/LocationManagerService(  682): received (and ignoring) illegal worksource with no attribution tag
+12-28 03:30:24.496 W/SystemServiceRegistry( 1440): No service published for: wifirtt
+12-28 03:30:25.021 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 79 startTime of in progress event=1798428325807
+12-28 03:30:25.023 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 79 startTime of in progress event=1798428325807
+12-28 03:30:25.026 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 113 startTime of in progress event=1798428325807
+12-28 03:30:26.022 W/AppOps  (  682): Noting op not finished: uid 10147 pkg com.google.android.gms code 113 startTime of in progress event=1798428325807
+12-28 03:30:26.466 W/ProcessStats(  682): Tracking association SourceState{e161d16 system/1000 ImpBg #7296} whose proc state 6 is better than process ProcessState{eb558df com.google.android.dialer/10136 pkg=com.google.android.dialer} proc state 15 (3 skipped)
+12-28 03:30:26.469 W/TimedProcessReaper( 2947): Memory state is: 230
+12-28 03:30:28.381 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428384475
+12-28 03:30:28.382 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda14@eee497f
+12-28 03:30:28.383 W/AlarmManager(  682): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda13@d142d4c
+12-28 03:30:28.383 W/AppOps  (  682): Noting op not finished: uid 10216 pkg com.warehousepro.agent code 1 startTime of in progress event=1798428384475
+12-28 03:30:28.410 E/chromium( 7708): [ERROR:cookie_manager.cc(137)] Strict Secure Cookie policy does not allow setting a secure cookie for http://127.0.0.1:3100/api/trpc/agent.saveLocations for apps targeting >= R. Please either use the 'https:' scheme for this URL or omit the 'Secure' directive in the cookie value.
