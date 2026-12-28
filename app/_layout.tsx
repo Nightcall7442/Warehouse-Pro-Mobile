@@ -37,6 +37,7 @@ import { Typography } from "../src/theme";
 import { useThemeColors, useThemeStore } from "../src/store/theme";
 import { useBrandingStore } from "../src/store/branding";
 import { AutoSync } from "../src/components/AutoSync";
+import { DrawAgain } from "../src/components/DrawAgain";
 import { ToastHost } from "../src/components/Toast";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { OfflineBanner } from "../src/components/OfflineBanner";
@@ -205,6 +206,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <Signed>
             <AutoSync />
+            <DrawAgain />
             <EngineLocator />
             <StatusBar style={isDark ? "light" : "dark"} />
             <OfflineBanner>
