@@ -58,12 +58,22 @@ export const number = n => n.id.match(/\d+/)[0];
 /** Строки на виду: верхнюю наполовину закрывает заголовок, и касание достаётся ему. */
 export const inView = rows => rows.filter(n => n.top > height * 0.3 && n.y < height * 0.85);
 
+/**
+ * Магазины встали по близости: в строке видно, сколько до неё. Место находится уже после
+ * списка, и строки меняются местами, а обход смотрит на экран раз в три секунды и нажимал
+ * туда, где магазин только что был, — заказ доставался соседу. Человек перестановку видит.
+ */
+const AWAY = /(^|[\s,])\d+(,\d)?\s(м|км|m|km)(?=[\s,]|$)/;
+export async function placed(rows) {
+  if (!(await see(n => rows(n) && [n.desc, ...n.words].some(w => AWAY.test(w)), 45))) say("  ? место не нашлось, магазины стоят по именам");
+}
+
 /** Заказ со вкладки «Заказы» — в магазин, которого нет в busy: взятый туда же и попадёт. */
 export async function order(what, busy) {
   await openTab("Заказы");
   await tap("Новый заказ", byId("orders-new"));
   if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
-  await settled(SHOP);
+  await placed(SHOP);
   const free = await reach("магазин не из плана", n => SHOP(n) && !busy.has(number(n)));
   const [shop] = await settled(byId(free.id));
   if (!shop) throw new Error("магазин уехал с экрана");

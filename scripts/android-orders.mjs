@@ -19,7 +19,7 @@
  *
  * Нужны эмулятор и сервер, как у обхода, и DATABASE_URL.
  */
-import { came, inView, job, number, openCamera, openTab, SHOP } from "./android/day.mjs";
+import { came, inView, job, number, openCamera, openTab, placed, SHOP } from "./android/day.mjs";
 import { again, alive, APP, back, byId, finish, front, hideKeyboard, keyboard, name, orphan, phoneCloses, phoneKeyboard, press, pressOver, pressRow, reach, ROLE, roll, say, says, screen, see, shell, shot, signIn, sleep, tap, trouble } from "./android/phone.mjs";
 import { me, newOrders, sql } from "./android/server.mjs";
 
@@ -48,11 +48,12 @@ async function fresh() {
   stuck = false;
 }
 
-/** Магазин по счёту. Место уточняется уже на экране, и строки меняются местами — ждём, пока встанут. */
+/** Магазин по счёту. */
 async function pickShop(nth) {
   if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
   await fresh();
   if (taken === 0) roll();
+  await placed(SHOP);
   clean = false;
   return number(await pressRow("магазин", SHOP, NEXT, rows => inView(rows)[Math.min(nth, inView(rows).length - 1)]));
 }
@@ -208,7 +209,7 @@ if (first) {
     await openTab("Магазины");
     if (!(await see(byId(/^shop-row-\d+$/), 30))) throw new Error("на экране нет магазинов");
     roll();
-    // Место ищется до полуминуты, и найденное переставляет магазины прямо под пальцем.
+    await placed(byId(/^shop-row-\d+$/));
     const row = await pressRow("магазин", byId(/^shop-row-\d+$/), byId("shop-new-order"), rows => inView(rows)[0]);
     await tap("Заказ", byId("shop-new-order"), 30);
     await pickGoods();

@@ -18,7 +18,7 @@
  *
  * Нужны эмулятор, сервер и DATABASE_URL — как у заказов.
  */
-import { came, inView, job, number, opened, openTab, SHOP } from "./android/day.mjs";
+import { came, inView, job, number, opened, openTab, placed, SHOP } from "./android/day.mjs";
 import { APP, back, byId, finish, height, hideKeyboard, name, phoneCloses, press, pressRow, reach, ROLE, say, says, screen, see, shell, shot, signIn, sleep, start, tabsOf, tap, trouble, width } from "./android/phone.mjs";
 import { newOrders, sql } from "./android/server.mjs";
 
@@ -76,6 +76,7 @@ async function agent() {
     await openTab("Заказы");
     await tap("Новый заказ", byId("orders-new"));
     if (!(await see(SHOP))) throw new Error("на экране нет магазинов");
+    await placed(SHOP);
     const shop = number(await pressRow("магазин", SHOP, ADD, rows => inView(rows)[0]));
     await pressRow("товар", ADD, byId("picker-done"));
     await call("товары", "picker-done");
@@ -115,6 +116,7 @@ async function agent() {
   async function openShop() {
     await openTab("Магазины");
     if (!(await see(ROW, 30))) throw new Error("на экране нет магазинов");
+    await placed(ROW);
     const id = number(await pressRow("магазин", ROW, byId("shop-new-order"), rows => inView(rows)[0]));
     return sql(`SELECT name FROM shops WHERE id = ${id}`)[0][0];
   }
