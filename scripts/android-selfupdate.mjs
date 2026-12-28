@@ -217,4 +217,5 @@ if (first) {
   keep("tasks.txt", shell("logcat -d -v time -s TaskService"));
   keep("log.txt", shell("logcat -d -v time -t 3000 *:W"));
 }
-finish(Boolean(first));
+// Сломанные версии здесь падают нарочно.
+finish(Boolean(first), true);

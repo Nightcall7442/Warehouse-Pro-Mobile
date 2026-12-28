@@ -262,10 +262,11 @@ if (first) {
       say("  ? машина с телефоном зависла на камере: снимок не проверен");
       return;
     }
-    await again();
+    const whole = await again();
     const same = (await see(byId("shop-name"), 60))?.text === title;
     if (!same) {
-      trouble("анкета не открылась сама", ["камера"], (await screen()).map(n => n.text).filter(Boolean).join("\n"));
+      // О падении уже сказано, а упавшее открывается на «Главной»: набранное ждёт в анкете.
+      if (whole) trouble("анкета не открылась сама", ["камера"], (await screen()).map(n => n.text).filter(Boolean).join("\n"));
       await openTab("Магазины");
       await tap("Новый магазин", n => n.desc === "Новый магазин");
       await tap("Продолжить", says("Продолжить"));

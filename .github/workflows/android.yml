@@ -249,6 +249,10 @@ jobs:
           # Настройку система перечитывает только со сменой оформления.
           adb shell settings put global hide_error_dialogs 1
           adb shell cmd uimode night yes || true; sleep 2; adb shell cmd uimode night no || true
+          # Один запуск приложения из 128 Android 14+ ведёт с проверкой памяти. На процессоре
+          # эмулятора от неё падает сам движок JavaScript (Hermes, №1873; на arm, то есть на
+          # телефонах, — нет): приложение закрылось, едва вернувшись из камеры.
+          adb shell su 0 setprop libc.debug.gwp_asan.process_sampling.app_default 0 || true
           adb shell input keyevent 82
           adb emu geo fix 69.2401 41.2995
           adb reverse tcp:3100 tcp:3100
