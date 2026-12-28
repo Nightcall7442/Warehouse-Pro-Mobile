@@ -26,7 +26,7 @@
  */
 import { came, job, opened, openCamera, openTab, order } from "./android/day.mjs";
 import { go, sleepScreen, turnOn, wakeScreen } from "./android/gps.mjs";
-import { APP, back, byId, finish, front, keep, ROLE, say, screen, see, shell, shot, signIn, sleep, start, tap, trouble } from "./android/phone.mjs";
+import { APP, back, byId, finish, front, keep, say, screen, see, shell, shot, signIn, sleep, start, tap, trouble } from "./android/phone.mjs";
 import { fullStock, newOrders, pointsSince } from "./android/server.mjs";
 
 const MINUTE = 60_000;

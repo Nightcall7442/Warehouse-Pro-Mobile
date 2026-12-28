@@ -128,10 +128,12 @@ export function shot(path) {
  * Не сползло ли окно. Телефон занят, приложение не успевает убрать заставку, и
  * Android убирает её сам, а своё движение иногда бросает на полпути: всё стоит
  * ниже на 20 dp, и нажатия приходятся мимо. Видно это по чёрной полосе сверху
- * и по неснятой «привязке» движения.
+ * и по движению, с которого не снято само окно. В списке слоёв искать нельзя: там
+ * остаток движения живёт и без окна, и обход закрывал исправное приложение.
  */
 function slipped() {
-  const signs = /starting_reveal/.test(shell("dumpsys SurfaceFlinger --list")) ? ["движение заставки не закончено"] : [];
+  const own = shell("dumpsys window windows").split(/\n(?=\s*Window #\d+ )/).filter(w => w.trim().split("\n", 1)[0].includes(` ${APP}/`));
+  const signs = own.some(w => w.includes("mAnimationType=starting_reveal")) ? ["движение заставки не закончено"] : [];
   try {
     const wide = adb("exec-out", "screencap | head -c 16").readUInt32LE(0);
     const rows = adb("exec-out", `screencap | head -c ${16 + wide * 4 * 90}`).subarray(16);
@@ -164,7 +166,8 @@ export const start = async () => {
   for (let go = 1; go <= 3; go++) {
     starts++;
     shell(`am start -n ${APP}/.MainActivity`);
-    if (await landed()) break;
+    // После третьего раза оставляем как есть: закрытое отсюда никто бы уже не открыл.
+    if ((await landed()) || go === 3) break;
     // Свернуть и вернуться — слежение при этом живо; не помогло — закрываем совсем.
     shell(go === 1 ? "input keyevent 3" : `am force-stop ${APP}`);
     await sleep(1500);
